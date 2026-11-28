@@ -190,6 +190,17 @@ marks each one right or wrong without giving it away; an answer within 1% counts
 **Show solution** gives the exact answers and the step-by-step solution with those numbers, and **New problem** draws
 another. The page's **Practice problems with AI** button is the other kind: Claude writes the problems from the page.
 
+**Problem sets** (the third tab under Calculators) turns calculators into printable variants for a seminar or an exam,
+without AI. Give the set a title, tick the calculators (one problem each, in the order you tick them), and choose
+**Numbered, one per group** with a number of variants, or **One per student** with a list of names. Each variant gets
+new numbers for every problem. **Problem sheets** shows each variant with the given values, blanks for the answers and
+a Name line; **Answer key** shows the exact answers, with the step-by-step solutions unless you turn them off. **Print
+problem sheets** and **Print answer key** print one variant per page, without the app around it.
+
+The **set code** fixes every number: the same code, calculators and variants always give the same sheets and key, so
+you can print the key later or reprint a lost sheet. The page's address keeps the whole set, so a bookmark or a link
+brings it back; **New code** draws new numbers.
+
 Formulas are checked when saved against what both the Python and the HTML exports support: arithmetic, comparisons,
 `and`/`or`/`not`, `condition ? a : b` and the common math functions. Write `theta deg` to use an input in degrees, for
 example `sin(theta deg)`.

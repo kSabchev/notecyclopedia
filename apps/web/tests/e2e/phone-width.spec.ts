@@ -107,7 +107,14 @@ test('screens fit a phone, and long names wrap', async ({ page }) => {
   await fitsTheScreen(page)
 
   // Home's revision list, Lectures, Exam prep and the calculator library with its course filter.
-  for (const url of ['/', '/lectures', '/study', '/calculators', `/calculators/${calc.id}`]) {
+  for (const url of [
+    '/',
+    '/lectures',
+    '/study',
+    '/calculators',
+    `/calculators/${calc.id}`,
+    `/calculators/sets?c=${calc.id}&n=2&title=${encodeURIComponent(LONG_PLAN)}`,
+  ]) {
     await page.goto(url)
     await page.waitForLoadState('networkidle')
     await fitsTheScreen(page)

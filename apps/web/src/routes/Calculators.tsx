@@ -8,6 +8,7 @@ import { Empty, ErrorNote, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 
 import { CalculatorDetail } from '../components/calculator/CalculatorDetail'
+import { CalculatorTabs } from '../components/calculator/CalculatorTabs'
 
 export function Calculators() {
   const { t } = useTranslation()
@@ -88,24 +89,7 @@ export function Calculators() {
           </button>
         </div>
       </header>
-      <div role="tablist" aria-label={t('constants.tabs')} className="flex gap-2 border-b border-line">
-        <Link
-          to="/calculators"
-          role="tab"
-          aria-selected={true}
-          className="border-b-2 border-ink px-3 py-2 text-sm font-bold text-ink no-underline"
-        >
-          {t('calc.title')}
-        </Link>
-        <Link
-          to="/calculators/constants"
-          role="tab"
-          aria-selected={false}
-          className="border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted no-underline"
-        >
-          {t('constants.title')}
-        </Link>
-      </div>
+      <CalculatorTabs current="calculators" />
       <ErrorNote error={importJson.error} />
 
       <div className="flex flex-wrap items-start gap-7">

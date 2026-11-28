@@ -8,11 +8,11 @@ How each finished feature works is in the [user guide](guide.md).
 
 ## Next up
 
-1. **Problem and exam variants with an answer key**, on top of practice problems.
-2. **Exam formula sheet**, then **lecture-aware plans**; printable handouts share the formula sheet's print output.
-3. **MCP server**, so Claude Desktop or Claude Code can use your notes and calculators on your Claude plan instead of
+1. **Exam formula sheet**, then **lecture-aware plans**. The formula sheet prints like the problem sets (one sheet
+   per page, the app's chrome hidden), and printable handouts follow from it.
+2. **MCP server**, so Claude Desktop or Claude Code can use your notes and calculators on your Claude plan instead of
    the app's API credits.
-4. **Transfer diagram with TLE import.**
+3. **Transfer diagram with TLE import.**
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how.
 
@@ -21,18 +21,18 @@ Workspace packages and subject packs wait until something outside the app needs 
 
 ## Who it helps
 
-The open items, by the people they are for. Practice problems from calculators (done) serve all four; the variants
-with an answer key built on them come next.
+The open items, by the people they are for. Practice problems and problem sets from calculators (done) serve all
+four.
 
 - **A new student** meeting the subject: the notation sheet, the *Start here* course view, prerequisites on a page,
   step-through worked examples and course packs.
 - **A graduating student** (finals, thesis): the exam formula sheet, lecture-aware plans, time per task, past exams,
-  problem variants with an answer key for self-tests, page export to LaTeX or Markdown, a reference list from
-  uploads, the transfer diagram and TLE import, and a readable export of all notes.
-- **A teaching assistant** (seminars, grading): problem variants with an answer key, handouts with a separate solutions
-  sheet, common-mistakes notes, and (once hosted) checks of submitted answers.
-- **A professor** (course owner): course packs, presentation mode, exam variants, the notation consistency check,
-  Review & polish for lecture notes (done), and (once hosted) which pages students ask about most.
+  page export to LaTeX or Markdown, a reference list from uploads, the transfer diagram and TLE import, and a
+  readable export of all notes.
+- **A teaching assistant** (seminars, grading): printable handouts, common-mistakes notes, and (once hosted) checks of
+  submitted answers.
+- **A professor** (course owner): course packs, presentation mode, the notation consistency check, and (once hosted)
+  which pages students ask about most.
 
 ## Open
 
@@ -68,9 +68,6 @@ with an answer key built on them come next.
 
 ### Practice and teaching
 
-- [ ] **Problem and exam variants with an answer key:** a set of practice problems (or a whole exam) with different
-      numbers per group or per student, and a separate key with the exact answers and steps (no AI). Built on practice
-      problems: each variant is a seed, so the same seed always gives the same numbers and answers.
 - [ ] **Step-through worked examples:** a calculator's step-by-step solution shown one step at a time, with each step's
       numbers filled in, so a newcomer can follow the method before trying it.
 - [ ] **Common-mistakes notes:** a short note an assistant writes on a calculator or page ("forgot to convert to km"),
@@ -80,8 +77,7 @@ with an answer key built on them come next.
 - [ ] **Notation consistency check:** across a course's lectures, a symbol used with two meanings or two units, or a
       term defined in one lecture and used differently in another (no AI; built on the notation sheet).
 - [ ] **Presentation mode:** a page in full screen with large type and live orbit diagrams, so notes double as slides.
-- [ ] **Printable handouts:** a page, a problem set (with its solutions on a separate sheet), or the exam formula sheet,
-      as clean print or PDF output.
+- [ ] **Printable handouts:** a page or the exam formula sheet as clean print or PDF output, like the problem sets.
 - [ ] **Course packs:** a course exported without personal data, for students to import as their own copy (built on
       backup).
 
@@ -185,3 +181,4 @@ Then, for teaching with it:
 | Real Claude ([#35](https://github.com/kSabchev/notecyclopedia/pull/35)) | One session against real Claude: prompt caching that pays off, numbers from calculators in chat, stopped answers counted, display math as formula blocks |
 | Practice problems ([#36](https://github.com/kSabchev/notecyclopedia/pull/36)) | A problem like this one under every calculator, with new numbers, answers checked and the solution on request, no AI |
 | Phone width ([#37](https://github.com/kSabchev/notecyclopedia/pull/37)) | The reading view, Lectures, calculators with practice, exam plans and Home at 360–400 px: nothing scrolls sideways, long names wrap, formulas keep their width, icon-only header and symbols buttons |
+| Problem sets ([#38](https://github.com/kSabchev/notecyclopedia/pull/38)) | Variants from calculators per group or per student, printable problem sheets and a separate answer key with the steps, fixed by a set code, no AI; every Claude operation named on the usage page |

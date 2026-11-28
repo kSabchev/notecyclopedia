@@ -10,6 +10,7 @@ import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../ui'
 import { CalculationSteps } from './CalculationSteps'
+import { GivenValues } from './GivenValues'
 
 /**
  * A problem like the calculator's, with new numbers (no AI): the given values, a box for each answer, a check that
@@ -63,17 +64,7 @@ export function PracticeProblem({ spec, onClose }: { spec: CalculatorSpec; onClo
         <>
           <div className="flex flex-col gap-2">
             <h4 className="m-0 text-sm font-bold">{t('calc.practice.given')}</h4>
-            <ul className="m-0 flex list-none! flex-col gap-1 p-0!" aria-label={t('calc.practice.given')}>
-              {spec.inputs.map((input) => (
-                <li key={input.key} className="flex flex-wrap gap-x-2">
-                  <span>{input.label}:</span>
-                  <span className="font-mono font-semibold">
-                    {formatValue(problem.inputs[input.key] ?? Number.NaN, 6)}
-                    {input.unit ? ` ${input.unit}` : ''}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <GivenValues spec={spec} inputs={problem.inputs} label={t('calc.practice.given')} />
           </div>
 
           <div className="flex flex-col gap-2">

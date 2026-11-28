@@ -1,9 +1,9 @@
 import { BUILT_IN_CONSTANTS, type CourseConstant } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConfirm, useToast } from '../components/FeedbackProvider'
+import { CalculatorTabs } from '../components/calculator/CalculatorTabs'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
@@ -128,24 +128,7 @@ export function Constants() {
         )}
       </header>
 
-      <div role="tablist" aria-label={t('constants.tabs')} className="flex gap-2 border-b border-line">
-        <Link
-          to="/calculators"
-          role="tab"
-          aria-selected={false}
-          className="border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted no-underline"
-        >
-          {t('calc.title')}
-        </Link>
-        <Link
-          to="/calculators/constants"
-          role="tab"
-          aria-selected={true}
-          className="border-b-2 border-ink px-3 py-2 text-sm font-bold text-ink no-underline"
-        >
-          {t('constants.title')}
-        </Link>
-      </div>
+      <CalculatorTabs current="constants" />
 
       <section className="flex max-w-3xl flex-col gap-5">
         {availableCourses.length > 0 ? (

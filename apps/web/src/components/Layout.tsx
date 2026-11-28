@@ -167,7 +167,10 @@ export function Layout() {
       <RouteProgress />
       <ConnectionBanner />
       <div className="flex min-h-screen flex-col md:flex-row">
-        <div className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5 md:hidden">
+        <div
+          data-print-hide
+          className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5 md:hidden"
+        >
           <button
             type="button"
             aria-label={t(mobileNavOpen ? 'nav.closeMenu' : 'nav.openMenu')}
@@ -192,6 +195,7 @@ export function Layout() {
         <nav
           id="main-navigation"
           aria-label="Main"
+          data-print-hide
           className={`${mobileNavOpen ? 'nc-slide-left flex' : 'hidden'} fixed inset-y-0 left-0 z-50 box-border w-[280px] max-w-[85vw] flex-col gap-6 overflow-y-auto border-r border-line bg-surface px-4 py-6 md:sticky md:top-0 md:flex md:h-screen md:max-w-none md:flex-none`}
         >
           <button

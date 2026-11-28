@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { type CalculatorSpec, evaluateCalculator } from './calculator'
 import {
   answerMatches,
+  newSetCode,
   parseAnswer,
   practiceProblem,
   practiceRange,
   practiceValue,
+  problemSet,
   seededRandom,
+  variantSeed,
 } from './calculator-practice'
 import { HOHMANN_CALCULATOR } from './orbit'
 
@@ -64,6 +67,45 @@ describe('practiceProblem', () => {
       outputs: [{ key: 'y', label: 'y', expr: '1 / (x - x)' }],
     }
     expect(practiceProblem(never, 1)).toBeNull()
+  })
+})
+
+describe('problem sets', () => {
+  it('gives every problem of every variant its own seed, the same each time for a set code', () => {
+    const seeds = new Set<number>()
+    for (let v = 0; v < 30; v++) for (let p = 0; p < 5; p++) seeds.add(variantSeed(123456, v, p))
+    expect(seeds.size).toBe(150)
+    expect(variantSeed(123456, 2, 1)).toBe(variantSeed(123456, 2, 1))
+    expect(variantSeed(123456, 2, 1)).not.toBe(variantSeed(654321, 2, 1))
+  })
+
+  it('makes a problem per calculator for each variant, and the same set from the same code', () => {
+    const speed: CalculatorSpec = {
+      version: 1,
+      name: 'Circular speed',
+      inputs: [{ key: 'r', label: 'Radius', unit: 'km', default: 7000 }],
+      constants: { mu: 398600.4418 },
+      outputs: [{ key: 'v', label: 'Speed', unit: 'km/s', expr: 'sqrt(mu / r)', precision: 3 }],
+    }
+    const set = problemSet([HOHMANN_CALCULATOR, speed], { setCode: 482913, labels: ['Ana', 'Boris', 'Vera'] })
+    expect(set.map((v) => v.label)).toEqual(['Ana', 'Boris', 'Vera'])
+    for (const variant of set) expect(variant.problems).toHaveLength(2)
+    // Each problem's answers are the calculator's for its numbers.
+    const first = set[0]?.problems[1]
+    expect(first?.values.v).toBeCloseTo(Math.sqrt(398600.4418 / (first?.inputs.r ?? 1)), 10)
+    // Variants differ; the same code gives the same set.
+    expect(set[0]?.problems[0]?.inputs).not.toEqual(set[1]?.problems[0]?.inputs)
+    expect(
+      problemSet([HOHMANN_CALCULATOR, speed], { setCode: 482913, labels: ['Ana', 'Boris', 'Vera'] }),
+    ).toEqual(set)
+  })
+
+  it('makes six-digit set codes', () => {
+    for (let i = 0; i < 50; i++) {
+      const code = newSetCode()
+      expect(code).toBeGreaterThanOrEqual(100_000)
+      expect(code).toBeLessThan(1_000_000)
+    }
   })
 })
 
