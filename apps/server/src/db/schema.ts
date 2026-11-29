@@ -398,6 +398,23 @@ export const formulaPins = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.pageId, t.nodeId] })],
 )
 
+/** Headings a user starred as key concepts, shown first in the course overview. Personal, like formula pins. */
+export const conceptStars = pgTable(
+  'concept_stars',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    pageId: uuid('page_id')
+      .notNull()
+      .references(() => pages.id, { onDelete: 'cascade' }),
+    /** The heading's id. */
+    nodeId: text('node_id').notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.pageId, t.nodeId] })],
+)
+
 /** Links a user added to their Useful links page (the built-in ones live in the web app). */
 export const userLinks = pgTable(
   'user_links',

@@ -333,6 +333,36 @@ export const en = {
       'calculator-rework': 'Calculator rework',
     },
   },
+  overview: {
+    button: 'Overview',
+    titleOf: '{{course}}: overview',
+    intro:
+      'The course at a glance, from your notes (no AI): lecture by lecture, the concepts with the first sentence about each, the formulas, and the calculators with their notation. Star key concepts and pin key formulas to put them first.',
+    level: 'How much to show',
+    print: 'Print',
+    markHint:
+      'Nothing is marked as key yet. Star concepts (☆ in the Exam or Everything view) and pin formulas, and they show here.',
+    empty: 'This course has no pages yet.',
+    startHere: 'Start here',
+    other: 'Other pages',
+    counts: 'concepts: {{concepts}} · formulas: {{formulas}}',
+    pages: 'Pages',
+    nothingAtLevel: 'Nothing marked as key in this lecture.',
+    concepts: 'Concepts',
+    formulas: 'Formulas',
+    unlabelled:
+      'Formulas without a label: {{count}}. A label makes a formula readable here and on a printed sheet, and the Exam view shows only labelled or pinned formulas.',
+    addLabel: 'Add a label in “{{page}}”',
+    calculators: 'Calculators',
+    notation: 'Notation',
+    star: 'Mark “{{concept}}” as a key concept',
+    unstar: 'Remove the key-concept star from “{{concept}}”',
+    levels: {
+      minute: '1 minute',
+      exam: 'Exam',
+      full: 'Everything',
+    },
+  },
   sets: {
     title: 'Problem sets',
     subtitle:

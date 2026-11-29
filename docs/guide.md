@@ -65,6 +65,24 @@ underneath, with a link to Uploads.
 example problems and calculators, renumbered. Their attached files and search index follow. A number already taken
 there is caught first.
 
+### Course overview
+
+**Overview** on a course's page shows the course at a glance, assembled from your notes without AI. **Start here**
+lists the lectures in order; then each lecture has its original, its **concepts** (the headings of its pages, each
+with the first sentence under it as a short definition), its **formulas**, and its **calculators** with their
+**notation** (each symbol with its meaning and unit, from the calculators' inputs, outputs and constants).
+
+Three levels choose how much it shows:
+
+- **1 minute:** only what you marked as key: starred concepts and pinned formulas.
+- **Exam** (the default): starred concepts and the main headings, and pinned or labelled formulas.
+- **Everything:** every heading and formula, and the lecture's pages.
+
+☆ next to a concept stars it as a **key concept**; ☆ on a formula pins it. Both are yours only and come first. The
+overview lists formulas **without a label** under each lecture, with a link to add one, because a label is what makes a
+formula readable here and on paper. **Print** prints the level you are looking at as a sheet, without the app around
+it: the Exam level is your formula sheet.
+
 ### Lecture numbers everywhere
 
 - Any page type (lecture, theory, notes, sources, example problems) can carry a lecture number. A page with one links to

@@ -10,6 +10,7 @@ import type {
   Confidence,
   Course,
   CourseConstant,
+  CourseOverviewData,
   CourseRole,
   DailyExpansionKind,
   DailyQuestion,
@@ -321,6 +322,13 @@ export const api = {
         context,
         messageId,
       }),
+  },
+  overview: {
+    get: (courseId: string) => get<CourseOverviewData>(`/overview/${courseId}`),
+    /** Star a heading as a key concept, or remove the star (stars are personal). */
+    star: (pageId: string, nodeId: string) => request<void>('POST', '/overview/stars', { pageId, nodeId }),
+    unstar: (pageId: string, nodeId: string) =>
+      request<void>('DELETE', `/overview/stars${qs({ pageId, nodeId })}`),
   },
   links: {
     list: () => get<UserLink[]>('/links'),

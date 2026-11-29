@@ -169,6 +169,13 @@
       "when": 1794308682317,
       "tag": "0023_personal_calculators",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795984983169,
+      "tag": "0024_concept_stars",
+      "breakpoints": true
     }
   ]
 }
