@@ -75,6 +75,41 @@ export function newPracticeSeed(): number {
   return buffer[0] as number
 }
 
+/**
+ * The seed of problem `problem` (0-based) in variant `variant` (0-based) of a problem set: the same every time for the
+ * same set code, and different for every problem and variant.
+ */
+export function variantSeed(setCode: number, variant: number, problem: number): number {
+  const mixed = (setCode ^ Math.imul(variant + 1, 0x85ebca6b) ^ Math.imul(problem + 1, 0xc2b2ae35)) >>> 0
+  return Math.floor(seededRandom(mixed)() * 4294967296)
+}
+
+/** One variant of a problem set: its label (a number or a student's name) and a problem per calculator. */
+export interface ProblemSetVariant {
+  label: string
+  /** In the order of the calculators; null where a calculator gave no problem with valid numbers. */
+  problems: (PracticeProblem | null)[]
+}
+
+/**
+ * A problem set: for each label (variant), a practice problem from each calculator. The set code fixes every number,
+ * so the sheets and their answer key can be made again at any time.
+ */
+export function problemSet(
+  specs: CalculatorSpec[],
+  o: { setCode: number; labels: string[] },
+): ProblemSetVariant[] {
+  return o.labels.map((label, v) => ({
+    label,
+    problems: specs.map((spec, p) => practiceProblem(spec, variantSeed(o.setCode, v, p))),
+  }))
+}
+
+/** A new set code: six digits, short enough to write on a sheet and type in again. */
+export function newSetCode(): number {
+  return 100_000 + (newPracticeSeed() % 900_000)
+}
+
 /** A number as a student types it: spaces ignored, and a decimal comma accepted ("2,43"). NaN when it is not one. */
 export function parseAnswer(text: string): number {
   const cleaned = text.replace(/[\s  ]/g, '')

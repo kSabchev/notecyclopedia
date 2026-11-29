@@ -191,6 +191,7 @@ export function SymbolPalette() {
         type="button"
         aria-expanded={open}
         aria-controls="math-symbol-palette"
+        data-print-hide
         onClick={() => setOpen((current) => !current)}
         className="fixed bottom-5 right-5 z-40 flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-inverse px-3 font-semibold text-inverse-ink shadow-lg hover:bg-inverse-2 sm:px-4"
       >

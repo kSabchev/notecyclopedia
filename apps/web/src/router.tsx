@@ -10,6 +10,7 @@ import { Layout } from './components/Layout'
 import { ErrorScreen, NotFoundScreen } from './components/RouteStatus'
 import type { AiSearch } from './routes/AiPortal'
 import type { OrbitSearch } from './routes/OrbitViewer'
+import type { SetsSearch } from './routes/ProblemSets'
 
 const rootRoute = createRootRoute({ component: Outlet })
 
@@ -29,6 +30,7 @@ const PageReview = lazyRouteComponent(() => import('./routes/PageReview'), 'Page
 const Formulas = lazyRouteComponent(() => import('./routes/Formulas'), 'Formulas')
 const Calculators = lazyRouteComponent(() => import('./routes/Calculators'), 'Calculators')
 const Constants = lazyRouteComponent(() => import('./routes/Constants'), 'Constants')
+const ProblemSets = lazyRouteComponent(() => import('./routes/ProblemSets'), 'ProblemSets')
 const AiPortal = lazyRouteComponent(() => import('./routes/AiPortal'), 'AiPortal')
 const OrbitViewer = lazyRouteComponent(() => import('./routes/OrbitViewer'), 'OrbitViewer')
 const Files = lazyRouteComponent(() => import('./routes/Files'), 'Files')
@@ -72,6 +74,29 @@ const routes = [
     getParentRoute: () => appRoute,
     path: '/calculators/constants',
     component: Constants,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/calculators/sets',
+    component: ProblemSets,
+    validateSearch: (s: Record<string, unknown>): SetsSearch => {
+      const whole = (v: unknown) => {
+        const n = typeof v === 'number' ? v : Number(v)
+        return v === undefined || v === '' || !Number.isInteger(n) || n < 0 ? undefined : n
+      }
+      // A title or name of digits ("2024") comes back from the address as a number.
+      const text = (v: unknown) => (typeof v === 'number' ? String(v) : str(v))
+      return {
+        c: str(s.c),
+        n: whole(s.n),
+        per: s.per === 'student' ? 'student' : undefined,
+        names: text(s.names),
+        code: whole(s.code),
+        title: text(s.title),
+        view: s.view === 'key' ? 'key' : undefined,
+        steps: s.steps === false || s.steps === 'false' ? false : undefined,
+      }
+    },
   }),
   createRoute({ getParentRoute: () => appRoute, path: '/calculators/$calcId', component: Calculators }),
   createRoute({

@@ -342,3 +342,25 @@
     animation: nc-rise 180ms ease-out;
   }
 }
+
+/* Printing (problem sheets and answer keys): only the content, one sheet per page, in ink on white. */
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+  html,
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .print-sheet {
+    break-after: page;
+    break-inside: auto;
+  }
+  .print-sheet:last-child {
+    break-after: auto;
+  }
+  .print-keep {
+    break-inside: avoid;
+  }
+}
