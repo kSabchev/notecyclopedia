@@ -1,4 +1,5 @@
 import { type Page, expect, test } from '@playwright/test'
+import { appToday } from './today'
 
 async function signUp(page: Page, name: string) {
   await page.goto('/login')
@@ -54,7 +55,7 @@ test('exam prep: a plan is proposed once, then caught up, moved, ticked off and 
   const proposals: unknown[] = []
   const saves: { examDate: string; days: Day[] }[] = []
   let plan: Record<string, unknown> | null = null
-  const today = new Date().toLocaleDateString('en-CA')
+  const today = appToday()
   const day = (n: number) => {
     const d = new Date(`${today}T12:00:00Z`)
     d.setUTCDate(d.getUTCDate() + n)
@@ -252,7 +253,7 @@ test("today's revision on the home page: today's tasks ticked off in place", asy
   await page.route('**/api/study/today', (route) =>
     route.fulfill({
       json: {
-        today: new Date().toLocaleDateString('en-CA'),
+        today: appToday(),
         plans: [
           {
             planId,
