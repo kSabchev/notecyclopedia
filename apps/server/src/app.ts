@@ -13,6 +13,7 @@ import { daily } from './routes/daily'
 import { files } from './routes/files'
 import { lectures } from './routes/lectures'
 import { links } from './routes/links'
+import { overview } from './routes/overview'
 import { formulas, pages } from './routes/pages'
 import { search } from './routes/search'
 import { study } from './routes/study'
@@ -43,6 +44,7 @@ export function createApp() {
   api.use('/study', study)
   api.use('/lectures', lectures)
   api.use('/links', links)
+  api.use('/overview', overview)
   api.use('/admin', admin)
   app.use('/api', api)
 

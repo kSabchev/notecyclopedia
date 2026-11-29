@@ -31,21 +31,46 @@ export function PinStar({
     mutationFn: (next: boolean) => api.pinFormula(pageId, nodeId ?? '', next),
     onMutate: (next) => setOn(next),
     onError: () => setOn(pinned),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['formulas'] }),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ['formulas'] }),
+        qc.invalidateQueries({ queryKey: ['overview'] }),
+      ]),
   })
   if (!nodeId) return null
+  return (
+    <StarToggle
+      on={on}
+      label={on ? t('formulas.unpin') : t('formulas.pin')}
+      disabled={save.isPending}
+      onToggle={() => save.mutate(!on)}
+    />
+  )
+}
+
+/**
+ * ☆ / ★ as a toggle button: a formula pin or a key-concept star. Clicks and keys stay on the star, so inside a
+ * formula block or a link they do not open it.
+ */
+export function StarToggle({
+  on,
+  label,
+  disabled,
+  onToggle,
+}: { on: boolean; label: string; disabled?: boolean; onToggle: () => void }) {
   const stop = (e: MouseEvent | KeyboardEvent) => e.stopPropagation()
   return (
     <button
       type="button"
       aria-pressed={on}
-      aria-label={on ? t('formulas.unpin') : t('formulas.pin')}
-      title={on ? t('formulas.unpin') : t('formulas.pin')}
-      disabled={save.isPending}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      data-print-hide
       onKeyDown={stop}
       onClick={(e) => {
         stop(e)
-        save.mutate(!on)
+        onToggle()
       }}
       className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-xl leading-none hover:bg-line-soft ${on ? 'text-accent' : 'text-muted'}`}
     >

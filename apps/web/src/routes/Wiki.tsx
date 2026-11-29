@@ -505,6 +505,9 @@ export function CourseView() {
           {course.name}
         </h1>
         <div className="flex flex-wrap gap-2">
+          <Link to="/courses/$courseId/overview" params={{ courseId }} className={btn('secondary')}>
+            {t('overview.button')}
+          </Link>
           {!editing && <GroupingToggle grouping={grouping} onChange={setGrouping} />}
           {course.role !== 'viewer' && (
             <button

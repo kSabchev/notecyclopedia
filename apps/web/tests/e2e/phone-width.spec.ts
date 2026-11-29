@@ -114,6 +114,8 @@ test('screens fit a phone, and long names wrap', async ({ page }) => {
     '/calculators',
     `/calculators/${calc.id}`,
     `/calculators/sets?c=${calc.id}&n=2&title=${encodeURIComponent(LONG_PLAN)}`,
+    `/courses/${course.id}/overview`,
+    `/courses/${course.id}/overview?level=full`,
   ]) {
     await page.goto(url)
     await page.waitForLoadState('networkidle')

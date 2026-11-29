@@ -8,11 +8,13 @@ How each finished feature works is in the [user guide](guide.md).
 
 ## Next up
 
-1. **Exam formula sheet**, then **lecture-aware plans**. The formula sheet prints like the problem sets (one sheet
-   per page, the app's chrome hidden), and printable handouts follow from it.
-2. **MCP server**, so Claude Desktop or Claude Code can use your notes and calculators on your Claude plan instead of
+1. **AI summaries per lecture and per course** on the overview: a gist and key points, made on request from the
+   text the overview already extracts (headings, first sentences, formula labels) rather than whole pages, with a cheap
+   model, and kept until the pages change.
+2. **Lecture-aware plans**, scoped by lectures and linking each day to its lecture in the overview.
+3. **MCP server**, so Claude Desktop or Claude Code can use your notes and calculators on your Claude plan instead of
    the app's API credits.
-3. **Transfer diagram with TLE import.**
+4. **Transfer diagram with TLE import.**
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how.
 
@@ -24,9 +26,9 @@ Workspace packages and subject packs wait until something outside the app needs 
 The open items, by the people they are for. Practice problems and problem sets from calculators (done) serve all
 four.
 
-- **A new student** meeting the subject: the notation sheet, the *Start here* course view, prerequisites on a page,
-  step-through worked examples and course packs.
-- **A graduating student** (finals, thesis): the exam formula sheet, lecture-aware plans, time per task, past exams,
+- **A new student** meeting the subject: the course overview (done), prerequisites on a page, step-through worked
+  examples and course packs.
+- **A graduating student** (finals, thesis): AI summaries, lecture-aware plans, time per task, past exams,
   page export to LaTeX or Markdown, a reference list from uploads, the transfer diagram and TLE import, and a
   readable export of all notes.
 - **A teaching assistant** (seminars, grading): printable handouts, common-mistakes notes, and (once hosted) checks of
@@ -58,11 +60,8 @@ four.
       minutes a day.
 - [ ] **One-click task actions:** open the page, *Quiz me on this*, or ask the tutor with the page as the source; AI only
       when clicked.
-- [ ] **Exam formula sheet:** the key and pinned formulas of the pages in scope, grouped by lecture, printable (no AI).
 - [ ] **Past exams:** upload a past exam, tag each problem with its lecture and link it to the calculator that solves
       it; a view of which lectures past exams drew on most (no AI).
-- [ ] ***Start here* view of a course:** the lectures in order, with each one's key formulas and terms, built from the
-      headings, terms and backlinks the app already has (no AI).
 - [ ] **Prerequisites on a page:** "builds on…", from the page's existing references, so a newcomer knows what to read
       first.
 
@@ -72,12 +71,10 @@ four.
       numbers filled in, so a newcomer can follow the method before trying it.
 - [ ] **Common-mistakes notes:** a short note an assistant writes on a calculator or page ("forgot to convert to km"),
       shown when Check my working finds that mistake. Written by hand, so it costs no AI.
-- [ ] **Notation sheet per lecture:** the symbols a lecture uses (μ, a, e, ν, h…) with their meaning and unit, collected
-      from its formulas and calculator constants.
 - [ ] **Notation consistency check:** across a course's lectures, a symbol used with two meanings or two units, or a
-      term defined in one lecture and used differently in another (no AI; built on the notation sheet).
+      term defined in one lecture and used differently in another (no AI; built on the overview's notation).
 - [ ] **Presentation mode:** a page in full screen with large type and live orbit diagrams, so notes double as slides.
-- [ ] **Printable handouts:** a page or the exam formula sheet as clean print or PDF output, like the problem sets.
+- [ ] **Printable handouts:** a page as clean print or PDF output, like the problem sets and the overview.
 - [ ] **Course packs:** a course exported without personal data, for students to import as their own copy (built on
       backup).
 
@@ -182,3 +179,4 @@ Then, for teaching with it:
 | Practice problems ([#36](https://github.com/kSabchev/notecyclopedia/pull/36)) | A problem like this one under every calculator, with new numbers, answers checked and the solution on request, no AI |
 | Phone width ([#37](https://github.com/kSabchev/notecyclopedia/pull/37)) | The reading view, Lectures, calculators with practice, exam plans and Home at 360–400 px: nothing scrolls sideways, long names wrap, formulas keep their width, icon-only header and symbols buttons |
 | Problem sets ([#38](https://github.com/kSabchev/notecyclopedia/pull/38)) | Variants from calculators per group or per student, printable problem sheets and a separate answer key with the steps, fixed by a set code, no AI; every Claude operation named on the usage page |
+| Course overview ([#39](https://github.com/kSabchev/notecyclopedia/pull/39)) | A course at a glance without AI: Start here, each lecture's concepts with a one-line definition, formulas and calculator notation, at three levels; key-concept stars, prompts for unlabelled formulas, printable as the formula sheet |
