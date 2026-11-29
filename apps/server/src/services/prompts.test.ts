@@ -11,6 +11,7 @@ import {
   chatSystemPrompt,
   dailyQuestionPrompt,
   examPlanPrompt,
+  overviewSummaryPrompt,
   pageReviewPrompt,
   quickCheckPrompt,
   storyPrompt,
@@ -32,6 +33,7 @@ const writing: [string, string][] = [
   ['quick check', quickCheckPrompt({ asked: notes, explanation: notes, language: 'English' })],
   ['topic hub', topicHubPrompt({ topic: 'Transfers', language: 'English', targets: '', excerpts: notes })],
   ['page review', pageReviewPrompt({ title: 'Transfers', content: notes })],
+  ['overview summary', overviewSummaryPrompt({ of: 'lecture 3', language: 'English', outline: notes })],
   ['article draft', articleDraftPrompt({ sourceName: 'slides.pdf', sourceText: notes })],
 ]
 

@@ -8,9 +8,12 @@ const client = env.anthropicKey ? new Anthropic({ apiKey: env.anthropicKey }) : 
 
 export const aiConfigured = () => client !== null
 
-/** The model for an AI feature: its ANTHROPIC_MODELS_JSON override, else ANTHROPIC_MODEL. */
+/** Features that run on a cheaper model unless ANTHROPIC_MODELS_JSON says otherwise. */
+const FEATURE_MODELS: Record<string, string> = { 'overview-summary': 'claude-haiku-5-5' }
+
+/** The model for an AI feature: its ANTHROPIC_MODELS_JSON override, its own default, else ANTHROPIC_MODEL. */
 export function modelFor(feature: string): string {
-  return env.anthropicModels[feature] ?? env.anthropicModel
+  return env.anthropicModels[feature] ?? FEATURE_MODELS[feature] ?? env.anthropicModel
 }
 
 /** Sums the usage of the Claude calls behind one answer, for showing its cost. */

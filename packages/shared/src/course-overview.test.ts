@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { CalculatorSpec } from './calculator'
-import { calculatorNotation, firstSentence, pageConcepts } from './course-overview'
+import {
+  SUMMARY_SOURCE_LIMIT,
+  calculatorNotation,
+  firstSentence,
+  pageConcepts,
+  summaryKey,
+  summarySource,
+} from './course-overview'
 import type { DocJSON } from './types'
 
 const text = (t: string) => ({ type: 'text', text: t })
@@ -92,6 +99,63 @@ describe('calculatorNotation', () => {
       { symbol: 'r', meaning: 'Radius', unit: 'km' },
       { symbol: 'v', meaning: 'Speed', unit: 'km/s' },
       { symbol: 'T', meaning: 'Period', unit: 's' },
+    ])
+  })
+})
+
+describe('summarySource', () => {
+  const orbits = {
+    id: 'a',
+    title: 'Orbits',
+    type: 'lecture' as const,
+    lectureNumber: 1,
+    concepts: [
+      { nodeId: 'h1', text: 'Kepler', level: 2, definition: 'Planets move on ellipses.' },
+      { nodeId: 'h2', text: 'Detail', level: 3, definition: null },
+    ],
+  }
+  const pages = [
+    orbits,
+    { id: 'b', title: 'Loose notes', type: 'theory' as const, lectureNumber: null, concepts: [] },
+  ]
+  const formulas = [
+    { pageId: 'a', label: 'Period', latex: 'T = 2\\pi', description: 'one orbit' },
+    { pageId: 'a', label: null, latex: 'x = 1', description: null },
+  ]
+
+  it('gives a lecture all of its own concepts and formulas', () => {
+    expect(summarySource(pages, formulas, 1).split('\n')).toEqual([
+      'Page "Orbits" (lecture)',
+      '- Kepler: Planets move on ellipses.',
+      '- Detail',
+      'Formula "Period": $T = 2\\pi$ (one orbit)',
+      'Formula: $x = 1$',
+    ])
+    expect(summarySource(pages, formulas, null)).toBe('Page "Loose notes" (theory)')
+    expect(summarySource(pages, formulas, 2)).toBe('')
+  })
+
+  it('gives the course its main headings and labelled formulas, by lecture, cut at a line', () => {
+    expect(summarySource(pages, formulas, 'course').split('\n')).toEqual([
+      '## Lecture 1',
+      'Page "Orbits" (lecture)',
+      '- Kepler: Planets move on ellipses.',
+      'Formula "Period": $T = 2\\pi$ (one orbit)',
+      '## Other pages',
+      'Page "Loose notes" (theory)',
+    ])
+    const many = Array.from({ length: 400 }, (_, i) => ({ ...orbits, id: `p${i}`, title: 'x'.repeat(40) }))
+    const text = summarySource(many, [], 'course')
+    expect(text.length).toBeLessThanOrEqual(SUMMARY_SOURCE_LIMIT)
+    expect(text.length).toBeGreaterThan(SUMMARY_SOURCE_LIMIT - 100)
+    expect(text.endsWith('.')).toBe(true)
+  })
+
+  it('keys a summary by what it is of', () => {
+    expect([summaryKey('course'), summaryKey(3), summaryKey(null)]).toEqual([
+      'course',
+      'lecture:3',
+      'lecture:other',
     ])
   })
 })

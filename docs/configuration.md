@@ -44,6 +44,7 @@ The app works without an API key; AI buttons then say AI is not configured.
 | `quick-check` | Check my understanding |
 | `article-draft` | Create wiki article from a PDF |
 | `page-review` | Review & polish |
+| `overview-summary` | Summaries in the course overview. Runs on `claude-haiku-5-5` unless set here |
 | `image` | Transcribing uploaded images |
 
 A cheaper model such as Haiku suits `ask`, `summarize`, `daily-question` and `quick-check`.

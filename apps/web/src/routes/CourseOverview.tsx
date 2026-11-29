@@ -1,4 +1,11 @@
-import { type CourseOverviewData, type Formula, calculatorNotation } from '@nc/shared'
+import {
+  type CourseOverviewData,
+  type Formula,
+  type OverviewSummary,
+  type SummaryScope,
+  calculatorNotation,
+  summaryKey,
+} from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +17,7 @@ import { Tex } from '../components/Tex'
 import { SkeletonPage, usePageTitle } from '../components/feedback'
 import { Button, ErrorNote } from '../components/ui'
 import { api } from '../lib/api'
+import { formatCost } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
 
 /** How much the overview shows: the starred and pinned essentials, what an exam needs, or everything. */
@@ -23,7 +31,7 @@ type Concept = CourseOverviewData['pages'][number]['concepts'][number] & { pageI
 const anchor = (n: number | null) => (n === null ? 'overview-other' : `overview-lecture-${n}`)
 
 /**
- * A course at a glance, assembled from the notes without AI: lecture by lecture, the key concepts (headings, with the
+ * A course at a glance, assembled from the notes without AI (AI summaries only on request): lecture by lecture, the key concepts (headings, with the
  * first sentence under each), the key formulas, and the calculators with their notation. Printable as a formula sheet.
  */
 export function CourseOverview() {
@@ -35,6 +43,7 @@ export function CourseOverview() {
   const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
   const data = useQuery({ queryKey: ['overview', courseId], queryFn: () => api.overview.get(courseId) })
   const extras = useLectureExtras()
+  const ai = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
   const course = courses.data?.find((c) => c.id === courseId)
   usePageTitle(course ? t('overview.titleOf', { course: course.name }) : undefined)
 
@@ -48,6 +57,16 @@ export function CourseOverview() {
     )
   const overview = data.data as CourseOverviewData
   const canEdit = course.role !== 'viewer'
+  // Editors may ask for a summary when AI is set up; everyone sees the ones made.
+  const summary = (scope: SummaryScope) => (
+    <SummaryBlock
+      courseId={courseId}
+      scope={scope}
+      summary={overview.summaries[summaryKey(scope)]}
+      canMake={canEdit && !!ai.data?.configured}
+      brief={level === 'minute'}
+    />
+  )
 
   // Every lecture that has pages, calculators or an original, in order; pages without a lecture last.
   const numbers = new Set<number | null>(overview.pages.map((p) => p.lectureNumber))
@@ -130,6 +149,7 @@ export function CourseOverview() {
         <p className="m-0 text-muted">{t('overview.empty')}</p>
       ) : (
         <>
+          {overview.pages.length > 0 && summary('course')}
           <nav aria-label={t('overview.startHere')} className="flex flex-col gap-2" data-print-hide>
             <h2 className="m-0 text-lg font-bold">{t('overview.startHere')}</h2>
             <ol className="m-0 flex flex-col gap-1 pl-5">
@@ -187,6 +207,7 @@ export function CourseOverview() {
                     ))}
                   </ul>
                 )}
+                {l.pages.length > 0 && summary(n)}
                 {empty && <p className="m-0 text-sm text-muted">{t('overview.nothingAtLevel')}</p>}
 
                 {l.shownConcepts.length > 0 && (
@@ -345,5 +366,79 @@ function ConceptStar({ courseId, concept }: { courseId: string; concept: Concept
       disabled={save.isPending}
       onToggle={() => save.mutate(!concept.starred)}
     />
+  )
+}
+
+/**
+ * An AI summary of the course or a lecture: the gist and the points to remember (the gist alone when `brief`), marked
+ * as AI, with a button for editors to make it or, once the pages have changed, to update it. Never remade on its own.
+ */
+function SummaryBlock({
+  courseId,
+  scope,
+  summary,
+  canMake,
+  brief,
+}: {
+  courseId: string
+  scope: SummaryScope
+  summary: OverviewSummary | undefined
+  canMake: boolean
+  brief: boolean
+}) {
+  const { t, i18n } = useTranslation()
+  const qc = useQueryClient()
+  const make = useMutation({
+    mutationFn: () => api.overview.summarize(courseId, scope),
+    onSuccess: (made) =>
+      qc.setQueryData<CourseOverviewData>(['overview', courseId], (data) =>
+        data ? { ...data, summaries: { ...data.summaries, [summaryKey(scope)]: made } } : data,
+      ),
+  })
+  const course = scope === 'course'
+  if (!summary && !canMake) return null
+  const button = (label: string) => (
+    <Button size="sm" variant="secondary" onClick={() => make.mutate()} busy={make.isPending} data-print-hide>
+      {make.isPending ? t('overview.summary.making') : label}
+    </Button>
+  )
+  if (!summary)
+    return (
+      <div className="flex flex-col items-start gap-2" data-print-hide>
+        {button(course ? t('overview.summary.makeCourse') : t('overview.summary.make'))}
+        {make.error && <ErrorNote error={make.error} />}
+      </div>
+    )
+  const date = new Date(summary.createdAt).toLocaleDateString(i18n.language)
+  return (
+    <section
+      aria-label={course ? t('overview.summary.course') : t('overview.summary.lecture')}
+      className="print-keep flex max-w-3xl flex-col gap-2 rounded-[12px] bg-ai-soft px-4 py-3"
+    >
+      {course && <h2 className="m-0 text-lg font-bold">{t('overview.summary.course')}</h2>}
+      <MathText text={summary.gist} className="font-semibold" />
+      {!brief && (
+        <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
+          {summary.points.map((point) => (
+            <li key={point}>
+              <MathText text={point} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <span className="text-xs text-ai-text">
+        {t('overview.summary.label', { date })}
+        {summary.usage?.costUsd != null && (
+          <span data-print-hide> · {formatCost(summary.usage.costUsd)}</span>
+        )}
+      </span>
+      {summary.outdated && (
+        <div className="flex flex-wrap items-center gap-3 text-sm" data-print-hide>
+          <span>{t('overview.summary.outdated')}</span>
+          {canMake && button(t('overview.summary.update'))}
+        </div>
+      )}
+      {make.error && <ErrorNote error={make.error} />}
+    </section>
   )
 }

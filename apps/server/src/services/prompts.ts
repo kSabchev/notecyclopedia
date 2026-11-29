@@ -169,6 +169,15 @@ ${o.targets || '(no matching sections or pages)'}
 ${asData('the excerpts', o.excerpts || '(no matching excerpts)')}`
 }
 
+/** A short summary of a lecture or of the whole course, from the outline of its notes (see `summarySource`). */
+export function overviewSummaryPrompt(o: { of: string; language: string; outline: string }) {
+  return `Summarise ${o.of} for a student revising it. You get an outline of the notes: page titles, headings with the first sentence under each, and formulas. Give the gist in one or two sentences, then the 3 to 7 points most worth remembering, each a short sentence; name a formula by what it gives rather than copying it whole. Use only what the outline covers and add nothing it does not support. Write everything in ${o.language}.
+
+${MATH_STYLE}
+
+${asData('the outline', o.outline)}`
+}
+
 /** A review of a whole page, or of `part` of it (such as `the section "Orbits"`): its blocks only, revised on their own. */
 export function pageReviewPrompt(o: { title: string; content: unknown; part?: string }) {
   const what = o.part ? `part of the wiki page ${JSON.stringify(o.title)}: ${o.part}` : 'this wiki page'

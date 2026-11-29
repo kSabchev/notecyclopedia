@@ -415,6 +415,29 @@ export const conceptStars = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.pageId, t.nodeId] })],
 )
 
+/**
+ * AI summaries in the course overview, of the course or of a lecture. Shared by the course's members; made on request
+ * and kept until asked for again. `fingerprint` hashes the text it was made from, so a change to the pages shows it as
+ * outdated.
+ */
+export const overviewSummaries = pgTable(
+  'overview_summaries',
+  {
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    /** `summaryKey`: 'course', 'lecture:3' or 'lecture:other'. */
+    key: text('key').notNull(),
+    gist: text('gist').notNull(),
+    points: jsonb('points').$type<string[]>().notNull(),
+    fingerprint: text('fingerprint').notNull(),
+    usage: jsonb('usage').$type<AiUsage>(),
+    createdBy: text('created_by').references(() => user.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.courseId, t.key] })],
+)
+
 /** Links a user added to their Useful links page (the built-in ones live in the web app). */
 export const userLinks = pgTable(
   'user_links',

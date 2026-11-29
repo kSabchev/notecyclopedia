@@ -19,6 +19,7 @@ import type {
   FileAsset,
   Formula,
   Locale,
+  OverviewSummary,
   Page,
   PageReference,
   PageRevision,
@@ -27,6 +28,7 @@ import type {
   PlanShare,
   QuickCheck,
   SearchHit,
+  SummaryScope,
   TodaysRevision,
   WhereWasI,
 } from '@nc/shared'
@@ -329,6 +331,9 @@ export const api = {
     star: (pageId: string, nodeId: string) => request<void>('POST', '/overview/stars', { pageId, nodeId }),
     unstar: (pageId: string, nodeId: string) =>
       request<void>('DELETE', `/overview/stars${qs({ pageId, nodeId })}`),
+    /** An AI summary of the course or a lecture, kept for the course; unchanged pages return the kept one. */
+    summarize: (courseId: string, scope: SummaryScope) =>
+      request<OverviewSummary>('POST', `/overview/${courseId}/summaries`, { scope, locale: uiLocale() }),
   },
   links: {
     list: () => get<UserLink[]>('/links'),

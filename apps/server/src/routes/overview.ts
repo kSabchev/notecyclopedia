@@ -1,18 +1,30 @@
-import { type CourseOverviewData, pageConcepts } from '@nc/shared'
+import {
+  type CourseOverviewData,
+  type OverviewSummary,
+  type SummaryScope,
+  pageConcepts,
+  summaryKey,
+  summarySource,
+} from '@nc/shared'
 import { and, eq, sql } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
 import { assertCourse, loadPage } from '../access'
 import { db, schema } from '../db'
-import { HttpError, me, param } from '../http'
+import { HttpError, localeInput, me, param } from '../http'
+import { fingerprint, generateSummary } from '../services/overview-summary'
 
-/** The course overview (no AI): concepts and formulas by lecture, and your key-concept stars. */
+/**
+ * The course overview: concepts and formulas by lecture, and your key-concept stars (no AI); and AI summaries of the
+ * course and its lectures, made on request.
+ */
 export const overview = Router()
 
-overview.get('/:courseId', async (req, res) => {
-  const courseId = z.string().uuid().parse(param(req, 'courseId'))
-  const user = me(req)
-  await assertCourse(courseId, user.id)
+/** The course's pages with their concepts and your stars, and its formulas with your pins. */
+async function courseOutline(
+  courseId: string,
+  userId: string,
+): Promise<Omit<CourseOverviewData, 'summaries'>> {
   const rows = await db
     .select({
       id: schema.pages.id,
@@ -28,10 +40,10 @@ overview.get('/:courseId', async (req, res) => {
     .select({ pageId: schema.conceptStars.pageId, nodeId: schema.conceptStars.nodeId })
     .from(schema.conceptStars)
     .innerJoin(schema.pages, eq(schema.pages.id, schema.conceptStars.pageId))
-    .where(and(eq(schema.conceptStars.userId, user.id), eq(schema.pages.courseId, courseId)))
+    .where(and(eq(schema.conceptStars.userId, userId), eq(schema.pages.courseId, courseId)))
   const starred = new Set(stars.map((s) => `${s.pageId}:${s.nodeId}`))
   // Pinned by this user (pins are personal), as in the formula list.
-  const isPinned = sql<boolean>`EXISTS (SELECT 1 FROM formula_pins fp WHERE fp.user_id = ${user.id}
+  const isPinned = sql<boolean>`EXISTS (SELECT 1 FROM formula_pins fp WHERE fp.user_id = ${userId}
     AND fp.page_id = ${schema.formulas.pageId} AND fp.node_id = ${schema.formulas.nodeId})`
   const formulas = await db
     .select({
@@ -56,12 +68,92 @@ overview.get('/:courseId', async (req, res) => {
       schema.pages.title,
       schema.formulas.position,
     )
-  const body: CourseOverviewData = {
+  return {
     pages: rows.map(({ content, ...page }) => ({
       ...page,
       concepts: pageConcepts(content).map((c) => ({ ...c, starred: starred.has(`${page.id}:${c.nodeId}`) })),
     })),
     formulas,
+  }
+}
+
+/** The summaries kept for a course, each outdated if the text it was made from has changed. */
+async function courseSummaries(
+  courseId: string,
+  outline: Omit<CourseOverviewData, 'summaries'>,
+): Promise<Record<string, OverviewSummary>> {
+  const rows = await db
+    .select()
+    .from(schema.overviewSummaries)
+    .where(eq(schema.overviewSummaries.courseId, courseId))
+  const scopes: SummaryScope[] = ['course', ...new Set(outline.pages.map((p) => p.lectureNumber))]
+  const summaries: Record<string, OverviewSummary> = {}
+  for (const scope of scopes) {
+    const row = rows.find((r) => r.key === summaryKey(scope))
+    if (!row) continue
+    summaries[row.key] = {
+      gist: row.gist,
+      points: row.points,
+      outdated: row.fingerprint !== fingerprint(summarySource(outline.pages, outline.formulas, scope)),
+      createdAt: row.createdAt.toISOString(),
+      usage: row.usage,
+    }
+  }
+  return summaries
+}
+
+overview.get('/:courseId', async (req, res) => {
+  const courseId = z.string().uuid().parse(param(req, 'courseId'))
+  const user = me(req)
+  await assertCourse(courseId, user.id)
+  const outline = await courseOutline(courseId, user.id)
+  const body: CourseOverviewData = { ...outline, summaries: await courseSummaries(courseId, outline) }
+  res.json(body)
+})
+
+/**
+ * Summarise the course or a lecture with AI, from the outline of its notes, and keep it for the course's members. An
+ * editor asks for it; while the pages are unchanged, asking again returns the kept one without calling Claude.
+ */
+overview.post('/:courseId/summaries', async (req, res) => {
+  const courseId = z.string().uuid().parse(param(req, 'courseId'))
+  const { scope, locale } = z
+    .object({
+      scope: z.union([z.literal('course'), z.number().int().positive().max(2_147_483_647), z.null()]),
+      locale: localeInput,
+    })
+    .parse(req.body)
+  const user = me(req)
+  await assertCourse(courseId, user.id, 'editor')
+  const outline = await courseOutline(courseId, user.id)
+  const source = summarySource(outline.pages, outline.formulas, scope)
+  if (!source) throw new HttpError(400, 'There are no pages to summarise.')
+  const key = summaryKey(scope)
+  const print = fingerprint(source)
+  const [kept] = await db
+    .select()
+    .from(schema.overviewSummaries)
+    .where(and(eq(schema.overviewSummaries.courseId, courseId), eq(schema.overviewSummaries.key, key)))
+  let row = kept?.fingerprint === print ? kept : undefined
+  if (!row) {
+    const made = await generateSummary(source, scope, user.id, locale)
+    const values = { ...made, fingerprint: print, createdBy: user.id, createdAt: new Date() }
+    ;[row] = await db
+      .insert(schema.overviewSummaries)
+      .values({ courseId, key, ...values })
+      .onConflictDoUpdate({
+        target: [schema.overviewSummaries.courseId, schema.overviewSummaries.key],
+        set: values,
+      })
+      .returning()
+    if (!row) throw new Error('The summary was not saved')
+  }
+  const body: OverviewSummary = {
+    gist: row.gist,
+    points: row.points,
+    outdated: false,
+    createdAt: row.createdAt.toISOString(),
+    usage: row.usage,
   }
   res.json(body)
 })

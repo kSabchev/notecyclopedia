@@ -331,13 +331,14 @@ export const en = {
       'topic-hub': 'Topic hub draft',
       'calculator-review': 'Calculator check',
       'calculator-rework': 'Calculator rework',
+      'overview-summary': 'Overview summary',
     },
   },
   overview: {
     button: 'Overview',
     titleOf: '{{course}}: overview',
     intro:
-      'The course at a glance, from your notes (no AI): lecture by lecture, the concepts with the first sentence about each, the formulas, and the calculators with their notation. Star key concepts and pin key formulas to put them first.',
+      'The course at a glance, from your notes: lecture by lecture, the concepts with the first sentence about each, the formulas, and the calculators with their notation. Star key concepts and pin key formulas to put them first. AI summaries are made only when you ask.',
     level: 'How much to show',
     print: 'Print',
     markHint:
@@ -361,6 +362,16 @@ export const en = {
       minute: '1 minute',
       exam: 'Exam',
       full: 'Everything',
+    },
+    summary: {
+      course: 'Course summary',
+      lecture: 'Summary',
+      make: 'Summarise with AI',
+      makeCourse: 'Summarise the course with AI',
+      making: 'Summarising…',
+      update: 'Update summary',
+      label: 'AI summary of the headings, first sentences and formulas · {{date}}',
+      outdated: 'The pages have changed since this summary was made.',
     },
   },
   sets: {
