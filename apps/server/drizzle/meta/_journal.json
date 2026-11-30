@@ -176,6 +176,13 @@
       "when": 1795984983169,
       "tag": "0024_concept_stars",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795992502736,
+      "tag": "0025_overview_summaries",
+      "breakpoints": true
     }
   ]
 }

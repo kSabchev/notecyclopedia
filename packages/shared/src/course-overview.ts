@@ -1,7 +1,7 @@
 import type { CalculatorSpec } from './calculator'
 import { docToText } from './doc'
 import type { PageType } from './pages'
-import type { DocJSON, Formula } from './types'
+import type { AiUsage, DocJSON, Formula } from './types'
 
 /**
  * A course overview, assembled from the notes without AI: each page's concepts (its headings, with the first sentence
@@ -77,6 +77,70 @@ export interface CourseOverviewData {
   }[]
   /** The course's formulas, in page order, with your pins. */
   formulas: Formula[]
+  /** AI summaries made on request, by `summaryKey`. */
+  summaries: Record<string, OverviewSummary>
+}
+
+/** What a summary is of: the whole course, or one lecture (null: the pages without a lecture number). */
+export type SummaryScope = 'course' | number | null
+
+export const summaryKey = (scope: SummaryScope) =>
+  scope === 'course' ? 'course' : `lecture:${scope ?? 'other'}`
+
+/** An AI summary of a course or lecture, kept until asked for again. */
+export interface OverviewSummary {
+  /** One or two sentences: what it is about. */
+  gist: string
+  /** The 3–7 points to remember, with inline math as `$…$`. */
+  points: string[]
+  /** The pages changed since it was made (their titles, headings, first sentences or formulas). */
+  outdated: boolean
+  createdAt: string
+  usage: AiUsage | null
+}
+
+/** The most text a summary is made from (about 3,000 tokens). */
+export const SUMMARY_SOURCE_LIMIT = 12_000
+
+interface SourcePage {
+  id: string
+  title: string
+  type: PageType
+  lectureNumber: number | null
+  concepts: PageConcept[]
+}
+type SourceFormula = Pick<Formula, 'pageId' | 'label' | 'latex' | 'description'>
+
+/**
+ * The text a summary is made from, and whose change makes it outdated: the pages' titles, their concepts (headings with
+ * first sentences) and formulas. A lecture gives all of its own; the course, lecture by lecture, the main headings and
+ * the labelled formulas. Cut at a line to `SUMMARY_SOURCE_LIMIT`; empty when there is no page to summarise.
+ */
+export function summarySource(pages: SourcePage[], formulas: SourceFormula[], scope: SummaryScope): string {
+  const whole = scope === 'course'
+  const included = pages.filter((p) => whole || p.lectureNumber === scope)
+  const lines: string[] = []
+  let lecture: number | null | undefined
+  for (const page of included) {
+    if (whole && page.lectureNumber !== lecture) {
+      lecture = page.lectureNumber
+      lines.push(lecture === null ? '## Other pages' : `## Lecture ${lecture}`)
+    }
+    lines.push(`Page "${page.title}" (${page.type})`)
+    for (const c of page.concepts)
+      if (!whole || c.level <= 2) lines.push(`- ${c.text}${c.definition ? `: ${c.definition}` : ''}`)
+    for (const f of formulas)
+      if (f.pageId === page.id && (!whole || f.label))
+        lines.push(
+          `Formula${f.label ? ` "${f.label}"` : ''}: $${f.latex}$${f.description ? ` (${f.description})` : ''}`,
+        )
+  }
+  let text = ''
+  for (const line of lines) {
+    if (text.length + line.length + 1 > SUMMARY_SOURCE_LIMIT) break
+    text += `${line}\n`
+  }
+  return text.trimEnd()
 }
 
 export interface NotationEntry {

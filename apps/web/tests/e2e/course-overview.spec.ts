@@ -118,3 +118,77 @@ test('course overview: concepts, formulas and notation by lecture, at three leve
   await expect(one.getByText('Formulas without a label: 1.')).toBeHidden()
   await expect(one.getByText('Orbit equation')).toBeVisible()
 })
+
+// The AI part, with Claude's answer stubbed: made on request, marked as AI, kept, and outdated once the pages change.
+test('course overview: AI summaries on request, kept until the pages change', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Name').fill('Summariser')
+  await page.getByLabel('Email').fill(`summary-${crypto.randomUUID()}@example.test`)
+  await page.getByLabel('Password').fill('browser-test-password')
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
+  await expect(page).toHaveURL('/')
+  const course = (await (await page.request.post('/api/courses', { data: { name: 'Orbits' } })).json()) as {
+    id: string
+  }
+  await page.request.post('/api/pages', {
+    data: {
+      courseId: course.id,
+      title: 'Kepler orbits',
+      type: 'lecture',
+      lectureNumber: 1,
+      content: { type: 'doc', content: [h('h-ellipse', 'Ellipse')] },
+    },
+  })
+  await page.route('**/api/ai/status', (route) => route.fulfill({ json: { configured: true } }))
+  const made = {
+    gist: 'Orbits are conic sections with the body at a focus.',
+    points: ['An ellipse has $e < 1$.', 'Energy fixes the semi-major axis.'],
+    outdated: false,
+    createdAt: new Date().toISOString(),
+    usage: {
+      models: ['claude-haiku-5-5'],
+      inputTokens: 900,
+      outputTokens: 120,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+      costUsd: 0.00015,
+    },
+  }
+  let asked = 0
+  await page.route('**/api/overview/*/summaries', (route) => {
+    asked++
+    return route.fulfill({ json: made })
+  })
+
+  await page.goto(`/courses/${course.id}/overview`)
+  const one = page.getByRole('region', { name: 'Lecture 1' })
+  await one.getByRole('button', { name: 'Summarise with AI' }).click()
+  const summary = one.getByRole('region', { name: 'Summary' })
+  await expect(summary.getByText(made.gist)).toBeVisible()
+  await expect(summary.getByText('Energy fixes the semi-major axis.')).toBeVisible()
+  await expect(summary.locator('.katex')).toBeVisible()
+  await expect(summary.getByText(/AI summary of the headings, first sentences and formulas/)).toBeVisible()
+  expect(asked).toBe(1)
+  // The course has its own; the one-minute view shows only the gist.
+  await expect(page.getByRole('button', { name: 'Summarise the course with AI' })).toBeVisible()
+  await page.getByRole('radio', { name: '1 minute' }).click()
+  await expect(summary.getByText(made.gist)).toBeVisible()
+  await expect(summary.getByText('Energy fixes the semi-major axis.')).toHaveCount(0)
+
+  // Kept by the server: shown as outdated once the pages change, with a button to update it.
+  await page.route('**/api/overview/*', async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback()
+    const response = await route.fetch()
+    const body = await response.json()
+    return route.fulfill({
+      response,
+      json: { ...body, summaries: { 'lecture:1': { ...made, outdated: true } } },
+    })
+  })
+  await page.reload()
+  await expect(summary.getByText('The pages have changed since this summary was made.')).toBeVisible()
+  await summary.getByRole('button', { name: 'Update summary' }).click()
+  await expect(summary.getByText('The pages have changed')).toHaveCount(0)
+  expect(asked).toBe(2)
+})

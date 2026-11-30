@@ -1,4 +1,5 @@
 import { type Page, expect, test } from '@playwright/test'
+import { appToday } from './today'
 
 // Phone width (360 px): no screen scrolls sideways, and long names wrap instead of being cut off or squeezing
 // what is next to them. The names here are long on purpose.
@@ -30,6 +31,8 @@ async function fitsTheScreen(page: Page) {
 }
 
 test('screens fit a phone, and long names wrap', async ({ page }) => {
+  // One long journey through every screen: slower than most when the whole suite runs.
+  test.setTimeout(60_000)
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/login')
   await page.getByRole('button', { name: 'Create account' }).click()
@@ -68,7 +71,7 @@ test('screens fit a phone, and long names wrap', async ({ page }) => {
     },
   })
   const calc = await post<{ id: string }>('/api/calculators', { spec: calculator, courseId: course.id })
-  const today = new Date().toLocaleDateString('en-CA')
+  const today = appToday()
   const { plan } = await post<{ plan: { id: string } }>('/api/study/plans/import', {
     courseId: course.id,
     plan: {

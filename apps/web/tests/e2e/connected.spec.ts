@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { appToday } from './today'
 
 test('pages, lectures, exam prep tasks, calculators and courses link to one another', async ({ page }) => {
   await page.goto('/login')
@@ -44,7 +45,7 @@ test('pages, lectures, exam prep tasks, calculators and courses link to one anot
     })
   const period = await calc('Orbital period', courseId, 1)
   await calc('Hohmann Δv', null, null)
-  const today = new Date().toLocaleDateString('en-CA')
+  const today = appToday()
   const { plan } = await post<{ plan: { id: string } }>('/api/study/plans/import', {
     courseId,
     plan: {

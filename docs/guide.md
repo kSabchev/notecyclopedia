@@ -83,6 +83,14 @@ overview lists formulas **without a label** under each lecture, with a link to a
 formula readable here and on paper. **Print** prints the level you are looking at as a sheet, without the app around
 it: the Exam level is your formula sheet.
 
+**Summarise with AI** (for editors, when AI is set up) adds a short summary of the course, at the top, or of a lecture:
+the gist in a sentence or two and the 3–7 points most worth remembering. It is made only when you ask, from the same
+outline the overview shows (page titles, headings with their first sentence, and formulas) rather than whole pages,
+with a cheap model (Haiku), so a lecture costs a fraction of a cent. The summary is kept for everyone in the course and
+printed with the sheet, marked as AI. When the pages' headings, first sentences or formulas change, it says it is out
+of date; **Update summary** makes a new one. Asking again while nothing has changed costs nothing. The 1-minute level
+shows only the gist.
+
 ### Lecture numbers everywhere
 
 - Any page type (lecture, theory, notes, sources, example problems) can carry a lecture number. A page with one links to

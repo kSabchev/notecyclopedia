@@ -29,6 +29,9 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: webOrigin,
+    // The browser's today matches a new account's time zone (DEFAULT_TIME_ZONE) and `appToday()` in the tests,
+    // whatever the machine's clock: CI runs in UTC, which is a day behind late in the evening.
+    timezoneId: 'Europe/Sofia',
     trace: 'retain-on-failure',
     ...devices['Desktop Chrome'],
   },
