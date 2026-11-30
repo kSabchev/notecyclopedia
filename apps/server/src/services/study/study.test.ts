@@ -53,6 +53,41 @@ test('a plan draft becomes study dates with links to the course pages', () => {
   assert.equal(new Set(ids).size, ids.length, 'Each item has its own id')
 })
 
+test('a task without a page keeps its lecture, if the plan covers that lecture', () => {
+  const lectures = [
+    { ...page('p1', 'Kepler orbits'), lectureNumber: 1 },
+    { ...page('p2', 'Hohmann transfers'), lectureNumber: 2 },
+  ]
+  const [day] = planDays(
+    {
+      title: 'Exam',
+      days: [
+        {
+          day: 1,
+          items: [
+            { ref: null, lecture: 2, focus: 'Formulas of lecture 2' },
+            { ref: null, lecture: 7, focus: 'Not in the plan' },
+            // A page's lecture comes from the page, not the draft.
+            { ref: 'P1', lecture: 2, focus: 'Read Kepler' },
+            { ref: null, focus: 'Mock exam' },
+          ],
+        },
+      ],
+    },
+    lectures,
+    ['2026-12-30'],
+  )
+  assert.deepEqual(
+    day?.items.map((i) => [i.focus, i.pageId, i.lectureNumber]),
+    [
+      ['Formulas of lecture 2', null, 2],
+      ['Not in the plan', null, undefined],
+      ['Read Kepler', 'p1', undefined],
+      ['Mock exam', null, undefined],
+    ],
+  )
+})
+
 test('a quick check asks about the explanation and keeps two or three questions', async () => {
   let prompt = ''
   const create = (async (request: Anthropic.MessageCreateParamsNonStreaming) => {

@@ -138,7 +138,7 @@ export function examPlanPrompt(o: {
   pages: string
   note?: string
 }) {
-  return `Plan a student's revision for the "${o.courseName}" exam on ${o.examDate}, about ${o.minutesPerDay} minutes a day. Cover every page at least once, spend more time on pages the student marks shaky or new and less on ones they know, revisit the central ones later, put example problems after the lectures they rely on, and keep the last day or two for review and a practice run rather than new material. Only the listed study days are available; leave one out only if there are more days than needed. Write the title and each focus in ${o.language}. Return the plan with the propose_revision_plan tool.
+  return `Plan a student's revision for the "${o.courseName}" exam on ${o.examDate}, about ${o.minutesPerDay} minutes a day. Cover every page at least once, spend more time on pages the student marks shaky or new and less on ones they know, revisit the central ones later, go through the lectures in order and keep each lecture's pages together, put example problems after the lectures they rely on, and keep the last day or two for review and a practice run rather than new material. Only the listed study days are available; leave one out only if there are more days than needed. Write the title and each focus in ${o.language}. Return the plan with the propose_revision_plan tool.
 
 Study days:
 ${o.calendar}

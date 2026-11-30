@@ -7,7 +7,8 @@ import {
   summaryKey,
 } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { Link, useLocation, useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { OriginalLink } from '../components/LectureLinks'
 import { MathText } from '../components/MathText'
@@ -19,6 +20,7 @@ import { Button, ErrorNote } from '../components/ui'
 import { api } from '../lib/api'
 import { formatCost } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
+import { overviewAnchor as anchor } from '../lib/links'
 
 /** How much the overview shows: the starred and pinned essentials, what an exam needs, or everything. */
 export type OverviewLevel = 'minute' | 'exam' | 'full'
@@ -27,8 +29,6 @@ export interface OverviewSearch {
 }
 
 type Concept = CourseOverviewData['pages'][number]['concepts'][number] & { pageId: string; pageTitle: string }
-
-const anchor = (n: number | null) => (n === null ? 'overview-other' : `overview-lecture-${n}`)
 
 /**
  * A course at a glance, assembled from the notes without AI (AI summaries only on request): lecture by lecture, the key concepts (headings, with the
@@ -46,6 +46,12 @@ export function CourseOverview() {
   const ai = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
   const course = courses.data?.find((c) => c.id === courseId)
   usePageTitle(course ? t('overview.titleOf', { course: course.name }) : undefined)
+  // A link to a lecture (from a plan) lands on it once the overview has loaded.
+  const { hash } = useLocation()
+  const ready = !!data.data && !!course && !extras.isPending
+  useEffect(() => {
+    if (ready && hash) document.getElementById(hash)?.scrollIntoView()
+  }, [ready, hash])
 
   if (courses.isPending || data.isPending || extras.isPending) return <SkeletonPage />
   if (!course) return <NotFoundScreen />

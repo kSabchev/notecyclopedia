@@ -8,10 +8,9 @@ How each finished feature works is in the [user guide](guide.md).
 
 ## Next up
 
-1. **Lecture-aware plans**, scoped by lectures and linking each day to its lecture in the overview.
-2. **MCP server**, so Claude Desktop or Claude Code can use your notes and calculators on your Claude plan instead of
+1. **MCP server**, so Claude Desktop or Claude Code can use your notes and calculators on your Claude plan instead of
    the app's API credits.
-3. **Transfer diagram with TLE import.**
+2. **Transfer diagram with TLE import.**
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how.
 
@@ -178,3 +177,4 @@ Then, for teaching with it:
 | Problem sets ([#38](https://github.com/kSabchev/notecyclopedia/pull/38)) | Variants from calculators per group or per student, printable problem sheets and a separate answer key with the steps, fixed by a set code, no AI; every Claude operation named on the usage page |
 | Course overview ([#39](https://github.com/kSabchev/notecyclopedia/pull/39)) | A course at a glance without AI: Start here, each lecture's concepts with a one-line definition, formulas and calculator notation, at three levels; key-concept stars, prompts for unlabelled formulas, printable as the formula sheet |
 | AI summaries ([#40](https://github.com/kSabchev/notecyclopedia/pull/40)) | A gist and key points for the course and each lecture in the overview, on request, from its outline on Haiku; kept for the course, marked out of date when the pages change, free to ask again until then |
+| Lecture-aware plans ([#41](https://github.com/kSabchev/notecyclopedia/pull/41)) | Exam scope and confidence set a lecture at a time, plans that go through the lectures in order, and each task's lecture opening in the course overview |

@@ -5,6 +5,9 @@ import { api } from './api'
 /** The element id of a lecture's card on the Lectures page, for links that jump to it. */
 export const lectureAnchor = (courseId: string, n: number) => `lecture-${courseId}-${n}`
 
+/** A lecture's section in the course overview (null: the pages without a lecture). */
+export const overviewAnchor = (n: number | null) => (n === null ? 'overview-other' : `overview-lecture-${n}`)
+
 /** A course's section on the Lectures page. */
 export const courseAnchor = (courseId: string) => `lec-${courseId}`
 

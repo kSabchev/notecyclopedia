@@ -96,7 +96,11 @@ const planDraftSchema = z.object({
         day: z.number().int(),
         items: z
           .array(
-            z.object({ ref: z.string().nullable().optional(), focus: z.string().trim().min(1).max(300) }),
+            z.object({
+              ref: z.string().nullable().optional(),
+              lecture: z.number().int().nullable().optional(),
+              focus: z.string().trim().min(1).max(300),
+            }),
           )
           .max(12),
       }),
@@ -131,6 +135,11 @@ const planTool: Anthropic.Tool = {
                     type: ['string', 'null'],
                     description: 'The page to revise, by ref (e.g. "P3"); null for a task without a page',
                   },
+                  lecture: {
+                    type: ['integer', 'null'],
+                    description:
+                      'For a task without a page that is about one lecture (e.g. its formulas), that lecture number; otherwise null',
+                  },
                   focus: { type: 'string', description: 'What to do, in a few words' },
                 },
               },
@@ -144,16 +153,18 @@ const planTool: Anthropic.Tool = {
 
 /**
  * Turn Claude's draft into plan days: day numbers become the study dates they stand for (day 1 = `dates[0]`),
- * refs become page links (an unknown ref keeps its task without a page), and days outside the plan are dropped.
- * Days stay in order and a day named twice is merged.
+ * refs become page links (an unknown ref keeps its task without a page), a task without a page keeps its lecture if
+ * that lecture is among the pages', and days outside the plan are dropped. Days stay in order and a day named twice is
+ * merged.
  */
 export function planDays(draft: PlanDraft, pages: PlanPage[], dates: string[]) {
   const studyDays = dates.length
   const byDay = new Map<number, ExamPlanItem[]>()
+  const lectures = new Set(pages.map((p) => p.lectureNumber).filter((n) => n !== null))
   for (const { day, items } of draft.days) {
     if (day < 1 || day > studyDays || !items.length) continue
     const list = byDay.get(day) ?? []
-    for (const { ref, focus } of items) {
+    for (const { ref, lecture, focus } of items) {
       const page = ref && /^P\d+$/.test(ref) ? pages[Number(ref.slice(1)) - 1] : undefined
       list.push({
         id: crypto.randomUUID(),
@@ -161,6 +172,8 @@ export function planDays(draft: PlanDraft, pages: PlanPage[], dates: string[]) {
         pageTitle: page?.title ?? null,
         focus,
         done: false,
+        // A page's lecture comes from the page; a task without one may name its lecture.
+        ...(!page && lecture != null && lectures.has(lecture) ? { lectureNumber: lecture } : {}),
       })
     }
     byDay.set(day, list)
