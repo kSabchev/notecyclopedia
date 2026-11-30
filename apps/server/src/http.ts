@@ -3,6 +3,7 @@ import { fromNodeHeaders } from 'better-auth/node'
 import type { NextFunction, Request, Response } from 'express'
 import { ZodError, z } from 'zod'
 import { type SessionUser, auth } from './auth'
+import { tokenUser } from './services/api-tokens'
 
 export class HttpError extends Error {
   constructor(
@@ -20,12 +21,42 @@ declare global {
   namespace Express {
     interface Request {
       user?: SessionUser
+      /** Set when the request was signed in with a personal access token rather than a session. */
+      tokenId?: string
     }
   }
 }
 
+/**
+ * What a token may read: the notes, formulas, calculators, overview and plans. Not tokens themselves, the backup, files,
+ * AI chats or the admin pages.
+ */
+const TOKEN_ROUTES = /^\/(courses|pages|formulas|search|calculators|overview|study)(\/|$)/
+
+/**
+ * The request comes from a program signed in with a token, such as the MCP server, which hands what it reads to an AI:
+ * pages hidden from AI (`aiVisible` off) are left out for it.
+ */
+export const fromAiClient = (req: Request) => req.tokenId !== undefined
+
+/**
+ * Signs the request in: with a personal access token (`Authorization: Bearer nc_…`), which can only read, or with
+ * the session cookie.
+ */
 export async function requireUser(req: Request, _res: Response, next: NextFunction) {
   try {
+    const bearer = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? '')?.[1]
+    if (bearer) {
+      const found = await tokenUser(bearer)
+      if (!found) return next(new HttpError(401, 'Invalid or revoked token'))
+      if (req.method !== 'GET' && req.method !== 'HEAD')
+        return next(new HttpError(403, 'This token can only read.'))
+      if (!TOKEN_ROUTES.test(req.path))
+        return next(new HttpError(403, 'Sign in to use this; a token cannot.'))
+      req.user = found.user
+      req.tokenId = found.tokenId
+      return next()
+    }
     const s = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) })
     if (!s) return next(new HttpError(401, 'Sign in required'))
     req.user = s.user

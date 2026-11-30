@@ -27,6 +27,8 @@ It follows four rules:
   takes its numbers from your calculators. [AI tutor and reading help](docs/guide.md#ai-tutor-and-reading-help)
 - **Revise for exams** with daily questions on request, revision plans, and quick checks of what you understood.
   [Daily questions and exam prep](docs/guide.md#daily-questions-and-exam-prep)
+- **Use Claude Desktop or Claude Code** with your notes, formulas, plans and calculators, on your Claude plan, through a
+  read-only MCP server. [Claude Desktop and Claude Code](docs/guide.md#claude-desktop-and-claude-code-mcp)
 - **Bring in your files:** PDFs, Office documents and images are indexed for search, and a PDF can become a draft
   article. [Uploads and PDF articles](docs/guide.md#uploads-and-pdf-articles)
 - **Keep a backup** of everything as one ZIP, and restore it as a copy. [Backup](docs/guide.md#backup)
@@ -80,6 +82,7 @@ The API runs on port 3001. `docker compose stop db` stops the database. Every se
 ## Documentation
 
 - [User guide](docs/guide.md): how every feature works.
+- [Claude Desktop and Claude Code](docs/mcp.md): connecting Claude to your notes, step by step.
 - [Configuration](docs/configuration.md): every environment variable, with its default.
 - [Development](docs/development.md): the code's layout, tests, coverage, performance and troubleshooting.
 - [Roadmap](docs/roadmap.md): what comes next, and what each phase brought.

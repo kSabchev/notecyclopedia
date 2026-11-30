@@ -454,6 +454,27 @@ export const en = {
     noAccount: 'New here?',
     subtitle: 'Your notes, formulas and calculators in one place.',
   },
+  tokens: {
+    title: 'Access tokens',
+    intro:
+      'A token lets Claude Desktop, Claude Code or another MCP client read your notes, formulas, calculators and plans as you, on your Claude plan rather than the app’s AI credits. It can only read, and pages hidden from AI stay hidden. Connecting is described in the guide (Claude Desktop and Claude Code).',
+    name: 'Name',
+    make: 'Make a token',
+    once: 'Copy the token now: it is shown only once.',
+    token: 'New token',
+    copy: 'Copy',
+    copyCommand: 'Copy command',
+    copied: 'Copied.',
+    claudeCode: 'For Claude Code, run (with the path to your copy of Notecyclopedia):',
+    desktop:
+      'For Claude Desktop, add the same command, NC_TOKEN and NC_API_URL to claude_desktop_config.json (see the guide).',
+    list: 'Your tokens',
+    madeOn: 'made {{date}}',
+    lastUsed: 'last used {{date}}',
+    neverUsed: 'never used',
+    revoke: 'Revoke',
+    confirmRevoke: 'Revoke “{{name}}”? Programs using it stop working.',
+  },
   profile: {
     title: 'Your profile',
     subtitle: 'Manage your account details and password.',

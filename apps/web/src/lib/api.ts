@@ -4,6 +4,7 @@ import type {
   AiStreamEvent,
   AiThread,
   AiUsage,
+  ApiToken,
   Calculator,
   CalculatorReview,
   CalculatorSpec,
@@ -324,6 +325,12 @@ export const api = {
         context,
         messageId,
       }),
+  },
+  /** Personal access tokens for the MCP server; the token itself comes back only from `create`. */
+  tokens: {
+    list: () => get<ApiToken[]>('/tokens'),
+    create: (name: string) => request<ApiToken & { token: string }>('POST', '/tokens', { name }),
+    revoke: (id: string) => request<void>('DELETE', `/tokens/${id}`),
   },
   overview: {
     get: (courseId: string) => get<CourseOverviewData>(`/overview/${courseId}`),

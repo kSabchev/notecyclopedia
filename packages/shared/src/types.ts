@@ -315,6 +315,18 @@ export interface TodaysRevision {
   overdue: number
 }
 
+/** A personal access token, as listed: the token itself is shown only once, when it is made. */
+export interface ApiToken {
+  id: string
+  name: string
+  /** Its first characters, e.g. "nc_Ab3x". */
+  start: string
+  /** What it may do: `read` can only read. */
+  scope: 'read'
+  createdAt: string
+  lastUsedAt: string | null
+}
+
 /** Two or three questions to check an explanation was understood, made only on request. */
 export interface QuickCheck {
   questions: { question: string; answer: string }[]

@@ -4,7 +4,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { memberCourseIds } from '../access'
 import { db } from '../db'
-import { me } from '../http'
+import { fromAiClient, me } from '../http'
 
 export const search = Router()
 
@@ -19,6 +19,11 @@ search.get('/', async (req, res) => {
       )}]::uuid[]`
     : sql`ARRAY[]::uuid[]`
   const like = `%${q.replace(/[%_\\]/g, (m) => `\\${m}`)}%`
+  // For an AI client, pages hidden from AI (and their files) are left out.
+  const visible = fromAiClient(req) ? sql`AND p.ai_visible` : sql``
+  const visibleFile = fromAiClient(req)
+    ? sql`AND (f.page_id IS NULL OR EXISTS (SELECT 1 FROM pages fp WHERE fp.id = f.page_id AND fp.ai_visible))`
+    : sql``
   // Terms (headings) rank above whole pages, so a topic search lands on its section; theory pages
   // (topic hubs) rank above the lectures they summarise.
   const result = await db.execute<Record<string, unknown> & SearchHit & { rank: number }>(sql`
@@ -29,25 +34,25 @@ search.get('/', async (req, res) => {
               + CASE WHEN p.type = 'theory' THEN 0.5 ELSE 0 END AS rank,
             t.node_id AS anchor
        FROM terms t JOIN pages p ON p.id = t.page_id
-      WHERE p.course_id = ANY(${arr})
+      WHERE p.course_id = ANY(${arr}) ${visible}
         AND (to_tsvector('simple', t.text) @@ websearch_to_tsquery('simple', ${q}) OR t.text ILIKE ${like})
       ORDER BY rank DESC LIMIT 15)
     UNION ALL
-    (SELECT 'page', id, title, course_id,
-            ts_headline('simple', content_text, websearch_to_tsquery('simple', ${q}),
+    (SELECT 'page', p.id, p.title, p.course_id,
+            ts_headline('simple', p.content_text, websearch_to_tsquery('simple', ${q}),
                         'MaxWords=24, MinWords=8, StartSel=«, StopSel=»'),
-            ts_rank(search_vector, websearch_to_tsquery('simple', ${q}))
-              + CASE WHEN title ILIKE ${like} THEN 1 ELSE 0 END
-              + CASE WHEN type = 'theory' THEN 0.5 ELSE 0 END,
+            ts_rank(p.search_vector, websearch_to_tsquery('simple', ${q}))
+              + CASE WHEN p.title ILIKE ${like} THEN 1 ELSE 0 END
+              + CASE WHEN p.type = 'theory' THEN 0.5 ELSE 0 END,
             NULL
-       FROM pages
-      WHERE course_id = ANY(${arr})
-        AND (search_vector @@ websearch_to_tsquery('simple', ${q})
-             OR title ILIKE ${like})
+       FROM pages p
+      WHERE p.course_id = ANY(${arr}) ${visible}
+        AND (p.search_vector @@ websearch_to_tsquery('simple', ${q})
+             OR p.title ILIKE ${like})
       ORDER BY 6 DESC LIMIT 20)
     UNION ALL
-    (SELECT 'file', id, name, course_id, left(coalesce(text, ''), 160), 0.5, NULL
-       FROM files WHERE course_id = ANY(${arr}) AND name ILIKE ${like} LIMIT 10)
+    (SELECT 'file', f.id, f.name, f.course_id, left(coalesce(f.text, ''), 160), 0.5, NULL
+       FROM files f WHERE f.course_id = ANY(${arr}) ${visibleFile} AND f.name ILIKE ${like} LIMIT 10)
     UNION ALL
     (SELECT 'calculator', id, name, course_id, '', 0.5, NULL
        FROM calculators

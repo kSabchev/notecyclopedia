@@ -4,7 +4,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { assertCourse, loadPage, memberCourseIds } from '../access'
 import { db, schema } from '../db'
-import { HttpError, me, param } from '../http'
+import { HttpError, fromAiClient, me, param } from '../http'
 import { removeSource } from '../services/indexing'
 import { queueReindexPage } from '../services/jobs'
 import { preparePageContent, syncPageContent } from '../services/page-content'
@@ -45,7 +45,12 @@ pages.get('/', async (req, res) => {
   const rows = await db
     .select(summary)
     .from(schema.pages)
-    .where(inArray(schema.pages.courseId, ids))
+    .where(
+      and(
+        inArray(schema.pages.courseId, ids),
+        fromAiClient(req) ? eq(schema.pages.aiVisible, true) : undefined,
+      ),
+    )
     .orderBy(
       ...(courseId
         ? [asc(schema.pages.sortOrder), desc(schema.pages.updatedAt)]
@@ -136,6 +141,7 @@ pages.post('/:id/visit', async (req, res) => {
 
 pages.get('/:id', async (req, res) => {
   const page = await loadPage(param(req, 'id'), me(req).id)
+  if (fromAiClient(req) && !page.aiVisible) throw new HttpError(403, 'This page is not shared with AI.')
   const { contentText: _omit, ...rest } = page
   res.json(rest)
 })
@@ -446,7 +452,13 @@ formulas.get('/', async (req, res) => {
     })
     .from(schema.formulas)
     .innerJoin(schema.pages, eq(schema.pages.id, schema.formulas.pageId))
-    .where(and(inArray(schema.pages.courseId, ids), pinned === '1' ? isPinned : undefined))
+    .where(
+      and(
+        inArray(schema.pages.courseId, ids),
+        pinned === '1' ? isPinned : undefined,
+        fromAiClient(req) ? eq(schema.pages.aiVisible, true) : undefined,
+      ),
+    )
     .orderBy(
       sql`${schema.pages.lectureNumber} ASC NULLS LAST`,
       schema.pages.sortOrder,

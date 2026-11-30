@@ -416,6 +416,31 @@ export const conceptStars = pgTable(
 )
 
 /**
+ * Personal access tokens, for programs that use the API as you, such as the MCP server (apps/mcp). Only a hash is
+ * kept; the token is shown once, when it is made. A `read` token can only read (GET requests).
+ */
+export const apiTokens = pgTable(
+  'api_tokens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    /** SHA-256 of the token, hex. */
+    tokenHash: text('token_hash').notNull(),
+    /** The token's first characters, to tell tokens apart in the list. */
+    start: text('start').notNull(),
+    scope: text('scope', { enum: ['read'] })
+      .notNull()
+      .default('read'),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    lastUsedAt: timestamp('last_used_at'),
+  },
+  (t) => [uniqueIndex('api_tokens_hash_idx').on(t.tokenHash), index('api_tokens_user_idx').on(t.userId)],
+)
+
+/**
  * AI summaries in the course overview, of the course or of a lecture. Shared by the course's members; made on request
  * and kept until asked for again. `fingerprint` hashes the text it was made from, so a change to the pages shows it as
  * outdated.

@@ -7,12 +7,13 @@ the [README](../README.md); settings are in [configuration](configuration.md).
 
 | Part | Tech |
 |---|---|
-| Monorepo | pnpm workspaces: `apps/web`, `apps/server`, `packages/shared` |
+| Monorepo | pnpm workspaces: `apps/web`, `apps/server`, `apps/mcp`, `packages/shared` |
 | Web | React 19, TypeScript, Vite, TanStack Router and Query, Tailwind CSS 4, TipTap, KaTeX, i18next (English, Bulgarian) |
 | Server | Node 22, Express 5, Drizzle ORM, PostgreSQL 16 with pgvector, Better Auth (email and password), pg-boss jobs, multer |
 | Files | unpdf (PDF), officeparser (DOCX, PPTX, XLSX, ODF), Claude for images |
 | AI | Claude API (`@anthropic-ai/sdk`), streamed over server-sent events; Voyage embeddings (optional) |
 | Calculators | JSON validated with zod, evaluated by a restricted math.js |
+| MCP | `@modelcontextprotocol/sdk` over stdio, reading the API with a personal access token |
 | Checks | Biome (lint and format), TypeScript, Vitest, `node --test`, Playwright, GitHub Actions |
 
 The design reference is in [`design/`](../design/README.md).
@@ -35,6 +36,8 @@ apps/web/src
   lib/                The API client, formatting, lectures and links helpers
   locales/            UI text, one file per language
 apps/web/tests/e2e    Browser tests
+apps/mcp/src          The MCP server for Claude Desktop and Claude Code: tools.ts (read and compute tools),
+                      api.ts (the API with a token), index.ts (stdio)
 ```
 
 ## How it fits together
@@ -132,6 +135,7 @@ Run `pnpm db:migrate` again after every update, before starting the new version.
 | Unit | `packages/shared/src/*.test.ts` | Vitest | Calculator engine and unit checks, orbit maths, documents, math text, study plans, file formats |
 | Unit | `apps/server/src/**/*.test.ts` | `node --test` (tsx) | AI helper and prompts, each AI feature against a stand-in for Claude, search queries, costs |
 | Integration | `apps/server/src/**/*.integration.test.ts` | `node --test` (tsx) | The API on the test database, one file per area |
+| Unit and integration | `apps/mcp/src/*.test.ts` | `node --test` (tsx) | The MCP tools through an MCP client, against the API on the test database |
 | End to end | `apps/web/tests/e2e` | Playwright | Journeys in a real browser against the real API, with Claude mocked |
 
 Setting up once:

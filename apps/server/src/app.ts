@@ -17,6 +17,7 @@ import { overview } from './routes/overview'
 import { formulas, pages } from './routes/pages'
 import { search } from './routes/search'
 import { study } from './routes/study'
+import { tokens } from './routes/tokens'
 import { admin } from './services/claude-usage'
 
 export function createApp() {
@@ -45,6 +46,7 @@ export function createApp() {
   api.use('/lectures', lectures)
   api.use('/links', links)
   api.use('/overview', overview)
+  api.use('/tokens', tokens)
   api.use('/admin', admin)
   app.use('/api', api)
 

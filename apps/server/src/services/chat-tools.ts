@@ -4,11 +4,9 @@ import {
   type CalculatorSpec,
   MAX_ECCENTRICITY,
   type WidgetAttrs,
-  calculationSteps,
-  defaultInputs,
-  evaluateCalculator,
-  formatValue,
+  describeCalculator,
   issuesText,
+  runCalculator,
   widgetAttrsSchema,
 } from '@nc/shared'
 
@@ -56,69 +54,25 @@ export async function runChatTool(
         content:
           'No saved calculator matches. Calculate carefully yourself, or suggest that the user builds a calculator for this.',
       }
-    return { content: JSON.stringify(found.map(describeForTool)) }
+    return { content: JSON.stringify(found.map(describeCalculator)) }
   }
   if (name === 'run_calculator') return runCalculatorTool(input, calculators)
   return { content: `Unknown tool ${name}`, isError: true }
 }
 
-/** What Claude needs to call run_calculator: the keys, units and defaults of the inputs, and the outputs. */
-function describeForTool(calc: LibraryCalculator) {
-  const { spec } = calc
-  return {
-    calculatorId: calc.id,
-    name: spec.name,
-    description: spec.description,
-    inputs: spec.inputs.map((i) => ({ key: i.key, label: i.label, unit: i.unit, default: i.default })),
-    outputs: spec.outputs.map((o) => ({ key: o.key, label: o.label, unit: o.unit })),
-  }
-}
-
 async function runCalculatorTool(input: unknown, calculators: CalculatorLibrary): Promise<ToolOutcome> {
-  const { calculatorId, inputs } = (input ?? {}) as {
-    calculatorId?: unknown
-    inputs?: { key?: unknown; value?: unknown }[]
-  }
+  const { calculatorId, inputs } = (input ?? {}) as { calculatorId?: unknown; inputs?: unknown }
   const calc = typeof calculatorId === 'string' ? await calculators.get(calculatorId) : null
   if (!calc) return { content: 'Unknown calculatorId. Use one returned by find_calculators.', isError: true }
-  const { spec } = calc
-  const given = new Map<string, number>()
-  for (const item of Array.isArray(inputs) ? inputs : []) {
-    const key = String(item?.key ?? '')
-    if (!spec.inputs.some((i) => i.key === key))
-      return {
-        content: `Unknown input "${key}". The inputs are: ${spec.inputs.map((i) => i.key).join(', ')}.`,
-        isError: true,
-      }
-    if (typeof item.value !== 'number' || !Number.isFinite(item.value))
-      return { content: `The value of "${key}" must be a finite number.`, isError: true }
-    given.set(key, item.value)
-  }
-  const values = { ...defaultInputs(spec), ...Object.fromEntries(given) }
-  const result = evaluateCalculator(spec, values)
-  if (!result.ok) return { content: `The calculator failed: ${result.error}`, isError: true }
-
-  const unit = (u?: string) => (u ? ` ${u}` : '')
-  const defaulted = spec.inputs.filter((i) => !given.has(i.key))
-  const lines = [
-    `Calculator "${spec.name}" with ${spec.inputs.map((i) => `${i.key} = ${values[i.key]}${unit(i.unit)}`).join(', ')}.`,
-    ...(defaulted.length ? [`Defaults were used for: ${defaulted.map((i) => i.key).join(', ')}.`] : []),
-    'Steps:',
-    ...calculationSteps(spec, values).map(
-      (s) =>
-        `${s.formula} = ${s.substituted ?? '?'} = ${s.value === null ? '?' : formatValue(s.value, spec.outputs.find((o) => o.key === s.key)?.precision ?? 3)}${unit(s.unit)}`,
-    ),
-    'Full-precision results (JSON):',
-    JSON.stringify(result.values),
-    'The user now sees this run and can change its inputs.',
-  ]
+  const run = runCalculator(calc.spec, inputs)
+  if (!run.ok) return { content: run.error, isError: true }
   // The run is shown as a calculator block whose defaults are the values used.
   const shown: CalculatorSpec = {
-    ...spec,
-    inputs: spec.inputs.map((i) => ({ ...i, default: values[i.key] })),
+    ...calc.spec,
+    inputs: calc.spec.inputs.map((i) => ({ ...i, default: run.inputs[i.key] })),
   }
   return {
-    content: lines.join('\n'),
+    content: `${run.text}\nThe user now sees this run and can change its inputs.`,
     widget: { kind: 'calculator', spec: shown, sourceCalculatorId: calc.id },
   }
 }

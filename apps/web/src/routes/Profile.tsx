@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AccessTokens } from '../components/AccessTokens'
 import { Spinner, usePageTitle } from '../components/feedback'
 import { Card, ErrorNote, Field, SectionHeader, btn, inputCls } from '../components/ui'
 import { changePassword, updateUser, useSession } from '../lib/auth'
@@ -177,6 +178,8 @@ export function Profile() {
           </div>
         </form>
       </Card>
+
+      <AccessTokens />
     </div>
   )
 }

@@ -19,6 +19,7 @@ when the connection is back; you stay signed in.
 - [AI tutor and reading help](#ai-tutor-and-reading-help)
 - [Daily questions and exam prep](#daily-questions-and-exam-prep)
 - [Uploads and PDF articles](#uploads-and-pdf-articles)
+- [Claude Desktop and Claude Code (MCP)](#claude-desktop-and-claude-code-mcp)
 - [Backup](#backup)
 - [Settings](#settings)
 - [Claude API usage (admins)](#claude-api-usage-admins)
@@ -444,6 +445,51 @@ filter. Deleting a file asks first. These can be uploaded to a course, and their
 3. **Accept** creates a lecture page in the same course, with the PDF as its source file.
 
 Scanned PDFs without embedded text need OCR first.
+
+## Claude Desktop and Claude Code (MCP)
+
+The MCP server (`apps/mcp`) lets Claude Desktop, Claude Code or another MCP client use your notes, formulas,
+calculators and exam plans. The conversation then runs on your Claude plan rather than the app's API credits.
+
+What Claude can do with it:
+
+- **Read:** list your courses and a course's pages, search your notes, read a page or one section of it, see a course
+  overview (concepts, formulas and AI summaries by lecture), list formulas, and see today's revision tasks.
+- **Compute:** find your calculators and run one, with every step, and make a practice problem from a calculator with
+  its answer kept back for the tutor. Calculators run in the MCP server with the app's own engine, so the numbers are
+  exact.
+
+It can only read: it cannot change pages, plans or calculators. Pages with *AI may use this page* turned off are left
+out of everything it sees, and it cannot reach your files, AI chats, backups or tokens. The app must be running while
+you use it.
+
+To connect it (new to this? Follow the [step-by-step walkthrough](mcp.md) instead):
+
+1. **Profile → Access tokens → Make a token.** Copy the token: it is shown only once. Each program can have its own
+   token, and **Revoke** stops one at once.
+2. Build the server once: `pnpm --filter @nc/mcp build`.
+3. **Claude Code:** run the command Profile shows, with the path to your copy of Notecyclopedia:
+
+   ```
+   claude mcp add notecyclopedia --env NC_TOKEN=nc_… --env NC_API_URL=http://localhost:3001 -- node /path/to/notecyclopedia/apps/mcp/dist/index.js
+   ```
+
+   **Claude Desktop:** add it to `claude_desktop_config.json` (Settings → Developer → Edit config) and restart Claude:
+
+   ```json
+   {
+     "mcpServers": {
+       "notecyclopedia": {
+         "command": "node",
+         "args": ["/path/to/notecyclopedia/apps/mcp/dist/index.js"],
+         "env": { "NC_TOKEN": "nc_…", "NC_API_URL": "http://localhost:3001" }
+       }
+     }
+   }
+   ```
+
+`NC_API_URL` is the app's address: `http://localhost:3001` for the API, or the address you open the app at. On Windows,
+write the path with forward slashes, e.g. `D:/coding/notecyclopedia/apps/mcp/dist/index.js`.
 
 ## Backup
 
