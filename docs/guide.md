@@ -393,10 +393,12 @@ pages your answers of the last 30 days came from). It comes from your own activi
 **Exam prep** in the sidebar proposes a revision plan:
 
 1. Choose a course, the exam date (up to 90 days ahead), minutes a day and the weekdays you study.
-2. Optionally choose the exam's scope (which pages it covers) and how well you know each page (*I know it*, *Shaky*,
-   *New to me*).
-3. Claude proposes the plan in one call, with more time for shaky and new pages; the app fills in the dates and page
-   links, so they always point at real days and pages.
+2. Optionally choose the exam's scope and how well you know it (*I know it*, *Shaky*, *New to me*). The pages are
+   grouped by lecture: a lecture's checkbox and setting apply to all its pages at once, and single pages can still be
+   changed (the lecture then shows *Mixed*).
+3. Claude proposes the plan in one call, going through the lectures in order with more time for shaky and new pages;
+   the app fills in the dates and page links, so they always point at real days and pages. A task about a whole
+   lecture (say, its formulas) keeps that lecture.
 
 Keeping the plan current needs no AI:
 
@@ -404,7 +406,9 @@ Keeping the plan current needs no AI:
   saved at once.
 - **Catch up** spreads unfinished tasks from past days over the study days left; after moving the exam earlier, **Move
   before the exam** does the same for tasks after it.
-- **Link** on a task points it at a lecture of the course and at your calculators.
+- **Link** on a task points it at a lecture of the course and at your calculators. A task's lecture opens that lecture
+  in the [course overview](#course-overview); **Lectures in this plan** at the top lists them all, with a link to the
+  overview.
 - **Pause / Resume** keeps a plan but leaves it out of today's revision. Plans whose exam has passed are folded under
   **Past exams**. A course can have several plans (a midterm and a final); proposing another while one is ahead warns
   first.

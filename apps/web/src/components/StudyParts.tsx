@@ -5,8 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { todayLocal } from '../lib/format'
-import { taskLecture } from '../lib/links'
-import { LectureLabel } from './LectureLinks'
+import { overviewAnchor, taskLecture } from '../lib/links'
 import { btn, inputCls } from './ui'
 
 /** Pieces both the exam prep list (Study.tsx) and a revision plan (StudyPlan.tsx) show. */
@@ -48,7 +47,16 @@ export function TaskLinks({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
-        {lecture !== null && <LectureLabel courseId={courseId} n={lecture} className={chip} />}
+        {lecture !== null && (
+          <Link
+            to="/courses/$courseId/overview"
+            params={{ courseId }}
+            hash={overviewAnchor(lecture)}
+            className={chip}
+          >
+            {t('page.lectureNumber', { n: lecture })}
+          </Link>
+        )}
         {linked.map((c) => (
           <Link key={c.id} to="/calculators/$calcId" params={{ calcId: c.id }} className={chip}>
             {c.name}

@@ -20,6 +20,7 @@ import { ErrorNote, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 import { formatCost, todayLocal, useDayLabel } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
+import { overviewAnchor, taskLecture } from '../lib/links'
 
 // The title and tasks are edited in text areas, so they wrap on a phone, but each stays one line of text.
 const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
@@ -117,6 +118,10 @@ export function StudyPlan() {
       ...extras.originalsOf(p.courseId).map((f) => f.lectureNumber),
     ]),
   ]
+    .filter((n): n is number => n !== null)
+    .sort((a, b) => a - b)
+  // The lectures the plan's tasks are about, in order: each opens in the course overview.
+  const planLectures = [...new Set(p.days.flatMap((d) => d.items.map((i) => taskLecture(i, pageLecture))))]
     .filter((n): n is number => n !== null)
     .sort((a, b) => a - b)
   const overdue = overdueTasks(p.days, today).length
@@ -254,6 +259,23 @@ export function StudyPlan() {
             {noDaysLeft && <ErrorNote error={t('study.noDaysLeft')} />}
           </div>
         )}
+        <nav aria-label={t('study.lecturesInPlan')} className="flex flex-wrap items-center gap-2 text-sm">
+          {planLectures.length > 0 && <span className="text-muted">{t('study.lecturesInPlan')}:</span>}
+          {planLectures.map((n) => (
+            <Link
+              key={n}
+              to="/courses/$courseId/overview"
+              params={{ courseId: p.courseId }}
+              hash={overviewAnchor(n)}
+              className="rounded-md bg-line-soft px-2 py-0.5 text-xs font-semibold text-ink no-underline"
+            >
+              {t('page.lectureNumber', { n })}
+            </Link>
+          ))}
+          <Link to="/courses/$courseId/overview" params={{ courseId: p.courseId }} className="font-semibold">
+            {t('study.courseOverview')}
+          </Link>
+        </nav>
       </header>
 
       <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,560px),1fr))] items-start gap-4 p-0">
