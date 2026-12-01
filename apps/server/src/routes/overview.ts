@@ -11,7 +11,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { assertCourse, loadPage } from '../access'
 import { db, schema } from '../db'
-import { HttpError, localeInput, me, param } from '../http'
+import { HttpError, fromAiClient, localeInput, me, param } from '../http'
 import { fingerprint, generateSummary } from '../services/overview-summary'
 
 /**
@@ -20,11 +20,16 @@ import { fingerprint, generateSummary } from '../services/overview-summary'
  */
 export const overview = Router()
 
-/** The course's pages with their concepts and your stars, and its formulas with your pins. */
+/**
+ * The course's pages with their concepts and your stars, and its formulas with your pins. With `aiOnly`, only the
+ * pages AI may use (`aiVisible`): for AI summaries, and for AI clients.
+ */
 async function courseOutline(
   courseId: string,
   userId: string,
+  aiOnly = false,
 ): Promise<Omit<CourseOverviewData, 'summaries'>> {
+  const visible = aiOnly ? eq(schema.pages.aiVisible, true) : undefined
   const rows = await db
     .select({
       id: schema.pages.id,
@@ -34,7 +39,7 @@ async function courseOutline(
       content: schema.pages.content,
     })
     .from(schema.pages)
-    .where(eq(schema.pages.courseId, courseId))
+    .where(and(eq(schema.pages.courseId, courseId), visible))
     .orderBy(sql`${schema.pages.lectureNumber} ASC NULLS LAST`, schema.pages.sortOrder, schema.pages.title)
   const stars = await db
     .select({ pageId: schema.conceptStars.pageId, nodeId: schema.conceptStars.nodeId })
@@ -61,7 +66,7 @@ async function courseOutline(
     })
     .from(schema.formulas)
     .innerJoin(schema.pages, eq(schema.pages.id, schema.formulas.pageId))
-    .where(eq(schema.pages.courseId, courseId))
+    .where(and(eq(schema.pages.courseId, courseId), visible))
     .orderBy(
       sql`${schema.pages.lectureNumber} ASC NULLS LAST`,
       schema.pages.sortOrder,
@@ -77,7 +82,10 @@ async function courseOutline(
   }
 }
 
-/** The summaries kept for a course, each outdated if the text it was made from has changed. */
+/**
+ * The summaries kept for a course, each outdated if the text it was made from has changed. `outline` is the one AI
+ * may see (made with `aiOnly`), as the summaries were made from it.
+ */
 async function courseSummaries(
   courseId: string,
   outline: Omit<CourseOverviewData, 'summaries'>,
@@ -106,8 +114,10 @@ overview.get('/:courseId', async (req, res) => {
   const courseId = z.string().uuid().parse(param(req, 'courseId'))
   const user = me(req)
   await assertCourse(courseId, user.id)
-  const outline = await courseOutline(courseId, user.id)
-  const body: CourseOverviewData = { ...outline, summaries: await courseSummaries(courseId, outline) }
+  const aiClient = fromAiClient(req)
+  const outline = await courseOutline(courseId, user.id, aiClient)
+  const forAi = aiClient ? outline : await courseOutline(courseId, user.id, true)
+  const body: CourseOverviewData = { ...outline, summaries: await courseSummaries(courseId, forAi) }
   res.json(body)
 })
 
@@ -125,7 +135,8 @@ overview.post('/:courseId/summaries', async (req, res) => {
     .parse(req.body)
   const user = me(req)
   await assertCourse(courseId, user.id, 'editor')
-  const outline = await courseOutline(courseId, user.id)
+  // Made by AI: only from the pages AI may use.
+  const outline = await courseOutline(courseId, user.id, true)
   const source = summarySource(outline.pages, outline.formulas, scope)
   if (!source) throw new HttpError(400, 'There are no pages to summarise.')
   const key = summaryKey(scope)

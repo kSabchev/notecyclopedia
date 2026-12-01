@@ -41,6 +41,17 @@ test(
       }),
       201,
     )
+    // A page hidden from AI is not summarised.
+    await ok(
+      send(owner, 'POST', '/pages', {
+        courseId: course.id,
+        title: 'Private notes',
+        type: 'note',
+        lectureNumber: 1,
+        aiVisible: false,
+      }),
+      201,
+    )
     const summarise = (who: typeof owner, scope: unknown) =>
       send(who, 'POST', `/overview/${course.id}/summaries`, { scope })
     const summaries = async () =>

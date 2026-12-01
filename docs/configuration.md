@@ -49,6 +49,16 @@ The app works without an API key; AI buttons then say AI is not configured.
 
 A cheaper model such as Haiku suits `ask`, `summarize`, `daily-question` and `quick-check`.
 
+## MCP server
+
+The MCP server (`apps/mcp`) is started by Claude Desktop or Claude Code, which pass it these (see the
+[guide](guide.md#claude-desktop-and-claude-code-mcp)).
+
+| Variable | Default | What it does |
+|---|---|---|
+| `NC_TOKEN` | none (required) | A personal access token from **Profile → Access tokens**. It can only read. |
+| `NC_API_URL` | `http://localhost:3001` | The address of the app's API, or of the app if it serves the API. |
+
 ## Tests and development
 
 | Variable | Default | What it does |
