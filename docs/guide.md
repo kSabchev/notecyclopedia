@@ -18,7 +18,7 @@ when the connection is back; you stay signed in.
 - [Orbit diagrams](#orbit-diagrams)
 - [AI tutor and reading help](#ai-tutor-and-reading-help)
 - [Daily questions and exam prep](#daily-questions-and-exam-prep)
-- [Uploads and PDF articles](#uploads-and-pdf-articles)
+- [Uploads and articles](#uploads-and-articles)
 - [Claude Desktop and Claude Code (MCP)](#claude-desktop-and-claude-code-mcp)
 - [Backup](#backup)
 - [Settings](#settings)
@@ -421,7 +421,7 @@ course's pages by id or title. **Share a copy** sends a plan to a member of its 
 their own plan, with nothing ticked off) or decline it. Shared and imported plans keep each task's lecture but not its
 calculators, which are personal.
 
-## Uploads and PDF articles
+## Uploads and articles
 
 **Uploads** lists your files 50 at a time (**Show more** loads the next ones), with a search by file name and a course
 filter. Deleting a file asks first. These can be uploaded to a course, and their text is extracted and indexed for search and the AI:
@@ -430,19 +430,24 @@ filter. Deleting a file asks first. These can be uploaded to a course, and their
 - Office and OpenDocument files: DOC, DOCX, PPT, PPTX, XLS, XLSX, ODT, ODP, ODS and RTF;
 - plain text, Markdown and CSV;
 - images: PNG, JPEG, GIF and WebP;
-- GMAT scripts and FreeFlyer mission plans (see [Orbit diagrams](#orbit-diagrams)).
+- GMAT scripts and FreeFlyer mission plans (see [Orbit diagrams](#orbit-diagrams));
+- MATLAB files: scripts and functions (`.m`), live scripts (`.mlx`) and data files (`.mat`).
 
 - Images (also those added with the editor's **Image** button) are transcribed by Claude for search when an API key is
   set: one paid call per image.
 - Files are served with the type of their extension. Only PDFs, images and plain text open in the browser; everything
   else downloads.
+- MATLAB files are read, never run. A live script gives its text, its equations and its code; a `.m` file can be
+  previewed like other text. A `.mat` file gives only the names, sizes and types of its variables, not their values
+  (for files saved with `-v7.3`, only the header).
 
-**Create wiki article** turns a text-based PDF into a page:
+**Create wiki article** turns a document into a page: a PDF, Word, PowerPoint or OpenDocument file, RTF, text or
+Markdown, or MATLAB code (`.m` or `.mlx`, explained with its key equations as formulas).
 
-1. After the PDF is indexed, choose **Create wiki article** in Uploads.
-2. Claude drafts an article from the PDF's text (up to 80,000 characters). Review and edit the title, tags, text and
+1. After the file is indexed, choose **Create wiki article** in Uploads.
+2. Claude drafts an article from the file's text (up to 80,000 characters). Review and edit the title, tags, text and
    formulas.
-3. **Accept** creates a lecture page in the same course, with the PDF as its source file.
+3. **Accept** creates a lecture page in the same course, with the file as its source.
 
 Scanned PDFs without embedded text need OCR first.
 

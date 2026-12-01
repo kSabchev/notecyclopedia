@@ -3,6 +3,7 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { OfficeParser } from 'officeparser'
 import { extractText } from 'unpdf'
 import { aiConfigured, createMessage, modelFor, withoutImages } from './claude-client'
+import { liveScriptText, matFileText } from './matlab'
 import { IMAGE_TRANSCRIPTION_PROMPT } from './prompts'
 
 /** Pull plain text out of an uploaded file. Images are transcribed by Claude when a key is configured. */
@@ -20,8 +21,10 @@ export async function extractFileText(
   if (mime.startsWith('image/')) {
     return (await describeImage(buf, mime, userId)) ?? ''
   }
-  if (mime.startsWith('text/') || /\.(md|txt|csv|script|missionplan)$/i.test(name))
+  if (mime.startsWith('text/') || /\.(md|txt|csv|script|missionplan|m)$/i.test(name))
     return buf.toString('utf8')
+  if (/\.mlx$/i.test(name)) return liveScriptText(buf)
+  if (/\.mat$/i.test(name)) return matFileText(buf)
   const ast = await OfficeParser.parseOffice(buf)
   const out = await ast.to('text')
   return String((out as { value: unknown }).value ?? '')

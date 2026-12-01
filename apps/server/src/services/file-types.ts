@@ -19,6 +19,10 @@ const FILE_TYPES: Record<string, { mime: string; inline: boolean }> = {
   // GMAT scripts and FreeFlyer mission plans: plain text, previewed and indexed, never executed.
   script: { mime: text, inline: true },
   missionplan: { mime: text, inline: true },
+  // MATLAB: scripts and functions are plain text; live scripts and data files are read for search, never run.
+  m: { mime: text, inline: true },
+  mlx: { mime: 'application/octet-stream', inline: false },
+  mat: { mime: 'application/x-matlab-data', inline: false },
   rtf: { mime: 'application/rtf', inline: false },
   doc: { mime: 'application/msword', inline: false },
   docx: { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', inline: false },

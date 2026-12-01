@@ -7,7 +7,7 @@ import { Spinner } from './feedback'
 import { ErrorNote, btn } from './ui'
 
 const PREVIEW_LINES = 2000
-const TEXT_EXTENSIONS = /\.(txt|md|csv|script|missionplan)$/i
+const TEXT_EXTENSIONS = /\.(txt|md|csv|script|missionplan|m)$/i
 
 /** Text files shown as plain text in the browser, including GMAT and FreeFlyer mission files. */
 export const isTextPreviewable = (name: string) => TEXT_EXTENSIONS.test(name)

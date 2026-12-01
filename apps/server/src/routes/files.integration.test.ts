@@ -59,6 +59,31 @@ test(
       assert.equal((await api.upload(viewer, source.id, [{ name: 'x.txt', body: 'x' }])).status, 403)
     })
 
+    await t.test(
+      'MATLAB code is indexed; documents and code may become articles, other files not',
+      async () => {
+        const [script, grades] = await ok<Upload[]>(
+          api.upload(owner, source.id, [
+            { name: 'kepler.m', body: '% Solve Kepler equation\nE = M + e*sin(E);' },
+            { name: 'grades.csv', body: 'name,grade\nA,6' },
+          ]),
+          201,
+        )
+        assert.ok(script && grades)
+        assert.equal(script.mime, 'text/plain; charset=utf-8')
+        await indexed(script.id)
+        assert.ok((await chunksOf(script.id)).length > 0)
+        // Past the type check, it stops at the missing API key.
+        assert.equal((await send(owner, 'POST', `/files/${script.id}/article-draft`)).status, 503)
+        const refused = await send(owner, 'POST', `/files/${grades.id}/article-draft`)
+        assert.equal(refused.status, 400)
+        assert.match(
+          ((await refused.json()) as { error: string }).error,
+          /^Only documents, slides, notes and MATLAB code/,
+        )
+      },
+    )
+
     await t.test('files are served by their extension’s type, whatever the browser claimed', async () => {
       const [disguised] = await ok<Upload[]>(
         api.upload(editor, source.id, [
