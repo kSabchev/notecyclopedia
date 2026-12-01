@@ -11,7 +11,7 @@ const XML_ENTITIES: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot:
 /** The text of an XML text node: CDATA as it is, entities decoded. */
 function xmlText(raw: string): string {
   const cdata = /^<!\[CDATA\[([\s\S]*)\]\]>$/.exec(raw)
-  if (cdata) return cdata[1]
+  if (cdata) return cdata[1] ?? ''
   return raw.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (whole, name: string) => {
     if (name[0] === '#')
       return String.fromCodePoint(
@@ -22,7 +22,7 @@ function xmlText(raw: string): string {
 }
 
 const TEXT_NODE = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g
-const texts = (xml: string) => [...xml.matchAll(TEXT_NODE)].map((m) => xmlText(m[1])).join('')
+const texts = (xml: string) => [...xml.matchAll(TEXT_NODE)].map((m) => xmlText(m[1] ?? '')).join('')
 
 /**
  * A live script's text and code (`.mlx`: a ZIP whose `matlab/document.xml` is Word-style XML). Equations become
@@ -37,7 +37,7 @@ export async function liveScriptText(buf: Buffer): Promise<string> {
 
   const lines: string[] = []
   let inCode = false
-  for (const [, body] of xml.matchAll(/<w:p(?:\s[^>]*)?>([\s\S]*?)<\/w:p>/g)) {
+  for (const [, body = ''] of xml.matchAll(/<w:p(?:\s[^>]*)?>([\s\S]*?)<\/w:p>/g)) {
     const code = /<w:pStyle w:val="code"/.test(body)
     if (code !== inCode) lines.push(code ? '```matlab' : '```')
     inCode = code
@@ -46,7 +46,7 @@ export async function liveScriptText(buf: Buffer): Promise<string> {
     )
     lines.push(
       [...parts]
-        .map(([, equation, text]) => (equation !== undefined ? `$${texts(equation)}$` : xmlText(text)))
+        .map(([, equation, text]) => (equation !== undefined ? `$${texts(equation)}$` : xmlText(text ?? '')))
         .join(''),
     )
   }
