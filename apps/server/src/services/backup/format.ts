@@ -156,5 +156,3 @@ export const backupSchema = backupObjectSchema.superRefine((backup, ctx) => {
 })
 
 export type BackupData = z.infer<typeof backupSchema>
-
-export const allowedExtension = /\.(pdf|docx?|pptx?|xlsx?|odt|odp|ods|rtf|txt|md|csv|png|jpe?g|gif|webp)$/i

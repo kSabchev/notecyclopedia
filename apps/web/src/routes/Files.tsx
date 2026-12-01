@@ -1,4 +1,4 @@
-import type { DocJSON, FileAsset } from '@nc/shared'
+import { type DocJSON, type FileAsset, canDraftArticle } from '@nc/shared'
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -426,7 +426,7 @@ export function Files() {
                     <td className="py-3 text-muted">{timeAgo(f.createdAt)}</td>
                     <td className="py-3 pr-3 text-right">
                       {f.status === 'indexed' &&
-                        (f.name.toLowerCase().endsWith('.pdf') || f.mime === 'application/pdf') &&
+                        canDraftArticle(f.name) &&
                         editable.some((course) => course.id === f.courseId) && (
                           <button
                             type="button"

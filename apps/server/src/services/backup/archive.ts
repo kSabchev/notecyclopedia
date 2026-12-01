@@ -2,14 +2,8 @@ import { Transform, Writable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import unzipper from 'unzipper'
 import { HttpError } from '../../http'
-import {
-  type BackupData,
-  MAX_FILE_SIZE,
-  MAX_MANIFEST_SIZE,
-  MAX_TOTAL_SIZE,
-  allowedExtension,
-  backupSchema,
-} from './format'
+import { fileType } from '../file-types'
+import { type BackupData, MAX_FILE_SIZE, MAX_MANIFEST_SIZE, MAX_TOTAL_SIZE, backupSchema } from './format'
 
 /** Reading and checking a backup archive. */
 
@@ -92,7 +86,7 @@ export async function readBackupArchive(filePath: string) {
     if (
       !courseIds.has(file.courseId) ||
       (file.pageId !== null && pageCourseIds.get(file.pageId) !== file.courseId) ||
-      !allowedExtension.test(file.name)
+      !fileType(file.name)
     )
       return failInvalidBackup()
     if (file.entryPath !== `files/${file.id}`) return failInvalidBackup()

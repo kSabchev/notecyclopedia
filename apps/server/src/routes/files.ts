@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { unlink } from 'node:fs/promises'
 import path from 'node:path'
+import { canDraftArticle } from '@nc/shared'
 import { and, asc, desc, eq, ilike, inArray, isNotNull } from 'drizzle-orm'
 import { Router } from 'express'
 import multer from 'multer'
@@ -181,15 +182,18 @@ files.get('/:id/download', async (req, res) => {
 files.post('/:id/article-draft', async (req, res) => {
   const userId = me(req).id
   const file = await loadFile(param(req, 'id'), userId, 'editor')
-  if (!file.name.toLowerCase().endsWith('.pdf') && file.mime !== 'application/pdf')
-    throw new HttpError(400, 'Only PDF files can be turned into article drafts')
+  if (!canDraftArticle(file.name))
+    throw new HttpError(
+      400,
+      'Only documents, slides, notes and MATLAB code can be turned into article drafts (PDF, Word, PowerPoint, OpenDocument, RTF, text, Markdown, .m and .mlx).',
+    )
   if (file.status !== 'indexed' || !file.text?.trim())
-    throw new HttpError(409, 'Wait for the PDF to finish indexing before creating an article')
+    throw new HttpError(409, 'Wait for the file to finish indexing before creating an article')
   if (!aiConfigured()) throw new HttpError(503, 'AI is not configured. Add ANTHROPIC_API_KEY to .env')
   if (file.text.length > 80_000)
     throw new HttpError(
       413,
-      'This PDF is too long to turn into one article. Use a shorter PDF or split it into sections.',
+      'This file is too long to turn into one article. Use a shorter file or split it into sections.',
     )
 
   res.json(await generateArticleDraft(file.name, file.text, userId))
