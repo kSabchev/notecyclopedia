@@ -1,4 +1,4 @@
-import { type DocJSON, PAGE_TYPES, docToText } from '@nc/shared'
+import { type DocJSON, PAGE_TYPES, docToText, markdownBlocks } from '@nc/shared'
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -75,6 +75,8 @@ pages.post('/', async (req, res) => {
     .parse(req.body)
   const user = me(req)
   await assertCourse(body.courseId, user.id, 'editor')
+  // A page made by an AI client is one the AI may read back, and is not linked to an upload.
+  if (fromAiClient(req)) Object.assign(body, { aiVisible: true, sourceFileId: undefined })
   const { sourceFileId, ...pageBody } = body
   const content = preparePageContent(body.content as DocJSON)
   const page = await db.transaction(async (tx) => {
@@ -94,9 +96,14 @@ pages.post('/', async (req, res) => {
       })
       .returning()
     if (!p) throw new Error('insert failed')
-    await tx
-      .insert(schema.pageRevisions)
-      .values({ pageId: p.id, revision: 1, title: p.title, content, message: 'Created', authorId: user.id })
+    await tx.insert(schema.pageRevisions).values({
+      pageId: p.id,
+      revision: 1,
+      title: p.title,
+      content,
+      message: req.tokenName ? `Created by ${req.tokenName}` : 'Created',
+      authorId: user.id,
+    })
     if (sourceFileId) {
       const [linkedFile] = await tx
         .update(schema.files)
@@ -278,6 +285,47 @@ pages.put('/:id', async (req, res) => {
       userId: user.id,
       message: message ?? null,
     },
+  )
+  const { contentText: _omit, ...rest } = page
+  res.json(rest)
+})
+
+/**
+ * Add a section at the end of a page: a heading and Markdown with LaTeX, as AI answers are written. Saved as the next
+ * revision, named after the token that added it, so it shows in the page's history and can be undone there.
+ */
+pages.post('/:id/append', async (req, res) => {
+  const user = me(req)
+  const current = await loadPage(param(req, 'id'), user.id, 'editor')
+  if (fromAiClient(req) && !current.aiVisible) throw new HttpError(403, 'This page is not shared with AI.')
+  const body = z
+    .object({
+      heading: z.string().trim().min(1).max(200),
+      markdown: z.string().trim().min(1).max(50_000),
+      /** The revision the addition was written against; left out, it is added to the latest. */
+      baseRevision: z.number().int().optional(),
+    })
+    .parse(req.body)
+  const content = current.content as DocJSON
+  const page = await saveRevision(
+    current,
+    body.baseRevision ?? current.revision,
+    {
+      title: current.title,
+      type: current.type,
+      lectureNumber: current.lectureNumber,
+      tags: current.tags,
+      aiVisible: current.aiVisible,
+      content: {
+        ...content,
+        content: [
+          ...(content.content ?? []),
+          { type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: body.heading }] },
+          ...(markdownBlocks(body.markdown) as NonNullable<DocJSON['content']>),
+        ],
+      },
+    },
+    { userId: user.id, message: `Added by ${req.tokenName ?? 'you'}: ${body.heading}`.slice(0, 300) },
   )
   const { contentText: _omit, ...rest } = page
   res.json(rest)

@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
+import type { TokenScope } from '@nc/shared'
 import { eq } from 'drizzle-orm'
 import type { SessionUser } from '../auth'
 import { db, schema } from '../db'
@@ -17,7 +18,7 @@ const LAST_USED_EVERY_MS = 60_000
 /** The user a token belongs to, or null for an unknown (or revoked) one. Notes when it was last used. */
 export async function tokenUser(
   token: string,
-): Promise<{ user: SessionUser; tokenId: string; scope: 'read' } | null> {
+): Promise<{ user: SessionUser; tokenId: string; tokenName: string; scope: TokenScope } | null> {
   if (!token.startsWith(TOKEN_PREFIX)) return null
   const [row] = await db
     .select({ token: schema.apiTokens, user: schema.user })
@@ -31,5 +32,10 @@ export async function tokenUser(
       .update(schema.apiTokens)
       .set({ lastUsedAt: new Date() })
       .where(eq(schema.apiTokens.id, row.token.id))
-  return { user: row.user as SessionUser, tokenId: row.token.id, scope: row.token.scope }
+  return {
+    user: row.user as SessionUser,
+    tokenId: row.token.id,
+    tokenName: row.token.name,
+    scope: row.token.scope,
+  }
 }

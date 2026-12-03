@@ -49,3 +49,40 @@ test('an access token is made, shown once, reads as you, and is revoked', async 
   await expect(listed).toHaveCount(0)
   expect((await page.request.get('/api/courses', withToken)).status()).toBe(401)
 })
+
+test('a token that may save adds a section to a page', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Name').fill('Saver')
+  await page.getByLabel('Email').fill(`saver-${crypto.randomUUID()}@example.test`)
+  await page.getByLabel('Password').fill('browser-test-password')
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
+  await expect(page).toHaveURL('/')
+  const course = (await (await page.request.post('/api/courses', { data: { name: 'Orbits' } })).json()) as {
+    id: string
+  }
+  const notes = (await (
+    await page.request.post('/api/pages', { data: { courseId: course.id, title: 'Kepler notes' } })
+  ).json()) as { id: string }
+
+  await page.goto('/profile')
+  const card = page.getByRole('region', { name: 'Access tokens' })
+  await card.getByLabel('Name').fill('Claude Desktop')
+  await expect(card.getByLabel('Read only')).toBeChecked()
+  await card.getByLabel('Read and save').check()
+  await expect(card.getByText('It cannot delete, move or share anything')).toBeVisible()
+  await card.getByRole('button', { name: 'Make a token' }).click()
+  const token = (await card.getByLabel('New token').textContent()) ?? ''
+  await expect(card.getByRole('listitem').filter({ hasText: 'Claude Desktop' })).toContainText(
+    'reads and saves',
+  )
+
+  const saved = await page.request.post(`/api/pages/${notes.id}/append`, {
+    headers: { authorization: `Bearer ${token}` },
+    data: { heading: 'Why ellipses', markdown: 'Because energy fixes $a$.' },
+  })
+  expect(saved.status()).toBe(200)
+  await page.goto(`/pages/${notes.id}`)
+  await expect(page.getByRole('heading', { name: 'Why ellipses' })).toBeVisible()
+  await expect(page.getByText('Because energy fixes')).toBeVisible()
+})

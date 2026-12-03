@@ -9,9 +9,9 @@ import { createApi } from './api'
 import { INSTRUCTIONS, createMcpServer } from './tools'
 
 /** An MCP client connected in-process to the server, reading the API with `token`. */
-async function connect(baseUrl: string, token: string) {
+async function connect(baseUrl: string, token: string, appUrl?: string) {
   const [serverSide, clientSide] = InMemoryTransport.createLinkedPair()
-  await createMcpServer(createApi({ baseUrl, token })).connect(serverSide)
+  await createMcpServer(createApi({ baseUrl, token }), { appUrl }).connect(serverSide)
   const client = new Client({ name: 'test', version: '1.0.0' })
   await client.connect(clientSide)
   /** A tool's text, and whether it is an error. */
@@ -26,7 +26,7 @@ async function connect(baseUrl: string, token: string) {
 }
 
 test(
-  'MCP server: every tool reads the API with a token, hides what AI may not see, and computes exactly',
+  'MCP server: tools read with a token, hide what AI may not see, compute exactly, and write only when allowed',
   { skip: !testDatabaseUrl, timeout: 90_000 },
   async (t) => {
     if (!testDatabaseUrl) return
@@ -85,7 +85,7 @@ test(
     const { client, call } = await connect(api.baseUrl, token)
     t.after(() => client.close())
 
-    // The tools, all read-only, and the instructions for Claude.
+    // The tools, read-only but for the four that save, and the instructions for Claude.
     assert.equal(client.getInstructions(), INSTRUCTIONS)
     const { tools } = await client.listTools()
     assert.deepEqual(
@@ -101,9 +101,20 @@ test(
         'run_calculator',
         'practice_problem',
         'todays_revision',
+        'show_orbit',
+        'save_to_page',
+        'create_page',
+        'save_calculator',
+        'complete_task',
       ],
     )
-    assert.ok(tools.every((tool) => tool.annotations?.readOnlyHint === true))
+    const writing = ['save_to_page', 'create_page', 'save_calculator', 'complete_task']
+    for (const tool of tools)
+      assert.deepEqual(
+        [tool.annotations?.readOnlyHint, tool.annotations?.destructiveHint],
+        writing.includes(tool.name) ? [false, false] : [true, undefined],
+        tool.name,
+      )
 
     assert.match((await call('list_courses')).text, new RegExp(`Astrodynamics \\(id ${course.id}, owner\\)`))
     const pages = (await call('list_pages', { courseId: course.id })).text
@@ -171,10 +182,125 @@ test(
     assert.match(
       revision,
       new RegExp(
-        `Plan "Astro final" \\(exam 2099-01-01\\):\\n- \\[ \\] Read about ellipses — page "Kepler orbits" \\(pageId ${kepler.id}\\)`,
+        `Plan "Astro final" \\(exam 2099-01-01, planId [\\w-]+\\):\\n- \\[ \\] Read about ellipses — page "Kepler orbits" \\(pageId ${kepler.id}\\) \\(itemId [\\w-]+\\)`,
       ),
     )
-    assert.match(revision, /- \[ \] Formulas of lecture 1 · Lecture 1/)
+    assert.match(revision, /- \[ \] Formulas of lecture 1 · Lecture 1 \(itemId [\w-]+\)/)
+    const planId = /planId ([\w-]+)/.exec(revision)?.[1]
+    const itemId = /Read about ellipses.*\(itemId ([\w-]+)\)/.exec(revision)?.[1]
+
+    // An orbit: its key numbers, computed here, and a link to the viewer.
+    const molniya = (await call('show_orbit', { a: 26600, e: 0.74, i: 63.4, argp: 270 })).text
+    assert.match(molniya, /^Orbit around Earth: a = 26600 km, e = 0\.74, i = 63\.4°/)
+    assert.match(molniya, /Periapsis 6916\.0 km \(altitude 537\.9 km\), apoapsis 46284\.0 km/)
+    assert.match(molniya, /Period 719\.\d\d min/)
+    assert.match(
+      molniya,
+      /Open it in the app at \/orbit\?body=earth&a=26600&e=0\.74&i=63\.4&raan=0&argp=270&nu=0$/,
+    )
+    assert.match((await call('show_orbit', { a: 7000, e: 1.5 })).text, /cannot be shown: e /)
+    assert.match(
+      (await call('show_orbit', { body: 'moon', a: 1000, e: 0 })).text,
+      /below the surface of Moon/,
+    )
+
+    // A read-only token cannot save, and says how to get one that can.
+    const readOnly = await call('save_to_page', { pageId: kepler.id, heading: 'X', markdown: 'Y' })
+    assert.equal(readOnly.isError, true)
+    assert.match(readOnly.text, /^This token can only read\. To let Claude save, make a token that may write/)
+
+    // A token that may write: add to a page, create one, save a calculator, tick off a task.
+    const writer = await ok<{ token: string; scope: string }>(
+      send(student, 'POST', '/tokens', { name: 'Claude Desktop', scope: 'write' }),
+      201,
+    )
+    assert.equal(writer.scope, 'write')
+    const w = await connect(api.baseUrl, writer.token, 'http://app.test/')
+    t.after(() => w.client.close())
+
+    const added = await w.call('save_to_page', {
+      pageId: kepler.id,
+      heading: 'Why ellipses',
+      markdown: 'Energy fixes $a$:\n\n$$\\varepsilon = -\\frac{\\mu}{2a}$$\n\n- one\n- two',
+    })
+    assert.equal(
+      added.text,
+      `Added "Why ellipses" to the end of "Kepler orbits" (now revision 2). To undo it, restore revision 1 from the page's history.\nOpen it: http://app.test/pages/${kepler.id}`,
+    )
+    const after = (await w.call('read_page', { pageId: kepler.id })).text
+    assert.match(after, /- Why ellipses \(sectionId [\w-]+\)/)
+    assert.match(after, /Energy fixes \$a\$:/)
+    assert.match(after, /\$\\varepsilon = -\\frac\{\\mu\}\{2a\}\$/)
+    const history = await ok<{ revision: number; message: string | null }[]>(
+      api.request(student, `/pages/${kepler.id}/revisions`),
+    )
+    assert.equal(history.find((r) => r.revision === 2)?.message, 'Added by Claude Desktop: Why ellipses')
+    assert.deepEqual(await w.call('save_to_page', { pageId: hidden.id, heading: 'X', markdown: 'Y' }), {
+      text: 'This page is not shared with AI.',
+      isError: true,
+    })
+
+    const created = (
+      await w.call('create_page', {
+        courseId: course.id,
+        title: 'Hohmann summary',
+        lecture: 2,
+        markdown: '# Two burns\n\nThe transfer orbit touches both circles.',
+      })
+    ).text
+    assert.match(
+      created,
+      /^Created the note page "Hohmann summary" in lecture 2 \(pageId ([\w-]+)\)\.\nOpen it: http:\/\/app\.test\/pages\//,
+    )
+    const newId = /pageId ([\w-]+)/.exec(created)?.[1]
+    const newPage = (await w.call('read_page', { pageId: newId })).text
+    assert.match(newPage, /^# Hohmann summary\nLecture 2 · note/)
+    assert.match(newPage, /- Two burns \(sectionId/)
+
+    const badSpec = await w.call('save_calculator', { spec: { version: 1, name: 'Broken' } })
+    assert.equal(badSpec.isError, true)
+    assert.match(badSpec.text, /^The spec is not valid: inputs: /)
+    const noRun = await w.call('save_calculator', {
+      spec: {
+        version: 1,
+        name: 'Divide',
+        inputs: [{ key: 'x', label: 'X', default: 0 }],
+        outputs: [{ key: 'y', label: 'Y', expr: '1 / x' }],
+      },
+    })
+    assert.match(noRun.text, /^The calculator does not run with its defaults: /)
+    const savedCalc = (
+      await w.call('save_calculator', {
+        courseId: course.id,
+        spec: {
+          version: 1,
+          name: 'Escape speed',
+          inputs: [
+            { key: 'mu', label: 'Gravitational parameter', unit: 'km³/s²', default: 398600 },
+            { key: 'r', label: 'Radius', unit: 'km', default: 7000 },
+          ],
+          outputs: [{ key: 'v', label: 'Speed', unit: 'km/s', expr: 'sqrt(2 * mu / r)', precision: 3 }],
+        },
+      })
+    ).text
+    assert.match(
+      savedCalc,
+      /^Saved the calculator "Escape speed" \(calculatorId ([\w-]+)\)\. With its defaults:/,
+    )
+    assert.match(savedCalc, /= 10\.67\d? km\/s/)
+    const calcId = /calculatorId ([\w-]+)/.exec(savedCalc)?.[1]
+    const stored = await ok<{ origin: string; courseId: string }>(
+      api.request(student, `/calculators/${calcId}`),
+    )
+    assert.deepEqual([stored.origin, stored.courseId], ['ai', course.id])
+
+    assert.match(
+      (await w.call('complete_task', { planId, itemId })).text,
+      /^Ticked off "Read about ellipses" in the plan "Astro final"\. Tasks left in the plan: 1\.$/,
+    )
+    assert.match((await w.call('todays_revision')).text, /- \[x\] Read about ellipses/)
+    assert.match((await w.call('complete_task', { planId, itemId, done: false })).text, /^Unticked/)
+    assert.equal((await w.call('complete_task', { planId, itemId: 'nope' })).text, 'Task not found')
 
     // A wrong token: every tool says what to do.
     const stranger = await connect(api.baseUrl, 'nc_wrong')

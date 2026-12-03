@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Calculator, CourseOverviewData } from '@nc/shared'
 import { ApiError, createApi } from './api'
-import { calculatorMatches, overviewText } from './tools'
+import { calculatorMatches, markdownDoc, orbitViewerPath, overviewText } from './tools'
 
 const overview: CourseOverviewData = {
   pages: [
@@ -91,6 +91,20 @@ test('the API client: query strings, the token, and errors the user can act on',
   assert.deepEqual(seen.at(-1), { url: 'http://app/api/formulas?pinned=1', auth: 'Bearer nc_t' })
   await ok.get('/courses')
   assert.equal(seen.at(-1)?.url, 'http://app/api/courses')
+  let sent: RequestInit | undefined
+  const post = createApi({
+    baseUrl: 'http://app',
+    token: 'nc_t',
+    fetch: (async (_url: string, init?: RequestInit) => {
+      sent = init
+      return new Response('{"id":"p"}', { status: 201 })
+    }) as typeof fetch,
+  })
+  assert.deepEqual(await post.send('POST', '/pages', { title: 'T' }), { id: 'p' })
+  assert.equal(sent?.method, 'POST')
+  assert.equal(sent?.body, '{"title":"T"}')
+  assert.equal(new Headers(sent?.headers).get('content-type'), 'application/json')
+  assert.equal(new Headers(sent?.headers).get('authorization'), 'Bearer nc_t')
 
   const failing = (status: number, body: unknown) =>
     createApi({ baseUrl: 'http://app', token: 't', fetch: answer(status, body) }).get('/x')
@@ -111,5 +125,26 @@ test('the API client: query strings, the token, and errors the user can act on',
     assert.ok(error instanceof ApiError)
     assert.equal(error.message, 'Could not reach Notecyclopedia at http://localhost:1. Is the app running?')
     return true
+  })
+})
+
+test('links to the orbit viewer, and pages from Markdown', () => {
+  assert.equal(
+    orbitViewerPath('mars', { a: 9000, e: 0.1, i: 30, raan: 10, argp: 20, nu: 5 }),
+    '/orbit?body=mars&a=9000&e=0.1&i=30&raan=10&argp=20&nu=5',
+  )
+  assert.deepEqual(markdownDoc('Speed $v$.\n\n$$v = \\sqrt{\\mu/r}$$'), {
+    type: 'doc',
+    content: [
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'Speed ' },
+          { type: 'mathInline', attrs: { latex: 'v' } },
+          { type: 'text', text: '.' },
+        ],
+      },
+      { type: 'formula', attrs: { latex: 'v = \\sqrt{\\mu/r}', pinned: false } },
+    ],
   })
 })

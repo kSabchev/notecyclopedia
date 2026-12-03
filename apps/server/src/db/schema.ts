@@ -11,6 +11,7 @@ import {
   PAGE_TYPES,
   type PlanFile,
   type QuickCheck,
+  TOKEN_SCOPES,
   type WidgetAttrs,
 } from '@nc/shared'
 import { sql } from 'drizzle-orm'
@@ -417,7 +418,8 @@ export const conceptStars = pgTable(
 
 /**
  * Personal access tokens, for programs that use the API as you, such as the MCP server (apps/mcp). Only a hash is
- * kept; the token is shown once, when it is made. A `read` token can only read (GET requests).
+ * kept; the token is shown once, when it is made. A `read` token can only read (GET requests); a `write` token can also
+ * make the few changes listed in `requireUser` (add to a page, create a page, save a calculator, tick off a plan task).
  */
 export const apiTokens = pgTable(
   'api_tokens',
@@ -431,9 +433,7 @@ export const apiTokens = pgTable(
     tokenHash: text('token_hash').notNull(),
     /** The token's first characters, to tell tokens apart in the list. */
     start: text('start').notNull(),
-    scope: text('scope', { enum: ['read'] })
-      .notNull()
-      .default('read'),
+    scope: text('scope', { enum: TOKEN_SCOPES }).notNull().default('read'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     lastUsedAt: timestamp('last_used_at'),
   },

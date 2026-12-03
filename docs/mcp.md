@@ -22,12 +22,17 @@ equation from my Orbital Mechanics notes"*. Claude looks things up in Notecyclop
 
 - list your courses and their pages, search your notes and read a page;
 - see a course overview, its formulas, and today's revision tasks;
-- run your calculators, with every step, and make practice problems from them.
+- run your calculators, with every step, and make practice problems from them;
+- show an orbit: its key numbers, and a link that opens it in the orbit viewer.
+
+If you allow it (see [Step 2](#step-2-make-an-access-token)), it can also **save** when you ask: add an explanation to
+the end of a page, create a page, save a calculator, and tick off a task in your revision plan.
 
 The conversation runs on your Claude plan (Pro, Max, Team…), not on the app's API credits.
 
-It can only **read**. Claude cannot change, add or delete anything in Notecyclopedia. Pages with
-*AI may use this page* turned off are hidden from it, and it cannot see your uploaded files, AI chats or backups.
+Claude can never delete, move or share anything in Notecyclopedia. Anything it adds to a page shows in the page's
+**History** and can be undone there. Pages with *AI may use this page* turned off are hidden from it, and it cannot see
+your uploaded files, AI chats or backups.
 
 **Words used here:**
 
@@ -88,12 +93,18 @@ D:/coding/notecyclopedia/apps/mcp/dist/index.js
 1. Open Notecyclopedia in the browser and sign in.
 2. Click **Profile** in the sidebar (on a phone, open the menu first).
 3. Scroll to **Access tokens**.
-4. Type a name that says where you will use it, for example *Claude Desktop*, and click **Make a token**.
-5. The token is shown **only once**. Click **Copy** and paste it somewhere safe for the next step, for example a text
+4. Type a name that says where you will use it, for example *Claude Desktop*.
+5. Choose what it may do:
+   - **Read only:** Claude can read your notes and run calculators, but not save anything. Start with this if unsure.
+   - **Read and save:** Claude can also add to pages, create pages, save calculators and tick off plan tasks, when
+     you ask it to.
+6. Click **Make a token**.
+7. The token is shown **only once**. Click **Copy** and paste it somewhere safe for the next step, for example a text
    file you delete afterwards.
 
-Treat the token like a password: anyone who has it can read your notes. If it leaks, click **Revoke** next to it and
-make a new one.
+Treat the token like a password: anyone who has it can read your notes (and, with **Read and save**, add to them). If it
+leaks, click **Revoke** next to it and make a new one. To change what a token may do, make a new one and revoke the old
+one.
 
 ## Step 3a: connect Claude Code
 
@@ -160,6 +171,16 @@ Make sure Notecyclopedia is running, start a new conversation and ask, for examp
 - *"What should I revise today?"*
 - *"Use my Circular speed calculator for an orbit 500 km above Earth."*
 - *"Give me a practice problem from the vis-viva calculator. Don't tell me the answer until I try."*
+- *"Show me a Molniya orbit."*
+
+With a **Read and save** token you can also ask:
+
+- *"Add that explanation to the end of my Hohmann transfer page."*
+- *"Make a calculator for escape speed from radius and μ, and save it to my library."*
+- *"I've done today's first revision task, tick it off."*
+
+Claude tells you what it saved and gives a link to open it. Anything added to a page can be undone from the page's
+**History**.
 
 The first time Claude uses a tool, it asks for your permission. Choose **Allow** (or **Always allow** to stop being
 asked). You can see which tool it used and what came back by expanding the tool step in the answer.
@@ -183,6 +204,8 @@ Claude usually tells you the problem in its answer. The common ones:
 | "Set NC_TOKEN to a Notecyclopedia access token" in the log | The token is missing from the config. Paste it after `"NC_TOKEN"`. |
 | "Cannot find module …index.js" in the log | The path is wrong, or Step 1 was not done. Check that the file exists at that path. |
 | `node` is not found | Install Node from [nodejs.org](https://nodejs.org), then restart Claude Desktop or open a new terminal. |
+| "This token can only read" when you ask Claude to save | The token is **Read only**. Make a new one with **Read and save** (Step 2) and put it in the command or config file instead. In Claude Code, first run `claude mcp remove notecyclopedia`. |
+| Links Claude gives do not open the app | Add `NC_APP_URL` with the address you open the app at, for example `--env NC_APP_URL=http://localhost:5173` in Claude Code, or `"NC_APP_URL": "http://localhost:5173"` next to `NC_TOKEN` in the Claude Desktop config. |
 | Claude says it cannot find a page you know exists | The page may have *AI may use this page* turned off. To let Claude see it, edit the page and tick *AI may use this page and its files as sources*. |
 | Claude answers without looking at your notes | Mention Notecyclopedia or "my notes" in the question, or tell it to search them. |
 

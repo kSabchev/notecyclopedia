@@ -36,7 +36,7 @@ apps/web/src
   lib/                The API client, formatting, lectures and links helpers
   locales/            UI text, one file per language
 apps/web/tests/e2e    Browser tests
-apps/mcp/src          The MCP server for Claude Desktop and Claude Code: tools.ts (read and compute tools),
+apps/mcp/src          The MCP server for Claude Desktop and Claude Code: tools.ts (read, compute and save tools),
                       api.ts (the API with a token), index.ts (stdio)
 ```
 
