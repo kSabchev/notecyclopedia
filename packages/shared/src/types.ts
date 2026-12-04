@@ -100,6 +100,8 @@ export interface Calculator {
   archivedAt: string | null
   /** The calculator this one was duplicated from. */
   copiedFromId: string | null
+  createdAt: string
+  /** When its definition, course or lecture last changed (archiving does not count). */
   updatedAt: string
 }
 

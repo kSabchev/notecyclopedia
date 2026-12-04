@@ -138,6 +138,37 @@ test(
     assert.equal(createdPage.aiVisible, true, 'A page an AI made is one it may read back')
     const [first] = await ok<{ message: string }[]>(request(owner, `/pages/${createdPage.id}/revisions`))
     assert.equal(first?.message, 'Created by Claude Code')
+    // It may change and archive a calculator, but not delete one.
+    const spec = {
+      version: 1,
+      name: 'Speed',
+      inputs: [{ key: 'r', label: 'Radius', default: 2 }],
+      outputs: [{ key: 'v', label: 'Speed', expr: 'r * 2' }],
+    }
+    const calc = await ok<{ id: string }>(send(owner, 'POST', '/calculators', { spec }), 201)
+    const changed = await withToken(
+      `/calculators/${calc.id}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({
+          spec: { ...spec, name: 'Circular speed' },
+          courseId: course.id,
+          lectureNumber: 1,
+        }),
+      },
+      writer.token,
+    )
+    assert.equal(changed.status, 200)
+    const renamed = (await changed.json()) as { name: string; createdAt: string; updatedAt: string }
+    assert.equal(renamed.name, 'Circular speed')
+    assert.notEqual(renamed.updatedAt, renamed.createdAt)
+    const archived = await withToken(
+      `/calculators/${calc.id}/archive`,
+      { method: 'PATCH', body: '{"archived":true}' },
+      writer.token,
+    )
+    assert.notEqual(((await archived.json()) as { archivedAt: string | null }).archivedAt, null)
+    assert.equal((await withToken(`/calculators/${calc.id}`, { method: 'DELETE' }, writer.token)).status, 403)
     for (const [method, endpoint] of [
       ['PUT', `/pages/${shared.id}`],
       ['DELETE', `/pages/${shared.id}`],

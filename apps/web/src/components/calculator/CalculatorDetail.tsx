@@ -37,7 +37,7 @@ export function CalculatorDetail({
   isNew,
   onCancelNew,
 }: { calc: Calculator | null; isNew: boolean; onCancelNew: () => void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const qc = useQueryClient()
@@ -188,6 +188,9 @@ export function CalculatorDetail({
             <Link to="/calculators/$calcId" params={{ calcId: copiedFrom.id }} className="text-sm">
               {t('calc.copyOf', { name: copiedFrom.name })}
             </Link>
+          )}
+          {calc && (
+            <CalcDates createdAt={calc.createdAt} updatedAt={calc.updatedAt} language={i18n.language} />
           )}
           {calc?.archivedAt && (
             <span className="text-sm font-semibold text-muted">{t('calc.archivedNote')}</span>
@@ -416,5 +419,34 @@ export function CalculatorDetail({
         </div>
       )}
     </section>
+  )
+}
+
+/** When a calculator was made and last changed: the day, with the exact time on hover. */
+function CalcDates({
+  createdAt,
+  updatedAt,
+  language,
+}: { createdAt: string; updatedAt: string; language: string }) {
+  const { t } = useTranslation()
+  const day = (iso: string) => new Date(iso).toLocaleDateString(language, { dateStyle: 'medium' })
+  const exact = (iso: string) =>
+    new Date(iso).toLocaleString(language, { dateStyle: 'long', timeStyle: 'short' })
+  // Both are set on the same insert, so they differ only once it has been changed.
+  const changed = updatedAt !== createdAt
+  return (
+    <span className="flex flex-wrap gap-x-1 text-sm text-muted">
+      <time dateTime={createdAt} title={exact(createdAt)}>
+        {t('calc.created', { date: day(createdAt) })}
+      </time>
+      {changed && (
+        <>
+          <span aria-hidden>·</span>
+          <time dateTime={updatedAt} title={exact(updatedAt)}>
+            {t('calc.modified', { date: day(updatedAt) })}
+          </time>
+        </>
+      )}
+    </span>
   )
 }

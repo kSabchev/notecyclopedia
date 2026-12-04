@@ -76,6 +76,10 @@ test('personal calculators sorted by course tag, archived, duplicated and rework
     `/calculators/${visViva}`,
   )
   const copyId = page.url().split('/').at(-1) as string
+  // When it was made; no change yet, so no second date.
+  const today = new Date().toLocaleDateString('en', { dateStyle: 'medium' })
+  await expect(page.getByText(`Created ${today}`, { exact: true })).toBeVisible()
+  await expect(page.getByText(/^modified /)).toHaveCount(0)
 
   // Rework with AI: describe the change, review it as changes, edit and save.
   await page.route(`**/api/ai/calculators/${copyId}/rework`, async (route) => {
@@ -109,6 +113,7 @@ test('personal calculators sorted by course tag, archived, duplicated and rework
   await expect(page.getByText('Only you see your calculators.')).toBeVisible()
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible()
+  await expect(page.getByText(`modified ${today}`, { exact: true })).toBeVisible()
   const saved = (await (await page.request.get(`/api/calculators/${copyId}`)).json()) as {
     spec: { outputs: { key: string }[] }
   }

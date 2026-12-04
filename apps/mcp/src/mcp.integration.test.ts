@@ -105,14 +105,20 @@ test(
         'save_to_page',
         'create_page',
         'save_calculator',
+        'update_calculator',
+        'archive_calculator',
         'complete_task',
       ],
     )
-    const writing = ['save_to_page', 'create_page', 'save_calculator', 'complete_task']
+    const writing = ['save_to_page', 'create_page', 'save_calculator', 'archive_calculator', 'complete_task']
     for (const tool of tools)
       assert.deepEqual(
         [tool.annotations?.readOnlyHint, tool.annotations?.destructiveHint],
-        writing.includes(tool.name) ? [false, false] : [true, undefined],
+        tool.name === 'update_calculator'
+          ? [false, true]
+          : writing.includes(tool.name)
+            ? [false, false]
+            : [true, undefined],
         tool.name,
       )
 
@@ -289,10 +295,58 @@ test(
     )
     assert.match(savedCalc, /= 10\.67\d? km\/s/)
     const calcId = /calculatorId ([\w-]+)/.exec(savedCalc)?.[1]
-    const stored = await ok<{ origin: string; courseId: string }>(
+    const stored = await ok<{ origin: string; courseId: string; spec: Record<string, unknown> }>(
       api.request(student, `/calculators/${calcId}`),
     )
     assert.deepEqual([stored.origin, stored.courseId], ['ai', course.id])
+
+    // Changed in place: renamed, with a new formula, still in its course; the old spec comes back to put it back.
+    assert.match((await w.call('update_calculator', { calculatorId: calcId })).text, /^Nothing to change/)
+    const changed = (
+      await w.call('update_calculator', {
+        calculatorId: calcId,
+        name: 'Circular speed',
+        spec: {
+          ...stored.spec,
+          outputs: [{ key: 'v', label: 'Speed', unit: 'km/s', expr: 'sqrt(mu / r)', precision: 3 }],
+        },
+      })
+    ).text
+    assert.match(
+      changed,
+      /^Changed the calculator "Circular speed" \(calculatorId [\w-]+\)\. With its defaults:/,
+    )
+    assert.match(changed, /= 7\.546? km\/s/)
+    assert.match(
+      changed,
+      /Before the change it was "Escape speed", tagged course [\w-]+, with this spec:\n\{.*sqrt\(2 \* mu \/ r\)/,
+    )
+    const changedCalc = await ok<{ name: string; courseId: string; origin: string }>(
+      api.request(student, `/calculators/${calcId}`),
+    )
+    assert.deepEqual([changedCalc.name, changedCalc.courseId], ['Circular speed', course.id])
+    const findIt = async (archived: boolean) => {
+      const text = (await w.call('find_calculators', { query: 'circular', archived })).text
+      const found = text.startsWith('[') ? (JSON.parse(text) as { calculatorId: string }[]) : []
+      return found.find((c) => c.calculatorId === calcId) as
+        | { calculatorId: string; createdAt: string; modifiedAt: string }
+        | undefined
+    }
+    const listed = await findIt(false)
+    assert.ok(listed)
+    assert.notEqual(listed.modifiedAt, listed.createdAt)
+
+    // Archived (out of find_calculators, found with archived: true) and restored.
+    assert.match(
+      (await w.call('archive_calculator', { calculatorId: calcId })).text,
+      /^Archived the calculator "Circular speed"/,
+    )
+    assert.equal(await findIt(false), undefined)
+    assert.ok(await findIt(true))
+    assert.match(
+      (await w.call('archive_calculator', { calculatorId: calcId, archived: false })).text,
+      /^Restored the calculator "Circular speed"/,
+    )
 
     assert.match(
       (await w.call('complete_task', { planId, itemId })).text,

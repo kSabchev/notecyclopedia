@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Calculator, CourseOverviewData } from '@nc/shared'
 import { ApiError, createApi } from './api'
-import { calculatorMatches, markdownDoc, orbitViewerPath, overviewText } from './tools'
+import { calculatorMatches, checkSpec, markdownDoc, orbitViewerPath, overviewText } from './tools'
 
 const overview: CourseOverviewData = {
   pages: [
@@ -147,4 +147,21 @@ test('links to the orbit viewer, and pages from Markdown', () => {
       { type: 'formula', attrs: { latex: 'v = \\sqrt{\\mu/r}', pinned: false } },
     ],
   })
+})
+
+test('a calculator spec from Claude is checked and run with its defaults before it is saved', () => {
+  const spec = {
+    version: 1,
+    name: 'Double',
+    inputs: [{ key: 'x', label: 'X', default: 2 }],
+    outputs: [{ key: 'y', label: 'Y', expr: '2 * x' }],
+  }
+  const { checked, run } = checkSpec(spec)
+  assert.equal(checked.name, 'Double')
+  assert.ok(run.ok)
+  assert.throws(() => checkSpec({ ...spec, inputs: 'none' }), /^Error: The spec is not valid: inputs/)
+  assert.throws(
+    () => checkSpec({ ...spec, outputs: [{ key: 'y', label: 'Y', expr: 'nope(' }] }),
+    /The (spec is not valid|calculator does not run with its defaults)/,
+  )
 })
