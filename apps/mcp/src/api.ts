@@ -13,7 +13,7 @@ export interface Api {
   /** GET `/api{path}` with the query (undefined values left out); throws an ApiError the user can act on. */
   get<T>(path: string, query?: Record<string, string | number | undefined>): Promise<T>
   /** POST or PATCH `/api{path}` with a JSON body; throws an ApiError the user can act on. */
-  send<T>(method: 'POST' | 'PATCH', path: string, body: unknown): Promise<T>
+  send<T>(method: 'POST' | 'PUT' | 'PATCH', path: string, body: unknown): Promise<T>
 }
 
 export function createApi(opts: { baseUrl: string; token: string; fetch?: typeof fetch }): Api {
@@ -50,7 +50,7 @@ export function createApi(opts: { baseUrl: string; token: string; fetch?: typeof
         if (value !== undefined) params.set(key, String(value))
       return request<T>(`${base}/api${path}${params.size ? `?${params}` : ''}`)
     },
-    send<T>(method: 'POST' | 'PATCH', path: string, body: unknown) {
+    send<T>(method: 'POST' | 'PUT' | 'PATCH', path: string, body: unknown) {
       return request<T>(`${base}/api${path}`, { method, body: JSON.stringify(body) })
     },
   }

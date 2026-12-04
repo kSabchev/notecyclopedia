@@ -44,6 +44,9 @@ const TOKEN_WRITES: [method: string, path: RegExp][] = [
   ['POST', /^\/pages\/?$/],
   ['POST', /^\/pages\/[^/]+\/append\/?$/],
   ['POST', /^\/calculators\/?$/],
+  // Change or archive a calculator; deleting one needs you signed in.
+  ['PUT', /^\/calculators\/[^/]+\/?$/],
+  ['PATCH', /^\/calculators\/[^/]+\/archive\/?$/],
   ['PATCH', /^\/study\/plans\/[^/]+\/items\/[^/]+\/?$/],
 ]
 

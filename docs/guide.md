@@ -199,6 +199,8 @@ calculators stay yours.
   **Archived** lists them, and **Restore** brings one back.
 - **Duplicate:** a copy with the same tags, linked to its original, to change while pages keep using the original.
 - **Import .json:** add a calculator from a file exported here or written elsewhere.
+- **Dates:** under its name, when the calculator was created and, once changed, when it was last modified (hover for the
+  exact time). Changing its definition, course or lecture counts; archiving does not.
 
 ### Editing
 
@@ -465,11 +467,15 @@ What Claude can do with it:
   exact. **Show an orbit** gives an orbit's key numbers (periapsis and apoapsis, period, speeds) and a link that opens
   it in the orbit viewer.
 - **Save**, only with a token that may save, and only when you ask: add a section to the end of a page, create a page,
-  save a calculator (checked and run with its defaults first, marked as made by AI), and tick off a plan task.
+  save a calculator (checked and run with its defaults first, marked as made by AI), change a calculator (rename it,
+  replace its definition, or change its course or lecture), archive or restore a calculator, and tick off a plan task.
 
-A token is **Read only** unless you choose **Read and save** when you make it. Even then it cannot delete, move, share or
-restore anything, and it cannot change a page except by adding to its end. Each addition is a new revision named after
-the token ("Added by Claude Desktop: …"), so **History** on the page shows it and can undo it.
+A token is **Read only** unless you choose **Read and save** when you make it. Even then it cannot delete, move or share
+anything or restore an old page revision, and it cannot change a page except by adding to its end. Each addition is a
+new revision named after the token ("Added by Claude Desktop: …"), so **History** on the page shows it and can undo it.
+Calculators keep no history: when Claude changes one, it is told the definition as it was, so you can ask it to put it
+back in the same conversation. To keep the original as well, duplicate the calculator first, or ask Claude to save a
+new one instead.
 
 Pages with *AI may use this page* turned off are left out of everything it sees and cannot be added to; a page it
 creates is visible to AI. It cannot reach your files, AI chats, backups or tokens. The app must be running while you
@@ -486,7 +492,11 @@ To connect it (new to this? Follow the [step-by-step walkthrough](mcp.md) instea
    claude mcp add notecyclopedia --env NC_TOKEN=nc_… --env NC_API_URL=http://localhost:3001 -- node /path/to/notecyclopedia/apps/mcp/dist/index.js
    ```
 
-   **Claude Desktop:** add it to `claude_desktop_config.json` (Settings → Developer → Edit config) and restart Claude:
+   **Claude Desktop:** add it to `claude_desktop_config.json` and restart Claude. The file is
+   `%APPDATA%\Claude\claude_desktop_config.json` on Windows (some installs keep it under
+   `%LOCALAPPDATA%\Claude-Data`, in a folder starting with `claude_`) and
+   `~/Library/Application Support/Claude/claude_desktop_config.json` on a Mac; older versions also open it from
+   **Settings → Developer → Edit Config** (see the [walkthrough](mcp.md#step-3b-connect-claude-desktop)).
 
    ```json
    {

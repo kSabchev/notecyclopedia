@@ -464,7 +464,7 @@ export const en = {
     read: 'Read only',
     write: 'Read and save',
     writeHint:
-      'Also add sections to pages, create pages, save calculators and tick off plan tasks when you ask. It cannot delete, move or share anything, and page additions can be undone from the page’s history.',
+      'Also add sections to pages, create pages, save, change and archive calculators, and tick off plan tasks when you ask. It cannot delete, move or share anything. Page additions can be undone from the page’s history, and archived calculators restored.',
     scope: { read: 'reads', write: 'reads and saves' },
     once: 'Copy the token now: it is shown only once.',
     token: 'New token',
@@ -867,6 +867,8 @@ export const en = {
       'Archived: hidden from your list, the calculator picker and the tutor. Pages that embed it keep working.',
     duplicate: 'Duplicate',
     copyOf: 'Copy of {{name}}',
+    created: 'Created {{date}}',
+    modified: 'modified {{date}}',
     rework: 'Rework with AI',
     reworkLabel: 'What should change?',
     reworkPlaceholder: 'e.g. solve for the radius instead, or add the escape speed',

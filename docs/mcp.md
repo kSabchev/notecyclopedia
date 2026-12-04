@@ -26,12 +26,14 @@ equation from my Orbital Mechanics notes"*. Claude looks things up in Notecyclop
 - show an orbit: its key numbers, and a link that opens it in the orbit viewer.
 
 If you allow it (see [Step 2](#step-2-make-an-access-token)), it can also **save** when you ask: add an explanation to
-the end of a page, create a page, save a calculator, and tick off a task in your revision plan.
+the end of a page, create a page, save a calculator, fix or rename one of your calculators, archive one you no longer
+want, and tick off a task in your revision plan.
 
 The conversation runs on your Claude plan (Pro, Max, Team…), not on the app's API credits.
 
 Claude can never delete, move or share anything in Notecyclopedia. Anything it adds to a page shows in the page's
-**History** and can be undone there. Pages with *AI may use this page* turned off are hidden from it, and it cannot see
+**History** and can be undone there, and a calculator it archives can be restored. Calculators keep no history: when
+Claude changes one, ask it to put it back if you don't like the change, in the same conversation. Pages with *AI may use this page* turned off are hidden from it, and it cannot see
 your uploaded files, AI chats or backups.
 
 **Words used here:**
@@ -96,8 +98,8 @@ D:/coding/notecyclopedia/apps/mcp/dist/index.js
 4. Type a name that says where you will use it, for example *Claude Desktop*.
 5. Choose what it may do:
    - **Read only:** Claude can read your notes and run calculators, but not save anything. Start with this if unsure.
-   - **Read and save:** Claude can also add to pages, create pages, save calculators and tick off plan tasks, when
-     you ask it to.
+   - **Read and save:** Claude can also add to pages, create pages, save, change and archive calculators, and tick
+     off plan tasks, when you ask it to.
 6. Click **Make a token**.
 7. The token is shown **only once**. Click **Copy** and paste it somewhere safe for the next step, for example a text
    file you delete afterwards.
@@ -131,12 +133,25 @@ Skip to [Step 3b](#step-3b-connect-claude-desktop) if you use Claude Desktop.
 
 ## Step 3b: connect Claude Desktop
 
-1. Open Claude Desktop.
-2. Open **Settings** (Windows: the ☰ menu → File → Settings; Mac: Claude → Settings in the menu bar).
-3. Click **Developer**, then **Edit Config**. A folder opens with the file `claude_desktop_config.json` selected.
-4. Open that file in a text editor (Notepad on Windows, TextEdit on a Mac).
-5. Replace everything in it with this. If the file already has other servers under `"mcpServers"`, add only the
-   `"notecyclopedia"` part next to them instead:
+Claude Desktop reads its local servers from a file called `claude_desktop_config.json`. Its settings screens have
+moved between versions, so the surest way is to open the file directly:
+
+1. **Quit Claude Desktop** if it is open. Closing the window is not enough: on Windows, right-click the Claude icon
+   near the clock and choose **Quit**; on a Mac, press ⌘Q.
+2. Open the file in a text editor:
+   - **Windows:** press **Windows + R**, paste `notepad %APPDATA%\Claude\claude_desktop_config.json` and press Enter.
+     If Notepad asks to create the file, choose **Yes**.
+
+     If `%APPDATA%\Claude` does not exist, your Claude Desktop (for example, installed from the Microsoft
+     Store) keeps the file elsewhere. Open `%LOCALAPPDATA%\Claude-Data` in File Explorer: the file is in the
+     folder whose name starts with `claude_`. Right-click `claude_desktop_config.json` there and open it with Notepad.
+   - **Mac:** in Terminal, run `open -e ~/Library/Application\ Support/Claude/claude_desktop_config.json`. If it says the
+     file does not exist, first run `touch ~/Library/Application\ Support/Claude/claude_desktop_config.json`.
+
+   You can also reach it from Claude Desktop: on a Mac, the **Claude** menu in the menu bar → **Settings…**. Older
+   versions then have **Developer → Edit Config**. In newer ones, local servers are under **Settings → Desktop app**,
+   **Manage** next to **Extensions**, in **Local MCP servers**.
+3. If the file is empty, paste this into it:
 
    ```json
    {
@@ -153,14 +168,27 @@ Skip to [Step 3b](#step-3b-connect-claude-desktop) if you use Claude Desktop.
    }
    ```
 
-6. Change two things:
+   If the file already has settings in it (Claude keeps its own there), keep them all. Add the `"mcpServers"` block on
+   a new line right after the very first `{`, and put a comma after its closing `}`, like this:
+
+   ```json
+   {
+     "mcpServers": {
+       "notecyclopedia": { … as above … }
+     },
+     "preferences": { … Claude's own settings, unchanged … }
+   }
+   ```
+
+   If there is already an `"mcpServers"`, add only the `"notecyclopedia"` part inside it, with a comma between it and
+   the server before it.
+4. Change two things:
    - after `"args"`, put the path you wrote down in Step 1, inside the quotes;
    - after `"NC_TOKEN"`, paste your token from Step 2, inside the quotes.
-7. Save the file.
-8. **Quit Claude Desktop completely** and open it again. Closing the window is not enough: on Windows, right-click the
-   Claude icon near the clock and choose Quit; on a Mac, press ⌘Q.
-9. Check it: back in **Settings → Developer**, `notecyclopedia` should be listed as **running**. In a new chat, the tools
-   menu below the message box lists *notecyclopedia* with its tools.
+5. Save the file.
+6. **Open Claude Desktop again.** It reads the file only when it starts.
+7. Check it: in a new chat, click **+** at the bottom left of the message box, then **Connectors**. *notecyclopedia*
+   should be listed, with its tools.
 
 ## Step 4: try it
 
@@ -177,6 +205,8 @@ With a **Read and save** token you can also ask:
 
 - *"Add that explanation to the end of my Hohmann transfer page."*
 - *"Make a calculator for escape speed from radius and μ, and save it to my library."*
+- *"My vis-viva calculator gives the wrong units for the speed. Fix it."*
+- *"Archive my old Orbital period calculator."*
 - *"I've done today's first revision task, tick it off."*
 
 Claude tells you what it saved and gives a link to open it. Anything added to a page can be undone from the page's
@@ -200,7 +230,8 @@ Claude usually tells you the problem in its answer. The common ones:
 |---|---|
 | "Could not reach Notecyclopedia at …. Is the app running?" | Start Notecyclopedia and ask again. If it is running, check that `NC_API_URL` is the address you open it at, without a slash at the end. |
 | "Notecyclopedia refused the token (revoked or mistyped)" | Make a new token (Step 2) and put it in the command or config file again. In Claude Code, first remove the old entry with `claude mcp remove notecyclopedia`. |
-| `notecyclopedia` shows **failed** or is missing in Claude Desktop | Check the config file: every quote and comma in place, the path with `/`, and the file saved. Open **Settings → Developer → notecyclopedia** to see its log. Then quit and reopen Claude Desktop. |
+| `notecyclopedia` is missing under **+ → Connectors**, or shows an error | Check the config file: every quote and comma in place, the path with `/`, and the file saved. Then quit and reopen Claude Desktop. Its log is `mcp-server-notecyclopedia.log` in `%APPDATA%\Claude\logs` (Windows) or `~/Library/Logs/Claude` (Mac). |
+| You edited the file but nothing changed (Windows) | Your Claude Desktop may read the file from another folder: look in `%LOCALAPPDATA%\Claude-Data`, in the folder whose name starts with `claude_` (see Step 3b), and make the change there. |
 | "Set NC_TOKEN to a Notecyclopedia access token" in the log | The token is missing from the config. Paste it after `"NC_TOKEN"`. |
 | "Cannot find module …index.js" in the log | The path is wrong, or Step 1 was not done. Check that the file exists at that path. |
 | `node` is not found | Install Node from [nodejs.org](https://nodejs.org), then restart Claude Desktop or open a new terminal. |
