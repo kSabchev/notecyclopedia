@@ -1,4 +1,4 @@
-import { LOCALES } from '@nc/shared'
+import { LOCALES, type TokenScope } from '@nc/shared'
 import { fromNodeHeaders } from 'better-auth/node'
 import type { NextFunction, Request, Response } from 'express'
 import { ZodError, z } from 'zod'
@@ -23,6 +23,9 @@ declare global {
       user?: SessionUser
       /** Set when the request was signed in with a personal access token rather than a session. */
       tokenId?: string
+      tokenScope?: TokenScope
+      /** The token's name, e.g. "Claude Desktop", for the page history of what it changed. */
+      tokenName?: string
     }
   }
 }
@@ -34,14 +37,25 @@ declare global {
 const TOKEN_ROUTES = /^\/(courses|pages|formulas|search|calculators|overview|study)(\/|$)/
 
 /**
+ * The only changes a `write` token may make, all of them easy to see and undo: add a section to a page (a new revision),
+ * create a page, save a calculator, and tick off (or untick) a plan task. Nothing is deleted, moved or shared.
+ */
+const TOKEN_WRITES: [method: string, path: RegExp][] = [
+  ['POST', /^\/pages\/?$/],
+  ['POST', /^\/pages\/[^/]+\/append\/?$/],
+  ['POST', /^\/calculators\/?$/],
+  ['PATCH', /^\/study\/plans\/[^/]+\/items\/[^/]+\/?$/],
+]
+
+/**
  * The request comes from a program signed in with a token, such as the MCP server, which hands what it reads to an AI:
  * pages hidden from AI (`aiVisible` off) are left out for it.
  */
 export const fromAiClient = (req: Request) => req.tokenId !== undefined
 
 /**
- * Signs the request in: with a personal access token (`Authorization: Bearer nc_…`), which can only read, or with
- * the session cookie.
+ * Signs the request in: with a personal access token (`Authorization: Bearer nc_…`), which can read and, if it may
+ * write, make the changes in `TOKEN_WRITES`; or with the session cookie.
  */
 export async function requireUser(req: Request, _res: Response, next: NextFunction) {
   try {
@@ -49,12 +63,23 @@ export async function requireUser(req: Request, _res: Response, next: NextFuncti
     if (bearer) {
       const found = await tokenUser(bearer)
       if (!found) return next(new HttpError(401, 'Invalid or revoked token'))
-      if (req.method !== 'GET' && req.method !== 'HEAD')
-        return next(new HttpError(403, 'This token can only read.'))
       if (!TOKEN_ROUTES.test(req.path))
         return next(new HttpError(403, 'Sign in to use this; a token cannot.'))
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        if (found.scope !== 'write')
+          return next(
+            new HttpError(
+              403,
+              'This token can only read. To let Claude save, make a token that may write under Profile → Access tokens.',
+            ),
+          )
+        if (!TOKEN_WRITES.some(([method, path]) => method === req.method && path.test(req.path)))
+          return next(new HttpError(403, 'Sign in to do this; a token cannot.'))
+      }
       req.user = found.user
       req.tokenId = found.tokenId
+      req.tokenScope = found.scope
+      req.tokenName = found.tokenName
       return next()
     }
     const s = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) })

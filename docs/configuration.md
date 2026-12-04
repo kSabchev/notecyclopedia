@@ -56,8 +56,9 @@ The MCP server (`apps/mcp`) is started by Claude Desktop or Claude Code, which p
 
 | Variable | Default | What it does |
 |---|---|---|
-| `NC_TOKEN` | none (required) | A personal access token from **Profile → Access tokens**. It can only read. |
+| `NC_TOKEN` | none (required) | A personal access token from **Profile → Access tokens**: read only, or read and save. |
 | `NC_API_URL` | `http://localhost:3001` | The address of the app's API, or of the app if it serves the API. |
+| `NC_APP_URL` | `NC_API_URL` | The address you open the app at, for the links Claude gives (pages, calculators, the orbit viewer). |
 
 ## Tests and development
 

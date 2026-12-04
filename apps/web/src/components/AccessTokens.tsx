@@ -1,4 +1,4 @@
-import type { ApiToken } from '@nc/shared'
+import type { ApiToken, TokenScope } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,8 +8,8 @@ import { Spinner } from './feedback'
 import { Card, ErrorNote, SectionHeader, btn, inputCls } from './ui'
 
 /**
- * Personal access tokens for the MCP server (apps/mcp), so Claude Desktop or Claude Code can read your notes as you.
- * A new token is shown once, with the commands to connect it.
+ * Personal access tokens for the MCP server (apps/mcp), so Claude Desktop or Claude Code can read your notes as you,
+ * and, if you let it, save to them. A new token is shown once, with the commands to connect it.
  */
 export function AccessTokens() {
   const { t, i18n } = useTranslation()
@@ -18,9 +18,10 @@ export function AccessTokens() {
   const toast = useToast()
   const tokens = useQuery({ queryKey: ['tokens'], queryFn: api.tokens.list })
   const [name, setName] = useState('Claude Desktop')
+  const [scope, setScope] = useState<TokenScope>('read')
   const [made, setMade] = useState<(ApiToken & { token: string }) | null>(null)
   const create = useMutation({
-    mutationFn: () => api.tokens.create(name.trim()),
+    mutationFn: () => api.tokens.create(name.trim(), scope),
     onSuccess: (token) => {
       setMade(token)
       qc.invalidateQueries({ queryKey: ['tokens'] })
@@ -51,8 +52,8 @@ export function AccessTokens() {
       <Card className="flex flex-col gap-5 p-6">
         <SectionHeader id="h-tokens" title={t('tokens.title')} />
         <p className="m-0 max-w-[640px] text-sm text-muted">{t('tokens.intro')}</p>
-        <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
-          <label className="flex min-w-48 flex-1 flex-col gap-1.5 text-[13px] font-semibold text-muted">
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <label className="flex max-w-md flex-col gap-1.5 text-[13px] font-semibold text-muted">
             {t('tokens.name')}
             <input
               className={inputCls}
@@ -61,10 +62,26 @@ export function AccessTokens() {
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          <button type="submit" className={btn('primary')} disabled={!name.trim() || create.isPending}>
-            {create.isPending && <Spinner />}
-            {t('tokens.make')}
-          </button>
+          <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+            <legend className="mb-1.5 p-0 text-[13px] font-semibold text-muted">{t('tokens.access')}</legend>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+              {(['read', 'write'] as const).map((s) => (
+                <label key={s} className="flex items-center gap-2">
+                  <input type="radio" name="token-scope" checked={scope === s} onChange={() => setScope(s)} />
+                  {t(`tokens.${s}`)}
+                </label>
+              ))}
+            </div>
+            {scope === 'write' && (
+              <p className="m-0 max-w-[640px] text-sm text-muted">{t('tokens.writeHint')}</p>
+            )}
+          </fieldset>
+          <div>
+            <button type="submit" className={btn('primary')} disabled={!name.trim() || create.isPending}>
+              {create.isPending && <Spinner />}
+              {t('tokens.make')}
+            </button>
+          </div>
         </form>
         <ErrorNote error={create.error ?? revoke.error} />
 
@@ -105,7 +122,7 @@ export function AccessTokens() {
                 <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{token.name}</span>
                 <code className="font-mono text-xs text-muted">{token.start}…</code>
                 <span className="text-muted">
-                  {t('tokens.madeOn', { date: date(token.createdAt) })} ·{' '}
+                  {t(`tokens.scope.${token.scope}`)} · {t('tokens.madeOn', { date: date(token.createdAt) })} ·{' '}
                   {token.lastUsedAt
                     ? t('tokens.lastUsed', { date: date(token.lastUsedAt) })
                     : t('tokens.neverUsed')}

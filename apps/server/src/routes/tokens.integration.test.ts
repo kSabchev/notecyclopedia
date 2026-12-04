@@ -5,7 +5,7 @@ import { startTestApi } from '../testing/api'
 import { testDatabaseUrl } from '../testing/database'
 
 test(
-  'personal access tokens: made and revoked when signed in, and only able to read',
+  'personal access tokens: made and revoked when signed in; they read, and write only what they may',
   { skip: !testDatabaseUrl, timeout: 60_000 },
   async (t) => {
     if (!testDatabaseUrl) return
@@ -98,6 +98,68 @@ test(
     assert.equal((await ok<unknown[]>(request(owner, '/formulas'))).length, 2)
     assert.equal((await withToken('/courses', {}, 'nc_not-a-real-token')).status, 401)
     assert.equal((await withToken('/courses', {}, 'not-even-the-format')).status, 401)
+
+    // A read token cannot save, and says how to get one that can.
+    const append = (pageId: string, token: string) =>
+      withToken(
+        `/pages/${pageId}/append`,
+        { method: 'POST', body: JSON.stringify({ heading: 'Why', markdown: 'Because $x = 1$.' }) },
+        token,
+      )
+    const refused = await append(shared.id, made.token)
+    assert.equal(refused.status, 403)
+    assert.match(((await refused.json()) as { error: string }).error, /^This token can only read\./)
+
+    // A token that may write makes only the listed changes, as its owner, and names itself in the page history.
+    assert.equal((await send(owner, 'POST', '/tokens', { name: 'X', scope: 'admin' })).status, 400)
+    const writer = await ok<ApiToken & { token: string }>(
+      send(owner, 'POST', '/tokens', { name: 'Claude Code', scope: 'write' }),
+      201,
+    )
+    assert.equal(writer.scope, 'write')
+    const appended = await append(shared.id, writer.token)
+    assert.equal(appended.status, 200)
+    assert.equal(((await appended.json()) as { revision: number }).revision, 2)
+    const history = await ok<{ revision: number; message: string; authorId: string }[]>(
+      request(owner, `/pages/${shared.id}/revisions`),
+    )
+    assert.equal(history.find((r) => r.revision === 2)?.message, 'Added by Claude Code: Why')
+    assert.equal((await append(hidden.id, writer.token)).status, 403)
+    const created = await withToken(
+      '/pages',
+      {
+        method: 'POST',
+        body: JSON.stringify({ courseId: course.id, title: 'From Claude', aiVisible: false }),
+      },
+      writer.token,
+    )
+    assert.equal(created.status, 201)
+    const createdPage = (await created.json()) as { id: string; aiVisible: boolean }
+    assert.equal(createdPage.aiVisible, true, 'A page an AI made is one it may read back')
+    const [first] = await ok<{ message: string }[]>(request(owner, `/pages/${createdPage.id}/revisions`))
+    assert.equal(first?.message, 'Created by Claude Code')
+    for (const [method, endpoint] of [
+      ['PUT', `/pages/${shared.id}`],
+      ['DELETE', `/pages/${shared.id}`],
+      ['POST', `/pages/${shared.id}/move`],
+      ['POST', `/pages/${shared.id}/revisions/1/restore`],
+      ['POST', '/courses'],
+      ['DELETE', `/courses/${course.id}`],
+      ['POST', '/study/plans/import'],
+      ['POST', '/tokens'],
+    ] as const) {
+      const response = await withToken(endpoint, { method, body: '{}' }, writer.token)
+      assert.equal(response.status, 403, `${method} ${endpoint}`)
+    }
+    // Signed in, the same addition is yours.
+    assert.equal(
+      (await send(owner, 'POST', `/pages/${hidden.id}/append`, { heading: 'Mine', markdown: 'x' })).status,
+      200,
+    )
+    const hiddenHistory = await ok<{ revision: number; message: string }[]>(
+      request(owner, `/pages/${hidden.id}/revisions`),
+    )
+    assert.equal(hiddenHistory.find((r) => r.revision === 2)?.message, 'Added by you: Mine')
 
     // Revoked by its owner only; then it no longer works.
     assert.equal((await request(other, `/tokens/${made.id}`, { method: 'DELETE' })).status, 404)

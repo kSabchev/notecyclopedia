@@ -27,8 +27,9 @@ It follows four rules:
   takes its numbers from your calculators. [AI tutor and reading help](docs/guide.md#ai-tutor-and-reading-help)
 - **Revise for exams** with daily questions on request, revision plans, and quick checks of what you understood.
   [Daily questions and exam prep](docs/guide.md#daily-questions-and-exam-prep)
-- **Use Claude Desktop or Claude Code** with your notes, formulas, plans and calculators, on your Claude plan, through a
-  read-only MCP server. [Claude Desktop and Claude Code](docs/guide.md#claude-desktop-and-claude-code-mcp)
+- **Use Claude Desktop or Claude Code** with your notes, formulas, plans and calculators, on your Claude plan, through an
+  MCP server that reads and, if you allow it, saves to them.
+  [Claude Desktop and Claude Code](docs/guide.md#claude-desktop-and-claude-code-mcp)
 - **Bring in your files:** PDFs, Office documents, MATLAB files and images are indexed for search, and a document or
   MATLAB script can become a draft article. [Uploads and articles](docs/guide.md#uploads-and-articles)
 - **Keep a backup** of everything as one ZIP, and restore it as a copy. [Backup](docs/guide.md#backup)

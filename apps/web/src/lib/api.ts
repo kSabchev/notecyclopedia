@@ -31,6 +31,7 @@ import type {
   SearchHit,
   SummaryScope,
   TodaysRevision,
+  TokenScope,
   WhereWasI,
 } from '@nc/shared'
 import i18n from '../i18n'
@@ -329,7 +330,8 @@ export const api = {
   /** Personal access tokens for the MCP server; the token itself comes back only from `create`. */
   tokens: {
     list: () => get<ApiToken[]>('/tokens'),
-    create: (name: string) => request<ApiToken & { token: string }>('POST', '/tokens', { name }),
+    create: (name: string, scope: TokenScope = 'read') =>
+      request<ApiToken & { token: string }>('POST', '/tokens', { name, scope }),
     revoke: (id: string) => request<void>('DELETE', `/tokens/${id}`),
   },
   overview: {

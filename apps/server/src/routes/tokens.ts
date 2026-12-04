@@ -1,4 +1,4 @@
-import type { ApiToken } from '@nc/shared'
+import { type ApiToken, TOKEN_SCOPES, type TokenScope } from '@nc/shared'
 import { and, count, desc, eq } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -27,7 +27,7 @@ const toApiToken = (row: {
   id: string
   name: string
   start: string
-  scope: 'read'
+  scope: TokenScope
   createdAt: Date
   lastUsedAt: Date | null
 }): ApiToken => ({
@@ -45,9 +45,11 @@ tokens.get('/', async (req, res) => {
   res.json(rows.map(toApiToken))
 })
 
-/** Make a read-only token. The response is the only time the token itself is shown. */
+/** Make a token, read-only unless asked otherwise. The response is the only time the token itself is shown. */
 tokens.post('/', async (req, res) => {
-  const { name } = z.object({ name: z.string().trim().min(1).max(60) }).parse(req.body)
+  const { name, scope } = z
+    .object({ name: z.string().trim().min(1).max(60), scope: z.enum(TOKEN_SCOPES).default('read') })
+    .parse(req.body)
   const user = me(req)
   const [made] = await db
     .select({ n: count() })
@@ -58,7 +60,7 @@ tokens.post('/', async (req, res) => {
   const token = newToken()
   const [row] = await db
     .insert(schema.apiTokens)
-    .values({ userId: user.id, name, tokenHash: hashToken(token), start: token.slice(0, 7) })
+    .values({ userId: user.id, name, scope, tokenHash: hashToken(token), start: token.slice(0, 7) })
     .returning(listed)
   if (!row) throw new Error('The token was not saved')
   res.status(201).json({ ...toApiToken(row), token })

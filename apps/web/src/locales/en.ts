@@ -457,9 +457,15 @@ export const en = {
   tokens: {
     title: 'Access tokens',
     intro:
-      'A token lets Claude Desktop, Claude Code or another MCP client read your notes, formulas, calculators and plans as you, on your Claude plan rather than the app’s AI credits. It can only read, and pages hidden from AI stay hidden. Connecting is described in the guide (Claude Desktop and Claude Code).',
+      'A token lets Claude Desktop, Claude Code or another MCP client use your notes, formulas, calculators and plans as you, on your Claude plan rather than the app’s AI credits. Pages hidden from AI stay hidden. Connecting is described in the guide (Claude Desktop and Claude Code).',
     name: 'Name',
     make: 'Make a token',
+    access: 'What it may do',
+    read: 'Read only',
+    write: 'Read and save',
+    writeHint:
+      'Also add sections to pages, create pages, save calculators and tick off plan tasks when you ask. It cannot delete, move or share anything, and page additions can be undone from the page’s history.',
+    scope: { read: 'reads', write: 'reads and saves' },
     once: 'Copy the token now: it is shown only once.',
     token: 'New token',
     copy: 'Copy',

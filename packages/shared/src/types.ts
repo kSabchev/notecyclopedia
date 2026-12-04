@@ -315,14 +315,17 @@ export interface TodaysRevision {
   overdue: number
 }
 
+export const TOKEN_SCOPES = ['read', 'write'] as const
+export type TokenScope = (typeof TOKEN_SCOPES)[number]
+
 /** A personal access token, as listed: the token itself is shown only once, when it is made. */
 export interface ApiToken {
   id: string
   name: string
   /** Its first characters, e.g. "nc_Ab3x". */
   start: string
-  /** What it may do: `read` can only read. */
-  scope: 'read'
+  /** What it may do: `read` can only read; `write` can also add to pages, save calculators and tick off tasks. */
+  scope: TokenScope
   createdAt: string
   lastUsedAt: string | null
 }

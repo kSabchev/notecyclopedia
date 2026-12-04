@@ -8,9 +8,9 @@ How each finished feature works is in the [user guide](guide.md).
 
 ## Next up
 
-1. **MCP server, step 2: writing**, with a token that may write: save to a page (as a revision), save a calculator,
-   tick off a plan task. Step 1 (reading and calculators) is done.
-2. **Transfer diagram with TLE import.**
+1. **Transfer diagram with TLE import.**
+2. **Claude skills** for the calculator JSON, the math style and the exam-plan file, now that Claude Desktop and Claude
+   Code can save calculators and pages.
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how.
 
@@ -90,8 +90,9 @@ plan, not the app's API credits, so everyday questions about your notes cost the
 - [x] **An MCP server for your own data, step 1:** read-only access tokens, note search, pages, the course overview,
       formulas, today's revision, `find_calculators`, `run_calculator` and practice problems
       ([guide](guide.md#claude-desktop-and-claude-code-mcp)).
-- [ ] **Step 2:** tokens that may write, save to page, save a calculator, tick off a task; `show_orbit` as a link to
-      the orbit viewer. A remote endpoint (for claude.ai) comes with hosting.
+- [x] **Step 2:** tokens that may save (**Read and save**): add to a page as a new revision, create a page, save a
+      calculator, tick off a task; `show_orbit` with the orbit's key numbers and a link to the orbit viewer. A remote
+      endpoint (for claude.ai) comes with hosting.
 - [ ] **Claude skills** for authoring the calculator JSON, the math style and the exam-plan file, so calculators and
       plans written outside the app import cleanly.
 
@@ -182,3 +183,5 @@ Then, for teaching with it:
 | AI summaries ([#40](https://github.com/kSabchev/notecyclopedia/pull/40)) | A gist and key points for the course and each lecture in the overview, on request, from its outline on Haiku; kept for the course, marked out of date when the pages change, free to ask again until then |
 | Lecture-aware plans ([#41](https://github.com/kSabchev/notecyclopedia/pull/41)) | Exam scope and confidence set a lecture at a time, plans that go through the lectures in order, and each task's lecture opening in the course overview |
 | MCP server, step 1 ([#42](https://github.com/kSabchev/notecyclopedia/pull/42)) | Read-only personal access tokens (Profile), and an MCP server for Claude Desktop and Claude Code: search, pages, overview, formulas, today's revision, calculators run exactly and practice problems; pages hidden from AI stay hidden, also from AI summaries |
+| MATLAB uploads ([#43](https://github.com/kSabchev/notecyclopedia/pull/43)) | `.m`, `.mlx` and `.mat` files indexed for search (read, never run), and wiki articles from any document or MATLAB script, not only PDFs |
+| MCP server, step 2 ([#44](https://github.com/kSabchev/notecyclopedia/pull/44)) | Tokens that may save: Claude adds to a page (a new revision named after the token, undone from History), creates pages, saves checked calculators and ticks off plan tasks, never deleting; `show_orbit` with key numbers and a viewer link |

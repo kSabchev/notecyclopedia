@@ -462,16 +462,23 @@ What Claude can do with it:
   overview (concepts, formulas and AI summaries by lecture), list formulas, and see today's revision tasks.
 - **Compute:** find your calculators and run one, with every step, and make a practice problem from a calculator with
   its answer kept back for the tutor. Calculators run in the MCP server with the app's own engine, so the numbers are
-  exact.
+  exact. **Show an orbit** gives an orbit's key numbers (periapsis and apoapsis, period, speeds) and a link that opens
+  it in the orbit viewer.
+- **Save**, only with a token that may save, and only when you ask: add a section to the end of a page, create a page,
+  save a calculator (checked and run with its defaults first, marked as made by AI), and tick off a plan task.
 
-It can only read: it cannot change pages, plans or calculators. Pages with *AI may use this page* turned off are left
-out of everything it sees, and it cannot reach your files, AI chats, backups or tokens. The app must be running while
-you use it.
+A token is **Read only** unless you choose **Read and save** when you make it. Even then it cannot delete, move, share or
+restore anything, and it cannot change a page except by adding to its end. Each addition is a new revision named after
+the token ("Added by Claude Desktop: …"), so **History** on the page shows it and can undo it.
+
+Pages with *AI may use this page* turned off are left out of everything it sees and cannot be added to; a page it
+creates is visible to AI. It cannot reach your files, AI chats, backups or tokens. The app must be running while you
+use it.
 
 To connect it (new to this? Follow the [step-by-step walkthrough](mcp.md) instead):
 
-1. **Profile → Access tokens → Make a token.** Copy the token: it is shown only once. Each program can have its own
-   token, and **Revoke** stops one at once.
+1. **Profile → Access tokens → Make a token**, choosing **Read only** or **Read and save**. Copy the token: it is shown
+   only once. Each program can have its own token, and **Revoke** stops one at once.
 2. Build the server once: `pnpm --filter @nc/mcp build`.
 3. **Claude Code:** run the command Profile shows, with the path to your copy of Notecyclopedia:
 
@@ -493,8 +500,9 @@ To connect it (new to this? Follow the [step-by-step walkthrough](mcp.md) instea
    }
    ```
 
-`NC_API_URL` is the app's address: `http://localhost:3001` for the API, or the address you open the app at. On Windows,
-write the path with forward slashes, e.g. `D:/coding/notecyclopedia/apps/mcp/dist/index.js`.
+`NC_API_URL` is the app's address: `http://localhost:3001` for the API, or the address you open the app at. Links Claude
+gives (to a page, a calculator or the orbit viewer) use the same address; set `NC_APP_URL` if you open the app
+elsewhere. On Windows, write the path with forward slashes, e.g. `D:/coding/notecyclopedia/apps/mcp/dist/index.js`.
 
 ## Backup
 

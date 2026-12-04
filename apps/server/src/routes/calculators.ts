@@ -12,7 +12,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { assertCourse } from '../access'
 import { db, schema } from '../db'
-import { HttpError, me, notFound, param, sendAs } from '../http'
+import { HttpError, fromAiClient, me, notFound, param, sendAs } from '../http'
 
 export const calculators = Router()
 
@@ -57,6 +57,8 @@ calculators.post('/', async (req, res) => {
   const body = input.parse(req.body)
   const user = me(req)
   checkLecture(body)
+  // Saved by an AI client (the MCP server): marked as the AI's, like one generated in the app.
+  if (fromAiClient(req)) body.origin = 'ai'
   // A tag, not sharing: any course you belong to.
   if (body.courseId) await assertCourse(body.courseId, user.id)
   const [c] = await db
