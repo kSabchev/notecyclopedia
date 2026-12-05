@@ -23,7 +23,7 @@ const Lectures = lazyRouteComponent(() => import('./routes/Lectures'), 'Lectures
 const Links = lazyRouteComponent(() => import('./routes/Links'), 'Links')
 const StudyPlan = lazyRouteComponent(() => import('./routes/StudyPlan'), 'StudyPlan')
 const Wiki = lazyRouteComponent(() => import('./routes/Wiki'), 'Wiki')
-const CourseView = lazyRouteComponent(() => import('./routes/Wiki'), 'CourseView')
+const CourseView = lazyRouteComponent(() => import('./routes/CourseView'), 'CourseView')
 const PageEdit = lazyRouteComponent(() => import('./routes/PageEdit'), 'PageEdit')
 const PageNew = lazyRouteComponent(() => import('./routes/PageEdit'), 'PageNew')
 const PageView = lazyRouteComponent(() => import('./routes/PageView'), 'PageView')

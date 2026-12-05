@@ -11,10 +11,12 @@ import { calculators } from './routes/calculators'
 import { courses } from './routes/courses'
 import { daily } from './routes/daily'
 import { files } from './routes/files'
+import { formulas } from './routes/formulas'
 import { lectures } from './routes/lectures'
 import { links } from './routes/links'
 import { overview } from './routes/overview'
-import { formulas, pages } from './routes/pages'
+import { pageRevisions } from './routes/page-revisions'
+import { pages } from './routes/pages'
 import { search } from './routes/search'
 import { study } from './routes/study'
 import { tokens } from './routes/tokens'
@@ -35,6 +37,7 @@ export function createApp() {
   api.use(requireUser)
   api.use('/courses', courses)
   api.use('/pages', pages)
+  api.use('/pages', pageRevisions)
   api.use('/formulas', formulas)
   api.use('/files', files)
   api.use('/calculators', calculators)

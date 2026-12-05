@@ -1,4 +1,4 @@
-import { type DocJSON, type FileAsset, canDraftArticle } from '@nc/shared'
+import { type FileAsset, canDraftArticle } from '@nc/shared'
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -6,232 +6,25 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { EditorContent, type JSONContent, useEditor } from '@tiptap/react'
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, Suspense, lazy, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { EditorToolbar } from '../components/EditorToolbar'
 import { useConfirm, useToast } from '../components/FeedbackProvider'
 import { FileDrop } from '../components/FileDrop'
 import { FilePreview, isTextPreviewable } from '../components/FilePreview'
 import { TrashIcon } from '../components/Icons'
-import { editorExtensions } from '../components/extensions'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
-import { Empty, ErrorNote, Field, FileBadge, btn, inputCls } from '../components/ui'
+import { LectureMark } from '../components/files/LectureMark'
+import { Empty, ErrorNote, FileBadge, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 import type { ArticleDraft } from '../lib/api'
 import { bytes, timeAgo } from '../lib/format'
-import { type CourseOption, useTaken } from '../lib/lectures'
+import { useTaken } from '../lib/lectures'
 
-/** "Original · Lecture 3" on an upload, and marking or unmarking it as the original of a lecture of a course. */
-function LectureMark({ file, courses }: { file: FileAsset; courses: CourseOption[] }) {
-  const { t } = useTranslation()
-  const qc = useQueryClient()
-  const [editing, setEditing] = useState(false)
-  const [value, setValue] = useState('')
-  const [courseId, setCourseId] = useState(file.courseId)
-  const canEdit = courses.some((c) => c.id === file.courseId)
-  const set = useMutation({
-    mutationFn: (n: number | null) =>
-      api.files.setLecture(file.id, n, n !== null && courseId !== file.courseId ? courseId : undefined),
-    onSuccess: () => {
-      setEditing(false)
-      setValue('')
-      qc.invalidateQueries({ queryKey: ['files'] })
-    },
-  })
-  const n = Number(value)
-  const course = courses.find((c) => c.id === courseId)
-  const { taken, note } = useTaken(course, value.trim() ? n : null, file.id)
-  const valid = Number.isSafeInteger(n) && n > 0 && !taken
-  return (
-    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-      {file.lectureNumber !== null && (
-        <span className="rounded-md bg-accent-soft px-2 py-0.5 font-semibold text-accent">
-          {t('files.originalBadge', { n: file.lectureNumber })}
-        </span>
-      )}
-      {canEdit &&
-        (file.lectureNumber !== null ? (
-          <button
-            type="button"
-            className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-muted underline"
-            disabled={set.isPending}
-            onClick={() => set.mutate(null)}
-          >
-            {set.isPending && <Spinner />}
-            {t('files.unmark')}
-          </button>
-        ) : editing ? (
-          <form
-            className="flex flex-wrap items-center gap-2"
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (valid) set.mutate(n)
-            }}
-          >
-            <select
-              aria-label={t('files.lectureCourse')}
-              className={`${inputCls} min-h-8 py-0.5 text-xs`}
-              value={courseId}
-              onChange={(e) => setCourseId(e.target.value)}
-            >
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              min={1}
-              autoFocus
-              aria-label={t('files.lectureNo')}
-              className={`${inputCls} min-h-8 w-20 py-0.5 text-xs`}
-              value={value}
-              aria-invalid={taken}
-              onChange={(e) => setValue(e.target.value)}
-            />
-            <button type="submit" className={btn('primary', 'sm')} disabled={!valid || set.isPending}>
-              {set.isPending && <Spinner />}
-              {t('files.markSave')}
-            </button>
-            <button type="button" className={btn('ghost', 'sm')} onClick={() => setEditing(false)}>
-              {t('files.cancel')}
-            </button>
-            <p className={`m-0 w-full ${taken ? 'font-semibold text-danger' : 'text-muted'}`}>
-              {note}
-              {course && courseId !== file.courseId && ` ${t('files.movesTo', { course: course.name })}`}
-            </p>
-          </form>
-        ) : (
-          <button
-            type="button"
-            className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-accent"
-            onClick={() => setEditing(true)}
-          >
-            {t('files.markOriginal')}
-          </button>
-        ))}
-      <ErrorNote error={set.error} />
-    </div>
-  )
-}
+// The editor (about 410 kB) loads only when an article draft is opened, not with the list of uploads.
+const ArticleDraftEditor = lazy(() => import('../components/files/ArticleDraftEditor'))
 
 /** Uploads load a page at a time. */
 const PAGE_SIZE = 50
-
-function ArticleDraftEditor({
-  file,
-  draft,
-  onCancel,
-}: {
-  file: FileAsset
-  draft: ArticleDraft
-  onCancel: () => void
-}) {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
-  const qc = useQueryClient()
-  const [title, setTitle] = useState(draft.title)
-  const [tags, setTags] = useState(draft.tags.join(', '))
-  const [lectureNumber, setLectureNumber] = useState(file.lectureNumber ? String(file.lectureNumber) : '')
-  const parsedLectureNumber = lectureNumber.trim() ? Number(lectureNumber) : null
-  const lectureNumberValid =
-    parsedLectureNumber === null ||
-    (Number.isSafeInteger(parsedLectureNumber) &&
-      parsedLectureNumber > 0 &&
-      parsedLectureNumber <= 2_147_483_647)
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
-  const courseName = courses.data?.find((course) => course.id === file.courseId)?.name
-  const editor = useEditor({
-    extensions: editorExtensions,
-    content: draft.content as JSONContent,
-    immediatelyRender: true,
-    editorProps: { attributes: { 'aria-label': t('editor.content'), class: 'min-h-[50vh]' } },
-  })
-  const save = useMutation({
-    mutationFn: () =>
-      api.pages.create({
-        courseId: file.courseId,
-        sourceFileId: file.id,
-        title: title.trim(),
-        type: 'lecture',
-        lectureNumber: parsedLectureNumber,
-        tags: tags
-          .split(',')
-          .map((tag) => tag.trim())
-          .filter(Boolean),
-        aiVisible: true,
-        content: (editor?.getJSON() ?? draft.content) as DocJSON,
-      }),
-    onSuccess: async (page) => {
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ['pages'] }),
-        qc.invalidateQueries({ queryKey: ['formulas'] }),
-      ])
-      await navigate({ to: '/pages/$pageId', params: { pageId: page.id } })
-    },
-  })
-
-  return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-6 py-3.5 md:px-8">
-        <button type="button" className={btn('ghost')} onClick={onCancel}>
-          {t('common.cancel')}
-        </button>
-        <span className="font-semibold">{t('files.reviewArticle')}</span>
-        <span className="ml-auto text-sm text-muted">{courseName}</span>
-        <button
-          type="button"
-          className={btn('primary')}
-          disabled={save.isPending || !editor || !title.trim() || !lectureNumberValid}
-          onClick={() => save.mutate()}
-        >
-          {save.isPending && <Spinner />}
-          {t('files.acceptArticle')}
-        </button>
-      </header>
-      <div className="mx-auto flex w-full max-w-[900px] flex-col gap-4 px-6 py-8">
-        <p className="m-0 text-sm text-muted">{t('files.reviewArticleHint', { name: file.name })}</p>
-        <input
-          aria-label={t('editor.title')}
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          className="border-0 bg-transparent p-0 font-serif text-[40px] font-semibold text-ink outline-offset-4"
-        />
-        <input
-          aria-label={t('editor.tags')}
-          value={tags}
-          onChange={(event) => setTags(event.target.value)}
-          placeholder={t('editor.tags')}
-          className={inputCls}
-        />
-        <Field label={t('editor.lectureNumber')} htmlFor="article-lecture-number">
-          <input
-            id="article-lecture-number"
-            className={inputCls}
-            type="number"
-            min={1}
-            max={2_147_483_647}
-            step={1}
-            value={lectureNumber}
-            aria-invalid={!lectureNumberValid}
-            onChange={(event) => setLectureNumber(event.target.value)}
-          />
-          <p className="m-0 text-xs text-muted">{t('editor.lectureNumberHint')}</p>
-        </Field>
-        <section className="overflow-clip rounded-[14px] border border-line bg-surface">
-          {editor && <EditorToolbar editor={editor} courseId={file.courseId} />}
-          <div className="px-6 py-8 md:px-12">
-            <EditorContent editor={editor} className="prose-nc" />
-          </div>
-        </section>
-        <ErrorNote error={save.error} />
-      </div>
-    </div>
-  )
-}
 
 export function Files() {
   const { t } = useTranslation()
@@ -295,11 +88,13 @@ export function Files() {
 
   if (articleDraft)
     return (
-      <ArticleDraftEditor
-        file={articleDraft.file}
-        draft={articleDraft.draft}
-        onCancel={() => setArticleDraft(undefined)}
-      />
+      <Suspense fallback={<SkeletonList rows={4} />}>
+        <ArticleDraftEditor
+          file={articleDraft.file}
+          draft={articleDraft.draft}
+          onCancel={() => setArticleDraft(undefined)}
+        />
+      </Suspense>
     )
 
   return (

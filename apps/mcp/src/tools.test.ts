@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Calculator, CourseOverviewData } from '@nc/shared'
 import { ApiError, createApi } from './api'
-import { calculatorMatches, checkSpec, markdownDoc, orbitViewerPath, overviewText } from './tools'
+import { calculatorMatches, checkSpec, markdownDoc, orbitViewerPath, overviewText } from './format'
 
 const overview: CourseOverviewData = {
   pages: [
