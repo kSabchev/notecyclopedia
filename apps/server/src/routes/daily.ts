@@ -11,7 +11,7 @@ import {
   questionForDay,
   today,
 } from '../services/daily-question'
-import { saveRevision } from './pages'
+import { saveRevision } from '../services/page-revisions'
 
 /** The daily question: made only on request, at most once a day per user (see services/daily-question). */
 export const daily = Router()

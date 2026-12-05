@@ -10,10 +10,12 @@ import { FilePreview, isTextPreviewable } from '../components/FilePreview'
 import { PenIcon, SparkIcon } from '../components/Icons'
 import { LectureLabel, OriginalLink } from '../components/LectureLinks'
 import { type HelpKind, type HelpTarget, SelectionHelp } from '../components/ReadingHelp'
-import { RevisionChanges } from '../components/RevisionChanges'
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
-import { ErrorNote, Eyebrow, FileBadge, btn, inputCls } from '../components/ui'
-import { ApiError, api } from '../lib/api'
+import { MoveToCourse } from '../components/page/MoveToCourse'
+import { PageHistory } from '../components/page/PageHistory'
+import { ReferencedBy } from '../components/page/ReferencedBy'
+import { ErrorNote, Eyebrow, FileBadge, btn } from '../components/ui'
+import { api } from '../lib/api'
 import { timeAgo } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
 
@@ -31,8 +33,6 @@ export function PageView() {
   const qc = useQueryClient()
   const [tab, setTab] = useState<Tab>('read')
   const [openFile, setOpenFile] = useState<string | null>(null)
-  const [moveTarget, setMoveTarget] = useState('')
-  const [openRevision, setOpenRevision] = useState<number | null>(null)
   /** A question about the page: what it is about, the question asked at once (if any), and a fresh id. */
   const [help, setHelp] = useState<{ target: HelpTarget; kind: HelpKind | null; id: number } | null>(null)
   const reading = useRef<HTMLDivElement>(null)
@@ -51,10 +51,6 @@ export function PageView() {
   }, [page.data, pageId, qc])
   const extras = useLectureExtras()
   const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
-  const references = useQuery({
-    queryKey: ['references', pageId],
-    queryFn: () => api.pages.references(pageId),
-  })
   const hash = useLocation({ select: (l) => l.hash })
   // A link to a term (`#<heading id>`) scrolls to that heading and highlights it briefly.
   // biome-ignore lint/correctness/useExhaustiveDependencies: run again once the page content has rendered
@@ -75,11 +71,6 @@ export function PageView() {
     refetchInterval: (q) =>
       q.state.data?.some((f) => f.status === 'uploaded' || f.status === 'processing') ? 2000 : false,
   })
-  const revisions = useQuery({
-    queryKey: ['revisions', pageId],
-    queryFn: () => api.pages.revisions(pageId),
-    enabled: tab === 'history',
-  })
   usePageTitle(page.data?.title)
   const remove = useMutation({
     mutationFn: () => api.pages.remove(pageId),
@@ -89,35 +80,6 @@ export function PageView() {
       navigate({ to: '/wiki' })
     },
   })
-  const restore = useMutation({
-    mutationFn: ({ rev, baseRevision }: { rev: number; baseRevision: number }) =>
-      api.pages.restore(pageId, rev, { baseRevision, message: t('page.restoredMessage', { n: rev }) }),
-    onSuccess: async (restored) => {
-      qc.setQueryData(['page', pageId], restored)
-      setOpenRevision(null)
-      toast(t('toast.restored'))
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ['revisions', pageId] }),
-        qc.invalidateQueries({ queryKey: ['pages'] }),
-        qc.invalidateQueries({ queryKey: ['formulas'] }),
-      ])
-    },
-  })
-  const move = useMutation({
-    mutationFn: () => api.pages.move(pageId, moveTarget),
-    onSuccess: async (moved) => {
-      qc.setQueryData(['page', pageId], moved)
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ['pages'] }),
-        qc.invalidateQueries({ queryKey: ['files'] }),
-        qc.invalidateQueries({ queryKey: ['formulas'] }),
-        qc.invalidateQueries({ queryKey: ['calculators'] }),
-      ])
-      setMoveTarget('')
-      toast(t('toast.moved', { course: courses.data?.find((c) => c.id === moved.courseId)?.name ?? '' }))
-    },
-  })
-
   if (page.isPending) return <SkeletonPage />
   if (page.error)
     return (
@@ -129,7 +91,6 @@ export function PageView() {
   const course = courses.data?.find((c) => c.id === p.courseId)
   const original = extras.original(p.courseId, p.lectureNumber)
   const canEdit = course && course.role !== 'viewer'
-  const moveCourses = courses.data?.filter((item) => item.role !== 'viewer' && item.id !== p.courseId) ?? []
   const headings = docHeadings(p.content)
   const aiLink = (mode: 'summarize' | 'ask' | 'solve' | 'calculator', q: string) => ({
     to: '/ai' as const,
@@ -268,78 +229,7 @@ export function PageView() {
           </div>
         )}
 
-        {tab === 'history' && (
-          <div className="flex flex-col gap-3">
-            {restore.error && (
-              <ErrorNote
-                error={
-                  restore.error instanceof ApiError && restore.error.status === 409
-                    ? t('page.restoreConflict')
-                    : restore.error
-                }
-              />
-            )}
-            <ol className="m-0 flex list-none flex-col rounded-[12px] border border-line bg-surface p-0">
-              {revisions.data?.map((r, i) => {
-                const open = openRevision === r.revision
-                const isCurrent = r.revision === p.revision
-                return (
-                  <li
-                    key={r.id}
-                    className={`flex flex-col gap-3 px-5 py-4 ${i ? 'border-t border-line-soft' : ''}`}
-                  >
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                      <span className="font-mono text-[13px] text-muted">r{r.revision}</span>
-                      <span className="min-w-0 flex-1 font-medium">
-                        {r.message ?? r.title}
-                        {isCurrent && (
-                          <span className="ml-2 rounded-md bg-accent-soft px-2 py-0.5 align-middle text-xs font-semibold text-accent">
-                            {t('page.current')}
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-sm text-muted">
-                        {timeAgo(r.createdAt)} · {r.authorName}
-                      </span>
-                      <button
-                        type="button"
-                        aria-expanded={open}
-                        className={btn('ghost', 'sm')}
-                        onClick={() => setOpenRevision(open ? null : r.revision)}
-                      >
-                        {open ? t('page.hideChanges') : t('page.showChanges')}
-                      </button>
-                    </div>
-                    {open && (
-                      <div className="flex flex-col gap-3 rounded-[10px] border border-line-soft bg-surface-2 p-4">
-                        <RevisionChanges pageId={p.id} rev={r.revision} />
-                        {canEdit && !isCurrent && (
-                          <div>
-                            <button
-                              type="button"
-                              className={btn('secondary', 'sm')}
-                              disabled={restore.isPending}
-                              onClick={async () => {
-                                const ok = await confirm({
-                                  title: t('page.confirmRestore', { n: r.revision }),
-                                  confirmLabel: t('page.restore'),
-                                })
-                                if (ok) restore.mutate({ rev: r.revision, baseRevision: p.revision })
-                              }}
-                            >
-                              {restore.isPending && restore.variables?.rev === r.revision && <Spinner />}
-                              {t('page.restore')}
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
-          </div>
-        )}
+        {tab === 'history' && <PageHistory page={p} canEdit={!!canEdit} />}
 
         {canEdit && tab === 'read' && (
           <div className="border-t border-line-soft pt-6">
@@ -362,51 +252,7 @@ export function PageView() {
           </div>
         )}
 
-        {canEdit && moveCourses.length > 0 && (
-          <section className="flex flex-col gap-3 border-t border-line-soft pt-5">
-            <label htmlFor="move-course" className="text-sm font-semibold text-muted">
-              {t('page.moveToCourse')}
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <select
-                id="move-course"
-                className={`${inputCls} min-w-0 flex-1`}
-                value={moveTarget}
-                onChange={(event) => setMoveTarget(event.target.value)}
-              >
-                <option value="">{t('page.selectCourse')}</option>
-                {moveCourses.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className={btn('secondary', 'sm')}
-                disabled={!moveTarget || move.isPending}
-                onClick={async () => {
-                  const targetName = moveCourses.find((item) => item.id === moveTarget)?.name
-                  if (!targetName) return
-                  const ok = await confirm({
-                    title: t('page.confirmMove', { course: targetName }),
-                    confirmLabel: t('page.move'),
-                  })
-                  if (ok) move.mutate()
-                }}
-              >
-                {move.isPending && <Spinner />}
-                {move.isPending ? t('page.moving') : t('page.move')}
-              </button>
-            </div>
-            <p className="m-0 text-xs text-muted">{t('page.moveHint')}</p>
-            {move.error && (
-              <p role="alert" className="m-0 text-sm text-danger">
-                {move.error.message}
-              </p>
-            )}
-          </section>
-        )}
+        {canEdit && <MoveToCourse page={p} />}
       </article>
 
       <aside className="flex min-w-0 flex-[1_1_260px] flex-col gap-7 pt-10">
@@ -435,27 +281,7 @@ export function PageView() {
           </nav>
         )}
         <Connections courseId={p.courseId} lectureNumber={p.lectureNumber} pageId={p.id} />
-        {(references.data?.length ?? 0) > 0 && (
-          <section aria-labelledby="h-refs" className="flex flex-col gap-2">
-            <h2 id="h-refs" className="m-0 mb-1">
-              <Eyebrow>{t('page.referencedBy')}</Eyebrow>
-            </h2>
-            {references.data?.map((r) => {
-              const term = r.targetNodeId ? headings.find((h) => h.id === r.targetNodeId) : null
-              return (
-                <div key={`${r.sourcePageId}-${r.targetNodeId}`} className="flex flex-col text-sm">
-                  <Link to="/pages/$pageId" params={{ pageId: r.sourcePageId }} className="font-semibold">
-                    {r.sourceTitle}
-                  </Link>
-                  <span className="text-xs text-muted">
-                    {t(`editor.types.${r.sourceType}`)}
-                    {term && <> · {t('page.toTerm', { term: term.text })}</>}
-                  </span>
-                </div>
-              )
-            })}
-          </section>
-        )}
+        <ReferencedBy pageId={p.id} headings={headings} />
         <section
           aria-labelledby="h-ai"
           className="flex flex-col gap-2 rounded-[12px] bg-inverse p-4.5 text-inverse-ink"

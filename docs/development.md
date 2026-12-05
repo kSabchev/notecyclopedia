@@ -32,11 +32,14 @@ apps/server/src
   testing/            Helpers for integration tests
 apps/web/src
   routes/             One screen per route, loaded on demand
-  components/         Shared parts; larger screens have folders: ai/, calculator/, widgets/orbit/
+  components/         Shared parts; larger screens have folders: ai/, calculator/, files/, page/, widgets/orbit/.
+                      Heavy parts load when first used: the editor, the Markdown renderer (`Markdown.tsx` wraps
+                      `MarkdownRenderer.tsx`), the help panel
   lib/                The API client, formatting, lectures and links helpers
   locales/            UI text, one file per language
 apps/web/tests/e2e    Browser tests
-apps/mcp/src          The MCP server for Claude Desktop and Claude Code: tools.ts (read, compute and save tools),
+apps/mcp/src          The MCP server for Claude Desktop and Claude Code: tools.ts (the server and its instructions),
+                      tools/ (read.ts, compute.ts, save.ts), format.ts (text for Claude, spec checks),
                       api.ts (the API with a token), index.ts (stdio)
 ```
 

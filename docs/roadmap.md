@@ -11,8 +11,12 @@ How each finished feature works is in the [user guide](guide.md).
 1. **Transfer diagram with TLE import.**
 2. **Claude skills** for the calculator JSON, the math style and the exam-plan file, now that Claude Desktop and Claude
    Code can save calculators and pages.
+3. **A smaller calculator engine** (see [Speed and upkeep](#speed-and-upkeep)): the largest bundle left, and it also
+   shrinks the MCP server.
 
-New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how.
+New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
+parts (the editor, the Markdown renderer) load only on the screens that use them; check the route bundles with
+`vite build --manifest` when adding a large dependency.
 
 Then the lecture card actions (*Quiz me on this lecture*, *Article from the original*) and the rest of exam prep.
 Workspace packages and subject packs wait until something outside the app needs them; hosting comes later.
@@ -48,8 +52,8 @@ four.
       Verify PDF-to-article generation on the PDF that failed before, and add a regression fixture if it reproduces.
 - [ ] ***Quiz me on this lecture*** on a lecture card: a quick check with the lecture's pages as the source, only when
       clicked.
-- [ ] **Lecture-aware plans:** scope a plan by lectures ("Lectures 1–6") instead of a page list, and show each day's
-      lecture with its original, pages and example problems.
+- [ ] **Each day's lecture in a plan:** show it with its original, pages and example problems (plans already go
+      lecture by lecture, [#41](https://github.com/kSabchev/notecyclopedia/pull/41)).
 - [ ] **Use what the app knows** when proposing a plan: pages you asked about most and pages you barely opened go into
       the same call, at no extra cost.
 - [ ] **Time per task:** estimate minutes from a page's length and formulas, and show each day's load against the
@@ -93,13 +97,19 @@ plan, not the app's API credits, so everyday questions about your notes cost the
 - [x] **Step 2:** tokens that may save (**Read and save**): add to a page as a new revision, create a page, save a
       calculator, tick off a task; `show_orbit` with the orbit's key numbers and a link to the orbit viewer. A remote
       endpoint (for claude.ai) comes with hosting.
+- [x] **Step 3:** change, rename, retag and archive calculators in place (never delete), with created and modified
+      dates ([#45](https://github.com/kSabchev/notecyclopedia/pull/45)).
 - [ ] **Claude skills** for authoring the calculator JSON, the math style and the exam-plan file, so calculators and
       plans written outside the app import cleanly.
 
-### Small fixes
+### Speed and upkeep
 
-- [ ] Split the remaining large files when they next change: `Wiki.tsx`, `PageView.tsx`, `Files.tsx` and
-      `routes/pages.ts` (about 500 lines each).
+- [ ] **A smaller calculator engine:** `calculator-math.ts` builds math.js with `create(all)`, so the calculator bundle
+      is about 640 kB (180 kB gzipped) and the MCP server 1.4 MB. Building it from only the functions calculators
+      use should cut several hundred kB; the calculator tests show what must stay.
+- [ ] **Reading pages without TeX up front:** KaTeX (about 250 kB) loads with every page and with Home. Worth it only
+      if first opening a page feels slow on a phone; formulas would show as text for a moment.
+- [ ] Split `locales/en.ts` and `bg.ts` (about 1,100 lines each) by area if they become hard to edit.
 
 ### Reuse and modularity (deferred)
 
@@ -186,3 +196,4 @@ Then, for teaching with it:
 | MATLAB uploads ([#43](https://github.com/kSabchev/notecyclopedia/pull/43)) | `.m`, `.mlx` and `.mat` files indexed for search (read, never run), and wiki articles from any document or MATLAB script, not only PDFs |
 | MCP server, step 2 ([#44](https://github.com/kSabchev/notecyclopedia/pull/44)) | Tokens that may save: Claude adds to a page (a new revision named after the token, undone from History), creates pages, saves checked calculators and ticks off plan tasks, never deleting; `show_orbit` with key numbers and a viewer link |
 | Calculators from Claude ([#45](https://github.com/kSabchev/notecyclopedia/pull/45)) | Claude fixes, renames, retags and archives your calculators in place instead of saving copies (no deleting; the old definition comes back in its answer); created and modified dates on each calculator; Claude Desktop setup by opening the config file |
+| Lighter screens ([#46](https://github.com/kSabchev/notecyclopedia/pull/46)) | The editor and the Markdown renderer load only when used: Files opens with 22 kB instead of 694 kB, Home with 272 kB instead of 654 kB; `Wiki.tsx`, `PageView.tsx`, `Files.tsx`, `routes/pages.ts` and the MCP tools split into smaller files |
