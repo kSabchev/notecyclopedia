@@ -1,5 +1,5 @@
 import { type DocJSON, PAGE_TYPES, docToText, markdownBlocks } from '@nc/shared'
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
 import { assertCourse, loadPage, memberCourseIds } from '../access'
@@ -8,10 +8,10 @@ import { HttpError, fromAiClient, me, param } from '../http'
 import { removeSource } from '../services/indexing'
 import { queueReindexPage } from '../services/jobs'
 import { preparePageContent, syncPageContent } from '../services/page-content'
+import { saveRevision } from '../services/page-revisions'
 import { recordVisit } from '../services/study/where-was-i'
 
 export const pages = Router()
-export const formulas = Router()
 
 const docSchema = z.object({ type: z.literal('doc'), content: z.array(z.unknown()).optional() }).passthrough()
 const pageType = z.enum(PAGE_TYPES)
@@ -331,238 +331,9 @@ pages.post('/:id/append', async (req, res) => {
   res.json(rest)
 })
 
-const conflictMessage = 'This page was changed by someone else. Reload to see their version.'
-
-/**
- * Save new page fields as the next revision: checks for conflicting saves, records the revision,
- * updates the formula index and queues retrieval reindexing.
- */
-export async function saveRevision(
-  current: typeof schema.pages.$inferSelect,
-  baseRevision: number,
-  fields: Pick<
-    typeof schema.pages.$inferInsert,
-    'title' | 'type' | 'lectureNumber' | 'tags' | 'aiVisible'
-  > & { content: DocJSON },
-  meta: { userId: string; message: string | null },
-) {
-  if (baseRevision !== current.revision) throw new HttpError(409, conflictMessage)
-  const content = preparePageContent(fields.content)
-  const revision = current.revision + 1
-  const page = await db.transaction(async (tx) => {
-    const [p] = await tx
-      .update(schema.pages)
-      .set({
-        ...fields,
-        content,
-        contentText: docToText(content),
-        revision,
-        updatedBy: meta.userId,
-        updatedAt: new Date(),
-      })
-      .where(and(eq(schema.pages.id, current.id), eq(schema.pages.revision, current.revision)))
-      .returning()
-    if (!p) throw new HttpError(409, conflictMessage)
-    await tx.insert(schema.pageRevisions).values({
-      pageId: p.id,
-      revision,
-      title: p.title,
-      content,
-      message: meta.message,
-      authorId: meta.userId,
-    })
-    await syncPageContent(tx, p, content)
-    return p
-  })
-  await queueReindexPage(page.id)
-  return page
-}
-
 pages.delete('/:id', async (req, res) => {
   const page = await loadPage(param(req, 'id'), me(req).id, 'editor')
   await removeSource('page', page.id)
   await db.delete(schema.pages).where(eq(schema.pages.id, page.id))
   res.status(204).end()
-})
-
-pages.get('/:id/revisions', async (req, res) => {
-  const page = await loadPage(param(req, 'id'), me(req).id)
-  const rows = await db
-    .select({
-      id: schema.pageRevisions.id,
-      revision: schema.pageRevisions.revision,
-      title: schema.pageRevisions.title,
-      message: schema.pageRevisions.message,
-      authorName: schema.user.name,
-      createdAt: schema.pageRevisions.createdAt,
-    })
-    .from(schema.pageRevisions)
-    .innerJoin(schema.user, eq(schema.user.id, schema.pageRevisions.authorId))
-    .where(eq(schema.pageRevisions.pageId, page.id))
-    .orderBy(desc(schema.pageRevisions.revision))
-  res.json(rows)
-})
-
-async function loadRevision(pageId: string, rev: string) {
-  const revision = z.coerce.number().int().positive().safeParse(rev)
-  if (!revision.success) throw new HttpError(404, 'Revision not found')
-  const [row] = await db
-    .select()
-    .from(schema.pageRevisions)
-    .where(and(eq(schema.pageRevisions.pageId, pageId), eq(schema.pageRevisions.revision, revision.data)))
-  if (!row) throw new HttpError(404, 'Revision not found')
-  return row
-}
-
-pages.get('/:id/revisions/:rev', async (req, res) => {
-  const page = await loadPage(param(req, 'id'), me(req).id)
-  res.json(await loadRevision(page.id, param(req, 'rev')))
-})
-
-/** Make an earlier revision's title and content current again, as a new revision. */
-pages.post('/:id/revisions/:rev/restore', async (req, res) => {
-  const user = me(req)
-  const current = await loadPage(param(req, 'id'), user.id, 'editor')
-  const body = z
-    .object({ baseRevision: z.number().int(), message: z.string().max(300).optional() })
-    .parse(req.body)
-  const old = await loadRevision(current.id, param(req, 'rev'))
-  const page = await saveRevision(
-    current,
-    body.baseRevision,
-    {
-      title: old.title,
-      type: current.type,
-      lectureNumber: current.lectureNumber,
-      tags: current.tags,
-      aiVisible: current.aiVisible,
-      content: old.content,
-    },
-    { userId: user.id, message: body.message ?? `Restored revision ${old.revision}` },
-  )
-  const { contentText: _omit, ...rest } = page
-  res.json(rest)
-})
-
-/** Formula index across all courses the user can read, in course and lecture order. */
-/** Pin a formula to your home page, or unpin it. Pins are personal: any member of the course may pin. */
-const pinInput = z.object({ pageId: z.string().uuid(), nodeId: z.string().min(1).max(100) })
-
-formulas.post('/pins', async (req, res) => {
-  const { pageId, nodeId } = pinInput.parse(req.body)
-  const user = me(req)
-  await loadPage(pageId, user.id)
-  const [formula] = await db
-    .select({ id: schema.formulas.id })
-    .from(schema.formulas)
-    .where(and(eq(schema.formulas.pageId, pageId), eq(schema.formulas.nodeId, nodeId)))
-  if (!formula) throw new HttpError(404, 'Formula not found')
-  await db.insert(schema.formulaPins).values({ userId: user.id, pageId, nodeId }).onConflictDoNothing()
-  res.status(204).end()
-})
-
-formulas.delete('/pins', async (req, res) => {
-  const { pageId, nodeId } = pinInput.parse(req.query)
-  const user = me(req)
-  await db
-    .delete(schema.formulaPins)
-    .where(
-      and(
-        eq(schema.formulaPins.userId, user.id),
-        eq(schema.formulaPins.pageId, pageId),
-        eq(schema.formulaPins.nodeId, nodeId),
-      ),
-    )
-  res.status(204).end()
-})
-
-formulas.get('/', async (req, res) => {
-  const { pinned } = z.object({ pinned: z.enum(['1', '0']).optional() }).parse(req.query)
-  const user = me(req)
-  const ids = await memberCourseIds(user.id)
-  // Pinned by this user (pins are personal).
-  const isPinned = sql<boolean>`EXISTS (SELECT 1 FROM formula_pins fp WHERE fp.user_id = ${user.id}
-    AND fp.page_id = ${schema.formulas.pageId} AND fp.node_id = ${schema.formulas.nodeId})`
-  if (!ids.length) return res.json([])
-  const rows = await db
-    .select({
-      id: schema.formulas.id,
-      pageId: schema.formulas.pageId,
-      nodeId: schema.formulas.nodeId,
-      pageTitle: schema.pages.title,
-      courseId: schema.pages.courseId,
-      lectureNumber: schema.pages.lectureNumber,
-      pageType: schema.pages.type,
-      label: schema.formulas.label,
-      latex: schema.formulas.latex,
-      description: schema.formulas.description,
-      pinned: isPinned,
-    })
-    .from(schema.formulas)
-    .innerJoin(schema.pages, eq(schema.pages.id, schema.formulas.pageId))
-    .where(
-      and(
-        inArray(schema.pages.courseId, ids),
-        pinned === '1' ? isPinned : undefined,
-        fromAiClient(req) ? eq(schema.pages.aiVisible, true) : undefined,
-      ),
-    )
-    .orderBy(
-      sql`${schema.pages.lectureNumber} ASC NULLS LAST`,
-      schema.pages.sortOrder,
-      schema.pages.title,
-      schema.formulas.position,
-    )
-  res.json(rows)
-})
-
-/**
- * For a formula card: other places the same formula appears (LaTeX compared without spaces) in the user's courses,
- * and the calculators made from its page.
- */
-formulas.get('/related', async (req, res) => {
-  const { pageId, nodeId } = z
-    .object({ pageId: z.string().uuid(), nodeId: z.string().min(1).max(100) })
-    .parse(req.query)
-  const user = me(req)
-  await loadPage(pageId, user.id)
-  const [formula] = await db
-    .select({ latex: schema.formulas.latex })
-    .from(schema.formulas)
-    .where(and(eq(schema.formulas.pageId, pageId), eq(schema.formulas.nodeId, nodeId)))
-  if (!formula) throw new HttpError(404, 'Formula not found')
-  const ids = await memberCourseIds(user.id)
-  const compact = (column: unknown) => sql`regexp_replace(${column}, '[[:space:]]+', '', 'g')`
-  const elsewhere = await db
-    .select({
-      pageId: schema.formulas.pageId,
-      nodeId: schema.formulas.nodeId,
-      pageTitle: schema.pages.title,
-      pageType: schema.pages.type,
-      lectureNumber: schema.pages.lectureNumber,
-    })
-    .from(schema.formulas)
-    .innerJoin(schema.pages, eq(schema.pages.id, schema.formulas.pageId))
-    .where(
-      and(
-        inArray(schema.pages.courseId, ids),
-        sql`${compact(schema.formulas.latex)} = ${compact(formula.latex)}`,
-        sql`NOT (${schema.formulas.pageId} = ${pageId} AND ${schema.formulas.nodeId} = ${nodeId})`,
-      ),
-    )
-    .orderBy(sql`${schema.pages.lectureNumber} ASC NULLS LAST`, schema.pages.title)
-    .limit(20)
-  const calculators = await db
-    .select({ id: schema.calculators.id, name: schema.calculators.name })
-    .from(schema.calculators)
-    .where(
-      and(
-        eq(schema.calculators.sourcePageId, pageId),
-        // Calculators are personal: yours, not archived.
-        eq(schema.calculators.ownerId, user.id),
-        isNull(schema.calculators.archivedAt),
-      ),
-    )
-    .orderBy(schema.calculators.name)
-  res.json({ elsewhere, calculators })
 })
