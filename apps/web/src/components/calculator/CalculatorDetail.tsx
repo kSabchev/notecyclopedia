@@ -10,12 +10,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api } from '../../lib/api'
+import { type Kept, api } from '../../lib/api'
 import { CalculatorRunner } from '../CalculatorRunner'
 import { Connections } from '../Connections'
 import { useConfirm, useToast } from '../FeedbackProvider'
 import { LectureLabel } from '../LectureLinks'
-import { Spinner } from '../feedback'
+import { KeptResult, Spinner } from '../feedback'
 import { ErrorNote, Eyebrow, btn, inputCls } from '../ui'
 import { AutomaticChecks, ReviewPanel, ReworkForm } from './CalculatorChecks'
 
@@ -56,7 +56,7 @@ export function CalculatorDetail({
   }
   const lectureNumber = courseId && lecture.trim() ? Number(lecture) : null
   const lectureValid = lectureNumber === null || (Number.isSafeInteger(lectureNumber) && lectureNumber > 0)
-  const [review, setReview] = useState<CalculatorReview | null>(null)
+  const [review, setReview] = useState<Kept<CalculatorReview> | null>(null)
   const [reviewKind, setReviewKind] = useState<'check' | 'rework'>('check')
   const [reworking, setReworking] = useState(false)
   const [instructions, setInstructions] = useState('')
@@ -81,7 +81,7 @@ export function CalculatorDetail({
   const spec = editing ? visualSpec : calc?.spec
   const issues = useMemo(() => (spec ? checkCalculator(spec) : []), [spec])
   const check = useMutation({
-    mutationFn: () => api.ai.reviewCalculator(calc?.id ?? ''),
+    mutationFn: (fresh?: boolean) => api.ai.reviewCalculator(calc?.id ?? '', fresh),
     onSuccess: (r) => {
       setReview(r)
       setReviewKind('check')
@@ -89,7 +89,7 @@ export function CalculatorDetail({
   })
   // Rework with AI: one call on request, shown as changes like the check, nothing saved until Save.
   const rework = useMutation({
-    mutationFn: () => api.ai.reworkCalculator(calc?.id ?? '', instructions.trim()),
+    mutationFn: (fresh?: boolean) => api.ai.reworkCalculator(calc?.id ?? '', instructions.trim(), fresh),
     onSuccess: (r) => {
       setReview(r)
       setReviewKind('rework')
@@ -227,7 +227,7 @@ export function CalculatorDetail({
                 type="button"
                 className={btn('ai', 'sm')}
                 disabled={check.isPending}
-                onClick={() => check.mutate()}
+                onClick={() => check.mutate(undefined)}
               >
                 {check.isPending && <Spinner />}
                 {check.isPending ? t('calc.review.running') : t('calc.review.button')}
@@ -294,7 +294,7 @@ export function CalculatorDetail({
         <ReworkForm
           instructions={instructions}
           onChange={setInstructions}
-          onSubmit={() => rework.mutate()}
+          onSubmit={() => rework.mutate(undefined)}
           pending={rework.isPending}
           onCancel={() => setReworking(false)}
         />
@@ -302,6 +302,15 @@ export function CalculatorDetail({
       {(check.error || rework.error || archive.error || duplicate.error) && (
         <div className="border-t border-line px-6 py-4">
           <ErrorNote error={check.error ?? rework.error ?? archive.error ?? duplicate.error} />
+        </div>
+      )}
+      {review?.rememberedAt && calc && !editing && (
+        <div className="border-t border-line px-6 pt-3">
+          <KeptResult
+            at={review.rememberedAt}
+            renewing={check.isPending || rework.isPending}
+            onRenew={() => (reviewKind === 'rework' ? rework.mutate(true) : check.mutate(true))}
+          />
         </div>
       )}
       {review && calc && !editing && (

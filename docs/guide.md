@@ -350,8 +350,16 @@ The portal answers from your notes and cites them as `[n]`. Its six modes:
 - **Orbit diagrams:** Claude can show one with its answer ("show me a Molniya orbit"), to explore or open in the viewer.
 - **Calculators on request:** under a Solve answer, or a full solution from the tutor, **Make a calculator from this**
   makes them from the solution (one calculator per independent calculation, up to six) and keeps them with the answer.
+  **Save to library** tags a calculator like one made in the app: with the page the question was asked from (or the
+  only page the answer used), and that page's course and lecture; otherwise with the one course the question was
+  limited to. The card says where it will be saved.
 - **Cost:** every answer shows its tokens, the estimated cost and the model.
 - **Sessions:** your recent sessions are listed beside the chat; open one to continue it.
+
+**Results are kept for 15 minutes.** A page review, a calculator check or rework, a topic hub draft and an article
+draft are kept on the server for 15 minutes. If you leave the screen and ask for the same thing again, you get the kept
+result at once, marked *From 3 minutes ago, kept from your earlier request*, and no credits are used. **Generate again**
+makes a new one. A changed page or calculator counts as a new request. Kept results are lost when the server restarts.
 
 ### Help while reading
 
@@ -446,7 +454,9 @@ filter. Deleting a file asks first. These can be uploaded to a course, and their
 **Create wiki article** turns a document into a page: a PDF, Word, PowerPoint or OpenDocument file, RTF, text or
 Markdown, or MATLAB code (`.m` or `.mlx`, explained with its key equations as formulas).
 
-1. After the file is indexed, choose **Create wiki article** in Uploads.
+1. After the file is indexed, choose **Create wiki article** in Uploads. An upload that already has an article shows
+   *Article: <title>*, linking to it, and its button reads **Create another article** (it asks first, as a new draft
+   uses credits).
 2. Claude drafts an article from the file's text (up to 80,000 characters). Review and edit the title, tags, text and
    formulas.
 3. **Accept** creates a lecture page in the same course, with the file as its source.

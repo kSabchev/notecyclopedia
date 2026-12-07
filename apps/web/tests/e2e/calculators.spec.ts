@@ -99,9 +99,13 @@ test('a calculator is checked automatically, and an AI correction is edited and 
   const checks = page.getByRole('region', { name: 'Automatic checks' })
   await expect(checks.getByText('Speed: the formula gives m / s^2, but the unit is km/s.')).toBeVisible()
 
-  await page.route(`**/api/ai/calculators/${id}/review`, (route) =>
-    route.fulfill({
+  // The first answer is one the server kept from an earlier identical request; Generate again asks for a new one.
+  const asked: string[] = []
+  await page.route(new RegExp(`/api/ai/calculators/${id}/review`), (route) => {
+    asked.push(route.request().url())
+    return route.fulfill({
       json: {
+        rememberedAt: asked.length === 1 ? new Date(Date.now() - 3 * 60_000).toISOString() : null,
         findings: [
           { severity: 'error', key: 'v', message: 'This is the gravitational acceleration, not the speed.' },
         ],
@@ -120,11 +124,17 @@ test('a calculator is checked automatically, and an AI correction is edited and 
         revisedChecks: [],
         usage: null,
       },
-    }),
-  )
+    })
+  })
   await page.getByRole('button', { name: 'Check formulas with AI' }).click()
   const review = page.getByRole('region', { name: 'AI check' })
   await expect(review.getByText('This is the gravitational acceleration, not the speed.')).toBeVisible()
+  await expect(
+    page.getByText('From 3 minutes ago, kept from your earlier request: no credits used.'),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Generate again' }).click()
+  await expect(page.getByRole('button', { name: 'Generate again' })).toHaveCount(0)
+  expect(asked.map((url) => new URL(url).search)).toEqual(['', '?fresh=1'])
   // Each change shows what it was and what it becomes.
   await expect(review.getByRole('listitem').filter({ hasText: 'formula' })).toHaveText(
     /formula\s*mu \/ r\^2\s*sqrt\(mu \/ r\)$/,

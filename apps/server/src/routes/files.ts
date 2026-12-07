@@ -11,6 +11,7 @@ import { assertCourse, loadPage, memberCourseIds } from '../access'
 import { db, isUniqueViolation, schema } from '../db'
 import { env } from '../env'
 import { HttpError, me, notFound, param, sendAs } from '../http'
+import { remembered } from '../services/ai-results'
 import { generateArticleDraft } from '../services/article-draft'
 import { aiConfigured } from '../services/claude-client'
 import { fileType } from '../services/file-types'
@@ -104,7 +105,28 @@ files.get('/', async (req, res) => {
     )
     .limit(q.originals ? 10_000 : q.limit)
     .offset(q.originals ? 0 : q.offset)
-  res.json(rows)
+  if (!rows.length) return res.json(rows)
+  // The articles made from these uploads, so the list shows which already have one. A page may have moved to
+  // another of your courses since.
+  const made = await db
+    .select({ id: schema.pages.id, title: schema.pages.title, fileId: schema.pages.sourceFileId })
+    .from(schema.pages)
+    .where(
+      and(
+        inArray(
+          schema.pages.sourceFileId,
+          rows.map((r) => r.id),
+        ),
+        inArray(schema.pages.courseId, q.courseId ? await memberCourseIds(user.id) : ids),
+      ),
+    )
+    .orderBy(asc(schema.pages.createdAt))
+  res.json(
+    rows.map((r) => ({
+      ...r,
+      articles: made.filter((p) => p.fileId === r.id).map(({ id, title }) => ({ id, title })),
+    })),
+  )
 })
 
 files.post('/', upload.array('files'), async (req, res) => {
@@ -196,7 +218,12 @@ files.post('/:id/article-draft', async (req, res) => {
       'This file is too long to turn into one article. Use a shorter file or split it into sections.',
     )
 
-  res.json(await generateArticleDraft(file.name, file.text, userId))
+  const text = file.text
+  res.json(
+    await remembered(userId, 'article-draft', { id: file.id }, req.query.fresh === '1', () =>
+      generateArticleDraft(file.name, text, userId),
+    ),
+  )
 })
 
 files.patch('/:id', async (req, res) => {

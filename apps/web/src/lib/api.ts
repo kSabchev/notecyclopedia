@@ -119,6 +119,13 @@ export interface BackupImportResult {
   warnings: string[]
 }
 
+/**
+ * An AI result the server keeps for a while (15 minutes): asking the same again returns it, with when it was made.
+ * Ask with `fresh` to make a new one.
+ */
+export type Kept<T> = T & { rememberedAt?: string | null }
+const freshQuery = (fresh?: boolean) => (fresh ? '?fresh=1' : '')
+
 export interface ArticleDraft {
   title: string
   tags: string[]
@@ -245,7 +252,8 @@ export const api = {
     /** With another `courseId`, the file moves there and becomes the original of that course's lecture. */
     setLecture: (id: string, lectureNumber: number | null, courseId?: string) =>
       request<FileAsset>('PATCH', `/files/${id}/lecture`, { lectureNumber, courseId }),
-    articleDraft: (id: string) => request<ArticleDraft>('POST', `/files/${id}/article-draft`),
+    articleDraft: (id: string, fresh?: boolean) =>
+      request<Kept<ArticleDraft>>('POST', `/files/${id}/article-draft${freshQuery(fresh)}`),
     url: (id: string, inline = false) => `/api/files/${id}/download${inline ? '?inline=1' : ''}`,
   },
   lectures: {
@@ -300,27 +308,36 @@ export const api = {
   ai: {
     status: () => get<{ configured: boolean }>('/ai/status'),
     /** Review & polish the page, or chosen sections of it (heading ids, or `INTRO_SECTION`). */
-    reviewPage: (id: string, sections?: string[]) =>
-      request<PageReview>('POST', `/ai/pages/${id}/review`, sections?.length ? { sections } : {}),
+    reviewPage: (id: string, sections?: string[], fresh?: boolean) =>
+      request<Kept<PageReview>>(
+        'POST',
+        `/ai/pages/${id}/review${freshQuery(fresh)}`,
+        sections?.length ? { sections } : {},
+      ),
     /** Questions to check an answer was understood: one call the first time, kept afterwards. */
     quickCheck: (messageId: string) =>
       request<QuickCheck>('POST', `/ai/messages/${messageId}/quick-check`, { locale: uiLocale() }),
     threads: () => get<AiThread[]>('/ai/threads'),
     thread: (id: string) => get<{ thread: AiThread; messages: AiMessage[] }>(`/ai/threads/${id}`),
-    /** Calculators from a description or a solved problem; with `messageId` they are stored with that answer. */
     /** A topic hub draft for a course, linking to where the topic is covered; nothing is saved. */
-    topicHub: (courseId: string, topic: string) =>
-      request<{ content: DocJSON; targets: number; usage: AiUsage | null }>('POST', '/ai/topic-hub', {
-        courseId,
-        topic,
+    topicHub: (courseId: string, topic: string, fresh?: boolean) =>
+      request<Kept<{ content: DocJSON; targets: number; usage: AiUsage | null }>>(
+        'POST',
+        `/ai/topic-hub${freshQuery(fresh)}`,
+        { courseId, topic, locale: uiLocale() },
+      ),
+    /** Claude's check of a saved calculator, with a proposed correction; nothing is saved. */
+    reviewCalculator: (id: string, fresh?: boolean) =>
+      request<Kept<CalculatorReview>>('POST', `/ai/calculators/${id}/review${freshQuery(fresh)}`, {
         locale: uiLocale(),
       }),
-    /** Claude's check of a saved calculator, with a proposed correction; nothing is saved. */
-    reviewCalculator: (id: string) =>
-      request<CalculatorReview>('POST', `/ai/calculators/${id}/review`, { locale: uiLocale() }),
     /** Proposed changes for "solve for r instead" and the like; nothing is saved. */
-    reworkCalculator: (id: string, instructions: string) =>
-      request<CalculatorReview>('POST', `/ai/calculators/${id}/rework`, { locale: uiLocale(), instructions }),
+    reworkCalculator: (id: string, instructions: string, fresh?: boolean) =>
+      request<Kept<CalculatorReview>>('POST', `/ai/calculators/${id}/rework${freshQuery(fresh)}`, {
+        locale: uiLocale(),
+        instructions,
+      }),
+    /** Calculators from a description or a solved problem; with `messageId` they are stored with that answer. */
     calculator: (context: string, messageId?: string) =>
       request<{ calculators: CalculatorSpec[]; failed: string[] }>('POST', '/ai/calculator', {
         context,

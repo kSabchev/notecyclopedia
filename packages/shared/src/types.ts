@@ -85,6 +85,8 @@ export interface FileAsset {
   /** Set when this upload is the original of a lecture of its course (one per lecture number). */
   lectureNumber: number | null
   createdAt: string
+  /** The wiki articles made from this upload, among pages you can read (in the list of uploads only). */
+  articles?: { id: string; title: string }[]
 }
 
 export interface Calculator {

@@ -46,6 +46,8 @@ const backupObjectSchema = z.object({
         tags: z.array(z.string().min(1).max(40)).max(20),
         content: docSchema,
         aiVisible: z.boolean(),
+        /** The upload it was drafted from; missing in backups made before it was recorded. */
+        sourceFileId: z.string().uuid().nullable().optional().default(null),
         revision: z.number().int().positive(),
         createdAt: timestampSchema,
         updatedAt: timestampSchema,

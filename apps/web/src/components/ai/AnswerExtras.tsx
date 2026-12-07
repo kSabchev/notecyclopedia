@@ -1,6 +1,6 @@
 import type { AiCitation, AiUsage, CalculatorSpec, WidgetAttrs } from '@nc/shared'
 import { fileSlug } from '@nc/shared'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { type ReactNode, Suspense, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -129,11 +129,46 @@ export function UsageLine({ usage }: { usage: AiUsage }) {
   )
 }
 
-export function GeneratedCalculator({ spec }: { spec: CalculatorSpec }) {
+/**
+ * Where an answer came from, for tagging what is saved from it: the page it was asked about (or its only source),
+ * or else the one course it was limited to.
+ */
+export interface AnswerOrigin {
+  pageId?: string
+  courseId?: string
+}
+
+/** The page an answer is about: the one it was asked from, or the only page among its sources. */
+export function answerOrigin(askedFrom: string | undefined, citations: AiCitation[], courseIds: string[]) {
+  const pages = new Set(citations.filter((c) => c.sourceType === 'page').map((c) => c.sourceId))
+  const pageId = askedFrom ?? (pages.size === 1 ? [...pages][0] : undefined)
+  return { pageId, courseId: courseIds.length === 1 ? courseIds[0] : undefined } satisfies AnswerOrigin
+}
+
+export function GeneratedCalculator({ spec, origin = {} }: { spec: CalculatorSpec; origin?: AnswerOrigin }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
+  // Tagged like a calculator made in the app: the course and lecture of the page it came from.
+  const source = useQuery({
+    queryKey: ['page', origin.pageId],
+    queryFn: () => api.pages.get(origin.pageId as string),
+    enabled: !!origin.pageId,
+    retry: false,
+  })
+  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const sourcePage = source.data
+  const courseId = sourcePage?.courseId ?? origin.courseId ?? null
+  const lectureNumber = sourcePage?.lectureNumber ?? null
+  const courseName = courses.data?.find((c) => c.id === courseId)?.name
   const save = useMutation({
-    mutationFn: () => api.calculators.create({ spec, origin: 'ai' }),
+    mutationFn: () =>
+      api.calculators.create({
+        spec,
+        origin: 'ai',
+        courseId,
+        lectureNumber: courseId ? lectureNumber : null,
+        sourcePageId: sourcePage?.id ?? null,
+      }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['calculators'] }),
   })
   const download = () => {
@@ -152,6 +187,19 @@ export function GeneratedCalculator({ spec }: { spec: CalculatorSpec }) {
             {t('ai.generated')}
           </span>
           <h3 className="m-0 text-xl font-bold">{spec.name}</h3>
+          {courseName && (
+            <span className="text-sm text-muted">
+              {t('calc.savesTo', {
+                where: [
+                  courseName,
+                  lectureNumber !== null && t('page.lectureNumber', { n: lectureNumber }),
+                  sourcePage && `“${sourcePage.title}”`,
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              })}
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={btn('secondary', 'sm')} onClick={download}>
@@ -165,7 +213,8 @@ export function GeneratedCalculator({ spec }: { spec: CalculatorSpec }) {
             <button
               type="button"
               className={btn('ai', 'sm')}
-              disabled={save.isPending}
+              // Wait for the source page, so the calculator is not saved untagged while it loads.
+              disabled={save.isPending || source.isLoading}
               onClick={() => save.mutate()}
             >
               {save.isPending && <Spinner />}

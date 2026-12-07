@@ -23,7 +23,13 @@ test('uploads can be searched, filtered and paged; the backup page says when the
     })
   // More than one page of uploads (50 a page).
   for (let i = 1; i <= 50; i++) await upload(astro, `week-${String(i).padStart(2, '0')}.txt`)
-  await upload(mission, 'launch-windows.txt')
+  const [launch] = (await (await upload(mission, 'launch-windows.txt')).json()) as { id: string }[]
+  // An article drafted from it: the upload says so and links to it.
+  const article = (await (
+    await page.request.post('/api/pages', {
+      data: { courseId: mission, sourceFileId: launch?.id, title: 'Launch windows', type: 'lecture' },
+    })
+  ).json()) as { id: string }
 
   await page
     .getByRole('navigation', { name: 'Main' })
@@ -38,11 +44,16 @@ test('uploads can be searched, filtered and paged; the backup page says when the
   await page.getByLabel('Search uploads').fill('LAUNCH')
   await expect(rows).toHaveCount(1)
   await expect(rows.first()).toContainText('launch-windows.txt')
+  await expect(rows.first().getByRole('link', { name: 'Article: Launch windows' })).toHaveAttribute(
+    'href',
+    `/pages/${article.id}`,
+  )
   await page.getByLabel('Show course').selectOption({ label: 'Astrodynamics' })
   await expect(page.getByText('No uploads match.')).toBeVisible()
   await page.getByLabel('Search uploads').fill('week-07')
   await expect(rows).toHaveCount(1)
   await expect(rows.first()).toContainText('week-07.txt')
+  await expect(rows.first().getByRole('link', { name: /^Article:/ })).toHaveCount(0)
 
   // Backup: never made, then made just now.
   await page.goto('/backup')

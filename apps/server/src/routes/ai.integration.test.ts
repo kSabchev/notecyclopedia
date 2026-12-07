@@ -233,6 +233,18 @@ test(
         send(student, 'POST', `/ai/calculators/${myCalc.id}/review`, { locale: 'en' }),
       )
       assert.deepEqual(review.findings, [])
+      // Asked again soon after: the same result, kept, without calling Claude; `fresh=1` makes a new one.
+      const calls = fake.requests.length
+      const again = await ok<{ findings: unknown[]; rememberedAt: string | null }>(
+        send(student, 'POST', `/ai/calculators/${myCalc.id}/review`, { locale: 'en' }),
+      )
+      assert.equal(fake.requests.length, calls, 'Asking again does not call Claude')
+      assert.notEqual(again.rememberedAt, null)
+      const renewed = await ok<{ rememberedAt: string | null }>(
+        send(student, 'POST', `/ai/calculators/${myCalc.id}/review?fresh=1`, { locale: 'en' }),
+      )
+      assert.equal(fake.requests.length, calls + 1)
+      assert.equal(renewed.rememberedAt, null)
       assert.equal((await send(outsider, 'POST', `/ai/calculators/${myCalc.id}/review`, {})).status, 404)
       assert.equal(
         (await send(student, 'POST', `/ai/calculators/${myCalc.id}/rework`, { instructions: '' })).status,

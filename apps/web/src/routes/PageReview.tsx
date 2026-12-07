@@ -9,7 +9,7 @@ import { DocView } from '../components/DocView'
 import { EditorToolbar } from '../components/EditorToolbar'
 import { useConfirm } from '../components/FeedbackProvider'
 import { editorExtensions } from '../components/extensions'
-import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
+import { KeptResult, SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { ErrorNote, btn } from '../components/ui'
 import { useAlignedScroll } from '../lib/aligned-scroll'
 import { api } from '../lib/api'
@@ -21,7 +21,10 @@ export function PageReview() {
   usePageTitle(t('page.reviewTitle'))
   const { pageId } = useParams({ from: '/app/pages/$pageId/review' })
   const page = useQuery({ queryKey: ['page', pageId], queryFn: () => api.pages.get(pageId) })
-  const review = useMutation({ mutationFn: (sections?: string[]) => api.ai.reviewPage(pageId, sections) })
+  const review = useMutation({
+    mutationFn: ({ sections, fresh }: { sections?: string[]; fresh?: boolean } = {}) =>
+      api.ai.reviewPage(pageId, sections, fresh),
+  })
   const choices = useMemo(() => (page.data ? reviewChoices(page.data.content, t) : []), [page.data, t])
   // What is ticked: the whole page, or some sections. Until the reader chooses, the whole page when it fits.
   const [picked, setPicked] = useState<string[] | null>(null)
@@ -44,7 +47,7 @@ export function PageReview() {
   useEffect(() => {
     if (started.current || choices.length !== 1) return
     started.current = true
-    review.mutate(undefined)
+    review.mutate({})
   }, [choices, review])
 
   if (page.isPending) return <SkeletonPage />
@@ -59,11 +62,11 @@ export function PageReview() {
       <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-4 px-6 py-10">
         <p role="status" className="m-0 flex items-center gap-2.5 text-muted">
           <Spinner />
-          {review.variables
+          {review.variables?.sections
             ? t('page.reviewPreparingSection', {
                 sections: names(
                   choices
-                    .filter((c) => review.variables?.includes(c.id))
+                    .filter((c) => review.variables?.sections?.includes(c.id))
                     .map((c) => ({ id: c.id, title: c.label })),
                 ),
               })
@@ -71,7 +74,14 @@ export function PageReview() {
         </p>
       </div>
     )
-  if (review.isSuccess) return <ReviewDraft result={review.data} names={names} />
+  if (review.isSuccess)
+    return (
+      <ReviewDraft
+        result={review.data}
+        names={names}
+        onRenew={() => review.mutate({ sections: review.variables?.sections, fresh: true })}
+      />
+    )
 
   const back = (
     <Link to="/pages/$pageId" params={{ pageId }} className={btn('secondary', 'sm')}>
@@ -98,8 +108,8 @@ export function PageReview() {
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault()
-          if (ticked.includes(WHOLE)) review.mutate(undefined)
-          else if (sections.length) review.mutate(sections)
+          if (ticked.includes(WHOLE)) review.mutate({})
+          else if (sections.length) review.mutate({ sections })
         }}
       >
         <fieldset className="m-0 flex flex-col gap-1 rounded-[12px] border border-line bg-surface p-3">
@@ -168,7 +178,13 @@ function reviewChoices(content: DocJSON, t: TFunction) {
 function ReviewDraft({
   result,
   names,
-}: { result: ReviewResult; names: (sections: { id: string; title: string }[]) => string }) {
+  onRenew,
+}: {
+  result: ReviewResult
+  names: (sections: { id: string; title: string }[]) => string
+  /** Review again, spending credits, instead of the kept review. */
+  onRenew: () => void
+}) {
   const { t } = useTranslation()
   const confirm = useConfirm()
   const navigate = useNavigate()
@@ -229,6 +245,12 @@ function ReviewDraft({
               ? t('page.reviewReadySection', { title: page.title, sections: names(draft.sections) })
               : t('page.reviewReady', { title: page.title })}
           </p>
+          <KeptResult
+            at={result.rememberedAt}
+            onRenew={async () => {
+              if (!edited || (await confirm({ title: t('page.reviewLeave'), danger: true }))) onRenew()
+            }}
+          />
         </div>
         <Link
           to="/pages/$pageId"

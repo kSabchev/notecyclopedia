@@ -9,7 +9,7 @@ import { useConfirm } from '../components/FeedbackProvider'
 import { FileDrop } from '../components/FileDrop'
 import { BackIcon } from '../components/Icons'
 import { editorExtensions } from '../components/extensions'
-import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
+import { KeptResult, SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { ErrorNote, Field, btn, inputCls } from '../components/ui'
 import { ApiError, api } from '../lib/api'
 import { formatCost } from '../lib/format'
@@ -99,7 +99,7 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
 
   // A theory page can be drafted as a topic hub from the course's notes; the draft only fills the editor.
   const draftHub = useMutation({
-    mutationFn: () => api.ai.topicHub(courseId, title.trim()),
+    mutationFn: (fresh?: boolean) => api.ai.topicHub(courseId, title.trim(), fresh),
     onSuccess: async (draft) => {
       if (!editor) return
       if (!editor.isEmpty && !(await confirm({ title: t('editor.hub.replace') }))) return
@@ -164,7 +164,7 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
                     type="button"
                     className={btn('ai', 'sm')}
                     disabled={!courseId || title.trim().length < 2 || draftHub.isPending}
-                    onClick={() => draftHub.mutate()}
+                    onClick={() => draftHub.mutate(undefined)}
                   >
                     {draftHub.isPending && <Spinner />}
                     {draftHub.isPending ? t('editor.hub.drafting') : t('editor.hub.draft')}
@@ -174,10 +174,17 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
                 {draftHub.data && (
                   <p className="m-0 text-sm">
                     {t('editor.hub.drafted', { count: draftHub.data.targets })}
-                    {draftHub.data.usage?.costUsd != null &&
+                    {/* A kept draft cost nothing this time. */}
+                    {!draftHub.data.rememberedAt &&
+                      draftHub.data.usage?.costUsd != null &&
                       ` · ≈ ${formatCost(draftHub.data.usage.costUsd)}`}
                   </p>
                 )}
+                <KeptResult
+                  at={draftHub.data?.rememberedAt}
+                  renewing={draftHub.isPending}
+                  onRenew={() => draftHub.mutate(true)}
+                />
                 <ErrorNote error={draftHub.error} />
               </div>
             )}

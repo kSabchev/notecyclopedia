@@ -104,3 +104,59 @@ test('tutor mode sends a photo, shows a calculator run and its cost, and offers 
   expect(built?.context).toContain('Show me the full worked solution.')
   await expect(page.getByRole('button', { name: 'Make a calculator from this' })).toHaveCount(0)
 })
+
+test('a calculator from an answer about a page is saved with its course, lecture and page', async ({
+  page,
+}) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Name').fill('Calculator builder')
+  await page.getByLabel('Email').fill(`builder-${crypto.randomUUID()}@example.test`)
+  await page.getByLabel('Password').fill('browser-test-password')
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
+  await expect(page).toHaveURL('/')
+  const course = (await (await page.request.post('/api/courses', { data: { name: 'Orbits' } })).json()) as {
+    id: string
+  }
+  const lecture = (await (
+    await page.request.post('/api/pages', {
+      data: { courseId: course.id, title: 'Circular orbits', type: 'lecture', lectureNumber: 2 },
+    })
+  ).json()) as { id: string }
+
+  await page.route('**/api/ai/status', (route) => route.fulfill({ json: { configured: true } }))
+  await page.route('**/api/ai/chat', (route) =>
+    route.fulfill({
+      headers: { 'content-type': 'text/event-stream' },
+      body: [
+        { type: 'thread', threadId: crypto.randomUUID() },
+        {
+          type: 'citations',
+          citations: [{ sourceType: 'page', sourceId: lecture.id, title: 'Circular orbits' }],
+        },
+        { type: 'text', text: 'One calculator from this page.' },
+        { type: 'calculator', spec: calculator },
+        { type: 'done', messageId: crypto.randomUUID() },
+      ]
+        .map((e) => `data: ${JSON.stringify(e)}\n\n`)
+        .join(''),
+    }),
+  )
+  await page.goto(`/ai?mode=calculator&pageId=${lecture.id}&q=Build%20calculators`)
+  await expect(page.getByText('Saves to Orbits · Lecture 2 · “Circular orbits”')).toBeVisible()
+  await page.getByRole('button', { name: 'Save to library' }).click()
+  await page.getByRole('link', { name: 'Saved →' }).click()
+  const id = page.url().split('/').at(-1)
+  const saved = (await (await page.request.get(`/api/calculators/${id}`)).json()) as {
+    origin: string
+    courseId: string
+    lectureNumber: number
+    sourcePageId: string
+  }
+  expect(saved).toMatchObject({
+    origin: 'ai',
+    courseId: course.id,
+    lectureNumber: 2,
+    sourcePageId: lecture.id,
+  })
+})

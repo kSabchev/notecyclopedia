@@ -10,6 +10,7 @@ import {
   remapPageLinks,
   withBlockIds,
 } from '@nc/shared'
+import { eq } from 'drizzle-orm'
 import { db, schema } from '../../db'
 import { env } from '../../env'
 import { HttpError } from '../../http'
@@ -167,6 +168,14 @@ export async function restoreBackup(userId: string, archivePath: string) {
           })),
           (batch) => tx.insert(schema.files).values(batch),
         )
+        // Pages are restored before the uploads, so the upload each article was drafted from is linked now.
+        const restored = new Set(stagedFiles.map(({ file }) => file.id))
+        for (const page of data.pages)
+          if (page.sourceFileId && restored.has(page.sourceFileId))
+            await tx
+              .update(schema.pages)
+              .set({ sourceFileId: fileMap.get(page.sourceFileId) as string })
+              .where(eq(schema.pages.id, pageMap.get(page.id) as string))
       }
 
       if (data.calculators.length) {

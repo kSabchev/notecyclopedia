@@ -88,6 +88,8 @@ pages.post('/', async (req, res) => {
       .insert(schema.pages)
       .values({
         ...pageBody,
+        // Checked below: the upload must be in the page's course, or nothing is saved.
+        sourceFileId: sourceFileId ?? null,
         sortOrder: last?.sortOrder ?? 0,
         content,
         contentText: docToText(content),

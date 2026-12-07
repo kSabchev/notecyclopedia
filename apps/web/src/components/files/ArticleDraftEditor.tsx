@@ -5,10 +5,10 @@ import { EditorContent, type JSONContent, useEditor } from '@tiptap/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
-import type { ArticleDraft } from '../../lib/api'
+import type { ArticleDraft, Kept } from '../../lib/api'
 import { EditorToolbar } from '../EditorToolbar'
 import { editorExtensions } from '../extensions'
-import { Spinner } from '../feedback'
+import { KeptResult, Spinner } from '../feedback'
 import { ErrorNote, Field, btn, inputCls } from '../ui'
 
 /** An article drafted from an upload, to review and edit before it becomes a page. Loaded on demand from Files. */
@@ -16,10 +16,17 @@ export default function ArticleDraftEditor({
   file,
   draft,
   onCancel,
+  onRenew,
+  renewing,
+  renewError,
 }: {
   file: FileAsset
-  draft: ArticleDraft
+  draft: Kept<ArticleDraft>
   onCancel: () => void
+  /** Draft again, spending credits, instead of the kept draft. */
+  onRenew: () => void
+  renewing: boolean
+  renewError: Error | null
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -85,6 +92,8 @@ export default function ArticleDraftEditor({
       </header>
       <div className="mx-auto flex w-full max-w-[900px] flex-col gap-4 px-6 py-8">
         <p className="m-0 text-sm text-muted">{t('files.reviewArticleHint', { name: file.name })}</p>
+        <KeptResult at={draft.rememberedAt} renewing={renewing} onRenew={onRenew} />
+        <ErrorNote error={renewError} />
         <input
           aria-label={t('editor.title')}
           value={title}
