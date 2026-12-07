@@ -13,7 +13,7 @@ import { useConfirm, useToast } from '../components/FeedbackProvider'
 import { FileDrop } from '../components/FileDrop'
 import { FilePreview, isTextPreviewable } from '../components/FilePreview'
 import { TrashIcon } from '../components/Icons'
-import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
+import { Skeleton, SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { LectureMark } from '../components/files/LectureMark'
 import { Empty, ErrorNote, FileBadge, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
@@ -157,11 +157,16 @@ export function Files() {
           {upTaken.note}
         </p>
       </div>
-      <FileDrop
-        courseId={originalValid ? target : undefined}
-        lectureNumber={original.trim() && originalValid ? originalNumber : undefined}
-        onUploaded={() => setOriginal('')}
-      />
+      {/* Until your courses load there is nowhere to upload to: a file dropped then would be refused. */}
+      {courses.isPending ? (
+        <Skeleton className="h-28 w-full rounded-[14px]" />
+      ) : (
+        <FileDrop
+          courseId={originalValid ? target : undefined}
+          lectureNumber={original.trim() && originalValid ? originalNumber : undefined}
+          onUploaded={() => setOriginal('')}
+        />
+      )}
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-1.5">
           <label htmlFor="files-search" className="text-[13px] font-semibold text-muted">
