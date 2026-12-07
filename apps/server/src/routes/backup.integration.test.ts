@@ -52,12 +52,14 @@ test(
         },
       ],
     })
-    await ok(
+    const [slides] = await ok<{ id: string }[]>(
       api.upload(owner, course.id, [{ name: 'slides-3.txt', body: 'Lecture slides.' }], {
         lectureNumber: '3',
       }),
       201,
     )
+    // The lecture is the article drafted from the slides.
+    await db.update(schema.pages).set({ sourceFileId: slides?.id }).where(eq(schema.pages.id, lecture.id))
     await api.createCalculator(owner, 'Hohmann transfer', { courseId: course.id, lectureNumber: 4 })
 
     const lastBackup = async (actor: typeof owner) =>
@@ -107,6 +109,22 @@ test(
           references.map((r) => [r.targetPageId, r.targetNodeId]),
           [[lectureCopy.id, headingId]],
           'The copied hub references the copied lecture, not the original',
+        )
+        const [lectureRow] = await db
+          .select({ courseId: schema.pages.courseId, sourceFileId: schema.pages.sourceFileId })
+          .from(schema.pages)
+          .where(eq(schema.pages.id, lectureCopy.id))
+        const [copiedSlides] = await db
+          .select({ id: schema.files.id })
+          .from(schema.files)
+          .where(
+            and(eq(schema.files.courseId, lectureRow?.courseId ?? ''), eq(schema.files.name, 'slides-3.txt')),
+          )
+        assert.ok(copiedSlides && copiedSlides.id !== slides?.id)
+        assert.equal(
+          lectureRow?.sourceFileId,
+          copiedSlides.id,
+          'The copied article points at the copied upload',
         )
         const originals = await db
           .select({ lectureNumber: schema.files.lectureNumber })

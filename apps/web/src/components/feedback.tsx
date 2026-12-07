@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { timeAgo } from '../lib/format'
 
 /** A small spinning ring, sized to the text around it; for buttons and inline waits. */
 export function Spinner({ className = '' }: { className?: string }) {
@@ -109,5 +110,36 @@ export function Thinking({ activity }: { activity?: string | null }) {
         </span>
       )}
     </span>
+  )
+}
+
+/**
+ * Under an AI result kept from an earlier identical request: when it was made, and a way to make a new one (the only
+ * way that spends credits again). Shows nothing for a result made just now.
+ */
+export function KeptResult({
+  at,
+  onRenew,
+  renewing = false,
+}: {
+  at: string | null | undefined
+  onRenew: () => void
+  renewing?: boolean
+}) {
+  const { t } = useTranslation()
+  if (!at) return null
+  return (
+    <p role="status" className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+      {t('ai.kept', { when: timeAgo(at) })}
+      <button
+        type="button"
+        className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-accent underline"
+        disabled={renewing}
+        onClick={onRenew}
+      >
+        {renewing && <Spinner />}
+        {t('ai.generateAgain')}
+      </button>
+    </p>
   )
 }

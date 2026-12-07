@@ -67,6 +67,13 @@ test(
         request(viewer, `/files?courseId=${source.id}&pageId=${page.id}`),
       )
       assert.equal(attached.find((f) => f.id === uploaded.id)?.pageId, page.id)
+      // The list of uploads says which already have an article.
+      const listed = await ok<{ id: string; articles: { id: string; title: string }[] }[]>(
+        request(viewer, `/files?courseId=${source.id}`),
+      )
+      assert.deepEqual(listed.find((f) => f.id === uploaded.id)?.articles, [
+        { id: page.id, title: 'Lecture one' },
+      ])
       assert.equal((await request(outsider, `/pages/${page.id}`)).status, 404)
 
       updatedInput = {

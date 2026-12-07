@@ -6,17 +6,18 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { Fragment, Suspense, lazy, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConfirm, useToast } from '../components/FeedbackProvider'
 import { FileDrop } from '../components/FileDrop'
 import { FilePreview, isTextPreviewable } from '../components/FilePreview'
 import { TrashIcon } from '../components/Icons'
-import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
+import { Skeleton, SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { LectureMark } from '../components/files/LectureMark'
 import { Empty, ErrorNote, FileBadge, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
-import type { ArticleDraft } from '../lib/api'
+import type { ArticleDraft, Kept } from '../lib/api'
 import { bytes, timeAgo } from '../lib/format'
 import { useTaken } from '../lib/lectures'
 
@@ -32,7 +33,11 @@ export function Files() {
   const confirm = useConfirm()
   usePageTitle(t('nav.files'))
   const qc = useQueryClient()
-  const [articleDraft, setArticleDraft] = useState<{ file: FileAsset; draft: ArticleDraft }>()
+  const [articleDraft, setArticleDraft] = useState<{
+    file: FileAsset
+    draft: Kept<ArticleDraft>
+    version: number
+  }>()
   const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
   const editable = courses.data?.filter((c) => c.role !== 'viewer') ?? []
   const [courseId, setCourseId] = useState<string>()
@@ -81,8 +86,9 @@ export function Files() {
     },
   })
   const createArticle = useMutation({
-    mutationFn: (file: FileAsset) => api.files.articleDraft(file.id),
-    onSuccess: (draft, file) => setArticleDraft({ file, draft }),
+    mutationFn: ({ file, fresh }: { file: FileAsset; fresh?: boolean }) =>
+      api.files.articleDraft(file.id, fresh),
+    onSuccess: (draft, { file }) => setArticleDraft((d) => ({ file, draft, version: (d?.version ?? 0) + 1 })),
   })
   const courseName = (id: string) => courses.data?.find((c) => c.id === id)?.name
 
@@ -90,9 +96,14 @@ export function Files() {
     return (
       <Suspense fallback={<SkeletonList rows={4} />}>
         <ArticleDraftEditor
+          // A new draft replaces the editor's content.
+          key={articleDraft.version}
           file={articleDraft.file}
           draft={articleDraft.draft}
           onCancel={() => setArticleDraft(undefined)}
+          onRenew={() => createArticle.mutate({ file: articleDraft.file, fresh: true })}
+          renewing={createArticle.isPending}
+          renewError={createArticle.error}
         />
       </Suspense>
     )
@@ -146,11 +157,16 @@ export function Files() {
           {upTaken.note}
         </p>
       </div>
-      <FileDrop
-        courseId={originalValid ? target : undefined}
-        lectureNumber={original.trim() && originalValid ? originalNumber : undefined}
-        onUploaded={() => setOriginal('')}
-      />
+      {/* Until your courses load there is nowhere to upload to: a file dropped then would be refused. */}
+      {courses.isPending ? (
+        <Skeleton className="h-28 w-full rounded-[14px]" />
+      ) : (
+        <FileDrop
+          courseId={originalValid ? target : undefined}
+          lectureNumber={original.trim() && originalValid ? originalNumber : undefined}
+          onUploaded={() => setOriginal('')}
+        />
+      )}
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-1.5">
           <label htmlFor="files-search" className="text-[13px] font-semibold text-muted">
@@ -210,6 +226,20 @@ export function Files() {
                       </a>
                       {f.error && <div className="text-xs text-danger">{f.error}</div>}
                       <LectureMark file={f} courses={editable} />
+                      {!!f.articles?.length && (
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                          {f.articles.map((a) => (
+                            <Link
+                              key={a.id}
+                              to="/pages/$pageId"
+                              params={{ pageId: a.id }}
+                              className="rounded-md bg-ok-soft px-2 py-0.5 font-semibold text-ok no-underline"
+                            >
+                              {t('files.articleBadge', { title: a.title })}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
                     </td>
                     <td className="py-3 text-muted">{courseName(f.courseId)}</td>
                     <td className="py-3 font-mono text-xs text-muted">{bytes(f.size)}</td>
@@ -226,15 +256,31 @@ export function Files() {
                           <button
                             type="button"
                             disabled={createArticle.isPending}
-                            onClick={() => createArticle.mutate(f)}
-                            className={`${btn('secondary', 'sm')} mr-2`}
+                            onClick={async () => {
+                              // A draft costs credits: make another only on purpose.
+                              if (
+                                f.articles?.length &&
+                                !(await confirm({
+                                  title: t('files.confirmAnotherArticle'),
+                                  body: t('files.confirmAnotherArticleBody', {
+                                    title: f.articles.map((a) => a.title).join(', '),
+                                  }),
+                                  confirmLabel: t('files.createAnotherArticle'),
+                                }))
+                              )
+                                return
+                              createArticle.mutate({ file: f })
+                            }}
+                            className={`${btn(f.articles?.length ? 'ghost' : 'secondary', 'sm')} mr-2`}
                           >
                             {/* Only the file being turned into an article shows it is working; the others are just unavailable. */}
-                            {createArticle.isPending && createArticle.variables?.id === f.id ? (
+                            {createArticle.isPending && createArticle.variables?.file.id === f.id ? (
                               <span role="status" className="inline-flex items-center gap-2">
                                 <Spinner />
                                 {t('files.generatingArticle')}
                               </span>
+                            ) : f.articles?.length ? (
+                              t('files.createAnotherArticle')
                             ) : (
                               t('files.createArticle')
                             )}

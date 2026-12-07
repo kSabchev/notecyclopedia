@@ -154,6 +154,8 @@ test('preview a GMAT script and open its spacecraft in the orbit viewer', async 
   await expect(page.getByRole('link', { name: 'Mission design' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Uploads' }).click()
+  // Home has a file drop too: wait for Uploads, or the file can go to Home's just as it is replaced.
+  await expect(page.getByLabel('Search uploads')).toBeVisible()
   await page.locator('input[type="file"]').setInputFiles({
     name: 'Molniya.script',
     mimeType: 'application/octet-stream',

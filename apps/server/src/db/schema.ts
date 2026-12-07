@@ -134,6 +134,8 @@ export const pages = pgTable(
     content: jsonb('content').$type<DocJSON>().notNull(),
     contentText: text('content_text').notNull().default(''),
     aiVisible: boolean('ai_visible').notNull().default(true),
+    /** The upload this page was drafted from (Create wiki article), so the upload shows it has an article. */
+    sourceFileId: uuid('source_file_id').references((): AnyPgColumn => files.id, { onDelete: 'set null' }),
     revision: integer('revision').notNull().default(1),
     createdBy: text('created_by')
       .notNull()
@@ -146,6 +148,7 @@ export const pages = pgTable(
   },
   (t) => [
     index('pages_course_idx').on(t.courseId),
+    index('pages_source_file_idx').on(t.sourceFileId),
     // Full-text search uses the column `search_vector`, which exists only in the database (migration 0014):
     // to_tsvector('simple', title || ' ' || content_text), generated and stored, with a GIN index. It is left
     // out of this schema so page queries never fetch or return it. 'simple' works for Bulgarian and English

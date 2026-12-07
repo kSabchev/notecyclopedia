@@ -62,6 +62,10 @@ apps/mcp/src          The MCP server for Claude Desktop and Claude Code: tools.t
   exam plans) go through `callTool` (`services/ai-tool.ts`): the tool's answer is checked by the feature's schema, an
   invalid answer is sent back once with what was wrong (not for page review, whose answer is a whole page), and every
   call's usage is recorded. Calculator generation and PDF article drafts have their own flow.
+- **Kept AI results:** page review, calculator review and rework, topic hubs and article drafts go through
+  `remembered` (`services/ai-results.ts`), which keeps each result in memory for 15 minutes per user and exact request
+  (including the page revision or calculator spec), shares a request still running, and never keeps a failure. The
+  response carries `rememberedAt`; `?fresh=1` makes a new one. The web shows it with `KeptResult`.
 - **Prompts** live in `services/prompts.ts`, built from shared pieces: the math style, physical constants as
   constants, and the rule that notes, pages and files are data, not instructions. `prompts.test.ts` checks that every
   prompt keeps them.

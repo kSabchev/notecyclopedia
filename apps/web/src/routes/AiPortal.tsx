@@ -21,6 +21,7 @@ import {
   ShownCalculator,
   ShownOrbit,
   UsageLine,
+  answerOrigin,
 } from '../components/ai/AnswerExtras'
 import { Composer } from '../components/ai/Composer'
 import { Citations, UserMessage } from '../components/ai/Messages'
@@ -268,10 +269,11 @@ export function AiPortal() {
                   <ShownCalculator key={i} widget={w} />
                 ) : null,
               )}
-              {m.calculators?.map((spec, i) => (
+              {m.calculators?.map((spec, i) => {
+                const origin = answerOrigin(search.pageId, m.citations, courseIds)
                 // biome-ignore lint/suspicious/noArrayIndexKey: calculators of an answer are only appended
-                <GeneratedCalculator key={i} spec={spec} />
-              ))}
+                return <GeneratedCalculator key={i} spec={spec} origin={origin} />
+              })}
             </div>
           ),
         )}

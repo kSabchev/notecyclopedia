@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { assertCourse, loadPage } from '../access'
 import { db, schema } from '../db'
 import { HttpError, localeInput, me, notFound, param } from '../http'
+import { remembered } from '../services/ai-results'
 import { generateCalculators } from '../services/calculator-generation'
 import { calculatorLibrary } from '../services/calculator-library'
 import { reviewCalculator } from '../services/calculator-review'
@@ -25,6 +26,9 @@ import { loadCalc } from './calculators'
 
 export const ai = Router()
 
+/** `?fresh=1`: make a new result even if one was kept from the same request (see `remembered`). */
+const fresh = (req: { query: Record<string, unknown> }) => req.query.fresh === '1'
+
 ai.get('/status', (_req, res) => {
   res.json({ configured: aiConfigured() })
 })
@@ -35,9 +39,19 @@ ai.post('/pages/:id/review', async (req, res) => {
   const { sections } = z
     .object({ sections: z.array(z.string().min(1).max(100)).max(100).optional() })
     .parse(req.body ?? {})
-  const review = await generatePageReview(page.title, page.content, user.id, sections)
   const { contentText: _omit, ...pageData } = page
-  res.json({ page: pageData, review })
+  res.json(
+    await remembered(
+      user.id,
+      'page-review',
+      { id: page.id, revision: page.revision, sections },
+      fresh(req),
+      async () => ({
+        page: pageData,
+        review: await generatePageReview(page.title, page.content, user.id, sections),
+      }),
+    ),
+  )
 })
 
 /** Check a calculator's formulas and propose corrections; nothing is saved (see CalculatorReview). */
@@ -45,7 +59,11 @@ ai.post('/calculators/:id/review', async (req, res) => {
   const user = me(req)
   const calc = await loadCalc(param(req, 'id'), user.id)
   const { locale } = z.object({ locale: localeInput }).parse(req.body ?? {})
-  res.json(await reviewCalculator(calc.spec, user.id, locale))
+  res.json(
+    await remembered(user.id, 'calculator-review', { spec: calc.spec, locale }, fresh(req), () =>
+      reviewCalculator(calc.spec, user.id, locale),
+    ),
+  )
 })
 
 /** Rework a calculator as asked ("solve for r instead"); the proposal is shown as changes, nothing is saved. */
@@ -55,7 +73,15 @@ ai.post('/calculators/:id/rework', async (req, res) => {
   const { locale, instructions } = z
     .object({ locale: localeInput, instructions: z.string().trim().min(3).max(2000) })
     .parse(req.body ?? {})
-  res.json(await reviewCalculator(calc.spec, user.id, locale, undefined, instructions))
+  res.json(
+    await remembered(
+      user.id,
+      'calculator-rework',
+      { spec: calc.spec, locale, instructions },
+      fresh(req),
+      () => reviewCalculator(calc.spec, user.id, locale, undefined, instructions),
+    ),
+  )
 })
 
 /** Draft a topic hub (theory page) for a course from its notes, linking to where the topic is covered. Nothing is saved. */
@@ -69,7 +95,11 @@ ai.post('/topic-hub', async (req, res) => {
     .parse(req.body)
   const user = me(req)
   await assertCourse(courseId, user.id, 'editor')
-  res.json(await generateTopicHub(courseId, topic, user.id, locale))
+  res.json(
+    await remembered(user.id, 'topic-hub', { courseId, topic, locale }, fresh(req), () =>
+      generateTopicHub(courseId, topic, user.id, locale),
+    ),
+  )
 })
 
 /**
