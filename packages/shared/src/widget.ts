@@ -30,8 +30,20 @@ export type WidgetAttrs =
       /** Starting direction of the 3D view. */
       view?: ViewAngles | null
     }
+  | {
+      kind: 'transfer'
+      /** Central body key, see CENTRAL_BODIES. */
+      body: string
+      /** Radii of the first and second circular orbits, from the body's centre (km). */
+      r1: number
+      r2: number
+    }
 
 export type WidgetKind = WidgetAttrs['kind']
+
+/** Diagrams are drawn without a calculator; the other widgets carry a calculator spec. */
+export const isDiagram = (kind: unknown): kind is 'orbit' | 'transfer' =>
+  kind === 'orbit' || kind === 'transfer'
 
 const withUnit = (label: string, unit?: string) => (unit ? `${label} [${unit}]` : label)
 
@@ -41,6 +53,12 @@ export function describeWidget(attrs: Record<string, unknown> | undefined): stri
     const el = attrs.elements as OrbitalElements | undefined
     if (!el) return 'Orbit diagram'
     return `Orbit diagram around ${bodyByKey(attrs.body as string).name}: semi-major axis a = ${el.a} km, eccentricity e = ${el.e}, inclination i = ${el.i}°, right ascension of the ascending node Ω = ${el.raan}°, argument of periapsis ω = ${el.argp}°, true anomaly ν = ${el.nu}°`
+  }
+  if (attrs?.kind === 'transfer') {
+    const { r1, r2 } = attrs as { r1?: number; r2?: number }
+    const body = bodyByKey(attrs.body as string)
+    if (!r1 || !r2) return 'Hohmann transfer diagram'
+    return `Hohmann transfer diagram around ${body.name}: from a circular orbit of radius r1 = ${r1} km (altitude ${Math.round(r1 - body.radius)} km) to one of r2 = ${r2} km (altitude ${Math.round(r2 - body.radius)} km), with both burns and the phase angle for meeting a target`
   }
   const spec = attrs?.spec as CalculatorSpec | undefined
   if (!spec?.inputs || !spec.outputs) return 'Widget'

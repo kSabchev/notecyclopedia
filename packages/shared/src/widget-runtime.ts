@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { type CalculatorSpec, calculatorSpecSchema, evaluateCalculator } from './calculator'
-import { orbitWidgetSchema } from './orbit-schema'
+import { checkTransfer, orbitWidgetSchema, transferWidgetObject } from './orbit-schema'
 import type { DocJSON } from './types'
 import type { PlotConfig } from './widget'
 
@@ -28,8 +28,10 @@ export const widgetAttrsSchema = z
       plot: plotConfigSchema,
     }),
     orbitWidgetSchema,
+    transferWidgetObject,
   ])
   .superRefine((w, ctx) => {
+    if (w.kind === 'transfer') return checkTransfer(w, ctx)
     if (w.kind !== 'plot') return
     if (!w.spec.inputs.some((i) => i.key === w.plot.x))
       ctx.addIssue({ code: 'custom', message: `Unknown input "${w.plot.x}"`, path: ['plot', 'x'] })

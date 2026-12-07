@@ -12,6 +12,7 @@ import type { AiSearch } from './routes/AiPortal'
 import type { OverviewSearch } from './routes/CourseOverview'
 import type { OrbitSearch } from './routes/OrbitViewer'
 import type { SetsSearch } from './routes/ProblemSets'
+import type { TransferSearch } from './routes/TransferViewer'
 
 const rootRoute = createRootRoute({ component: Outlet })
 
@@ -35,6 +36,7 @@ const ProblemSets = lazyRouteComponent(() => import('./routes/ProblemSets'), 'Pr
 const CourseOverview = lazyRouteComponent(() => import('./routes/CourseOverview'), 'CourseOverview')
 const AiPortal = lazyRouteComponent(() => import('./routes/AiPortal'), 'AiPortal')
 const OrbitViewer = lazyRouteComponent(() => import('./routes/OrbitViewer'), 'OrbitViewer')
+const TransferViewer = lazyRouteComponent(() => import('./routes/TransferViewer'), 'TransferViewer')
 const Files = lazyRouteComponent(() => import('./routes/Files'), 'Files')
 const Profile = lazyRouteComponent(() => import('./routes/Profile'), 'Profile')
 const Backup = lazyRouteComponent(() => import('./routes/Backup'), 'Backup')
@@ -136,6 +138,15 @@ const routes = [
         argp: num(s.argp),
         nu: num(s.nu),
       }
+    },
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/transfer',
+    component: TransferViewer,
+    validateSearch: (s: Record<string, unknown>): TransferSearch => {
+      const num = (v: unknown) => (v === undefined || v === '' ? undefined : Number(v))
+      return { body: str(s.body), r1: num(s.r1), r2: num(s.r2) }
     },
   }),
   createRoute({ getParentRoute: () => appRoute, path: '/files', component: Files }),

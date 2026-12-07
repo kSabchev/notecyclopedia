@@ -326,6 +326,28 @@ defines, with **Open in orbit viewer**. The files are read by an independent par
 GMAT or FreeFlyer code is included or needed. FreeFlyer is a trademark of a.i. solutions, Inc. GMAT is developed by
 NASA. Notecyclopedia is not affiliated with or endorsed by either.
 
+### Transfer diagrams
+
+A Hohmann transfer between two circular orbits, flown. Add one to a page with **Transfer diagram** in the editor's
+Calculator dialog (it starts from a 300 km orbit to geostationary orbit), or open **Open the transfer viewer** from the
+orbit viewer. Its address takes the central body and both radii from the body's centre, for example
+`/transfer?r1=6678&r2=42164`.
+
+- **Orbits:** set the first and target orbit radii (km; the altitude is shown under each) and the central body.
+  **Swap** turns a raise into a descent. Both orbits must be above the surface and different.
+- **Diagram:** to scale, with the first orbit in grey, the target orbit in green, and the flown half of the transfer
+  ellipse dashed. Both burns are marked with their Δv. The hollow circle and the angle φ show where the target must be
+  when the first burn starts, so that it arrives together with the spacecraft.
+- **Play** flies the mission on a simulated clock, from a quarter of the first orbit before the first burn to a quarter
+  of the target orbit after arrival; the time warp is chosen so this takes about 12 s. **Mission time** scrubs through
+  it. Above the diagram: the time from the first burn (T−/T+), the leg being flown and the speed now.
+- **Values:** both burns and the total Δv, the transfer time (half the ellipse), the phase angle φ, the time between
+  chances to start (the synodic period), the transfer ellipse, and the speeds before and after each burn. They use the
+  same formulas as the built-in *Hohmann transfer* calculator. Going down to a faster inner orbit, the target laps
+  the spacecraft during the transfer, so φ is the angle left over, between −180° and 180°.
+
+Readers explore freely; in the editor, **Save transfer** stores the current orbits as the block's.
+
 ## AI tutor and reading help
 
 ### The AI portal

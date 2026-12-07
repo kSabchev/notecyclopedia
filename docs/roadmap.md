@@ -8,7 +8,7 @@ How each finished feature works is in the [user guide](guide.md).
 
 ## Next up
 
-1. **Transfer diagram with TLE import.**
+1. **TLE import** for the orbit viewer.
 2. **Claude skills** for the calculator JSON, the math style and the exam-plan file, now that Claude Desktop and Claude
    Code can save calculators and pages.
 3. **A smaller calculator engine** (see [Speed and upkeep](#speed-and-upkeep)): the largest bundle left, and it also
@@ -29,7 +29,7 @@ four.
 - **A new student** meeting the subject: the course overview (done), prerequisites on a page, step-through worked
   examples and course packs.
 - **A graduating student** (finals, thesis): AI summaries, lecture-aware plans, time per task, past exams,
-  page export to LaTeX or Markdown, a reference list from uploads, the transfer diagram and TLE import, and a
+  page export to LaTeX or Markdown, a reference list from uploads, TLE import, and a
   readable export of all notes.
 - **A teaching assistant** (seminars, grading): printable handouts, common-mistakes notes, and (once hosted) checks of
   submitted answers.
@@ -40,11 +40,9 @@ four.
 
 ### Orbits
 
-- [ ] **Transfer diagram**, separate from the orbit diagram: two circular orbits and the Hohmann transfer between them
-      at a sensible scale, a spacecraft flying it with both burns, and the phase angle for meeting a target. Its numbers
-      come from the built-in `HOHMANN_CALCULATOR` (Δv of both burns and transfer time, checked against Curtis Ex. 6.1).
 - [ ] **TLE import:** paste a two-line element set (for example from CelesTrak) and see the satellite's orbit and ground
-      track in the orbit viewer; built together with the transfer diagram.
+      track in the orbit viewer.
+- [ ] **Transfers from Claude:** a `show_transfer` tool for the tutor and the MCP server, like `show_orbit`.
 
 ### Lectures and exam prep
 
@@ -198,3 +196,4 @@ Then, for teaching with it:
 | Calculators from Claude ([#45](https://github.com/kSabchev/notecyclopedia/pull/45)) | Claude fixes, renames, retags and archives your calculators in place instead of saving copies (no deleting; the old definition comes back in its answer); created and modified dates on each calculator; Claude Desktop setup by opening the config file |
 | Lighter screens ([#46](https://github.com/kSabchev/notecyclopedia/pull/46)) | The editor and the Markdown renderer load only when used: Files opens with 22 kB instead of 694 kB, Home with 272 kB instead of 654 kB; `Wiki.tsx`, `PageView.tsx`, `Files.tsx`, `routes/pages.ts` and the MCP tools split into smaller files |
 | Kept AI results and small fixes ([#47](https://github.com/kSabchev/notecyclopedia/pull/47)) | Page reviews, calculator checks and reworks, topic hubs and article drafts kept for 15 minutes: asking again shows the kept result (no credits) with **Generate again**; uploads show the articles made from them; calculators saved from AI answers keep their course, lecture and page |
+| Transfer diagram ([#48](https://github.com/kSabchev/notecyclopedia/pull/48)) | Hohmann transfers between circular orbits as a page block and at `/transfer`: to scale, flown on a simulated clock with both burns and the phase angle for meeting a target, with the same numbers as the Hohmann calculator |
