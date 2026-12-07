@@ -267,7 +267,7 @@ const objectAttr = { default: null, rendered: false }
 // Block commands insert after the selection: a block that was just inserted stays selected, and
 // inserting over a selected block would replace it.
 
-/** An embedded calculator or plot; see `WidgetAttrs` in @nc/shared. */
+/** An embedded calculator, plot, orbit diagram or transfer diagram; see `WidgetAttrs` in @nc/shared. */
 export const Widget = Node.create({
   name: 'widget',
   group: 'block',
@@ -284,6 +284,9 @@ export const Widget = Node.create({
       body: objectAttr,
       elements: objectAttr,
       view: objectAttr,
+      // Transfer diagrams.
+      r1: objectAttr,
+      r2: objectAttr,
     }
   },
   parseHTML: () => [{ tag: 'div[data-type="widget"]' }],

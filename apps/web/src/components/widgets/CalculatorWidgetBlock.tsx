@@ -143,11 +143,13 @@ export default function CalculatorWidgetBlock({
   const parsed = useMemo(() => widgetAttrsSchema.safeParse(attrs), [attrs])
   const widget = parsed.success ? parsed.data : null
 
-  const sourceCalculatorId = widget && widget.kind !== 'orbit' ? widget.sourceCalculatorId : null
-  const title = widget?.kind === 'orbit' ? t('widget.orbit') : (widget?.spec.name ?? t('widget.calculator'))
+  // Only calculator and plot blocks come here (diagrams have their own blocks).
+  const calc = widget && 'spec' in widget ? widget : null
+  const sourceCalculatorId = calc?.sourceCalculatorId ?? null
+  const title = calc?.spec.name ?? t('widget.calculator')
 
   const updateFromLibrary = async () => {
-    if (!widget || widget.kind === 'orbit' || !sourceCalculatorId) return
+    if (!calc || !sourceCalculatorId) return
     try {
       const latest = await api.calculators.get(sourceCalculatorId)
       const next = widgetAttrsSchema.safeParse({ ...widget, spec: latest.spec })

@@ -1,5 +1,5 @@
 import { CENTRAL_BODIES, ORBIT_PRESETS, type OrbitalElements, orbitalElementsSchema } from '@nc/shared'
-import { useSearch } from '@tanstack/react-router'
+import { Link, useSearch } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '../components/feedback'
@@ -38,6 +38,9 @@ export function OrbitViewer() {
       <header className="flex max-w-[640px] flex-col gap-2">
         <h1 className="m-0 text-[40px] font-extrabold tracking-[-0.025em]">{t('orbit.viewerTitle')}</h1>
         <p className="m-0 text-[17px] text-muted">{t('orbit.viewerSubtitle')}</p>
+        <Link to="/transfer" search={{ body }} className="text-[15px] font-semibold text-accent">
+          {t('transfer.openViewer')}
+        </Link>
       </header>
       <div className="overflow-hidden rounded-[14px] border border-line bg-surface">
         <OrbitView body={body} elements={elements} allValues />

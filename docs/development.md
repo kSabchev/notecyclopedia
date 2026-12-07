@@ -32,7 +32,8 @@ apps/server/src
   testing/            Helpers for integration tests
 apps/web/src
   routes/             One screen per route, loaded on demand
-  components/         Shared parts; larger screens have folders: ai/, calculator/, files/, page/, widgets/orbit/.
+  components/         Shared parts; larger screens have folders: ai/, calculator/, files/, page/, widgets/orbit/,
+                      widgets/transfer/.
                       Heavy parts load when first used: the editor, the Markdown renderer (`Markdown.tsx` wraps
                       `MarkdownRenderer.tsx`), the help panel
   lib/                The API client, formatting, lectures and links helpers
@@ -75,7 +76,10 @@ apps/mcp/src          The MCP server for Claude Desktop and Claude Code: tools.t
   drift. Tests check the propagation against numerical integration (to a metre after more than an orbit) and the J2
   rates against integration with the full J2 acceleration (within 1% over 20 days). Derived values use the same formulas
   as the built-in *Elliptical orbit* calculator (`ORBIT_CALCULATOR`) in plain code, so orbit-only pages do not load
-  math.js.
+  math.js. The transfer diagram does the same with `HOHMANN_CALCULATOR` (`packages/shared/src/transfer.ts`, tested to
+  give the same numbers). Orbit and transfer blocks are *diagrams* (`isDiagram`): they carry no calculator spec. Every
+  attribute of every widget kind must be declared on the TipTap `Widget` node (`components/extensions.tsx`), or the
+  editor drops it on load.
 - **Days** are counted in each user's time zone (`user.timezone`, `localDate()` in `packages/shared/src/time.ts`).
 
 ## Shared helpers
