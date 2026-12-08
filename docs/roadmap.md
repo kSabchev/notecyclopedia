@@ -8,9 +8,7 @@ How each finished feature works is in the [user guide](guide.md).
 
 ## Next up
 
-1. **Claude skills** for the calculator JSON, the math style and the exam-plan file, now that Claude Desktop and Claude
-   Code can save calculators and pages.
-2. **A smaller calculator engine** (see [Speed and upkeep](#speed-and-upkeep)): the largest bundle left, and it also
+1. **A smaller calculator engine** (see [Speed and upkeep](#speed-and-upkeep)): the largest bundle left, and it also
    shrinks the MCP server.
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
@@ -90,8 +88,8 @@ plan, not the app's API credits, so everyday questions about your notes cost the
       endpoint (for claude.ai) comes with hosting.
 - [x] **Step 3:** change, rename, retag and archive calculators in place (never delete), with created and modified
       dates ([#45](https://github.com/kSabchev/notecyclopedia/pull/45)).
-- [ ] **Claude skills** for authoring the calculator JSON, the math style and the exam-plan file, so calculators and
-      plans written outside the app import cleanly.
+- [x] **Claude skills** for the calculator JSON, the math style and the exam-plan file, so calculators and plans
+      written outside the app import cleanly ([MCP guide](mcp.md#optional-add-the-claude-skills)).
 
 ### Speed and upkeep
 
@@ -191,3 +189,4 @@ Then, for teaching with it:
 | Kept AI results and small fixes ([#47](https://github.com/kSabchev/notecyclopedia/pull/47)) | Page reviews, calculator checks and reworks, topic hubs and article drafts kept for 15 minutes: asking again shows the kept result (no credits) with **Generate again**; uploads show the articles made from them; calculators saved from AI answers keep their course, lecture and page |
 | Transfer diagram ([#48](https://github.com/kSabchev/notecyclopedia/pull/48)) | Hohmann transfers between circular orbits as a page block and at `/transfer`: to scale, flown on a simulated clock with both burns and the phase angle for meeting a target, with the same numbers as the Hohmann calculator |
 | TLE import and transfers from Claude ([#49](https://github.com/kSabchev/notecyclopedia/pull/49)) | Paste a TLE in the orbit viewer to see the satellite's orbit and ground track from its epoch (checksums checked); `show_transfer` for the tutor and the MCP server, and `show_orbit` in the MCP server also takes a TLE |
+| Claude skills ([#50](https://github.com/kSabchev/notecyclopedia/pull/50)) | Skills for Claude Desktop and Claude Code that teach the calculator JSON, the math style and the exam plan file; their examples are checked by the app's own checks; `pnpm skills:pack` zips them for upload |
