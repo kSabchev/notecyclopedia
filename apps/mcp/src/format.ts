@@ -86,11 +86,23 @@ export function calculatorMatches(calc: Calculator, query: string): boolean {
 }
 
 /** The orbit viewer's address for an orbit, e.g. `/orbit?body=earth&a=26600&e=0.74&i=63.4&raan=0&argp=270&nu=0`. */
-export function orbitViewerPath(body: string, el: Record<string, number>): string {
+export function orbitViewerPath(
+  body: string,
+  el: Record<string, number>,
+  satellite?: { name: string; epoch: Date },
+): string {
   const params = new URLSearchParams({ body })
   for (const key of ['a', 'e', 'i', 'raan', 'argp', 'nu']) params.set(key, String(el[key]))
+  if (satellite) {
+    params.set('name', satellite.name)
+    params.set('epoch', satellite.epoch.toISOString())
+  }
   return `/orbit?${params}`
 }
+
+/** The transfer viewer's address for a Hohmann transfer between two circular orbits. */
+export const transferViewerPath = (body: string, r1: number, r2: number) =>
+  `/transfer?${new URLSearchParams({ body, r1: String(r1), r2: String(r2) })}`
 
 /** Page content from Markdown with LaTeX, as AI answers are written. */
 export const markdownDoc = (markdown: string) => ({ type: 'doc' as const, content: markdownBlocks(markdown) })

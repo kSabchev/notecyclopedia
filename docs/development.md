@@ -77,7 +77,8 @@ apps/mcp/src          The MCP server for Claude Desktop and Claude Code: tools.t
   rates against integration with the full J2 acceleration (within 1% over 20 days). Derived values use the same formulas
   as the built-in *Elliptical orbit* calculator (`ORBIT_CALCULATOR`) in plain code, so orbit-only pages do not load
   math.js. The transfer diagram does the same with `HOHMANN_CALCULATOR` (`packages/shared/src/transfer.ts`, tested to
-  give the same numbers). Orbit and transfer blocks are *diagrams* (`isDiagram`): they carry no calculator spec. Every
+  give the same numbers). TLEs are read by `parseTle` (`packages/shared/src/tle.ts`), checked against a published ISS
+  TLE; the viewer turns their mean elements into a two-body orbit and does not run SGP4. Orbit and transfer blocks are *diagrams* (`isDiagram`): they carry no calculator spec. Every
   attribute of every widget kind must be declared on the TipTap `Widget` node (`components/extensions.tsx`), or the
   editor drops it on load.
 - **Days** are counted in each user's time zone (`user.timezone`, `localDate()` in `packages/shared/src/time.ts`).

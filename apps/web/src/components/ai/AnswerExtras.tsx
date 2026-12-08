@@ -16,6 +16,9 @@ const CalculatorRunner = lazy(() =>
   import('../CalculatorRunner').then((m) => ({ default: m.CalculatorRunner })),
 )
 const OrbitView = lazy(() => import('../widgets/OrbitView').then((m) => ({ default: m.OrbitView })))
+const TransferView = lazy(() =>
+  import('../widgets/transfer/TransferView').then((m) => ({ default: m.TransferView })),
+)
 const loading = <div className="h-24" />
 
 /** A widget shown with an answer: a title bar with an action, and the widget, loaded when shown. */
@@ -48,6 +51,27 @@ export function ShownOrbit({ widget }: { widget: Extract<WidgetAttrs, { kind: 'o
       }
     >
       <OrbitView body={widget.body} elements={widget.elements} view={widget.view ?? undefined} />
+    </WidgetCard>
+  )
+}
+
+/** A Hohmann transfer the AI showed with its answer, with a link to explore it in the transfer viewer. */
+export function ShownTransfer({ widget }: { widget: Extract<WidgetAttrs, { kind: 'transfer' }> }) {
+  const { t } = useTranslation()
+  return (
+    <WidgetCard
+      title={t('widget.transfer')}
+      action={
+        <Link
+          to="/transfer"
+          search={{ body: widget.body, r1: widget.r1, r2: widget.r2 }}
+          className={btn('secondary', 'sm')}
+        >
+          {t('transfer.openViewer')}
+        </Link>
+      }
+    >
+      <TransferView body={widget.body} r1={widget.r1} r2={widget.r2} />
     </WidgetCard>
   )
 }

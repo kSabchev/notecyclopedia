@@ -7,10 +7,11 @@ import {
   describeCalculator,
   issuesText,
   runCalculator,
+  transferSummary,
   widgetAttrsSchema,
 } from '@nc/shared'
 
-/** The tools Claude may call in a chat: show an orbit, find the user’s calculators and run one. */
+/** The tools Claude may call in a chat: show an orbit or a transfer, find the user’s calculators and run one. */
 
 /** A saved calculator the user can use. */
 export interface LibraryCalculator {
@@ -44,6 +45,14 @@ export async function runChatTool(
       content:
         'The interactive diagram is now shown to the user, who can change the elements and animate it.',
       widget: orbit.widget,
+    }
+  }
+  if (name === 'show_transfer') {
+    const transfer = transferFromTool(input)
+    if ('error' in transfer) return { content: transfer.error, isError: true }
+    return {
+      content: `${transfer.summary}\nThe interactive diagram is now shown to the user, who can change both orbits and fly the transfer.`,
+      widget: transfer.widget,
     }
   }
   if (name === 'find_calculators') {
@@ -143,8 +152,34 @@ const showOrbitTool = {
   },
 } as Anthropic.Tool
 
+const showTransferTool = {
+  name: 'show_transfer',
+  description:
+    'Show the user an interactive Hohmann transfer between two coplanar circular orbits: both orbits to scale, the transfer ellipse flown with both burns, and the phase angle for meeting a target. Use it for orbit raising or lowering (e.g. LEO to GEO), rendezvous phasing, or a Hohmann problem. Returns the exact Δv of both burns, the transfer time and the phase angle; quote those rather than computing them yourself.',
+  strict: true,
+  eager_input_streaming: true,
+  input_schema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['body', 'r1', 'r2'],
+    properties: {
+      body: { type: 'string', enum: CENTRAL_BODIES.map((b) => b.key), description: 'Central body' },
+      r1: {
+        type: 'number',
+        description: 'Radius of the first circular orbit in km (from the body centre, not altitude)',
+      },
+      r2: { type: 'number', description: 'Radius of the target circular orbit in km (from the body centre)' },
+    },
+  },
+} as Anthropic.Tool
+
 /** In a fixed order, so the tool definitions stay in the prompt cache. */
-export const CHAT_TOOLS: Anthropic.Tool[] = [showOrbitTool, findCalculatorsTool, runCalculatorToolDef]
+export const CHAT_TOOLS: Anthropic.Tool[] = [
+  showOrbitTool,
+  findCalculatorsTool,
+  runCalculatorToolDef,
+  showTransferTool,
+]
 
 /** Validate a show_orbit call into an orbit widget, or explain what is wrong so Claude can retry. */
 export function orbitFromTool(input: unknown): { widget: WidgetAttrs } | { error: string } {
@@ -154,4 +189,15 @@ export function orbitFromTool(input: unknown): { widget: WidgetAttrs } | { error
   return {
     error: `Invalid orbit: ${issuesText(parsed.error)}. Only closed orbits (e < 1) can be shown.`,
   }
+}
+
+/** Validate a show_transfer call into a transfer widget with its key numbers, or explain what is wrong. */
+export function transferFromTool(
+  input: unknown,
+): { widget: WidgetAttrs; summary: string } | { error: string } {
+  const { body, r1, r2 } = (input ?? {}) as Record<string, unknown>
+  const parsed = widgetAttrsSchema.safeParse({ kind: 'transfer', body, r1, r2 })
+  if (!parsed.success || parsed.data.kind !== 'transfer')
+    return { error: `Invalid transfer: ${parsed.success ? 'not a transfer' : issuesText(parsed.error)}.` }
+  return { widget: parsed.data, summary: transferSummary(parsed.data.body, parsed.data.r1, parsed.data.r2) }
 }

@@ -2,7 +2,14 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Calculator, CourseOverviewData } from '@nc/shared'
 import { ApiError, createApi } from './api'
-import { calculatorMatches, checkSpec, markdownDoc, orbitViewerPath, overviewText } from './format'
+import {
+  calculatorMatches,
+  checkSpec,
+  markdownDoc,
+  orbitViewerPath,
+  overviewText,
+  transferViewerPath,
+} from './format'
 
 const overview: CourseOverviewData = {
   pages: [
@@ -133,6 +140,7 @@ test('links to the orbit viewer, and pages from Markdown', () => {
     orbitViewerPath('mars', { a: 9000, e: 0.1, i: 30, raan: 10, argp: 20, nu: 5 }),
     '/orbit?body=mars&a=9000&e=0.1&i=30&raan=10&argp=20&nu=5',
   )
+  assert.equal(transferViewerPath('earth', 6678, 42164), '/transfer?body=earth&r1=6678&r2=42164')
   assert.deepEqual(markdownDoc('Speed $v$.\n\n$$v = \\sqrt{\\mu/r}$$'), {
     type: 'doc',
     content: [

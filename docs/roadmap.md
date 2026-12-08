@@ -8,10 +8,9 @@ How each finished feature works is in the [user guide](guide.md).
 
 ## Next up
 
-1. **TLE import** for the orbit viewer.
-2. **Claude skills** for the calculator JSON, the math style and the exam-plan file, now that Claude Desktop and Claude
+1. **Claude skills** for the calculator JSON, the math style and the exam-plan file, now that Claude Desktop and Claude
    Code can save calculators and pages.
-3. **A smaller calculator engine** (see [Speed and upkeep](#speed-and-upkeep)): the largest bundle left, and it also
+2. **A smaller calculator engine** (see [Speed and upkeep](#speed-and-upkeep)): the largest bundle left, and it also
    shrinks the MCP server.
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
@@ -29,20 +28,14 @@ four.
 - **A new student** meeting the subject: the course overview (done), prerequisites on a page, step-through worked
   examples and course packs.
 - **A graduating student** (finals, thesis): AI summaries, lecture-aware plans, time per task, past exams,
-  page export to LaTeX or Markdown, a reference list from uploads, TLE import, and a
-  readable export of all notes.
+  page export to LaTeX or Markdown, a reference list from uploads, and a readable export of
+  all notes.
 - **A teaching assistant** (seminars, grading): printable handouts, common-mistakes notes, and (once hosted) checks of
   submitted answers.
 - **A professor** (course owner): course packs, presentation mode, the notation consistency check, and (once hosted)
   which pages students ask about most.
 
 ## Open
-
-### Orbits
-
-- [ ] **TLE import:** paste a two-line element set (for example from CelesTrak) and see the satellite's orbit and ground
-      track in the orbit viewer.
-- [ ] **Transfers from Claude:** a `show_transfer` tool for the tutor and the MCP server, like `show_orbit`.
 
 ### Lectures and exam prep
 
@@ -197,3 +190,4 @@ Then, for teaching with it:
 | Lighter screens ([#46](https://github.com/kSabchev/notecyclopedia/pull/46)) | The editor and the Markdown renderer load only when used: Files opens with 22 kB instead of 694 kB, Home with 272 kB instead of 654 kB; `Wiki.tsx`, `PageView.tsx`, `Files.tsx`, `routes/pages.ts` and the MCP tools split into smaller files |
 | Kept AI results and small fixes ([#47](https://github.com/kSabchev/notecyclopedia/pull/47)) | Page reviews, calculator checks and reworks, topic hubs and article drafts kept for 15 minutes: asking again shows the kept result (no credits) with **Generate again**; uploads show the articles made from them; calculators saved from AI answers keep their course, lecture and page |
 | Transfer diagram ([#48](https://github.com/kSabchev/notecyclopedia/pull/48)) | Hohmann transfers between circular orbits as a page block and at `/transfer`: to scale, flown on a simulated clock with both burns and the phase angle for meeting a target, with the same numbers as the Hohmann calculator |
+| TLE import and transfers from Claude ([#49](https://github.com/kSabchev/notecyclopedia/pull/49)) | Paste a TLE in the orbit viewer to see the satellite's orbit and ground track from its epoch (checksums checked); `show_transfer` for the tutor and the MCP server, and `show_orbit` in the MCP server also takes a TLE |

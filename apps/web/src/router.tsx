@@ -131,6 +131,8 @@ const routes = [
       const num = (v: unknown) => (v === undefined || v === '' ? undefined : Number(v))
       return {
         body: str(s.body),
+        name: str(s.name),
+        epoch: str(s.epoch),
         a: num(s.a),
         e: num(s.e),
         i: num(s.i),
