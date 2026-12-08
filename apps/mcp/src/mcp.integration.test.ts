@@ -102,6 +102,7 @@ test(
         'run_calculator',
         'practice_problem',
         'show_orbit',
+        'show_transfer',
         'save_to_page',
         'create_page',
         'save_calculator',
@@ -208,6 +209,39 @@ test(
     assert.match(
       (await call('show_orbit', { body: 'moon', a: 1000, e: 0 })).text,
       /below the surface of Moon/,
+    )
+
+    // An Earth satellite from its TLE: the satellite and epoch, and a viewer link that carries them.
+    const iss = (
+      await call('show_orbit', {
+        tle: [
+          'ISS (ZARYA)',
+          '1 25544U 98067A   08264.51782528 -.00002182  00000-0 -11606-4 0  2927',
+          '2 25544  51.6416 247.4627 0006703 130.5360 325.0288 15.72125391563537',
+        ].join('\n'),
+      })
+    ).text
+    assert.match(iss, /^ISS \(ZARYA\) \(NORAD 25544\), elements of 2008-09-20 12:25:40 UTC/)
+    assert.match(iss, /Orbit around Earth: a = 673[01]\.\d+ km, e = 0\.0006703, i = 51\.6416°/)
+    assert.match(iss, /&name=ISS\+%28ZARYA%29&epoch=2008-09-20T12%3A25%3A40\.\d+Z$/)
+    assert.match(
+      (
+        await call('show_orbit', {
+          tle: '1 25544U 98067A   08264.51782528 -.00002182  00000-0 -11606-4 0  2927',
+        })
+      ).text,
+      /cannot be read: No TLE found/,
+    )
+    assert.match((await call('show_orbit', { i: 10 })).text, /Give a TLE, or at least a and e/)
+
+    // A Hohmann transfer: the numbers computed here, and a link to the transfer viewer.
+    const geo = (await call('show_transfer', { r1: 6678, r2: 42164 })).text
+    assert.match(geo, /total Δv = 3\.893 km\/s/)
+    assert.match(geo, /100\.7° ahead/)
+    assert.match(geo, /Open it in the app at \/transfer\?body=earth&r1=6678&r2=42164$/)
+    assert.match(
+      (await call('show_transfer', { r1: 3000, r2: 42164 })).text,
+      /cannot be shown: r1 The orbit must be above/,
     )
 
     // A read-only token cannot save, and says how to get one that can.

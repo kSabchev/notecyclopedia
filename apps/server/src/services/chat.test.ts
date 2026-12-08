@@ -40,6 +40,24 @@ test('explains an invalid show_orbit call so Claude can retry', () => {
   assert.match(result.error, /closed orbits/)
 })
 
+test('a show_transfer call becomes a transfer widget, with the exact numbers for Claude to quote', async () => {
+  const result = await runChatTool('show_transfer', { body: 'earth', r1: 6678, r2: 42164 }, library)
+  assert.equal(result.isError, undefined)
+  assert.deepEqual(result.widget, { kind: 'transfer', body: 'earth', r1: 6678, r2: 42164 })
+  // LEO (300 km) to GEO, as in Curtis, Example 6.1.
+  assert.match(result.content, /altitude 300 km\) to r2 = 42164 km \(altitude 35786 km\)/)
+  assert.match(result.content, /Δv1 = 2\.426 km\/s .*Δv2 = 1\.467 km\/s .*total Δv = 3\.893 km\/s/)
+  assert.match(result.content, /Transfer time 5\.28 h/)
+  assert.match(result.content, /100\.7° ahead/)
+})
+
+test('explains an invalid show_transfer call so Claude can retry', async () => {
+  const below = await runChatTool('show_transfer', { body: 'earth', r1: 300, r2: 42164 }, library)
+  assert.equal(below.isError, true)
+  assert.match(below.content, /above Earth's surface/)
+  assert.equal(below.widget, undefined)
+})
+
 const period: LibraryCalculator = {
   id: '00000000-0000-4000-8000-000000000001',
   name: 'Orbital period',

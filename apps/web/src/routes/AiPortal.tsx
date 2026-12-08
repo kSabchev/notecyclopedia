@@ -20,6 +20,7 @@ import {
   SaveToPage,
   ShownCalculator,
   ShownOrbit,
+  ShownTransfer,
   UsageLine,
   answerOrigin,
 } from '../components/ai/AnswerExtras'
@@ -264,6 +265,8 @@ export function AiPortal() {
               {m.widgets?.map((w, i) =>
                 w.kind === 'orbit' ? (
                   <ShownOrbit key={JSON.stringify(w.elements)} widget={w} />
+                ) : w.kind === 'transfer' ? (
+                  <ShownTransfer key={`${w.body}:${w.r1}:${w.r2}`} widget={w} />
                 ) : w.kind === 'calculator' ? (
                   // biome-ignore lint/suspicious/noArrayIndexKey: widgets of an answer are only appended
                   <ShownCalculator key={i} widget={w} />

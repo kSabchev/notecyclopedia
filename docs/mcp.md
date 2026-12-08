@@ -23,7 +23,10 @@ equation from my Orbital Mechanics notes"*. Claude looks things up in Notecyclop
 - list your courses and their pages, search your notes and read a page;
 - see a course overview, its formulas, and today's revision tasks;
 - run your calculators, with every step, and make practice problems from them;
-- show an orbit: its key numbers, and a link that opens it in the orbit viewer.
+- show an orbit, from its elements or from a satellite's TLE: its key numbers, and a link that opens it in the orbit
+  viewer;
+- show a Hohmann transfer between two circular orbits: both burns, the transfer time and the phase angle, and a link
+  to the transfer viewer.
 
 If you allow it (see [Step 2](#step-2-make-an-access-token)), it can also **save** when you ask: add an explanation to
 the end of a page, create a page, save a calculator, fix or rename one of your calculators, archive one you no longer
@@ -200,6 +203,8 @@ Make sure Notecyclopedia is running, start a new conversation and ask, for examp
 - *"Use my Circular speed calculator for an orbit 500 km above Earth."*
 - *"Give me a practice problem from the vis-viva calculator. Don't tell me the answer until I try."*
 - *"Show me a Molniya orbit."*
+- *"Show me this satellite's orbit:"* followed by a TLE from CelesTrak.
+- *"What does it take to get from a 400 km orbit to GEO?"*
 
 With a **Read and save** token you can also ask:
 

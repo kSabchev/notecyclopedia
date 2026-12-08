@@ -41,6 +41,7 @@ export function OrbitView({
   view: initialView,
   onSave,
   allValues = false,
+  start,
 }: {
   body: string
   elements: OrbitalElements
@@ -48,6 +49,8 @@ export function OrbitView({
   onSave?: (attrs: { body: string; elements: OrbitalElements; view: ViewAngles }) => void
   /** Show every derived value at once (the standalone viewer); pages show the key ones and "More values". */
   allValues?: boolean
+  /** When the elements are valid (UTC), e.g. a TLE's epoch: the ground track is shown, starting then. */
+  start?: Date
 }) {
   const { t } = useTranslation()
   const [bodyKey, setBodyKey] = useState(initialBody)
@@ -60,14 +63,15 @@ export function OrbitView({
   const [elapsed, setElapsed] = useState(0)
   const [showAreas, setShowAreas] = useState(false)
   const [j2, setJ2] = useState(false)
-  const [showTrack, setShowTrack] = useState(false)
+  const [showTrack, setShowTrack] = useState(Boolean(start))
   /** When the clock starts, as a UTC date and time (datetime-local value): fixes Earth's rotation, so ground-track
    * longitudes are real. Set to the current time when the ground track is first shown. */
-  const [trackStart, setTrackStart] = useState('')
+  const [trackStart, setTrackStart] = useState(start ? start.toISOString().slice(0, 19) : '')
   const body = bodyByKey(bodyKey)
   const rotationAtStart = useMemo(() => {
     if (body.key !== 'earth' || !trackStart) return 0
-    const date = new Date(`${trackStart}:00Z`)
+    // To the minute when typed, to the second from a TLE's epoch.
+    const date = new Date(`${trackStart.length === 16 ? `${trackStart}:00` : trackStart}Z`)
     return Number.isNaN(date.getTime()) ? 0 : greenwichSiderealAngle(date)
   }, [body.key, trackStart])
   const el = useMemo(() => propagate(epoch, body, elapsed, j2), [epoch, body, elapsed, j2])
@@ -309,6 +313,7 @@ export function OrbitView({
                   {t('orbit.trackStart')}
                   <input
                     type="datetime-local"
+                    step={trackStart.length > 16 ? 1 : undefined}
                     className={`${inputCls} h-9 py-0`}
                     value={trackStart}
                     onChange={(e) => {

@@ -1023,6 +1023,7 @@ export const en = {
     find_calculators: 'Looking up your calculators…',
     run_calculator: 'Running {{name}}…',
     show_orbit: 'Drawing the orbit…',
+    show_transfer: 'Drawing the transfer…',
     calculators: 'Making the calculators…',
   },
   widget: {
@@ -1098,6 +1099,16 @@ export const en = {
     openViewer: 'Open the transfer viewer',
   },
   orbit: {
+    tle: {
+      paste: 'Paste a TLE',
+      label: 'Two-line element set',
+      hint: 'Two lines starting with "1 " and "2 ", optionally after the satellite\u2019s name, e.g. from CelesTrak.',
+      show: 'Show orbit',
+      epoch: 'Elements of {{date}} UTC',
+      age_one: '{{count}} day old',
+      age_other: '{{count}} days old',
+      note: 'A TLE holds SGP4 mean elements; here they are drawn as a two-body orbit (with J2 if you turn it on), so the real satellite drifts from it within hours to days.',
+    },
     body: 'Central body',
     preset: 'Preset',
     choosePreset: 'Choose a known orbit…',

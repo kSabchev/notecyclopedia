@@ -320,6 +320,14 @@ in the navigation for the standalone viewer. Its address takes the elements, for
 
 Readers explore freely; in the editor, **Save orbit** stores the current elements as the block's starting orbit.
 
+**TLE import.** In the orbit viewer, **Paste a TLE** takes a two-line element set, for example from
+[CelesTrak](https://celestrak.org), with or without the satellite's name line before it. Each line's checksum is checked,
+and an error says which line is wrong. **Show orbit** draws the satellite's orbit around Earth with its name, the epoch
+of the elements and how old they are, and turns on the ground track starting at the epoch, so its longitudes are real.
+The address carries all of it, so the link can be shared or opened again. A TLE holds SGP4 mean elements; the viewer
+draws them as a two-body orbit (with J2 if you turn it on), right to a few kilometres at the epoch, after which the real
+satellite drifts away within hours to days.
+
 **GMAT and FreeFlyer files.** GMAT scripts (`.script`) and FreeFlyer mission plans (`.MissionPlan`) can be uploaded.
 **Preview** shows them as read-only text (nothing is run) and lists each spacecraft whose initial orbit the file
 defines, with **Open in orbit viewer**. The files are read by an independent parser of their plain-text assignments; no
@@ -370,6 +378,8 @@ The portal answers from your notes and cites them as `[n]`. Its six modes:
   arithmetic itself. Each run is shown under the answer with its step-by-step solution, and you can change its inputs.
   Only your own calculators, not archived ones, are visible to it.
 - **Orbit diagrams:** Claude can show one with its answer ("show me a Molniya orbit"), to explore or open in the viewer.
+- **Transfer diagrams:** for a Hohmann transfer ("how do I get from LEO to GEO?") Claude shows the transfer diagram and
+  quotes its Δv, transfer time and phase angle, which the app computes.
 - **Calculators on request:** under a Solve answer, or a full solution from the tutor, **Make a calculator from this**
   makes them from the solution (one calculator per independent calculation, up to six) and keeps them with the answer.
   **Save to library** tags a calculator like one made in the app: with the page the question was asked from (or the
