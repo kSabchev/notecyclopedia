@@ -8,14 +8,14 @@ How each finished feature works is in the [user guide](guide.md).
 
 ## Next up
 
-1. **A smaller calculator engine** (see [Speed and upkeep](#speed-and-upkeep)): the largest bundle left, and it also
-   shrinks the MCP server.
+1. **The lecture card actions:** *Quiz me on this lecture* and *Article from the original* (see
+   [Lectures and exam prep](#lectures-and-exam-prep)).
+2. **The rest of exam prep.**
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
 parts (the editor, the Markdown renderer) load only on the screens that use them; check the route bundles with
 `vite build --manifest` when adding a large dependency.
 
-Then the lecture card actions (*Quiz me on this lecture*, *Article from the original*) and the rest of exam prep.
 Workspace packages and subject packs wait until something outside the app needs them; hosting comes later.
 
 ## Who it helps
@@ -93,9 +93,8 @@ plan, not the app's API credits, so everyday questions about your notes cost the
 
 ### Speed and upkeep
 
-- [ ] **A smaller calculator engine:** `calculator-math.ts` builds math.js with `create(all)`, so the calculator bundle
-      is about 640 kB (180 kB gzipped) and the MCP server 1.4 MB. Building it from only the functions calculators
-      use should cut several hundred kB; the calculator tests show what must stay.
+- [x] **A smaller calculator engine:** math.js is built from only what calculators use instead of `create(all)`: the
+      calculator bundle went from 642 kB (181 kB gzipped) to 339 kB (94 kB), and the MCP server from 1.4 MB to 0.8 MB.
 - [ ] **Reading pages without TeX up front:** KaTeX (about 250 kB) loads with every page and with Home. Worth it only
       if first opening a page feels slow on a phone; formulas would show as text for a moment.
 - [ ] Split `locales/en.ts` and `bg.ts` (about 1,100 lines each) by area if they become hard to edit.
@@ -190,3 +189,4 @@ Then, for teaching with it:
 | Transfer diagram ([#48](https://github.com/kSabchev/notecyclopedia/pull/48)) | Hohmann transfers between circular orbits as a page block and at `/transfer`: to scale, flown on a simulated clock with both burns and the phase angle for meeting a target, with the same numbers as the Hohmann calculator |
 | TLE import and transfers from Claude ([#49](https://github.com/kSabchev/notecyclopedia/pull/49)) | Paste a TLE in the orbit viewer to see the satellite's orbit and ground track from its epoch (checksums checked); `show_transfer` for the tutor and the MCP server, and `show_orbit` in the MCP server also takes a TLE |
 | Claude skills ([#50](https://github.com/kSabchev/notecyclopedia/pull/50)) | Skills for Claude Desktop and Claude Code that teach the calculator JSON, the math style and the exam plan file; their examples are checked by the app's own checks; `pnpm skills:pack` zips them for upload |
+| Smaller calculator engine | math.js built from only the parsing, units, operators and functions calculators use: the calculator bundle from 181 kB to 94 kB gzipped, the MCP server from 1.4 MB to 0.8 MB; a test runs every supported operator and function against the exported JavaScript |
