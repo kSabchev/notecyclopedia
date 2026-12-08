@@ -12,7 +12,7 @@ the [README](../README.md); settings are in [configuration](configuration.md).
 | Server | Node 22, Express 5, Drizzle ORM, PostgreSQL 16 with pgvector, Better Auth (email and password), pg-boss jobs, multer |
 | Files | unpdf (PDF), officeparser (DOCX, PPTX, XLSX, ODF), Claude for images |
 | AI | Claude API (`@anthropic-ai/sdk`), streamed over server-sent events; Voyage embeddings (optional) |
-| Calculators | JSON validated with zod, evaluated by a restricted math.js |
+| Calculators | JSON validated with zod, evaluated by math.js built from only the parts calculators use (`calculator-math.ts`) |
 | MCP | `@modelcontextprotocol/sdk` over stdio, reading the API with a personal access token |
 | Checks | Biome (lint and format), TypeScript, Vitest, `node --test`, Playwright, GitHub Actions |
 
@@ -201,6 +201,9 @@ What keeps it fast:
 
 - Pages are read without the editor, which loads only to edit. The Markdown renderer, the calculator engine (math.js)
   and orbit diagrams load only when needed, and each language's UI text is its own file.
+- The calculator engine is math.js built from only the parsing, units, operators and functions calculators use
+  (94 kB gzipped instead of 181 kB). A function added to the exports (`calculator-code.ts`) must be added to
+  `calculator-math.ts` too; `calculator-math.test.ts` runs every one against the exported JavaScript.
 - Search reads a stored, indexed `search_vector`.
 - A chat answer nobody reads any more (tab closed, or another question asked) stops Claude too.
 - Built files are cached for good (their names change with each build); a page open across an update reloads once.
