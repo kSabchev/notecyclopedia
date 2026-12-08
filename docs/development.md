@@ -42,6 +42,8 @@ apps/web/tests/e2e    Browser tests
 apps/mcp/src          The MCP server for Claude Desktop and Claude Code: tools.ts (the server and its instructions),
                       tools/ (read.ts, compute.ts, save.ts), format.ts (text for Claude, spec checks),
                       api.ts (the API with a token), index.ts (stdio)
+skills/               Claude skills (SKILL.md each) for the calculator JSON, the math style and plan files;
+                      apps/mcp/src/skills.test.ts checks their examples with the app's own checks
 ```
 
 ## How it fits together
@@ -122,6 +124,7 @@ Do each of these in one place, and reuse it:
 | `pnpm --filter @nc/web bundle-report` | After a build: the JavaScript each route downloads (gzip) |
 | `pnpm --filter @nc/server bench` | Time page view, save, search and more on a seeded course in the test database |
 | `pnpm docs:check` | Check the documentation's links and anchors (CI runs it) |
+| `pnpm skills:pack` | Zip each Claude skill in `skills/` into `dist/skills`, to upload in Claude Desktop |
 | `pnpm docs:screenshots` | Retake the screenshots in `docs/images` from sample data (needs the test database); check them before committing |
 
 ## Running in production

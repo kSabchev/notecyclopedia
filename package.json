@@ -13,6 +13,7 @@
     "lint": "biome check .",
     "format": "biome format --write .",
     "docs:check": "node scripts/check-docs.mjs",
+    "skills:pack": "node scripts/pack-skills.mjs",
     "docs:screenshots": "pnpm --filter @nc/web docs:screenshots",
     "db:up": "docker compose up -d db",
     "db:generate": "pnpm --filter @nc/server db:generate",

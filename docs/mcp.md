@@ -220,6 +220,36 @@ Claude tells you what it saved and gives a link to open it. Anything added to a 
 The first time Claude uses a tool, it asks for your permission. Choose **Allow** (or **Always allow** to stop being
 asked). You can see which tool it used and what came back by expanding the tool step in the answer.
 
+## Optional: add the Claude skills
+
+The MCP server lets Claude read and save; the **skills** teach it Notecyclopedia's formats, so what it writes is right
+the first time. They are short instruction files in the `skills` folder:
+
+| Skill | What it teaches Claude |
+|---|---|
+| `notecyclopedia-calculators` | The calculator JSON: inputs, constants, formulas the app accepts, units that pass the unit check, and fixing a calculator in place instead of saving a copy |
+| `notecyclopedia-math-style` | How math is written in your notes (`$…$`, `$$…$$`, `\text{…}` subscripts), so saved text renders like the rest |
+| `notecyclopedia-exam-plans` | The exam plan file, to import with **Import a plan** in Exam prep, with tasks linked to your pages by title |
+
+Claude uses a skill on its own when the conversation needs it, for example when you ask it to make a calculator or a
+revision plan. Without the MCP server they still help: Claude writes a calculator `.json` or a plan file for you to
+import.
+
+**Claude Desktop.** In your Notecyclopedia folder, run:
+
+```
+pnpm skills:pack
+```
+
+This makes one zip per skill in `dist\skills`. In Claude Desktop, open **Settings**, find **Skills** (under
+**Capabilities** in current versions), and upload each zip. Skills must be turned on for your plan; if you don't see the
+option, check with your plan's settings or administrator.
+
+**Claude Code.** Copy the three folders from `skills` into `~/.claude/skills` (for every project) or into
+`.claude/skills` inside a project. Claude Code finds them at its next start.
+
+After you update Notecyclopedia, pack and upload them again (or copy them again) to get any changes.
+
 ## Every day
 
 - **Start Notecyclopedia first** (`pnpm dev` in your Notecyclopedia folder, or however you normally start it). Claude
