@@ -18,6 +18,10 @@ parts (the editor, the Markdown renderer) load only on the screens that use them
 
 Workspace packages and subject packs wait until something outside the app needs them; hosting comes later.
 
+**Depth before breadth.** The app already covers a lot. Before adding new areas, the daily path (open a page, revise,
+practise) should be excellent, and the [engineering health](#engineering-health) items below keep the existing
+features cheap to maintain.
+
 ## Who it helps
 
 The open items, by the people they are for. Practice problems and problem sets from calculators (done) serve all
@@ -72,6 +76,8 @@ four.
 - [ ] **Page export to LaTeX or Markdown,** formulas intact, as the start of a thesis chapter or a report.
 - [ ] **Reference list from uploads:** the sources a page cites (its uploads and originals), as a list to paste into a
       thesis, and as BibTeX.
+- [ ] **Offline reading on a phone:** the app installable as a PWA, with recently opened pages readable without a
+      connection.
 - [ ] **Readable export of all notes:** every course as Markdown with images, so the notes outlive the course and the
       app (backup already keeps everything, but only for restoring into the app).
 
@@ -91,10 +97,36 @@ plan, not the app's API credits, so everyday questions about your notes cost the
 - [x] **Claude skills** for the calculator JSON, the math style and the exam-plan file, so calculators and plans
       written outside the app import cleanly ([MCP guide](mcp.md#optional-add-the-claude-skills)).
 
+### Engineering health
+
+From an architecture review in December 2026: what keeps a growing app safe to change.
+
+- [ ] **One API contract for the web app and the server:** `apps/web/src/lib/api.ts` (about 470 lines) is written by
+      hand and typed by assumption, so a changed route fails only at runtime. Use the zod schemas in `@nc/shared` for
+      responses too, or generate the client from the routes (ts-rest, or OpenAPI from zod).
+- [ ] **Structured logs and error tracking:** the server logs with about 17 `console` calls. Use structured logs (pino)
+      with a request id, and error tracking (Sentry or similar) for the web app and the server, so failures are seen
+      without someone reporting them.
+- [ ] **Prompt evals:** tests stub Claude, so a prompt change that makes answers worse still passes. Keep 20–30 fixed
+      questions with saved answers and simple automatic checks (cites its sources, calls the calculator, follows the
+      math style), run on request before changing a prompt; a few cents a run.
+- [ ] **Widget data as one attribute:** every widget kind's attributes must be declared on the one TipTap `Widget`
+      node, or the editor drops them on load (the transfer radii nearly were). Store a widget's data as a single JSON
+      attribute, or give each kind its own node.
+- [ ] **Screens that say when they are ready:** a browser test failed in CI because it acted before a screen had
+      loaded (#47). Give screens a loaded marker and make tests wait for it instead of for some element.
+- [ ] **Query keys in one place:** TanStack Query keys are written inline about 130 times; a small key factory makes
+      invalidation safer.
+- [ ] **See which features are used:** private counts kept in the app (no outside analytics), so choices about depth
+      and breadth rest on data.
+
 ### Speed and upkeep
 
 - [x] **A smaller calculator engine:** math.js is built from only what calculators use instead of `create(all)`: the
       calculator bundle went from 642 kB (181 kB gzipped) to 339 kB (94 kB), and the MCP server from 1.4 MB to 0.8 MB.
+- [ ] **Formulas compiled once:** a formula runs in math.js but is exported to Python, HTML and Excel, which could
+      differ (`-x^2`, rounding); tests keep them equal. Compiling each formula once and running the compiled version
+      would give one meaning and shrink the engine further, with math.js kept for the unit check.
 - [ ] **Reading pages without TeX up front:** KaTeX (about 250 kB) loads with every page and with Home. Worth it only
       if first opening a page feels slow on a phone; formulas would show as text for a moment.
 - [ ] Split `locales/en.ts` and `bg.ts` (about 1,100 lines each) by area if they become hard to edit.
@@ -107,6 +139,11 @@ parts reusable and the field-specific parts pluggable.
 
 Deferred until something outside the app needs them, such as the MCP server or a second subject: the calculator engine
 is already split into modules inside `@nc/shared`, which gives most of the benefit now.
+
+Until then, **import boundaries** checked by lint (calculator, orbit, document and study modules importing only what
+they should) keep the later split cheap.
+
+- [ ] Lint rules for the module boundaries inside `@nc/shared`.
 
 **Workspace packages** (split from `@nc/shared`, not published), so a page that needs one part loads only that part and
 the tree-shaking override in `apps/web/vite.config.ts` can go:
@@ -136,7 +173,13 @@ Courses can already be shared between accounts on one server. Running it for cla
 
 - [ ] Deployment (for example Railway or Fly with managed Postgres) and a storage interface for uploads (local disk or
       R2).
-- [ ] Password reset, email verification, rate limits and account deletion.
+- [ ] A production Docker image with health checks, migrations run as a deploy step, and scheduled database backups
+      (the in-app backup is per user, not disaster recovery).
+- [ ] Password reset, email verification and account deletion.
+- [ ] Rate limits on the AI, upload and MCP token routes (Better Auth covers sign-in), and security headers (CSP).
+- [ ] Uploaded files (PDF, Office, zip, MATLAB, backups) parsed in a worker with memory and time limits, not in the
+      server process.
+- [ ] Kept AI results in Postgres with an expiry instead of in memory, so restarts and more than one server keep them.
 
 Then, for teaching with it:
 
