@@ -35,6 +35,7 @@ test(
   async (t) => {
     if (!testDatabaseUrl) return
     // Each request is answered by its feature: chat calls a tool first, then answers; the others call their tool.
+    let quizzes = 0
     const fake = await fakeClaude(t, (request): FakeReply => {
       const tools = (request.tools ?? []).map((tool) => ('name' in tool ? tool.name : ''))
       const answered = lastContent(request).includes('tool_result')
@@ -45,6 +46,30 @@ test(
       }
       if (tools.includes('save_calculator'))
         return answered ? { text: 'Saved.' } : { tools: [{ name: 'save_calculator', input: speedSpec }] }
+      if (tools.includes('lecture_quiz')) {
+        quizzes++
+        return {
+          tools: [
+            {
+              name: 'lecture_quiz',
+              input: {
+                questions: [
+                  {
+                    section: 'S1',
+                    question: `Quiz ${quizzes}: why does the orbit touch both circles?`,
+                    answer: 'It is tangent to both.',
+                  },
+                  {
+                    section: 'S2',
+                    question: `Quiz ${quizzes}: when do you burn?`,
+                    answer: 'At the right phase.',
+                  },
+                ],
+              },
+            },
+          ],
+        }
+      }
       if (tools.includes('quick_check'))
         return {
           tools: [
@@ -228,43 +253,129 @@ test(
       assert.equal((await send(outsider, 'POST', `/ai/messages/${answerId}/quick-check`, {})).status, 404)
     })
 
-    await t.test(
-      "a lecture quiz: from the lecture's pages shared with AI, kept until asked for new ones",
-      async () => {
-        const page = (title: string, text: string, extra: Record<string, unknown> = {}) =>
-          api.createPage(student, {
-            courseId: course.id,
-            title,
-            lectureNumber: 2,
-            content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
-            ...extra,
-          })
-        await page('Lecture 2: transfers', 'The transfer orbit touches both circles.')
-        await page('Private notes', 'Only for me.', { aiVisible: false })
-        const quiz = (body: Record<string, unknown>, actor = student, query = '') =>
-          send(actor, 'POST', `/lectures/quiz${query}`, { courseId: course.id, lectureNumber: 2, ...body })
-        const before = fake.requests.length
-        const made = await ok<{ questions: { question: string }[]; rememberedAt: string | null }>(quiz({}))
-        assert.deepEqual(
-          made.questions.map((q) => q.question),
-          ['Why two burns?'],
-        )
-        assert.equal(made.rememberedAt, null)
-        const sent = lastContent(fake.requests.at(-1) as Anthropic.MessageCreateParams)
-        assert.match(sent, /test themselves on lecture 2/)
-        assert.match(sent, /touches both circles/)
-        assert.doesNotMatch(sent, /Only for me/, 'Pages hidden from AI are left out')
+    await t.test('lecture quizzes: saved questions first, new ones on the least-asked sections', async () => {
+      type Quiz = {
+        questions: { id: string; question: string; section: string; rating: string | null }[]
+        fromBank: boolean
+      }
+      const heading = (id: string, text: string) => ({
+        type: 'heading',
+        attrs: { id, level: 2 },
+        content: [{ type: 'text', text }],
+      })
+      const para = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] })
+      await api.createPage(student, {
+        courseId: course.id,
+        title: 'Lecture 2: transfers',
+        lectureNumber: 2,
+        content: [
+          heading('h-hohmann', 'Hohmann'),
+          para('The transfer orbit touches both circles.'),
+          heading('h-phasing', 'Phasing'),
+          para('Wait for the right phase angle.'),
+        ],
+      })
+      await api.createPage(student, {
+        courseId: course.id,
+        title: 'Private notes',
+        lectureNumber: 2,
+        aiVisible: false,
+        content: [para('Only for me.')],
+      })
+      const quiz = (actor = student, query = '', lectureNumber = 2) =>
+        send(actor, 'POST', `/lectures/quiz${query}`, { courseId: course.id, lectureNumber })
+      const rate = (id: string, rating: string | null, actor = student) =>
+        send(actor, 'PATCH', `/lectures/quiz/questions/${id}`, { rating })
+      const stats = async () =>
+        (
+          await ok<{ courseId: string; lectureNumber: number; saved: number; toRevisit: number }[]>(
+            request(student, '/lectures/quiz/stats'),
+          )
+        ).find((s) => s.courseId === course.id && s.lectureNumber === 2)
+      const calls = () => fake.requests.length
 
-        const again = await ok<{ rememberedAt: string | null }>(quiz({}))
-        assert.ok(again.rememberedAt, 'Asking again shows the same questions')
-        assert.equal(fake.requests.length, before + 1, 'without calling Claude')
-        await ok(quiz({}, student, '?fresh=1'))
-        assert.equal(fake.requests.length, before + 2, 'New questions on request')
+      // Nothing saved yet: Claude writes questions on the sections, and they are saved.
+      const before = calls()
+      const made = await ok<Quiz>(quiz())
+      assert.equal(made.fromBank, false)
+      assert.deepEqual(
+        made.questions.map((q) => [q.question, q.section]),
+        [
+          ['Quiz 1: why does the orbit touch both circles?', 'Hohmann'],
+          ['Quiz 1: when do you burn?', 'Phasing'],
+        ],
+      )
+      const sent = lastContent(fake.requests.at(-1) as Anthropic.MessageCreateParams)
+      assert.match(sent, /test themselves on lecture 2/)
+      assert.match(sent, /Lecture 2: transfers › Hohmann/)
+      assert.doesNotMatch(sent, /Only for me/, 'Pages hidden from AI are left out')
+      assert.doesNotMatch(sent, /already has these questions/)
+      assert.deepEqual(await stats(), { courseId: course.id, lectureNumber: 2, saved: 2, toRevisit: 0 })
 
-        assert.equal((await quiz({ lectureNumber: 9 })).status, 400, 'No notes for that lecture')
-        assert.equal((await quiz({}, outsider)).status, 404)
-      },
-    )
+      // Asking again practises the saved ones, without calling Claude.
+      const [first, second] = made.questions as [Quiz['questions'][0], Quiz['questions'][0]]
+      const again = await ok<Quiz>(quiz())
+      assert.equal(again.fromBank, true)
+      assert.equal(calls(), before + 1)
+      assert.equal(again.questions.length, 2)
+
+      // "Not yet" comes back first; "Got it" rests for a while.
+      assert.equal((await rate(first.id, 'got')).status, 204)
+      assert.equal((await rate(second.id, 'missed')).status, 204)
+      assert.deepEqual(
+        (await ok<Quiz>(quiz())).questions.map((q) => [q.id, q.rating]),
+        [[second.id, 'missed']],
+      )
+      assert.equal((await stats())?.toRevisit, 1)
+
+      // New questions on request: Claude sees the earlier ones so it asks something else.
+      const fresh = await ok<Quiz>(quiz(student, '?fresh=1'))
+      assert.equal(fresh.fromBank, false)
+      assert.equal(calls(), before + 2)
+      assert.match(
+        lastContent(fake.requests.at(-1) as Anthropic.MessageCreateParams),
+        /already has these questions[\s\S]*why does the orbit touch both circles/,
+      )
+      assert.equal((await stats())?.saved, 4)
+
+      // The bank in Exam prep: listed by how they went, searched, practised without AI, and deleted.
+      const list = (query: string, actor = student) =>
+        request(actor, `/lectures/quiz/questions?courseId=${course.id}${query}`)
+      const listed = async (query: string) =>
+        (await ok<Quiz['questions']>(list(query))).map((q) => q.question)
+      assert.equal((await listed('')).length, 4)
+      assert.deepEqual(await listed('&filter=got'), [first.question])
+      assert.deepEqual(await listed('&filter=missed'), [second.question])
+      assert.equal((await listed('&filter=unrated')).length, 2)
+      assert.deepEqual(await listed('&lectureNumber=2&q=phase'), [
+        'Quiz 2: when do you burn?',
+        second.question,
+      ])
+      assert.deepEqual(await listed('&q=100%'), [], 'A literal search')
+      const listedLecture = (await ok<{ lectureNumber: number | null }[]>(list('&lectureNumber=2')))[0]
+      assert.equal(listedLecture?.lectureNumber, 2)
+      const practice = (body: Record<string, unknown>, actor = student) =>
+        send(actor, 'POST', '/lectures/quiz/practice', { courseId: course.id, ...body })
+      const calls2 = calls()
+      const round = await ok<Quiz>(practice({}))
+      assert.equal(round.fromBank, true)
+      assert.equal(round.questions[0]?.id, second.id, '"Not yet" first, from the whole course')
+      assert.equal(round.questions.length, 3, 'The "Got it" one rests')
+      assert.equal((await ok<Quiz>(practice({ lectureNumber: 5 }))).questions.length, 0)
+      assert.equal(calls(), calls2, 'Practice never calls Claude')
+      assert.equal((await send(outsider, 'DELETE', `/lectures/quiz/questions/${first.id}`)).status, 404)
+      assert.equal((await send(student, 'DELETE', `/lectures/quiz/questions/${first.id}`)).status, 204)
+      assert.equal((await stats())?.saved, 3)
+
+      // Only your own questions, only your courses, only lectures with notes.
+      assert.equal((await practice({}, outsider)).status, 404)
+      assert.equal((await list('', outsider)).status, 404)
+      assert.equal((await list('&filter=maybe')).status, 400)
+      assert.equal((await rate(first.id, null, outsider)).status, 404)
+      assert.equal((await rate(first.id, 'maybe')).status, 400)
+      assert.equal((await quiz(outsider)).status, 404)
+      assert.equal((await quiz(student, '', 9)).status, 400, 'No notes for that lecture')
+    })
 
     await t.test('calculator checks and rework: only your own', async () => {
       const review = await ok<{ findings: unknown[] }>(

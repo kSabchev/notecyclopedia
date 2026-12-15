@@ -66,10 +66,20 @@ A card whose original has no wiki article yet offers **Article from the original
 drafts the article, which opens for review as from Uploads (see [Uploads and articles](#uploads-and-articles)) with the
 lecture's number filled in. Once saved, the card links to it as *Article: <title>*.
 
-**Quiz me on this lecture** (when AI is set up and the lecture has pages) asks three to five short questions over
-the lecture's pages, the ones shared with AI, for any member of the course. It is made only when you press it, and
-answers stay hidden until you show them. Asking again within a while shows the same questions until the notes
-change; **New questions** makes others. Nothing is saved.
+**Quiz me on this lecture** (for any member of the course, once the lecture has pages) quizzes you with questions
+that are saved, so practising costs AI only when there is nothing saved left:
+
+- **Saved first:** pressing it shows up to five of your saved questions for the lecture, at no cost: those marked
+  *Not yet* first, then ones never shown, then the ones shown longest ago. The card counts them (*Saved: 12 · to
+  revisit: 3*).
+- **New questions:** when none are left, or on **New questions**, Claude writes three to five about the lecture's
+  sections asked about least (each page split at its top headings; pages hidden from AI are left out). It is shown
+  your earlier questions on those sections and asked for other aspects. The cost is shown.
+- **Got it / Not yet:** under a shown answer. *Not yet* brings the question back first; *Got it* rests it for 14
+  days. Press it again to clear it.
+- Questions are your own. Each belongs to a section of a page, so it follows the page when it moves to another
+  lecture, and goes when the page is deleted.
+- The count on the card opens them in [Quiz practice](#quiz-practice).
 
 **Edit → Move lecture** moves a whole lecture to another course or number: the original and, by default, its pages,
 example problems and calculators, renumbered. Their attached files and search index follow. A number already taken
@@ -471,6 +481,18 @@ Keeping the plan current needs no AI:
 course's pages by id or title. **Share a copy** sends a plan to a member of its course, who can accept it (it becomes
 their own plan, with nothing ticked off) or decline it. Shared and imported plans keep each task's lecture but not its
 calculators, which are personal.
+
+### Quiz practice
+
+**Quiz practice** (from Exam prep) is where your saved lecture-quiz questions are, with no AI:
+
+- **Practise** gives a round of up to five, mixed from the whole course or from one lecture, in the same order as on a
+  lecture card (*Not yet* first; *Got it* rests for 14 days). Mark them *Got it* or *Not yet* under each answer;
+  **Next round** gives the next ones.
+- **Saved questions** lists them by lecture with their page and section, filtered (*To revisit*, *Not rated*, *Got
+  it*, *All*) and searched. Answers stay hidden until shown; **Delete** removes a bad one, after asking.
+- A plan task whose lecture has saved questions shows **Practise**, which opens Quiz practice for that lecture, as does
+  the count on a lecture card.
 
 ## Uploads and articles
 

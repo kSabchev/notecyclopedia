@@ -1,4 +1,10 @@
-import { type Calculator, type FileAsset, type PageSummary, canDraftArticle } from '@nc/shared'
+import {
+  type Calculator,
+  type FileAsset,
+  type PageSummary,
+  type QuizStats,
+  canDraftArticle,
+} from '@nc/shared'
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
@@ -56,6 +62,7 @@ export function Lectures() {
   }, [loaded, target])
   const article = useArticleDraft()
   const ai = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
+  const quizStats = useQuery({ queryKey: ['quiz-stats'], queryFn: api.lectures.quizStats })
 
   // The draft of an article from an original, to review and save, in place of the lectures.
   if (article.editor) return article.editor
@@ -114,7 +121,12 @@ export function Lectures() {
                   highlighted={target === lectureAnchor(course.id, original.lectureNumber)}
                   moveTo={editing && course.role !== 'viewer' ? editable : undefined}
                   article={course.role !== 'viewer' ? article : undefined}
-                  quiz={!!ai.data?.configured}
+                  quiz={{
+                    ai: !!ai.data?.configured,
+                    stats: quizStats.data?.find(
+                      (s) => s.courseId === course.id && s.lectureNumber === original.lectureNumber,
+                    ),
+                  }}
                 />
               ))}
             </ol>
@@ -245,8 +257,10 @@ function LectureCard({
   moveTo?: CourseOption[]
   /** Making a wiki article from the original, for editors of the course. */
   article?: ReturnType<typeof useArticleDraft>
-  /** Offer "Quiz me on this lecture" (AI is set up); shown once the lecture has pages. */
-  quiz?: boolean
+  /**
+   * "Quiz me on this lecture", once the lecture has pages: with AI set up, or with saved questions to practise.
+   */
+  quiz?: { ai: boolean; stats?: QuizStats }
 }) {
   const { t } = useTranslation()
   const shortDay = useDayLabel('short')
@@ -329,8 +343,13 @@ function LectureCard({
           {article.failed === original.id && <ErrorNote error={article.error} />}
         </div>
       )}
-      {quiz && pages.length > 0 && (
-        <LectureQuiz courseId={original.courseId} lectureNumber={original.lectureNumber} />
+      {quiz && pages.length > 0 && (quiz.ai || !!quiz.stats?.saved) && (
+        <LectureQuiz
+          courseId={original.courseId}
+          lectureNumber={original.lectureNumber}
+          ai={quiz.ai}
+          stats={quiz.stats}
+        />
       )}
       <div className="flex flex-col gap-1">
         {heading(t('lectures.parts'))}

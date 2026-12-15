@@ -339,3 +339,44 @@ export interface QuickCheck {
   questions: { question: string; answer: string }[]
   usage: AiUsage | null
 }
+
+/** How a saved quiz question went: `got` comes back after a while, `missed` comes back first. */
+export type QuizRating = 'got' | 'missed'
+
+/** A saved question of a lecture quiz, about one section of one of the lecture's pages. */
+export interface QuizQuestion {
+  id: string
+  pageId: string
+  pageTitle: string
+  /** The page's lecture (it can be renumbered after the question was made). */
+  lectureNumber: number | null
+  /** The heading the question is about; null for the whole page. */
+  nodeId: string | null
+  /** The heading's text, or the page title. */
+  section: string
+  question: string
+  answer: string
+  rating: QuizRating | null
+  createdAt: string
+}
+
+/** A lecture quiz: saved questions to practise, or new ones (with what they cost). */
+export interface LectureQuiz {
+  questions: QuizQuestion[]
+  /** True when the questions were saved ones and cost nothing. */
+  fromBank: boolean
+  usage: AiUsage | null
+}
+
+/** Which saved questions to list: marked "Not yet", not marked, marked "Got it", or all. */
+export const QUIZ_FILTERS = ['missed', 'unrated', 'got', 'all'] as const
+export type QuizFilter = (typeof QUIZ_FILTERS)[number]
+
+/** A lecture's saved quiz questions, for its card. */
+export interface QuizStats {
+  courseId: string
+  lectureNumber: number
+  saved: number
+  /** Marked "Not yet". */
+  toRevisit: number
+}

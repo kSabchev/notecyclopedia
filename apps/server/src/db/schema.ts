@@ -549,6 +549,35 @@ export const planShares = pgTable(
   (t) => [index('plan_shares_to_idx').on(t.toUserId)],
 )
 
+/**
+ * Saved questions of lecture quizzes, personal like daily questions. Each is about a section of a page; its course
+ * and lecture are the page's, so it follows the page when it moves, and goes when the page is deleted.
+ */
+export const quizQuestions = pgTable(
+  'quiz_questions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    pageId: uuid('page_id')
+      .notNull()
+      .references(() => pages.id, { onDelete: 'cascade' }),
+    /** The heading the question is about; null for the whole page. */
+    nodeId: text('node_id'),
+    /** The heading's text (or the page title) when the question was made. */
+    section: text('section').notNull(),
+    question: text('question').notNull(),
+    answer: text('answer').notNull(),
+    rating: text('rating', { enum: ['got', 'missed'] }),
+    ratedAt: timestamp('rated_at'),
+    /** When it was last shown in a quiz. */
+    servedAt: timestamp('served_at'),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('quiz_questions_user_page_idx').on(t.userId, t.pageId)],
+)
+
 export const dailyQuestions = pgTable(
   'daily_questions',
   {

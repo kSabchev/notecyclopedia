@@ -26,7 +26,9 @@ test('a lecture card makes a wiki article from its original, links to it, and qu
   await page.getByLabel('Password').fill('browser-test-password')
   await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
   await expect(page).toHaveURL('/')
-  await page.request.post('/api/courses', { data: { name: 'Astrodynamics' } })
+  const course = (await (
+    await page.request.post('/api/courses', { data: { name: 'Astrodynamics' } })
+  ).json()) as { id: string }
 
   // Lecture 1's original, uploaded and indexed.
   await page.goto('/files')
@@ -72,36 +74,80 @@ test('a lecture card makes a wiki article from its original, links to it, and qu
   await expect(card.getByRole('button', { name: 'Article from the original' })).toHaveCount(0)
   await expect(card.getByRole('link', { name: 'Kepler orbits', exact: true })).toHaveCount(0)
 
-  // Its pages make a quiz, only when asked; the answers stay hidden until asked for.
-  const quizzes: { courseId: string; lectureNumber: number; fresh: boolean }[] = []
-  await page.route(/\/api\/lectures\/quiz/, (route) => {
-    quizzes.push({ ...route.request().postDataJSON(), fresh: route.request().url().includes('fresh=1') })
+  // Its pages make a quiz, only when asked: AI writes questions the first time, then saved ones come first.
+  const question = (id: string, text: string, answer: string) => ({
+    id,
+    pageId: 'p',
+    pageTitle: 'Kepler orbits',
+    nodeId: null,
+    section: 'Kepler orbits',
+    question: text,
+    answer,
+    rating: null,
+    createdAt: new Date().toISOString(),
+  })
+  const quizzes: boolean[] = []
+  await page.route(/\/api\/lectures\/quiz(\?|$)/, (route) => {
+    const fresh = route.request().url().includes('fresh=1')
+    quizzes.push(fresh)
     const n = quizzes.length
     return route.fulfill({
-      json: {
-        questions: [
-          { question: `Where is the Sun on the ellipse? (${n})`, answer: 'At one focus.' },
-          { question: 'What would a circular orbit look like here?', answer: 'Both foci together.' },
-        ],
-        usage: { costUsd: 0.004 },
-        rememberedAt: null,
-      },
+      json:
+        n === 1 || fresh
+          ? {
+              questions: [
+                question(`q${n}a`, `Where is the Sun on the ellipse? (${n})`, 'At one focus.'),
+                question(`q${n}b`, 'What would a circular orbit look like here?', 'Both foci together.'),
+              ],
+              fromBank: false,
+              usage: { costUsd: 0.004 },
+            }
+          : {
+              questions: [question('q1a', 'Where is the Sun on the ellipse? (1)', 'At one focus.')],
+              fromBank: true,
+              usage: null,
+            },
     })
   })
+  const ratings: unknown[] = []
+  await page.route(/\/api\/lectures\/quiz\/questions\//, (route) => {
+    ratings.push([route.request().url().split('/').pop(), route.request().postDataJSON().rating])
+    return route.fulfill({ status: 204 })
+  })
+  let saved = 0
+  await page.route(/\/api\/lectures\/quiz\/stats/, (route) =>
+    route.fulfill({
+      json: saved ? [{ courseId: course.id, lectureNumber: 1, saved, toRevisit: 1 }] : [],
+    }),
+  )
   expect(quizzes).toHaveLength(0)
   await card.getByRole('button', { name: 'Quiz me on this lecture' }).click()
   const quiz = card.getByRole('region', { name: 'Lecture quiz' })
   await expect(quiz.getByText('Where is the Sun on the ellipse? (1)')).toBeVisible()
-  expect(quizzes[0]).toMatchObject({ lectureNumber: 1, fresh: false })
+  await expect(quiz.getByText('≈ $0.004')).toBeVisible()
   await expect(quiz.getByText('At one focus.')).toHaveCount(0)
+  await expect(quiz.getByRole('button', { name: 'Not yet' })).toHaveCount(0)
+
+  // Shown, an answer can be marked; pressing again clears it.
   await quiz.getByRole('button', { name: 'Show answer' }).first().click()
   await expect(quiz.getByText('At one focus.')).toBeVisible()
+  const notYet = quiz.getByRole('button', { name: 'Not yet' })
+  await notYet.click()
+  await expect(notYet).toHaveAttribute('aria-pressed', 'true')
+  expect(ratings).toEqual([['q1a', 'missed']])
 
-  // New questions start with their answers hidden again; closing brings the button back.
+  // New questions start with their answers hidden again.
   await quiz.getByRole('button', { name: 'New questions' }).click()
   await expect(quiz.getByText('Where is the Sun on the ellipse? (2)')).toBeVisible()
-  expect(quizzes[1]?.fresh).toBe(true)
+  expect(quizzes).toEqual([false, true])
   await expect(quiz.getByText('At one focus.')).toHaveCount(0)
+
+  // Closed, the card counts the saved questions; asking again practises them, at no cost.
+  saved = 4
   await quiz.getByRole('button', { name: 'Close' }).click()
-  await expect(card.getByRole('button', { name: 'Quiz me on this lecture' })).toBeVisible()
+  await page.reload()
+  await expect(card.getByText('Saved: 4 · to revisit: 1')).toBeVisible()
+  await card.getByRole('button', { name: 'Quiz me on this lecture' }).click()
+  await expect(quiz.getByText('Saved questions, no AI cost')).toBeVisible()
+  await expect(quiz.getByText('Where is the Sun on the ellipse? (1)')).toBeVisible()
 })

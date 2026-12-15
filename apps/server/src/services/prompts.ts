@@ -156,13 +156,18 @@ ${MATH_STYLE}
 ${asData('both', `<question>${o.asked.slice(0, 4000)}</question>\n<explanation>${o.explanation.slice(0, 12000)}</explanation>`)}`
 }
 
-/** A quiz over a whole lecture's notes (see `lectureQuizSource`). */
-export function lectureQuizPrompt(o: { lecture: string; source: string; language: string }) {
-  return `A student wants to test themselves on ${o.lecture}. Below are their notes for it. Write three to five short questions that check they understood the lecture's main ideas: ask why, what would change, how two ideas connect, or for a quick estimate or calculation, rather than for a definition to repeat. Spread them over the lecture instead of asking only about its start. Each must be answerable from the notes; give a short model answer for each. Write in ${o.language}. Return them with the quick_check tool.
-
+/** New questions for a lecture quiz, about chosen sections of its notes (see `generateLectureQuiz`). */
+export function lectureQuizPrompt(o: {
+  lecture: string
+  language: string
+  earlier: string[]
+  notes: string
+}) {
+  return `A student wants to test themselves on ${o.lecture}. Below are sections of their notes for it. Write three to five short questions that check they understood these sections: ask why, what would change, how two ideas connect, or for a quick estimate or calculation, rather than for a definition to repeat. Spread them over the sections and give each the ref of the section it is about. Each must be answerable from the notes; give a short model answer for each. Write in ${o.language}. Return them with the lecture_quiz tool.
+${o.earlier.length ? `\nThe student already has these questions on these sections; ask about other aspects:\n${o.earlier.join('\n')}\n` : ''}
 ${MATH_STYLE}
 
-${asData('the notes', o.source)}`
+${asData('the notes', o.notes)}`
 }
 
 // ---------- Pages ----------

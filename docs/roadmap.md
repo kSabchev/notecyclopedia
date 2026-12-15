@@ -46,6 +46,11 @@ four.
       draft them a part at a time and join the parts.
 - [x] ***Quiz me on this lecture*** on a lecture card: three to five questions over the lecture's pages shared with AI,
       only when clicked, with answers hidden until shown.
+- [x] **Question bank for lecture quizzes:** questions are saved; saved ones are practised first at no cost; new ones go
+      to the least-asked sections, with the earlier questions shown to Claude; *Got it* / *Not yet* under each answer.
+- [x] **Quiz practice in Exam prep:** the question bank by course and lecture (to revisit, not rated, got it, all) with
+      search, practice rounds without AI (mixed or one lecture), deleting a bad question, and *Practise* on plan tasks
+      and lecture cards.
 - [ ] **Each day's lecture in a plan:** show it with its original, pages and example problems (plans already go
       lecture by lecture, [#41](https://github.com/kSabchev/notecyclopedia/pull/41)).
 - [ ] **Use what the app knows** when proposing a plan: pages you asked about most and pages you barely opened go into
@@ -235,3 +240,4 @@ Then, for teaching with it:
 | Claude skills ([#50](https://github.com/kSabchev/notecyclopedia/pull/50)) | Skills for Claude Desktop and Claude Code that teach the calculator JSON, the math style and the exam plan file; their examples are checked by the app's own checks; `pnpm skills:pack` zips them for upload |
 | Smaller calculator engine ([#51](https://github.com/kSabchev/notecyclopedia/pull/51)) | math.js built from only the parsing, units, operators and functions calculators use: the calculator bundle from 181 kB to 94 kB gzipped, the MCP server from 1.4 MB to 0.8 MB; a test runs every supported operator and function against the exported JavaScript |
 | Lecture card actions ([#53](https://github.com/kSabchev/notecyclopedia/pull/53)) | *Article from the original* drafts a lecture's wiki article from its upload (drafts now get 32,000 output tokens, streamed, so long PDFs no longer stop halfway); *Quiz me on this lecture* asks three to five questions over the lecture's pages shared with AI, only when clicked |
+| Question bank and Quiz practice ([#54](https://github.com/kSabchev/notecyclopedia/pull/54)) | Lecture quiz questions are saved and practised first at no AI cost (*Not yet* first, *Got it* rests 14 days); new ones go to the least-asked sections with the earlier questions shown to Claude; *Quiz practice* in Exam prep lists, filters, searches and deletes them and gives rounds without AI |

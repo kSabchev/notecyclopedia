@@ -11,6 +11,7 @@ import { ErrorScreen, NotFoundScreen } from './components/RouteStatus'
 import type { AiSearch } from './routes/AiPortal'
 import type { OverviewSearch } from './routes/CourseOverview'
 import type { OrbitSearch } from './routes/OrbitViewer'
+import type { PracticeSearch } from './routes/Practice'
 import type { SetsSearch } from './routes/ProblemSets'
 import type { TransferSearch } from './routes/TransferViewer'
 
@@ -23,6 +24,7 @@ const Study = lazyRouteComponent(() => import('./routes/Study'), 'Study')
 const Lectures = lazyRouteComponent(() => import('./routes/Lectures'), 'Lectures')
 const Links = lazyRouteComponent(() => import('./routes/Links'), 'Links')
 const StudyPlan = lazyRouteComponent(() => import('./routes/StudyPlan'), 'StudyPlan')
+const Practice = lazyRouteComponent(() => import('./routes/Practice'), 'Practice')
 const Wiki = lazyRouteComponent(() => import('./routes/Wiki'), 'Wiki')
 const CourseView = lazyRouteComponent(() => import('./routes/CourseView'), 'CourseView')
 const PageEdit = lazyRouteComponent(() => import('./routes/PageEdit'), 'PageEdit')
@@ -75,6 +77,18 @@ const routes = [
   createRoute({ getParentRoute: () => appRoute, path: '/study', component: Study }),
   createRoute({ getParentRoute: () => appRoute, path: '/lectures', component: Lectures }),
   createRoute({ getParentRoute: () => appRoute, path: '/links', component: Links }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/study/practice',
+    component: Practice,
+    validateSearch: (s: Record<string, unknown>): PracticeSearch => {
+      const lecture = Number(s.lecture)
+      return {
+        courseId: str(s.courseId),
+        lecture: Number.isInteger(lecture) && lecture > 0 ? lecture : undefined,
+      }
+    },
+  }),
   createRoute({ getParentRoute: () => appRoute, path: '/study/$planId', component: StudyPlan }),
   createRoute({
     getParentRoute: () => appRoute,

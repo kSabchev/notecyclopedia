@@ -1,11 +1,18 @@
-import { and, asc, eq, inArray, sql } from 'drizzle-orm'
+import { type LectureQuiz, QUIZ_FILTERS } from '@nc/shared'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
 import { assertCourse } from '../access'
 import { db, schema } from '../db'
-import { HttpError, localeInput, me } from '../http'
-import { remembered } from '../services/ai-results'
-import { generateLectureQuiz, lectureQuizSource } from '../services/study/quick-check'
+import { HttpError, localeInput, me, param } from '../http'
+import {
+  deleteQuestion,
+  generateLectureQuiz,
+  listQuestions,
+  practiceQuestions,
+  quizStats,
+  rateQuestion,
+} from '../services/study/lecture-quiz'
 import { isLectureTaken, lectureTaken } from './files'
 
 /** Whole lectures: an original (slides or PDF) with the pages and calculators that share its number. */
@@ -150,9 +157,9 @@ lectures.post('/move', async (req, res) => {
 })
 
 /**
- * "Quiz me on this lecture": a few questions over the lecture's pages, made only when asked. Any member may ask (it
- * saves nothing); only pages shared with AI are used. Kept for a while like other AI results, so asking again shows
- * the same questions until the notes change; `?fresh=1` makes new ones.
+ * "Quiz me on this lecture". Saved questions come first and cost nothing; when none are left to practise (or with
+ * `?fresh=1`, "New questions"), Claude writes new ones about the sections asked about least, and they are saved.
+ * Any member may ask: the questions are their own.
  */
 lectures.post('/quiz', async (req, res) => {
   const user = me(req)
@@ -162,22 +169,66 @@ lectures.post('/quiz', async (req, res) => {
     locale,
   } = z.object({ courseId: z.string().uuid(), lectureNumber, locale: localeInput }).parse(req.body)
   await assertCourse(courseId, user.id)
-  const pages = await db
-    .select({ title: schema.pages.title, contentText: schema.pages.contentText })
-    .from(schema.pages)
-    .where(
-      and(
-        eq(schema.pages.courseId, courseId),
-        eq(schema.pages.lectureNumber, n),
-        eq(schema.pages.aiVisible, true),
-      ),
-    )
-    .orderBy(asc(schema.pages.sortOrder), asc(schema.pages.title))
-  const source = lectureQuizSource(pages)
-  if (!source) throw new HttpError(400, `Lecture ${n} has no notes shared with AI to quiz you on.`)
+  if (req.query.fresh !== '1') {
+    const saved = await practiceQuestions(user.id, courseId, n)
+    if (saved.length) {
+      const body: LectureQuiz = { questions: saved, fromBank: true, usage: null }
+      return res.json(body)
+    }
+  }
+  res.json(await generateLectureQuiz(user.id, courseId, n, locale))
+})
+
+/** Your saved quiz questions per lecture, for the lecture cards. */
+lectures.get('/quiz/stats', async (req, res) => {
+  res.json(await quizStats(me(req).id))
+})
+
+/** "Got it" or "Not yet" for a saved question (null clears it). */
+lectures.patch('/quiz/questions/:id', async (req, res) => {
+  const { rating } = z.object({ rating: z.enum(['got', 'missed']).nullable() }).parse(req.body)
+  await rateQuestion(z.string().uuid().parse(param(req, 'id')), me(req).id, rating)
+  res.status(204).end()
+})
+
+/** A practice round of saved questions, of one lecture or (without a number) mixed from the whole course. No AI. */
+lectures.post('/quiz/practice', async (req, res) => {
+  const user = me(req)
+  const { courseId, lectureNumber: n } = z
+    .object({ courseId: z.string().uuid(), lectureNumber: lectureNumber.nullable().default(null) })
+    .parse(req.body)
+  await assertCourse(courseId, user.id)
+  const body: LectureQuiz = {
+    questions: await practiceQuestions(user.id, courseId, n),
+    fromBank: true,
+    usage: null,
+  }
+  res.json(body)
+})
+
+/** Your saved questions of a course or lecture, filtered by how they went and searched. */
+lectures.get('/quiz/questions', async (req, res) => {
+  const user = me(req)
+  const q = z
+    .object({
+      courseId: z.string().uuid(),
+      lectureNumber: z.coerce.number().pipe(lectureNumber).optional(),
+      filter: z.enum(QUIZ_FILTERS).default('all'),
+      q: z.string().max(200).optional(),
+    })
+    .parse(req.query)
+  await assertCourse(q.courseId, user.id)
   res.json(
-    await remembered(user.id, 'lecture-quiz', { source, locale }, req.query.fresh === '1', () =>
-      generateLectureQuiz(`lecture ${n}`, source, user.id, locale),
-    ),
+    await listQuestions(user.id, q.courseId, {
+      lectureNumber: q.lectureNumber,
+      filter: q.filter,
+      query: q.q,
+    }),
   )
+})
+
+/** Delete a saved question (a bad one, or one you no longer need). */
+lectures.delete('/quiz/questions/:id', async (req, res) => {
+  await deleteQuestion(z.string().uuid().parse(param(req, 'id')), me(req).id)
+  res.status(204).end()
 })
