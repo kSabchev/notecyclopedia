@@ -8,7 +8,25 @@ How each finished feature works is in the [user guide](guide.md).
 
 ## Next up
 
-1. **The rest of exam prep** (see [Lectures and exam prep](#lectures-and-exam-prep)).
+In order. Reviewed in December 2026 from four sides: a student revising for exams, a professor running a course, the
+developer keeping it safe to change, and the app's design. The student's daily path comes first (depth before
+breadth); professor features follow once a course can be handed over; hosting stays later.
+
+1. **Quick fixes from the last features** (hours, not days): the
+   [pending-migration check](#engineering-health), one [real run](#engineering-health) of a PDF that used to fail,
+   and quiz questions that say when [their notes changed](#lectures-and-exam-prep).
+2. **[Prompt evals](#engineering-health)** before the next prompt change: the article and quiz prompts just changed,
+   and the plan prompt is next. Tests stub Claude, so only evals notice worse answers.
+3. **The plan as the place you study from:** [each day's lecture](#lectures-and-exam-prep), the rest of the
+   [one-click task actions](#lectures-and-exam-prep) and [time per task](#lectures-and-exam-prep). No AI.
+4. **[Plans that use what the app knows](#lectures-and-exam-prep):** your *Not yet* questions, the pages you asked
+   about and the ones you barely opened, in the same single call.
+5. **[One place to practise](#design-and-navigation):** daily questions, lecture quizzes and practice problems
+   together, with daily questions in the question bank.
+6. **[Past exams](#lectures-and-exam-prep):** which lectures past exams drew on, the strongest signal before finals.
+7. **For professors: [course packs](#practice-and-teaching) with
+   [shared question sets](#practice-and-teaching),** then [printable handouts](#practice-and-teaching) and the
+   [notation check](#practice-and-teaching).
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
 parts (the editor, the Markdown renderer) load only on the screens that use them; check the route bundles with
@@ -27,13 +45,15 @@ four.
 
 - **A new student** meeting the subject: the course overview (done), prerequisites on a page, step-through worked
   examples and course packs.
+- **A student revising for exams:** plans to study from (each day's lecture, one-click actions, time per task),
+  plans that use your quiz results, one place to practise, past exams, and offline reading on a phone.
 - **A graduating student** (finals, thesis): AI summaries, lecture-aware plans, time per task, past exams,
   page export to LaTeX or Markdown, a reference list from uploads, and a readable export of
   all notes.
 - **A teaching assistant** (seminars, grading): printable handouts, common-mistakes notes, and (once hosted) checks of
   submitted answers.
-- **A professor** (course owner): course packs, presentation mode, the notation consistency check, and (once hosted)
-  which pages students ask about most.
+- **A professor** (course owner): course packs with shared question sets, printable handouts, presentation mode, the
+  notation consistency check, and (once hosted) which pages students ask about most.
 
 ## Open
 
@@ -51,16 +71,21 @@ four.
 - [x] **Quiz practice in Exam prep:** the question bank by course and lecture (to revisit, not rated, got it, all) with
       search, practice rounds without AI (mixed or one lecture), deleting a bad question, and *Practise* on plan tasks
       and lecture cards.
+- [ ] **Quiz questions whose notes changed:** keep a fingerprint of the section each question came from, and mark
+      the question *notes changed since* when it differs, so practice never drills an outdated answer.
+- [ ] **Longer rests for questions you know:** *Got it* rests 3, then 7, 14 and 30 days as it is confirmed again,
+      instead of always 14. Still only when you practise: no schedule and no reminders (see [Dropped](#dropped)).
 - [ ] **Each day's lecture in a plan:** show it with its original, pages and example problems (plans already go
       lecture by lecture, [#41](https://github.com/kSabchev/notecyclopedia/pull/41)).
-- [ ] **Use what the app knows** when proposing a plan: pages you asked about most and pages you barely opened go into
-      the same call, at no extra cost.
+- [ ] **Use what the app knows** when proposing a plan: your *Not yet* quiz questions by lecture, pages you asked about
+      most and pages you barely opened go into the same call, at no extra cost.
 - [ ] **Time per task:** estimate minutes from a page's length and formulas, and show each day's load against the
       minutes a day.
-- [ ] **One-click task actions:** open the page, *Quiz me on this*, or ask the tutor with the page as the source; AI only
-      when clicked.
+- [ ] **One-click task actions:** tasks already open their page and, when the lecture has saved questions,
+      *Practise*. Still to add: *Quiz me on this* for a lecture with no saved questions yet, and *Ask the tutor* with
+      the page as the source; AI only when clicked.
 - [ ] **Past exams:** upload a past exam, tag each problem with its lecture and link it to the calculator that solves
-      it; a view of which lectures past exams drew on most (no AI).
+      it; a view of which lectures past exams drew on most (no AI), which plans can also use.
 - [ ] **Prerequisites on a page:** "builds on…", from the page's existing references, so a newcomer knows what to read
       first.
 
@@ -76,6 +101,21 @@ four.
 - [ ] **Printable handouts:** a page as clean print or PDF output, like the problem sets and the overview.
 - [ ] **Course packs:** a course exported without personal data, for students to import as their own copy (built on
       backup).
+- [ ] **Shared question sets:** an editor picks good questions from their quiz bank (or writes them) and adds them to
+      the course, so every student practises checked questions at no AI cost; they travel in course packs. Personal
+      ratings stay personal.
+
+### Design and navigation
+
+From the same review: the study features grew one at a time, and now meet in several places.
+
+- [ ] **One place to practise:** daily questions, lecture quizzes (Quiz practice) and practice problems sit on three
+      screens. Group them under one *Practise* entry in the sidebar, with daily questions joining the question bank
+      (same *Got it* / *Not yet*), so "what should I practise now?" has one answer.
+- [ ] **Lean lecture cards:** a card now holds the original, its article, the quiz, pages, problems, calculators and
+      tasks. Keep the actions in one row and fold the lists after a few items, checked at phone width.
+- [ ] **A quiet "to revisit" count on Home:** how many saved questions are marked *Not yet*, linking to practice. A
+      count, not a reminder.
 
 ### Writing and keeping your notes
 
@@ -107,7 +147,15 @@ plan, not the app's API credits, so everyday questions about your notes cost the
 
 From an architecture review in December 2026: what keeps a growing app safe to change.
 
-- [ ] **One API contract for the web app and the server:** `apps/web/src/lib/api.ts` (about 470 lines) is written by
+- [ ] **Pending-migration check:** the dev server does not apply migrations, so after pulling a branch with one the
+      new routes fail with server errors until `pnpm db:migrate` runs. At start, name the missing migrations (or apply
+      them in development); in production they stay a deploy step.
+- [ ] **One real run after an AI change:** the long-PDF article fix is tested only against a stand-in for Claude. Run
+      one PDF that used to fail (about $0.20–0.40) and note the result; do the same for later output-limit changes.
+- [ ] **Tests that run on every machine:** on Windows with Application Control, vitest's native rollup module is
+      blocked, so `@nc/shared` tests run only in CI. Document running them in WSL or Docker, or move them to the Node
+      test runner the server uses.
+- [ ] **One API contract for the web app and the server:** `apps/web/src/lib/api.ts` (about 500 lines) is written by
       hand and typed by assumption, so a changed route fails only at runtime. Use the zod schemas in `@nc/shared` for
       responses too, or generate the client from the routes (ts-rest, or OpenAPI from zod).
 - [ ] **Structured logs and error tracking:** the server logs with about 17 `console` calls. Use structured logs (pino)
@@ -121,8 +169,9 @@ From an architecture review in December 2026: what keeps a growing app safe to c
       attribute, or give each kind its own node.
 - [ ] **Screens that say when they are ready:** a browser test failed in CI because it acted before a screen had
       loaded (#47). Give screens a loaded marker and make tests wait for it instead of for some element.
-- [ ] **Query keys in one place:** TanStack Query keys are written inline about 130 times; a small key factory makes
-      invalidation safer.
+- [ ] **Query keys in one place:** TanStack Query keys are written inline about 130 times, and each feature adds more
+      (the quiz added two); a small key factory makes invalidation safer. Do it before the API contract: it is small
+      and touches the same code.
 - [ ] **See which features are used:** private counts kept in the app (no outside analytics), so choices about depth
       and breadth rest on data.
 
