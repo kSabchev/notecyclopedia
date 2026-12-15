@@ -141,7 +141,8 @@ One server process serves both the API and the built web app.
 4. Back up both the database and `UPLOAD_DIR`; a database backup alone has no file contents. Users can also download
    their own [backup](guide.md#backup).
 
-Run `pnpm db:migrate` again after every update, before starting the new version.
+Run `pnpm db:migrate` again after every update, before starting the new version. The server does not apply
+migrations itself; at start it names any it is missing (in development too, after pulling a branch with one).
 
 ## Tests
 

@@ -100,6 +100,7 @@ export const en = {
     quizFromBank: 'Saved questions, no AI cost',
     gotIt: 'Got it',
     notYet: 'Not yet',
+    notesChanged: 'Notes changed since: the answer may be out of date',
     quizAsking: 'Writing questions…',
     quizTitle: 'Lecture quiz',
     quizAgain: 'New questions',

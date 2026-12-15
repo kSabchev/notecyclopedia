@@ -357,6 +357,8 @@ export interface QuizQuestion {
   question: string
   answer: string
   rating: QuizRating | null
+  /** The section's text has changed since the question was made, so its answer may be out of date. */
+  notesChanged: boolean
   createdAt: string
 }
 

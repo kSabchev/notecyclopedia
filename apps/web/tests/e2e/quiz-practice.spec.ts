@@ -1,7 +1,13 @@
 import { expect, test } from '@playwright/test'
 
 // Saved questions come from Claude, which tests do not call: the quiz endpoints are answered here, the rest is real.
-const question = (id: string, lectureNumber: number, text: string, rating: string | null = null) => ({
+const question = (
+  id: string,
+  lectureNumber: number,
+  text: string,
+  rating: string | null = null,
+  notesChanged = false,
+) => ({
   id,
   pageId: '00000000-0000-4000-8000-000000000000',
   pageTitle: `Lecture ${lectureNumber} notes`,
@@ -11,6 +17,7 @@ const question = (id: string, lectureNumber: number, text: string, rating: strin
   question: text,
   answer: `Answer to: ${text}`,
   rating,
+  notesChanged,
   createdAt: new Date().toISOString(),
 })
 
@@ -31,7 +38,7 @@ test('Quiz practice: saved questions in rounds without AI, listed by lecture, fi
   let bank = [
     question('q1', 1, 'Why is the orbit an ellipse?', 'missed'),
     question('q2', 1, 'What does the second law say about speed?', 'got'),
-    question('q3', 2, 'Why do transfers use two burns?'),
+    question('q3', 2, 'Why do transfers use two burns?', null, true),
   ]
   await page.route(/\/api\/lectures\/quiz\/stats/, (route) =>
     route.fulfill({
@@ -94,6 +101,11 @@ test('Quiz practice: saved questions in rounds without AI, listed by lecture, fi
   await ellipse.getByRole('button', { name: 'Show answer' }).click()
   await expect(ellipse.getByText('Answer to: Why is the orbit an ellipse?')).toBeVisible()
 
+  // A question whose notes changed since says so.
+  const burnsItem = bankSection.getByRole('listitem', { name: 'Why do transfers use two burns?' })
+  await expect(burnsItem.getByText(/Notes changed since/)).toBeVisible()
+  await expect(ellipse.getByText(/Notes changed since/)).toHaveCount(0)
+
   // Filtered and searched.
   await bankSection.getByRole('button', { name: 'To revisit' }).click()
   await expect(bankSection.getByRole('listitem')).toHaveCount(1)
@@ -108,6 +120,7 @@ test('Quiz practice: saved questions in rounds without AI, listed by lecture, fi
   const round = page.getByRole('region', { name: 'Practice round' }).last()
   await expect(round.getByText('Saved questions, no AI cost')).toBeVisible()
   await expect(round.getByText('Why do transfers use two burns?')).toBeVisible()
+  await expect(round.getByText(/Notes changed since/)).toHaveCount(1)
   expect(rounds).toEqual([null])
   await round.getByRole('button', { name: 'Show answer' }).first().click()
   await round.getByRole('button', { name: 'Got it' }).click()

@@ -101,6 +101,7 @@ export const bg: Dict = {
     quizFromBank: 'Запазени въпроси, без разход за ИИ',
     gotIt: 'Знам го',
     notYet: 'Още не',
+    notesChanged: 'Бележките са променени оттогава: отговорът може да е остарял',
     quizAsking: 'Пиша въпроси…',
     quizTitle: 'Тест по лекцията',
     quizAgain: 'Нови въпроси',

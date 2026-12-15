@@ -123,8 +123,9 @@ export function articleDraftRequest(
     model: modelFor('article-draft'),
     max_tokens: ARTICLE_MAX_TOKENS,
     tools: [articleDraftTool],
-    // The draft is the tool call; a plain-text answer would be wasted credits.
-    tool_choice: { type: 'tool', name: articleDraftTool.name },
+    // The draft is the tool call, asked for by name in the prompt. Not forced: current models (Sonnet 5.5, Opus 5.5)
+    // reject tool_choice "tool" and "any" with a 400.
+    tool_choice: { type: 'auto' },
     messages: [{ role: 'user', content: articleDraftPrompt({ sourceName, sourceText }) }],
   }
 }

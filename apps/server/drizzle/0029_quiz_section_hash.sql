@@ -1,0 +1,1 @@
+ALTER TABLE "quiz_questions" ADD COLUMN "section_hash" text;

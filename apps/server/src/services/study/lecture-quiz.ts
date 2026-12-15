@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import type Anthropic from '@anthropic-ai/sdk'
 import {
   type DocJSON,
@@ -36,6 +37,14 @@ export interface QuizSection {
   text: string
 }
 
+/** A section's text: under a heading (with its subsections), or the whole page for null. */
+export function sectionText(content: DocJSON, nodeId: string | null): string {
+  return docToText(nodeId ? sectionOf(content, nodeId) : content).trim()
+}
+
+/** A fingerprint of a section's text, kept with a question to tell when its notes changed. */
+export const sectionHash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 32)
+
 /** The sections of a lecture's pages, in order: each page split at its top heading level. */
 export function quizSections(pages: { id: string; title: string; content: DocJSON }[]): QuizSection[] {
   return pages.flatMap((p): QuizSection[] => {
@@ -48,9 +57,9 @@ export function quizSections(pages: { id: string; title: string; content: DocJSO
           ...base,
           nodeId: h.nodeId,
           label: h.text,
-          text: docToText(sectionOf(p.content, h.nodeId)).trim(),
+          text: sectionText(p.content, h.nodeId),
         }))
-      : [{ ...base, nodeId: null, label: p.title, text: docToText(p.content).trim() }]
+      : [{ ...base, nodeId: null, label: p.title, text: sectionText(p.content, null) }]
     // A heading with nothing under it has nothing to ask about.
     return sections.filter((s) =>
       (s.nodeId && s.text.startsWith(s.label) ? s.text.slice(s.label.length) : s.text).trim(),
@@ -134,10 +143,44 @@ const questionColumns = {
   question: schema.quizQuestions.question,
   answer: schema.quizQuestions.answer,
   rating: schema.quizQuestions.rating,
+  sectionHash: schema.quizQuestions.sectionHash,
   createdAt: schema.quizQuestions.createdAt,
 }
-type QuestionRow = Omit<QuizQuestion, 'createdAt'> & { createdAt: Date }
-const toQuestion = (r: QuestionRow): QuizQuestion => ({ ...r, createdAt: r.createdAt.toISOString() })
+type QuestionRow = Omit<QuizQuestion, 'createdAt' | 'notesChanged'> & {
+  createdAt: Date
+  sectionHash: string | null
+}
+
+/**
+ * Questions as sent, each saying whether its section's text has changed since it was made (by comparing
+ * fingerprints; questions saved before fingerprints were kept never say so).
+ */
+async function toQuestions(rows: QuestionRow[]): Promise<QuizQuestion[]> {
+  const pageIds = [...new Set(rows.filter((r) => r.sectionHash).map((r) => r.pageId))]
+  const pages = pageIds.length
+    ? await db
+        .select({ id: schema.pages.id, content: schema.pages.content })
+        .from(schema.pages)
+        .where(inArray(schema.pages.id, pageIds))
+    : []
+  const contents = new Map(pages.map((p) => [p.id, p.content]))
+  const current = new Map<string, string>()
+  const hashOf = (pageId: string, nodeId: string | null) => {
+    const key = sectionKey({ pageId, nodeId })
+    let hash = current.get(key)
+    if (hash === undefined) {
+      const content = contents.get(pageId)
+      hash = content ? sectionHash(sectionText(content, nodeId)) : ''
+      current.set(key, hash)
+    }
+    return hash
+  }
+  return rows.map(({ sectionHash: kept, createdAt, ...r }) => ({
+    ...r,
+    notesChanged: !!kept && kept !== hashOf(r.pageId, r.nodeId),
+    createdAt: createdAt.toISOString(),
+  }))
+}
 
 /** The user's saved questions of a course, or of one of its lectures (their pages' course and number decide it). */
 const ofLecture = (userId: string, courseId: string, lectureNumber: number | null) =>
@@ -186,7 +229,7 @@ export async function practiceQuestions(
           rows.map((r) => r.id),
         ),
       )
-  return rows.map(toQuestion)
+  return toQuestions(rows)
 }
 
 /** New questions about the lecture's least-asked sections, saved to the user's bank. */
@@ -261,6 +304,7 @@ export async function generateLectureQuiz(
       section: s.label,
       question: q.question,
       answer: q.answer,
+      sectionHash: sectionHash(s.text),
       servedAt: now,
     }
   })
@@ -270,20 +314,19 @@ export async function generateLectureQuiz(
     .returning({ id: schema.quizQuestions.id, createdAt: schema.quizQuestions.createdAt })
   const titles = new Map(chosen.map((s) => [s.pageId, s.pageTitle]))
   return {
-    questions: rows.map((r, i) =>
-      toQuestion({
-        id: saved[i]?.id as string,
-        pageId: r.pageId,
-        pageTitle: titles.get(r.pageId) ?? '',
-        lectureNumber,
-        nodeId: r.nodeId,
-        section: r.section,
-        question: r.question,
-        answer: r.answer,
-        rating: null,
-        createdAt: saved[i]?.createdAt ?? now,
-      }),
-    ),
+    questions: rows.map((r, i) => ({
+      id: saved[i]?.id as string,
+      pageId: r.pageId,
+      pageTitle: titles.get(r.pageId) ?? '',
+      lectureNumber,
+      nodeId: r.nodeId,
+      section: r.section,
+      question: r.question,
+      answer: r.answer,
+      rating: null,
+      notesChanged: false,
+      createdAt: (saved[i]?.createdAt ?? now).toISOString(),
+    })),
     fromBank: false,
     usage,
   }
@@ -353,7 +396,7 @@ export async function listQuestions(
     .where(and(ofLecture(userId, courseId, opts.lectureNumber ?? null), rated, search))
     .orderBy(sql`${schema.pages.lectureNumber} ASC NULLS LAST`, desc(q.createdAt))
     .limit(QUESTION_LIST_LIMIT)
-  return rows.map(toQuestion)
+  return toQuestions(rows)
 }
 
 /** Delete one of the user's saved questions. */

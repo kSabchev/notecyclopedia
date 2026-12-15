@@ -49,6 +49,7 @@ export function QuizRound({
         check={quiz}
         title={title}
         note={quiz.fromBank ? t('lectures.quizFromBank') : undefined}
+        aboutQuestion={(i) => quiz.questions[i]?.notesChanged && <NotesChanged />}
         afterAnswer={(i) => {
           const id = quiz.questions[i]?.id
           return (
@@ -64,5 +65,15 @@ export function QuizRound({
       />
       <ErrorNote error={rate.error} />
     </div>
+  )
+}
+
+/** On a saved question whose section has changed since it was made: its answer may be out of date. */
+export function NotesChanged() {
+  const { t } = useTranslation()
+  return (
+    <span className="self-start rounded-md border border-note-line bg-note px-2 py-0.5 text-xs font-semibold text-ink">
+      {t('lectures.notesChanged')}
+    </span>
   )
 }
