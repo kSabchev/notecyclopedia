@@ -1,9 +1,11 @@
-import { and, eq, inArray, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, sql } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
 import { assertCourse } from '../access'
 import { db, schema } from '../db'
-import { HttpError, me } from '../http'
+import { HttpError, localeInput, me } from '../http'
+import { remembered } from '../services/ai-results'
+import { generateLectureQuiz, lectureQuizSource } from '../services/study/quick-check'
 import { isLectureTaken, lectureTaken } from './files'
 
 /** Whole lectures: an original (slides or PDF) with the pages and calculators that share its number. */
@@ -145,4 +147,37 @@ lectures.post('/move', async (req, res) => {
       throw isLectureTaken(e) ? await lectureTaken(to, toN) : e
     })
   res.json(result)
+})
+
+/**
+ * "Quiz me on this lecture": a few questions over the lecture's pages, made only when asked. Any member may ask (it
+ * saves nothing); only pages shared with AI are used. Kept for a while like other AI results, so asking again shows
+ * the same questions until the notes change; `?fresh=1` makes new ones.
+ */
+lectures.post('/quiz', async (req, res) => {
+  const user = me(req)
+  const {
+    courseId,
+    lectureNumber: n,
+    locale,
+  } = z.object({ courseId: z.string().uuid(), lectureNumber, locale: localeInput }).parse(req.body)
+  await assertCourse(courseId, user.id)
+  const pages = await db
+    .select({ title: schema.pages.title, contentText: schema.pages.contentText })
+    .from(schema.pages)
+    .where(
+      and(
+        eq(schema.pages.courseId, courseId),
+        eq(schema.pages.lectureNumber, n),
+        eq(schema.pages.aiVisible, true),
+      ),
+    )
+    .orderBy(asc(schema.pages.sortOrder), asc(schema.pages.title))
+  const source = lectureQuizSource(pages)
+  if (!source) throw new HttpError(400, `Lecture ${n} has no notes shared with AI to quiz you on.`)
+  res.json(
+    await remembered(user.id, 'lecture-quiz', { source, locale }, req.query.fresh === '1', () =>
+      generateLectureQuiz(`lecture ${n}`, source, user.id, locale),
+    ),
+  )
 })

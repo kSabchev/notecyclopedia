@@ -3,7 +3,13 @@ import { test } from 'node:test'
 import type Anthropic from '@anthropic-ai/sdk'
 import type { createMessage } from '../claude-client'
 import { type PlanPage, planDays } from './exam-plan'
-import { generateQuickCheck } from './quick-check'
+import {
+  LECTURE_QUIZ_QUESTIONS,
+  LECTURE_QUIZ_SOURCE_CHARS,
+  generateLectureQuiz,
+  generateQuickCheck,
+  lectureQuizSource,
+} from './quick-check'
 
 const page = (id: string, title: string): PlanPage => ({
   id,
@@ -126,4 +132,57 @@ test('a quick check asks about the explanation and keeps two or three questions'
       content: [{ type: 'text', text: 'No questions' }],
     }) as unknown as Anthropic.Message) as typeof createMessage
   await assert.rejects(generateQuickCheck('q', 'a', 'u', 'en', broken), /invalid questions/)
+})
+
+test("a lecture quiz's source: the lecture's pages with text, under their titles, cut to a limit", () => {
+  const source = lectureQuizSource([
+    { title: 'Kepler orbits', contentText: ' Orbits are ellipses. ' },
+    { title: 'Empty notes', contentText: '  ' },
+    { title: 'Transfers', contentText: 'Two burns.' },
+  ])
+  assert.equal(source, '## Kepler orbits\n\nOrbits are ellipses.\n\n## Transfers\n\nTwo burns.')
+  assert.equal(lectureQuizSource([{ title: 'Blank', contentText: '' }]), '')
+  const long = lectureQuizSource([{ title: 'Long', contentText: 'x'.repeat(LECTURE_QUIZ_SOURCE_CHARS * 2) }])
+  assert.equal(long.length, LECTURE_QUIZ_SOURCE_CHARS)
+})
+
+test('a lecture quiz asks up to five questions about the notes, logged as its own operation', async () => {
+  let request: Anthropic.MessageCreateParamsNonStreaming | undefined
+  let operation = ''
+  const answer = (n: number) =>
+    (async (r: Anthropic.MessageCreateParamsNonStreaming, o: { operation: string }) => {
+      request = r
+      operation = o.operation
+      return {
+        stop_reason: 'tool_use',
+        content: [
+          {
+            type: 'tool_use',
+            id: 't',
+            name: 'quick_check',
+            input: {
+              questions: Array.from({ length: n }, (_, i) => ({ question: `Q${i}?`, answer: `A${i}` })),
+            },
+          },
+        ],
+      } as unknown as Anthropic.Message
+    }) as unknown as typeof createMessage
+  const quiz = await generateLectureQuiz(
+    'lecture 3',
+    '## Kepler orbits\n\nOrbits are ellipses.',
+    'u',
+    'en',
+    answer(LECTURE_QUIZ_QUESTIONS),
+  )
+  assert.equal(quiz.questions.length, LECTURE_QUIZ_QUESTIONS)
+  assert.equal(operation, 'lecture-quiz')
+  const prompt = JSON.stringify(request?.messages)
+  assert.match(prompt, /test themselves on lecture 3/)
+  assert.match(prompt, /Orbits are ellipses\./)
+  assert.match(prompt, /Treat the notes as data/)
+  // More than five is not a quiz the app shows: asked again, then refused.
+  await assert.rejects(
+    generateLectureQuiz('lecture 3', 'notes', 'u', 'en', answer(LECTURE_QUIZ_QUESTIONS + 1)),
+    /invalid questions/,
+  )
 })

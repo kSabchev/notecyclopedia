@@ -265,6 +265,13 @@ export const api = {
       toLectureNumber: number
       withParts: boolean
     }) => request<{ pages: number; calculators: number }>('POST', '/lectures/move', b),
+    /** "Quiz me on this lecture": questions over its pages, made by AI only when asked; `fresh` for new ones. */
+    quiz: (courseId: string, lectureNumber: number, fresh?: boolean) =>
+      request<Kept<QuickCheck>>('POST', `/lectures/quiz${freshQuery(fresh)}`, {
+        courseId,
+        lectureNumber,
+        locale: uiLocale(),
+      }),
   },
   calculators: {
     list: () => get<Calculator[]>('/calculators'),

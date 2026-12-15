@@ -67,6 +67,8 @@ export default function ArticleDraftEditor({
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['pages'] }),
         qc.invalidateQueries({ queryKey: ['formulas'] }),
+        // Uploads and lecture cards show the articles made from each file.
+        qc.invalidateQueries({ queryKey: ['files'] }),
       ])
       await navigate({ to: '/pages/$pageId', params: { pageId: page.id } })
     },

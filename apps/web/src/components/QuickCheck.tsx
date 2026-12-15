@@ -1,6 +1,6 @@
 import type { QuickCheck as Check } from '@nc/shared'
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { formatCost } from '../lib/format'
@@ -15,7 +15,6 @@ import { ErrorNote, btn } from './ui'
 export function QuickCheck({ messageId, initial }: { messageId: string; initial?: Check | null }) {
   const { t } = useTranslation()
   const [check, setCheck] = useState<Check | null>(initial ?? null)
-  const [shown, setShown] = useState<number[]>([])
   const make = useMutation({ mutationFn: () => api.ai.quickCheck(messageId), onSuccess: setCheck })
   if (!check)
     return (
@@ -32,13 +31,25 @@ export function QuickCheck({ messageId, initial }: { messageId: string; initial?
         <ErrorNote error={make.error} />
       </div>
     )
+  return <QuickCheckView check={check} title={t('quickCheck.title')} />
+}
+
+/** Questions with their answers hidden until asked for, the cost, and `actions` under them. */
+export function QuickCheckView({
+  check,
+  title,
+  actions,
+}: {
+  check: Check
+  title: string
+  actions?: ReactNode
+}) {
+  const { t } = useTranslation()
+  const [shown, setShown] = useState<number[]>([])
   return (
-    <section
-      aria-label={t('quickCheck.title')}
-      className="flex w-full flex-col gap-3 rounded-[12px] bg-surface-2 p-4"
-    >
+    <section aria-label={title} className="flex w-full flex-col gap-3 rounded-[12px] bg-surface-2 p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="m-0 text-[15px] font-bold">{t('quickCheck.title')}</h3>
+        <h3 className="m-0 text-[15px] font-bold">{title}</h3>
         {check.usage?.costUsd != null && (
           <span className="text-xs text-muted">
             {t('quickCheck.cost', { cost: formatCost(check.usage.costUsd) })}
@@ -65,6 +76,7 @@ export function QuickCheck({ messageId, initial }: { messageId: string; initial?
           </li>
         ))}
       </ol>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </section>
   )
 }

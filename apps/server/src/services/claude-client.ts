@@ -59,6 +59,11 @@ export interface ClaudeCallOptions {
   logRequest?: Record<string, unknown>
   /** Also counts the call here, e.g. to show the cost of an answer. */
   meter?: UsageMeter
+  /**
+   * Stream the response and wait for the whole message. Needed for a large `max_tokens`: the SDK refuses requests
+   * that may run longer than ten minutes unless they stream.
+   */
+  stream?: boolean
 }
 
 /** Turn SDK errors into messages the user can act on; other errors pass through. */
@@ -93,7 +98,9 @@ export async function createMessage(
   }
   let response: Anthropic.Message
   try {
-    response = await c.messages.create(request)
+    response = opts.stream
+      ? await c.messages.stream(request).finalMessage()
+      : await c.messages.create(request)
   } catch (error) {
     await recordClaudeCall({
       ...logged,

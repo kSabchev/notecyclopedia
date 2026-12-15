@@ -6,6 +6,13 @@ import { invalidAnswer } from './ai-tool'
 import { createMessage, modelFor } from './claude-client'
 import { articleDraftPrompt } from './prompts'
 
+/**
+ * Room for the article of a long lecture. Drafts used to stop at 8,192 output tokens: about half the input, so a
+ * 25-page lecture ran out (the same file failed again on every retry). Streamed, since a request this large must be.
+ */
+export const ARTICLE_MAX_TOKENS = 32_000
+const MAX_BLOCKS = 400
+
 const articleDraftSchema = z.object({
   title: z.string().trim().min(1).max(200),
   tags: z.array(z.string().trim().min(1).max(40)).max(20),
@@ -23,7 +30,7 @@ const articleDraftSchema = z.object({
       ]),
     )
     .min(1)
-    .max(100),
+    .max(MAX_BLOCKS),
 })
 
 export function parseArticleDraftResponse(response: {
@@ -31,7 +38,10 @@ export function parseArticleDraftResponse(response: {
   content: Array<{ type: string; input?: unknown }>
 }) {
   if (response.stop_reason === 'max_tokens')
-    throw new HttpError(502, 'The article draft exceeded the AI output limit. Try generating it again.')
+    throw new HttpError(
+      502,
+      'The article draft exceeded the AI output limit. The source is too long for one article: split it into parts and make an article from each.',
+    )
   const block = response.content.find((item) => item.type === 'tool_use')
   if (!block || block.type !== 'tool_use') throw new HttpError(502, 'The AI did not return an article draft')
 
@@ -104,19 +114,26 @@ const articleDraftTool: Anthropic.Tool = {
   },
 }
 
-export async function generateArticleDraft(sourceName: string, sourceText: string, userId: string) {
-  const request: Anthropic.MessageCreateParamsNonStreaming = {
+/** The request for a draft: the whole source in, one forced tool call out. */
+export function articleDraftRequest(
+  sourceName: string,
+  sourceText: string,
+): Anthropic.MessageCreateParamsNonStreaming {
+  return {
     model: modelFor('article-draft'),
-    max_tokens: 8192,
+    max_tokens: ARTICLE_MAX_TOKENS,
     tools: [articleDraftTool],
-    tool_choice: { type: 'auto' },
-    messages: [
-      {
-        role: 'user',
-        content: articleDraftPrompt({ sourceName, sourceText }),
-      },
-    ],
+    // The draft is the tool call; a plain-text answer would be wasted credits.
+    tool_choice: { type: 'tool', name: articleDraftTool.name },
+    messages: [{ role: 'user', content: articleDraftPrompt({ sourceName, sourceText }) }],
   }
-  const response = await createMessage(request, { operation: 'article-draft', userId })
+}
+
+export async function generateArticleDraft(sourceName: string, sourceText: string, userId: string) {
+  const response = await createMessage(articleDraftRequest(sourceName, sourceText), {
+    operation: 'article-draft',
+    userId,
+    stream: true,
+  })
   return parseArticleDraftResponse(response)
 }
