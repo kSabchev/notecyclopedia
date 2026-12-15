@@ -1,0 +1,107 @@
+import { expect, test } from '@playwright/test'
+
+// Claude is not called in tests: the article draft and the quiz are answered here, the rest of the app is real.
+const draft = {
+  title: 'Kepler orbits',
+  tags: ['orbits'],
+  content: {
+    type: 'doc',
+    content: [
+      { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'The orbit equation' }] },
+      {
+        type: 'paragraph',
+        content: [{ type: 'text', text: 'A planet moves on an ellipse with the Sun at a focus.' }],
+      },
+    ],
+  },
+}
+
+test('a lecture card makes a wiki article from its original, links to it, and quizzes you on it', async ({
+  page,
+}) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Name').fill('Lecture article user')
+  await page.getByLabel('Email').fill(`lecture-article-${crypto.randomUUID()}@example.test`)
+  await page.getByLabel('Password').fill('browser-test-password')
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
+  await expect(page).toHaveURL('/')
+  await page.request.post('/api/courses', { data: { name: 'Astrodynamics' } })
+
+  // Lecture 1's original, uploaded and indexed.
+  await page.goto('/files')
+  await expect(page.getByLabel('Search uploads')).toBeVisible()
+  await page.getByLabel('Upload to course').selectOption({ label: 'Astrodynamics' })
+  await page.getByLabel('Original of lecture (optional)').fill('1')
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'lecture-1-kepler.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from('# Kepler orbits\n\nA planet moves on an ellipse with the Sun at a focus.'),
+  })
+  await expect(page.getByRole('row').filter({ hasText: 'lecture-1-kepler.md' })).toBeVisible()
+  // Background jobs are off in tests, so uploads stay queued: the list reports this one as indexed, as it would be.
+  await page.route(/\/api\/files\?/, async (route) => {
+    const files = (await (await route.fetch()).json()) as { status: string }[]
+    await route.fulfill({ json: files.map((f) => ({ ...f, status: 'indexed' })) })
+  })
+
+  let drafts = 0
+  await page.route(/\/api\/files\/[^/]+\/article-draft/, (route) => {
+    drafts++
+    return route.fulfill({ json: { ...draft, rememberedAt: null } })
+  })
+  await page.route('**/api/ai/status', (route) => route.fulfill({ json: { configured: true } }))
+  await page.goto('/lectures')
+  const card = page.getByRole('listitem', { name: 'Lecture 1' })
+  await expect(card.getByRole('link', { name: /lecture-1-kepler\.md/ })).toBeVisible()
+  // No pages yet: nothing to quiz on.
+  await expect(card.getByRole('button', { name: 'Quiz me on this lecture' })).toHaveCount(0)
+  await card.getByRole('button', { name: 'Article from the original' }).click()
+
+  // The draft opens for review in place of the lectures, numbered with the lecture.
+  await expect(page.getByText('Review article draft')).toBeVisible()
+  await expect(page.getByLabel('Title')).toHaveValue('Kepler orbits')
+  await expect(page.getByLabel('Lecture number')).toHaveValue('1')
+  await page.getByRole('button', { name: 'Accept and create article' }).click()
+  await expect(page.getByRole('heading', { name: 'Kepler orbits' })).toBeVisible()
+  expect(drafts).toBe(1)
+
+  // Back on Lectures the card links to its article instead of offering another, and lists it only once.
+  await page.goto('/lectures')
+  await expect(card.getByRole('link', { name: 'Article: Kepler orbits' })).toBeVisible()
+  await expect(card.getByRole('button', { name: 'Article from the original' })).toHaveCount(0)
+  await expect(card.getByRole('link', { name: 'Kepler orbits', exact: true })).toHaveCount(0)
+
+  // Its pages make a quiz, only when asked; the answers stay hidden until asked for.
+  const quizzes: { courseId: string; lectureNumber: number; fresh: boolean }[] = []
+  await page.route(/\/api\/lectures\/quiz/, (route) => {
+    quizzes.push({ ...route.request().postDataJSON(), fresh: route.request().url().includes('fresh=1') })
+    const n = quizzes.length
+    return route.fulfill({
+      json: {
+        questions: [
+          { question: `Where is the Sun on the ellipse? (${n})`, answer: 'At one focus.' },
+          { question: 'What would a circular orbit look like here?', answer: 'Both foci together.' },
+        ],
+        usage: { costUsd: 0.004 },
+        rememberedAt: null,
+      },
+    })
+  })
+  expect(quizzes).toHaveLength(0)
+  await card.getByRole('button', { name: 'Quiz me on this lecture' }).click()
+  const quiz = card.getByRole('region', { name: 'Lecture quiz' })
+  await expect(quiz.getByText('Where is the Sun on the ellipse? (1)')).toBeVisible()
+  expect(quizzes[0]).toMatchObject({ lectureNumber: 1, fresh: false })
+  await expect(quiz.getByText('At one focus.')).toHaveCount(0)
+  await quiz.getByRole('button', { name: 'Show answer' }).first().click()
+  await expect(quiz.getByText('At one focus.')).toBeVisible()
+
+  // New questions start with their answers hidden again; closing brings the button back.
+  await quiz.getByRole('button', { name: 'New questions' }).click()
+  await expect(quiz.getByText('Where is the Sun on the ellipse? (2)')).toBeVisible()
+  expect(quizzes[1]?.fresh).toBe(true)
+  await expect(quiz.getByText('At one focus.')).toHaveCount(0)
+  await quiz.getByRole('button', { name: 'Close' }).click()
+  await expect(card.getByRole('button', { name: 'Quiz me on this lecture' })).toBeVisible()
+})

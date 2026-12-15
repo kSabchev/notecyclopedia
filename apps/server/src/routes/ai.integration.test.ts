@@ -228,6 +228,44 @@ test(
       assert.equal((await send(outsider, 'POST', `/ai/messages/${answerId}/quick-check`, {})).status, 404)
     })
 
+    await t.test(
+      "a lecture quiz: from the lecture's pages shared with AI, kept until asked for new ones",
+      async () => {
+        const page = (title: string, text: string, extra: Record<string, unknown> = {}) =>
+          api.createPage(student, {
+            courseId: course.id,
+            title,
+            lectureNumber: 2,
+            content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+            ...extra,
+          })
+        await page('Lecture 2: transfers', 'The transfer orbit touches both circles.')
+        await page('Private notes', 'Only for me.', { aiVisible: false })
+        const quiz = (body: Record<string, unknown>, actor = student, query = '') =>
+          send(actor, 'POST', `/lectures/quiz${query}`, { courseId: course.id, lectureNumber: 2, ...body })
+        const before = fake.requests.length
+        const made = await ok<{ questions: { question: string }[]; rememberedAt: string | null }>(quiz({}))
+        assert.deepEqual(
+          made.questions.map((q) => q.question),
+          ['Why two burns?'],
+        )
+        assert.equal(made.rememberedAt, null)
+        const sent = lastContent(fake.requests.at(-1) as Anthropic.MessageCreateParams)
+        assert.match(sent, /test themselves on lecture 2/)
+        assert.match(sent, /touches both circles/)
+        assert.doesNotMatch(sent, /Only for me/, 'Pages hidden from AI are left out')
+
+        const again = await ok<{ rememberedAt: string | null }>(quiz({}))
+        assert.ok(again.rememberedAt, 'Asking again shows the same questions')
+        assert.equal(fake.requests.length, before + 1, 'without calling Claude')
+        await ok(quiz({}, student, '?fresh=1'))
+        assert.equal(fake.requests.length, before + 2, 'New questions on request')
+
+        assert.equal((await quiz({ lectureNumber: 9 })).status, 400, 'No notes for that lecture')
+        assert.equal((await quiz({}, outsider)).status, 404)
+      },
+    )
+
     await t.test('calculator checks and rework: only your own', async () => {
       const review = await ok<{ findings: unknown[] }>(
         send(student, 'POST', `/ai/calculators/${myCalc.id}/review`, { locale: 'en' }),

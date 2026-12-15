@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { parseArticleDraftResponse } from './article-draft'
+import { ARTICLE_MAX_TOKENS, articleDraftRequest, parseArticleDraftResponse } from './article-draft'
 
 const response = (input: unknown, stop_reason = 'tool_use') => ({
   stop_reason,
@@ -59,4 +59,20 @@ test('rejects a response with no tool-use block', () => {
     () => parseArticleDraftResponse({ stop_reason: 'end_turn', content: [{ type: 'text' }] }),
     /did not return an article draft/,
   )
+})
+
+test('asks for one forced tool call with room for a long lecture', () => {
+  const request = articleDraftRequest('lecture.pdf', 'Kepler')
+  assert.equal(request.max_tokens, ARTICLE_MAX_TOKENS)
+  assert.ok(ARTICLE_MAX_TOKENS >= 32_000)
+  assert.deepEqual(request.tool_choice, { type: 'tool', name: 'create_article_draft' })
+  assert.match(String(request.messages[0]?.content), /an article, not a transcript/)
+})
+
+test('accepts the many blocks of a long lecture', () => {
+  const blocks = Array.from({ length: 300 }, (_, i) =>
+    i % 3 === 0 ? { type: 'heading', text: `Part ${i}` } : { type: 'paragraph', text: `Point ${i}.` },
+  )
+  const draft = parseArticleDraftResponse(response({ title: 'Long lecture', tags: [], blocks }))
+  assert.equal(draft.content.content.length, 300)
 })

@@ -1,9 +1,11 @@
-import type { Calculator, FileAsset, PageSummary } from '@nc/shared'
+import { type Calculator, type FileAsset, type PageSummary, canDraftArticle } from '@nc/shared'
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LectureQuiz } from '../components/LectureQuiz'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
+import { useArticleDraft } from '../components/files/useArticleDraft'
 import { Empty, ErrorNote, FileBadge, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 import { useDayLabel } from '../lib/format'
@@ -52,6 +54,11 @@ export function Lectures() {
   useEffect(() => {
     if (loaded && target) document.getElementById(target)?.scrollIntoView({ block: 'start' })
   }, [loaded, target])
+  const article = useArticleDraft()
+  const ai = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
+
+  // The draft of an article from an original, to review and save, in place of the lectures.
+  if (article.editor) return article.editor
 
   return (
     <div className="flex flex-col gap-8 px-6 pb-18 pt-10 md:px-12">
@@ -106,6 +113,8 @@ export function Lectures() {
                   )}
                   highlighted={target === lectureAnchor(course.id, original.lectureNumber)}
                   moveTo={editing && course.role !== 'viewer' ? editable : undefined}
+                  article={course.role !== 'viewer' ? article : undefined}
+                  quiz={!!ai.data?.configured}
                 />
               ))}
             </ol>
@@ -222,6 +231,8 @@ function LectureCard({
   tasks,
   highlighted,
   moveTo,
+  article,
+  quiz,
 }: {
   original: Original
   pages: PageSummary[]
@@ -232,11 +243,19 @@ function LectureCard({
   highlighted: boolean
   /** In edit mode: the courses it can move to. */
   moveTo?: CourseOption[]
+  /** Making a wiki article from the original, for editors of the course. */
+  article?: ReturnType<typeof useArticleDraft>
+  /** Offer "Quiz me on this lecture" (AI is set up); shown once the lecture has pages. */
+  quiz?: boolean
 }) {
   const { t } = useTranslation()
   const shortDay = useDayLabel('short')
   const [moving, setMoving] = useState(false)
-  const parts = pages.filter((p) => p.type !== 'seminar')
+  // The articles made from the original show with it, not again among the pages.
+  const articles = original.articles ?? []
+  const parts = pages.filter((p) => p.type !== 'seminar' && !articles.some((a) => a.id === p.id))
+  const canDraft =
+    article && !articles.length && original.status === 'indexed' && canDraftArticle(original.name)
   const problems = pages.filter((p) => p.type === 'seminar')
   const heading = (text: string) => (
     <h3 className="m-0 text-xs font-semibold uppercase tracking-[0.06em] text-muted">{text}</h3>
@@ -282,6 +301,37 @@ function LectureCard({
         <span className="min-w-0 flex-1 truncate">{original.name}</span>
         <span aria-hidden>↗</span>
       </a>
+      {articles.map((a) => (
+        <Link key={a.id} to="/pages/$pageId" params={{ pageId: a.id }} className="text-sm font-semibold">
+          {t('files.articleBadge', { title: a.title })}
+        </Link>
+      ))}
+      {canDraft && (
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className={btn('secondary', 'sm')}
+              disabled={article.busy}
+              onClick={() => article.start(original)}
+            >
+              {article.drafting === original.id ? (
+                <span role="status" className="inline-flex items-center gap-2">
+                  <Spinner />
+                  {t('files.generatingArticle')}
+                </span>
+              ) : (
+                t('lectures.createArticle')
+              )}
+            </button>
+            <span className="text-xs text-muted">{t('lectures.createArticleHint')}</span>
+          </div>
+          {article.failed === original.id && <ErrorNote error={article.error} />}
+        </div>
+      )}
+      {quiz && pages.length > 0 && (
+        <LectureQuiz courseId={original.courseId} lectureNumber={original.lectureNumber} />
+      )}
       <div className="flex flex-col gap-1">
         {heading(t('lectures.parts'))}
         {parts.length ? list(parts) : <p className="m-0 text-sm text-muted">{t('lectures.noParts')}</p>}

@@ -1,4 +1,4 @@
-import { type FileAsset, canDraftArticle } from '@nc/shared'
+import { canDraftArticle } from '@nc/shared'
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -7,7 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Fragment, Suspense, lazy, useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConfirm, useToast } from '../components/FeedbackProvider'
 import { FileDrop } from '../components/FileDrop'
@@ -15,14 +15,11 @@ import { FilePreview, isTextPreviewable } from '../components/FilePreview'
 import { TrashIcon } from '../components/Icons'
 import { Skeleton, SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { LectureMark } from '../components/files/LectureMark'
+import { useArticleDraft } from '../components/files/useArticleDraft'
 import { Empty, ErrorNote, FileBadge, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
-import type { ArticleDraft, Kept } from '../lib/api'
 import { bytes, timeAgo } from '../lib/format'
 import { useTaken } from '../lib/lectures'
-
-// The editor (about 410 kB) loads only when an article draft is opened, not with the list of uploads.
-const ArticleDraftEditor = lazy(() => import('../components/files/ArticleDraftEditor'))
 
 /** Uploads load a page at a time. */
 const PAGE_SIZE = 50
@@ -33,11 +30,6 @@ export function Files() {
   const confirm = useConfirm()
   usePageTitle(t('nav.files'))
   const qc = useQueryClient()
-  const [articleDraft, setArticleDraft] = useState<{
-    file: FileAsset
-    draft: Kept<ArticleDraft>
-    version: number
-  }>()
   const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
   const editable = courses.data?.filter((c) => c.role !== 'viewer') ?? []
   const [courseId, setCourseId] = useState<string>()
@@ -85,28 +77,10 @@ export function Files() {
       toast(t('toast.deleted'))
     },
   })
-  const createArticle = useMutation({
-    mutationFn: ({ file, fresh }: { file: FileAsset; fresh?: boolean }) =>
-      api.files.articleDraft(file.id, fresh),
-    onSuccess: (draft, { file }) => setArticleDraft((d) => ({ file, draft, version: (d?.version ?? 0) + 1 })),
-  })
+  const article = useArticleDraft()
   const courseName = (id: string) => courses.data?.find((c) => c.id === id)?.name
 
-  if (articleDraft)
-    return (
-      <Suspense fallback={<SkeletonList rows={4} />}>
-        <ArticleDraftEditor
-          // A new draft replaces the editor's content.
-          key={articleDraft.version}
-          file={articleDraft.file}
-          draft={articleDraft.draft}
-          onCancel={() => setArticleDraft(undefined)}
-          onRenew={() => createArticle.mutate({ file: articleDraft.file, fresh: true })}
-          renewing={createArticle.isPending}
-          renewError={createArticle.error}
-        />
-      </Suspense>
-    )
+  if (article.editor) return article.editor
 
   return (
     <div className="flex flex-col gap-6 px-6 pb-18 pt-10 md:px-12">
@@ -255,7 +229,7 @@ export function Files() {
                         editable.some((course) => course.id === f.courseId) && (
                           <button
                             type="button"
-                            disabled={createArticle.isPending}
+                            disabled={article.busy}
                             onClick={async () => {
                               // A draft costs credits: make another only on purpose.
                               if (
@@ -269,12 +243,12 @@ export function Files() {
                                 }))
                               )
                                 return
-                              createArticle.mutate({ file: f })
+                              article.start(f)
                             }}
                             className={`${btn(f.articles?.length ? 'ghost' : 'secondary', 'sm')} mr-2`}
                           >
                             {/* Only the file being turned into an article shows it is working; the others are just unavailable. */}
-                            {createArticle.isPending && createArticle.variables?.file.id === f.id ? (
+                            {article.drafting === f.id ? (
                               <span role="status" className="inline-flex items-center gap-2">
                                 <Spinner />
                                 {t('files.generatingArticle')}
@@ -339,7 +313,7 @@ export function Files() {
           </button>
         </div>
       )}
-      <ErrorNote error={files.error ?? createArticle.error} />
+      <ErrorNote error={files.error ?? article.error} />
     </div>
   )
 }

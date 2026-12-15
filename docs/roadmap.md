@@ -8,9 +8,7 @@ How each finished feature works is in the [user guide](guide.md).
 
 ## Next up
 
-1. **The lecture card actions:** *Quiz me on this lecture* and *Article from the original* (see
-   [Lectures and exam prep](#lectures-and-exam-prep)).
-2. **The rest of exam prep.**
+1. **The rest of exam prep** (see [Lectures and exam prep](#lectures-and-exam-prep)).
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
 parts (the editor, the Markdown renderer) load only on the screens that use them; check the route bundles with
@@ -41,10 +39,13 @@ four.
 
 ### Lectures and exam prep
 
-- [ ] **Article from the original:** start Create wiki article from a lecture card whose original has no article yet.
-      Verify PDF-to-article generation on the PDF that failed before, and add a regression fixture if it reproduces.
-- [ ] ***Quiz me on this lecture*** on a lecture card: a quick check with the lecture's pages as the source, only when
-      clicked.
+- [x] **Article from the original:** on a lecture card whose original has no article yet. Long lectures failed because
+      drafts stopped at 8,192 output tokens; they now have 32,000 (streamed), a forced tool call and room for 400
+      blocks, and ask for an article rather than a transcript.
+- [ ] **Articles from very long files:** sources over 80,000 characters (a manual, a whole course's notes) are refused;
+      draft them a part at a time and join the parts.
+- [x] ***Quiz me on this lecture*** on a lecture card: three to five questions over the lecture's pages shared with AI,
+      only when clicked, with answers hidden until shown.
 - [ ] **Each day's lecture in a plan:** show it with its original, pages and example problems (plans already go
       lecture by lecture, [#41](https://github.com/kSabchev/notecyclopedia/pull/41)).
 - [ ] **Use what the app knows** when proposing a plan: pages you asked about most and pages you barely opened go into

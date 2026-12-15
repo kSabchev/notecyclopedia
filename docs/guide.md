@@ -62,6 +62,15 @@ is unmarked.
 example problems, calculators and exam-prep tasks. Lectures with pages or calculators but no original yet are named
 underneath, with a link to Uploads.
 
+A card whose original has no wiki article yet offers **Article from the original** (for editors of the course): Claude
+drafts the article, which opens for review as from Uploads (see [Uploads and articles](#uploads-and-articles)) with the
+lecture's number filled in. Once saved, the card links to it as *Article: <title>*.
+
+**Quiz me on this lecture** (when AI is set up and the lecture has pages) asks three to five short questions over
+the lecture's pages, the ones shared with AI, for any member of the course. It is made only when you press it, and
+answers stay hidden until you show them. Asking again within a while shows the same questions until the notes
+change; **New questions** makes others. Nothing is saved.
+
 **Edit → Move lecture** moves a whole lecture to another course or number: the original and, by default, its pages,
 example problems and calculators, renumbered. Their attached files and search index follow. A number already taken
 there is caught first.
@@ -489,8 +498,8 @@ Markdown, or MATLAB code (`.m` or `.mlx`, explained with its key equations as fo
 1. After the file is indexed, choose **Create wiki article** in Uploads. An upload that already has an article shows
    *Article: <title>*, linking to it, and its button reads **Create another article** (it asks first, as a new draft
    uses credits).
-2. Claude drafts an article from the file's text (up to 80,000 characters). Review and edit the title, tags, text and
-   formulas.
+2. Claude drafts an article from the file's text (up to 80,000 characters): an article, not a transcript, of about a
+   third of the source's length. Review and edit the title, tags, text and formulas.
 3. **Accept** creates a lecture page in the same course, with the file as its source.
 
 Scanned PDFs without embedded text need OCR first.
