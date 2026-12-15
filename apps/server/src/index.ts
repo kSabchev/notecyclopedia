@@ -1,6 +1,11 @@
 import { createApp } from './app'
+import { pendingMigrations, pendingWarning } from './db/pending-migrations'
 import { env } from './env'
 import { startJobs, stopJobs } from './services/jobs'
+
+// Missing migrations make some routes fail; say which before the first request does.
+const missing = pendingWarning(await pendingMigrations().catch(() => []))
+if (missing) console.warn(`\n⚠ ${missing}\n`)
 
 const app = createApp()
 await startJobs()

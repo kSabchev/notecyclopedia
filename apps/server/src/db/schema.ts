@@ -567,6 +567,8 @@ export const quizQuestions = pgTable(
     nodeId: text('node_id'),
     /** The heading's text (or the page title) when the question was made. */
     section: text('section').notNull(),
+    /** A fingerprint of the section's text when the question was made, to tell when the notes changed since. */
+    sectionHash: text('section_hash'),
     question: text('question').notNull(),
     answer: text('answer').notNull(),
     rating: text('rating', { enum: ['got', 'missed'] }),

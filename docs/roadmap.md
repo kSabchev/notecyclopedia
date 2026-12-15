@@ -12,9 +12,8 @@ In order. Reviewed in December 2026 from four sides: a student revising for exam
 developer keeping it safe to change, and the app's design. The student's daily path comes first (depth before
 breadth); professor features follow once a course can be handed over; hosting stays later.
 
-1. **Quick fixes from the last features** (hours, not days): the
-   [pending-migration check](#engineering-health), one [real run](#engineering-health) of a PDF that used to fail,
-   and quiz questions that say when [their notes changed](#lectures-and-exam-prep).
+1. **Quick fixes from the last features:** the pending-migration check and quiz questions that say when their notes
+   changed are done; left is one [real run](#engineering-health) of a PDF that used to fail.
 2. **[Prompt evals](#engineering-health)** before the next prompt change: the article and quiz prompts just changed,
    and the plan prompt is next. Tests stub Claude, so only evals notice worse answers.
 3. **The plan as the place you study from:** [each day's lecture](#lectures-and-exam-prep), the rest of the
@@ -71,8 +70,8 @@ four.
 - [x] **Quiz practice in Exam prep:** the question bank by course and lecture (to revisit, not rated, got it, all) with
       search, practice rounds without AI (mixed or one lecture), deleting a bad question, and *Practise* on plan tasks
       and lecture cards.
-- [ ] **Quiz questions whose notes changed:** keep a fingerprint of the section each question came from, and mark
-      the question *notes changed since* when it differs, so practice never drills an outdated answer.
+- [x] **Quiz questions whose notes changed:** each question keeps a fingerprint of its section's text; when the
+      section is edited, the question says *Notes changed since* in rounds and in the list.
 - [ ] **Longer rests for questions you know:** *Got it* rests 3, then 7, 14 and 30 days as it is confirmed again,
       instead of always 14. Still only when you practise: no schedule and no reminders (see [Dropped](#dropped)).
 - [ ] **Each day's lecture in a plan:** show it with its original, pages and example problems (plans already go
@@ -147,9 +146,9 @@ plan, not the app's API credits, so everyday questions about your notes cost the
 
 From an architecture review in December 2026: what keeps a growing app safe to change.
 
-- [ ] **Pending-migration check:** the dev server does not apply migrations, so after pulling a branch with one the
-      new routes fail with server errors until `pnpm db:migrate` runs. At start, name the missing migrations (or apply
-      them in development); in production they stay a deploy step.
+- [x] **Pending-migration check:** the server does not apply migrations, so after pulling a branch with one its new
+      routes failed with server errors until `pnpm db:migrate` ran. At start it now names the missing migrations;
+      applying them stays a separate step.
 - [ ] **One real run after an AI change:** the long-PDF article fix is tested only against a stand-in for Claude. Run
       one PDF that used to fail (about $0.20–0.40) and note the result; do the same for later output-limit changes.
 - [ ] **Tests that run on every machine:** on Windows with Application Control, vitest's native rollup module is

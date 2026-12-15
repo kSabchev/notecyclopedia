@@ -5,7 +5,7 @@ import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConfirm } from '../components/FeedbackProvider'
 import { Markdown } from '../components/Markdown'
-import { QuizRound } from '../components/QuizRound'
+import { NotesChanged, QuizRound } from '../components/QuizRound'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, SectionHeader, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
@@ -211,6 +211,7 @@ export function Practice() {
                       <Link to="/pages/$pageId" params={{ pageId: q.pageId }} className="font-semibold">
                         {q.nodeId ? `${q.pageTitle} › ${q.section}` : q.pageTitle}
                       </Link>
+                      {q.notesChanged && <NotesChanged />}
                       {ratingLabel(q) && (
                         <span className="rounded-md bg-line-soft px-2 py-0.5 font-semibold">
                           {ratingLabel(q)}

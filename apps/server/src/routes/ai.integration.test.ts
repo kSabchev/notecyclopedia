@@ -264,7 +264,7 @@ test(
         content: [{ type: 'text', text }],
       })
       const para = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] })
-      await api.createPage(student, {
+      const transfers = await api.createPage(student, {
         courseId: course.id,
         title: 'Lecture 2: transfers',
         lectureNumber: 2,
@@ -337,6 +337,38 @@ test(
         /already has these questions[\s\S]*why does the orbit touch both circles/,
       )
       assert.equal((await stats())?.saved, 4)
+
+      // Editing a section marks its questions: their answers may be out of date. The other section's stay unmarked.
+      type Listed = Quiz['questions'][0] & { notesChanged: boolean }
+      const changed = async () =>
+        (await ok<Listed[]>(request(student, `/lectures/quiz/questions?courseId=${course.id}`)))
+          .filter((q) => q.notesChanged)
+          .map((q) => q.section)
+      assert.deepEqual(await changed(), [])
+      await ok(
+        send(student, 'PUT', `/pages/${transfers.id}`, {
+          title: 'Lecture 2: transfers',
+          type: 'lecture',
+          lectureNumber: 2,
+          tags: [],
+          aiVisible: true,
+          baseRevision: transfers.revision,
+          content: {
+            type: 'doc',
+            content: [
+              heading('h-hohmann', 'Hohmann'),
+              para('The transfer orbit is tangent to both circles, at periapsis and apoapsis.'),
+              heading('h-phasing', 'Phasing'),
+              para('Wait for the right phase angle.'),
+            ],
+          },
+        }),
+      )
+      assert.deepEqual(
+        await changed(),
+        ['Hohmann', 'Hohmann'],
+        'Both Hohmann questions, not the Phasing ones',
+      )
 
       // The bank in Exam prep: listed by how they went, searched, practised without AI, and deleted.
       const list = (query: string, actor = student) =>

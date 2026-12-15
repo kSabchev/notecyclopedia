@@ -204,6 +204,13 @@
       "when": 1797331376925,
       "tag": "0028_quiz_questions",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797350130112,
+      "tag": "0029_quiz_section_hash",
+      "breakpoints": true
     }
   ]
 }

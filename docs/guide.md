@@ -77,6 +77,8 @@ that are saved, so practising costs AI only when there is nothing saved left:
   your earlier questions on those sections and asked for other aspects. The cost is shown.
 - **Got it / Not yet:** under a shown answer. *Not yet* brings the question back first; *Got it* rests it for 14
   days. Press it again to clear it.
+- **Notes changed since:** a question whose section has been edited since it was made says so (in a round and in
+  the list), as its answer may be out of date; delete it or keep it.
 - Questions are your own. Each belongs to a section of a page, so it follows the page when it moves to another
   lecture, and goes when the page is deleted.
 - The count on the card opens them in [Quiz practice](#quiz-practice).

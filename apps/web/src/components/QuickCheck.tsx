@@ -41,6 +41,7 @@ export function QuickCheckView({
   note,
   actions,
   afterAnswer,
+  aboutQuestion,
 }: {
   check: Pick<Check, 'questions' | 'usage'>
   title: string
@@ -49,6 +50,8 @@ export function QuickCheckView({
   actions?: ReactNode
   /** Shown under a question's answer once it is shown. */
   afterAnswer?: (index: number) => ReactNode
+  /** Shown under a question, such as a note that its notes changed. */
+  aboutQuestion?: (index: number) => ReactNode
 }) {
   const { t } = useTranslation()
   const [shown, setShown] = useState<number[]>([])
@@ -70,6 +73,7 @@ export function QuickCheckView({
         {check.questions.map((q, i) => (
           <li key={q.question} className="flex flex-col gap-2">
             <Markdown text={q.question} />
+            {aboutQuestion?.(i)}
             {shown.includes(i) && (
               <div className="rounded-[10px] border border-line bg-surface px-3 py-2">
                 <Markdown text={q.answer} />
