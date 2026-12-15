@@ -12,18 +12,16 @@ In order. Reviewed in December 2026 from four sides: a student revising for exam
 developer keeping it safe to change, and the app's design. The student's daily path comes first (depth before
 breadth); professor features follow once a course can be handed over; hosting stays later.
 
-1. **Quick fixes from the last features:** the pending-migration check and quiz questions that say when their notes
-   changed are done; left is one [real run](#engineering-health) of a PDF that used to fail.
-2. **[Prompt evals](#engineering-health)** before the next prompt change: the article and quiz prompts just changed,
+1. **[Prompt evals](#engineering-health)** before the next prompt change: the article and quiz prompts just changed,
    and the plan prompt is next. Tests stub Claude, so only evals notice worse answers.
-3. **The plan as the place you study from:** [each day's lecture](#lectures-and-exam-prep), the rest of the
+2. **The plan as the place you study from:** [each day's lecture](#lectures-and-exam-prep), the rest of the
    [one-click task actions](#lectures-and-exam-prep) and [time per task](#lectures-and-exam-prep). No AI.
-4. **[Plans that use what the app knows](#lectures-and-exam-prep):** your *Not yet* questions, the pages you asked
+3. **[Plans that use what the app knows](#lectures-and-exam-prep):** your *Not yet* questions, the pages you asked
    about and the ones you barely opened, in the same single call.
-5. **[One place to practise](#design-and-navigation):** daily questions, lecture quizzes and practice problems
+4. **[One place to practise](#design-and-navigation):** daily questions, lecture quizzes and practice problems
    together, with daily questions in the question bank.
-6. **[Past exams](#lectures-and-exam-prep):** which lectures past exams drew on, the strongest signal before finals.
-7. **For professors: [course packs](#practice-and-teaching) with
+5. **[Past exams](#lectures-and-exam-prep):** which lectures past exams drew on, the strongest signal before finals.
+6. **For professors: [course packs](#practice-and-teaching) with
    [shared question sets](#practice-and-teaching),** then [printable handouts](#practice-and-teaching) and the
    [notation check](#practice-and-teaching).
 
@@ -149,8 +147,11 @@ From an architecture review in December 2026: what keeps a growing app safe to c
 - [x] **Pending-migration check:** the server does not apply migrations, so after pulling a branch with one its new
       routes failed with server errors until `pnpm db:migrate` ran. At start it now names the missing migrations;
       applying them stays a separate step.
-- [ ] **One real run after an AI change:** the long-PDF article fix is tested only against a stand-in for Claude. Run
-      one PDF that used to fail (about $0.20–0.40) and note the result; do the same for later output-limit changes.
+- [x] **One real run after an AI change:** the long-PDF article fix was tested only against a stand-in for Claude.
+      The real run found that forcing the tool call (`tool_choice` "tool") is a 400 on current models, so every
+      article draft failed; it now asks for the tool by name. Run again, the gravity-assist PDF that stopped at 8,192
+      output tokens gave a 76-block article in 7,855 (about $0.10). Do one real run after every change to how a
+      feature calls Claude.
 - [ ] **Tests that run on every machine:** on Windows with Application Control, vitest's native rollup module is
       blocked, so `@nc/shared` tests run only in CI. Document running them in WSL or Docker, or move them to the Node
       test runner the server uses.

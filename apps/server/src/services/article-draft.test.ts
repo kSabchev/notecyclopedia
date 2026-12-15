@@ -61,11 +61,13 @@ test('rejects a response with no tool-use block', () => {
   )
 })
 
-test('asks for one forced tool call with room for a long lecture', () => {
+test('asks for the draft tool by name, unforced, with room for a long lecture', () => {
   const request = articleDraftRequest('lecture.pdf', 'Kepler')
   assert.equal(request.max_tokens, ARTICLE_MAX_TOKENS)
   assert.ok(ARTICLE_MAX_TOKENS >= 32_000)
-  assert.deepEqual(request.tool_choice, { type: 'tool', name: 'create_article_draft' })
+  // Forcing a tool ("tool" or "any") is a 400 on current models: the prompt names it instead.
+  assert.deepEqual(request.tool_choice, { type: 'auto' })
+  assert.match(String(request.messages[0]?.content), /with the create_article_draft tool/)
   assert.match(String(request.messages[0]?.content), /an article, not a transcript/)
 })
 
