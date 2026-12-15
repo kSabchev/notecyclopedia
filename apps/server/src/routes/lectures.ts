@@ -1,4 +1,4 @@
-import type { LectureQuiz } from '@nc/shared'
+import { type LectureQuiz, QUIZ_FILTERS } from '@nc/shared'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -6,7 +6,9 @@ import { assertCourse } from '../access'
 import { db, schema } from '../db'
 import { HttpError, localeInput, me, param } from '../http'
 import {
+  deleteQuestion,
   generateLectureQuiz,
+  listQuestions,
   practiceQuestions,
   quizStats,
   rateQuestion,
@@ -186,5 +188,47 @@ lectures.get('/quiz/stats', async (req, res) => {
 lectures.patch('/quiz/questions/:id', async (req, res) => {
   const { rating } = z.object({ rating: z.enum(['got', 'missed']).nullable() }).parse(req.body)
   await rateQuestion(z.string().uuid().parse(param(req, 'id')), me(req).id, rating)
+  res.status(204).end()
+})
+
+/** A practice round of saved questions, of one lecture or (without a number) mixed from the whole course. No AI. */
+lectures.post('/quiz/practice', async (req, res) => {
+  const user = me(req)
+  const { courseId, lectureNumber: n } = z
+    .object({ courseId: z.string().uuid(), lectureNumber: lectureNumber.nullable().default(null) })
+    .parse(req.body)
+  await assertCourse(courseId, user.id)
+  const body: LectureQuiz = {
+    questions: await practiceQuestions(user.id, courseId, n),
+    fromBank: true,
+    usage: null,
+  }
+  res.json(body)
+})
+
+/** Your saved questions of a course or lecture, filtered by how they went and searched. */
+lectures.get('/quiz/questions', async (req, res) => {
+  const user = me(req)
+  const q = z
+    .object({
+      courseId: z.string().uuid(),
+      lectureNumber: z.coerce.number().pipe(lectureNumber).optional(),
+      filter: z.enum(QUIZ_FILTERS).default('all'),
+      q: z.string().max(200).optional(),
+    })
+    .parse(req.query)
+  await assertCourse(q.courseId, user.id)
+  res.json(
+    await listQuestions(user.id, q.courseId, {
+      lectureNumber: q.lectureNumber,
+      filter: q.filter,
+      query: q.q,
+    }),
+  )
+})
+
+/** Delete a saved question (a bad one, or one you no longer need). */
+lectures.delete('/quiz/questions/:id', async (req, res) => {
+  await deleteQuestion(z.string().uuid().parse(param(req, 'id')), me(req).id)
   res.status(204).end()
 })

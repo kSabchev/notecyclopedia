@@ -79,6 +79,7 @@ that are saved, so practising costs AI only when there is nothing saved left:
   days. Press it again to clear it.
 - Questions are your own. Each belongs to a section of a page, so it follows the page when it moves to another
   lecture, and goes when the page is deleted.
+- The count on the card opens them in [Quiz practice](#quiz-practice).
 
 **Edit → Move lecture** moves a whole lecture to another course or number: the original and, by default, its pages,
 example problems and calculators, renumbered. Their attached files and search index follow. A number already taken
@@ -480,6 +481,18 @@ Keeping the plan current needs no AI:
 course's pages by id or title. **Share a copy** sends a plan to a member of its course, who can accept it (it becomes
 their own plan, with nothing ticked off) or decline it. Shared and imported plans keep each task's lecture but not its
 calculators, which are personal.
+
+### Quiz practice
+
+**Quiz practice** (from Exam prep) is where your saved lecture-quiz questions are, with no AI:
+
+- **Practise** gives a round of up to five, mixed from the whole course or from one lecture, in the same order as on a
+  lecture card (*Not yet* first; *Got it* rests for 14 days). Mark them *Got it* or *Not yet* under each answer;
+  **Next round** gives the next ones.
+- **Saved questions** lists them by lecture with their page and section, filtered (*To revisit*, *Not rated*, *Got
+  it*, *All*) and searched. Answers stay hidden until shown; **Delete** removes a bad one, after asking.
+- A plan task whose lecture has saved questions shows **Practise**, which opens Quiz practice for that lecture, as does
+  the count on a lecture card.
 
 ## Uploads and articles
 

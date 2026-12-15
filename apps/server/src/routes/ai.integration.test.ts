@@ -338,7 +338,39 @@ test(
       )
       assert.equal((await stats())?.saved, 4)
 
+      // The bank in Exam prep: listed by how they went, searched, practised without AI, and deleted.
+      const list = (query: string, actor = student) =>
+        request(actor, `/lectures/quiz/questions?courseId=${course.id}${query}`)
+      const listed = async (query: string) =>
+        (await ok<Quiz['questions']>(list(query))).map((q) => q.question)
+      assert.equal((await listed('')).length, 4)
+      assert.deepEqual(await listed('&filter=got'), [first.question])
+      assert.deepEqual(await listed('&filter=missed'), [second.question])
+      assert.equal((await listed('&filter=unrated')).length, 2)
+      assert.deepEqual(await listed('&lectureNumber=2&q=phase'), [
+        'Quiz 2: when do you burn?',
+        second.question,
+      ])
+      assert.deepEqual(await listed('&q=100%'), [], 'A literal search')
+      const listedLecture = (await ok<{ lectureNumber: number | null }[]>(list('&lectureNumber=2')))[0]
+      assert.equal(listedLecture?.lectureNumber, 2)
+      const practice = (body: Record<string, unknown>, actor = student) =>
+        send(actor, 'POST', '/lectures/quiz/practice', { courseId: course.id, ...body })
+      const calls2 = calls()
+      const round = await ok<Quiz>(practice({}))
+      assert.equal(round.fromBank, true)
+      assert.equal(round.questions[0]?.id, second.id, '"Not yet" first, from the whole course')
+      assert.equal(round.questions.length, 3, 'The "Got it" one rests')
+      assert.equal((await ok<Quiz>(practice({ lectureNumber: 5 }))).questions.length, 0)
+      assert.equal(calls(), calls2, 'Practice never calls Claude')
+      assert.equal((await send(outsider, 'DELETE', `/lectures/quiz/questions/${first.id}`)).status, 404)
+      assert.equal((await send(student, 'DELETE', `/lectures/quiz/questions/${first.id}`)).status, 204)
+      assert.equal((await stats())?.saved, 3)
+
       // Only your own questions, only your courses, only lectures with notes.
+      assert.equal((await practice({}, outsider)).status, 404)
+      assert.equal((await list('', outsider)).status, 404)
+      assert.equal((await list('&filter=maybe')).status, 400)
       assert.equal((await rate(first.id, null, outsider)).status, 404)
       assert.equal((await rate(first.id, 'maybe')).status, 400)
       assert.equal((await quiz(outsider)).status, 404)

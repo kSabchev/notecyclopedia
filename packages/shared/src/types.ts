@@ -348,6 +348,8 @@ export interface QuizQuestion {
   id: string
   pageId: string
   pageTitle: string
+  /** The page's lecture (it can be renumbered after the question was made). */
+  lectureNumber: number | null
   /** The heading the question is about; null for the whole page. */
   nodeId: string | null
   /** The heading's text, or the page title. */
@@ -365,6 +367,10 @@ export interface LectureQuiz {
   fromBank: boolean
   usage: AiUsage | null
 }
+
+/** Which saved questions to list: marked "Not yet", not marked, marked "Got it", or all. */
+export const QUIZ_FILTERS = ['missed', 'unrated', 'got', 'all'] as const
+export type QuizFilter = (typeof QUIZ_FILTERS)[number]
 
 /** A lecture's saved quiz questions, for its card. */
 export interface QuizStats {

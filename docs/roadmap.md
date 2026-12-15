@@ -48,8 +48,9 @@ four.
       only when clicked, with answers hidden until shown.
 - [x] **Question bank for lecture quizzes:** questions are saved; saved ones are practised first at no cost; new ones go
       to the least-asked sections, with the earlier questions shown to Claude; *Got it* / *Not yet* under each answer.
-- [ ] **Practice in Exam prep:** the question bank by course and lecture (to revisit, not seen, all), mixed practice
-      rounds, removing a bad question, and plan tasks that open practice for their lecture.
+- [x] **Quiz practice in Exam prep:** the question bank by course and lecture (to revisit, not rated, got it, all) with
+      search, practice rounds without AI (mixed or one lecture), deleting a bad question, and *Practise* on plan tasks
+      and lecture cards.
 - [ ] **Each day's lecture in a plan:** show it with its original, pages and example problems (plans already go
       lecture by lecture, [#41](https://github.com/kSabchev/notecyclopedia/pull/41)).
 - [ ] **Use what the app knows** when proposing a plan: pages you asked about most and pages you barely opened go into

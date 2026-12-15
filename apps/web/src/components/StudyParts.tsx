@@ -36,6 +36,11 @@ export function TaskLinks({
     select: (rows) => rows.filter((c) => !c.archivedAt),
   })
   const lecture = taskLecture(item, pageLecture)
+  // Saved quiz questions of the task's lecture: a link to practise them.
+  const quizStats = useQuery({ queryKey: ['quiz-stats'], queryFn: api.lectures.quizStats })
+  const practisable =
+    lecture !== null &&
+    quizStats.data?.some((s) => s.courseId === courseId && s.lectureNumber === lecture && s.saved > 0)
   const linked = (item.calculatorIds ?? [])
     .map((id) => calculators.data?.find((c) => c.id === id))
     .filter((c) => c !== undefined)
@@ -55,6 +60,16 @@ export function TaskLinks({
             className={chip}
           >
             {t('page.lectureNumber', { n: lecture })}
+          </Link>
+        )}
+        {practisable && (
+          <Link
+            to="/study/practice"
+            search={{ courseId, lecture: lecture ?? undefined }}
+            aria-label={`${t('practice.practiseLecture')}: ${t('page.lectureNumber', { n: lecture })}`}
+            className={chip}
+          >
+            {t('practice.practiseLecture')}
           </Link>
         )}
         {linked.map((c) => (

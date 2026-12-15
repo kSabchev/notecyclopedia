@@ -29,6 +29,8 @@ import type {
   PageType,
   PlanShare,
   QuickCheck,
+  QuizFilter,
+  QuizQuestion,
   QuizRating,
   QuizStats,
   SearchHit,
@@ -276,6 +278,16 @@ export const api = {
         locale: uiLocale(),
       }),
     quizStats: () => get<QuizStats[]>('/lectures/quiz/stats'),
+    /** A practice round of saved questions, of a lecture or (null) the whole course; no AI. */
+    practice: (courseId: string, lectureNumber: number | null) =>
+      request<LectureQuiz>('POST', '/lectures/quiz/practice', { courseId, lectureNumber }),
+    questions: (courseId: string, o: { lectureNumber?: number; filter?: QuizFilter; q?: string } = {}) => {
+      const params = new URLSearchParams({ courseId, filter: o.filter ?? 'all' })
+      if (o.lectureNumber) params.set('lectureNumber', String(o.lectureNumber))
+      if (o.q?.trim()) params.set('q', o.q.trim())
+      return get<QuizQuestion[]>(`/lectures/quiz/questions?${params}`)
+    },
+    deleteQuestion: (id: string) => request<void>('DELETE', `/lectures/quiz/questions/${id}`),
     rateQuestion: (id: string, rating: QuizRating | null) =>
       request<void>('PATCH', `/lectures/quiz/questions/${id}`, { rating }),
   },

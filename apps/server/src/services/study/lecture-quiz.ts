@@ -3,6 +3,7 @@ import {
   type DocJSON,
   type LectureQuiz,
   type Locale,
+  type QuizFilter,
   type QuizQuestion,
   type QuizRating,
   type QuizStats,
@@ -11,7 +12,7 @@ import {
   notesLanguage,
   sectionOf,
 } from '@nc/shared'
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { memberCourseIds } from '../../access'
 import { db, schema } from '../../db'
@@ -127,6 +128,7 @@ const questionColumns = {
   id: schema.quizQuestions.id,
   pageId: schema.quizQuestions.pageId,
   pageTitle: schema.pages.title,
+  lectureNumber: schema.pages.lectureNumber,
   nodeId: schema.quizQuestions.nodeId,
   section: schema.quizQuestions.section,
   question: schema.quizQuestions.question,
@@ -137,22 +139,23 @@ const questionColumns = {
 type QuestionRow = Omit<QuizQuestion, 'createdAt'> & { createdAt: Date }
 const toQuestion = (r: QuestionRow): QuizQuestion => ({ ...r, createdAt: r.createdAt.toISOString() })
 
-/** The user's saved questions of a lecture (their pages' course and number decide it). */
-const ofLecture = (userId: string, courseId: string, lectureNumber: number) =>
+/** The user's saved questions of a course, or of one of its lectures (their pages' course and number decide it). */
+const ofLecture = (userId: string, courseId: string, lectureNumber: number | null) =>
   and(
     eq(schema.quizQuestions.userId, userId),
     eq(schema.pages.courseId, courseId),
-    eq(schema.pages.lectureNumber, lectureNumber),
+    lectureNumber === null ? undefined : eq(schema.pages.lectureNumber, lectureNumber),
   )
 
 /**
- * Saved questions to practise, at most {@link PRACTICE_SIZE}: "Not yet" first, then never shown, then the ones
- * shown longest ago. "Got it" ones rest for {@link GOT_IT_RESTS_DAYS} days. They are marked as shown now.
+ * Saved questions to practise, of a lecture or (with null) of the whole course, at most {@link PRACTICE_SIZE}:
+ * "Not yet" first, then never shown, then the ones shown longest ago. "Got it" ones rest for
+ * {@link GOT_IT_RESTS_DAYS} days. They are marked as shown now.
  */
 export async function practiceQuestions(
   userId: string,
   courseId: string,
-  lectureNumber: number,
+  lectureNumber: number | null,
   now = new Date(),
 ): Promise<QuizQuestion[]> {
   const rested = new Date(now.getTime() - GOT_IT_RESTS_DAYS * 86_400_000)
@@ -272,6 +275,7 @@ export async function generateLectureQuiz(
         id: saved[i]?.id as string,
         pageId: r.pageId,
         pageTitle: titles.get(r.pageId) ?? '',
+        lectureNumber,
         nodeId: r.nodeId,
         section: r.section,
         question: r.question,
@@ -317,4 +321,46 @@ export async function quizStats(userId: string): Promise<QuizStats[]> {
     )
     .groupBy(schema.pages.courseId, schema.pages.lectureNumber)
   return rows.map((r) => ({ ...r, lectureNumber: r.lectureNumber as number }))
+}
+
+/** How many saved questions one list shows at most. */
+export const QUESTION_LIST_LIMIT = 500
+
+/** The user's saved questions of a course (or one lecture), by lecture and newest first, filtered and searched. */
+export async function listQuestions(
+  userId: string,
+  courseId: string,
+  opts: { lectureNumber?: number | null; filter?: QuizFilter; query?: string } = {},
+): Promise<QuizQuestion[]> {
+  const q = schema.quizQuestions
+  const filter = opts.filter ?? 'all'
+  const rated = filter === 'all' ? undefined : filter === 'unrated' ? isNull(q.rating) : eq(q.rating, filter)
+  // A literal match: % and _ in the search are not wildcards.
+  const text = opts.query?.trim()
+  const like = text ? `%${text.replace(/[%_\\]/g, (m) => `\\${m}`)}%` : null
+  const search = like
+    ? or(
+        ilike(q.question, like),
+        ilike(q.answer, like),
+        ilike(q.section, like),
+        ilike(schema.pages.title, like),
+      )
+    : undefined
+  const rows = await db
+    .select(questionColumns)
+    .from(q)
+    .innerJoin(schema.pages, eq(schema.pages.id, q.pageId))
+    .where(and(ofLecture(userId, courseId, opts.lectureNumber ?? null), rated, search))
+    .orderBy(sql`${schema.pages.lectureNumber} ASC NULLS LAST`, desc(q.createdAt))
+    .limit(QUESTION_LIST_LIMIT)
+  return rows.map(toQuestion)
+}
+
+/** Delete one of the user's saved questions. */
+export async function deleteQuestion(id: string, userId: string) {
+  const [row] = await db
+    .delete(schema.quizQuestions)
+    .where(and(eq(schema.quizQuestions.id, id), eq(schema.quizQuestions.userId, userId)))
+    .returning({ id: schema.quizQuestions.id })
+  if (!row) throw notFound('Question not found')
 }

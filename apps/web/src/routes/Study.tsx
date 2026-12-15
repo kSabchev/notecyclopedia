@@ -37,6 +37,9 @@ export function Study() {
   const qc = useQueryClient()
   const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
   const plans = useQuery({ queryKey: ['study', 'plans'], queryFn: api.study.plans })
+  const quizStats = useQuery({ queryKey: ['quiz-stats'], queryFn: api.lectures.quizStats })
+  const saved = quizStats.data?.reduce((n, s) => n + s.saved, 0) ?? 0
+  const toRevisit = quizStats.data?.reduce((n, s) => n + s.toRevisit, 0) ?? 0
   const [courseId, setCourseId] = useState('')
   const [examDate, setExamDate] = useState(() => addDays(todayLocal(), 14))
   const [minutes, setMinutes] = useState(60)
@@ -130,6 +133,19 @@ export function Study() {
         <h1 className="m-0 text-[36px] font-extrabold tracking-[-0.02em]">{t('study.title')}</h1>
         <p className="m-0 max-w-[640px] text-muted">{t('study.intro')}</p>
       </header>
+
+      <nav
+        aria-label={t('practice.title')}
+        className="flex flex-wrap items-center gap-3 rounded-[14px] border border-line bg-surface px-5 py-3.5"
+      >
+        <span className="font-semibold">{t('practice.title')}</span>
+        {saved > 0 && (
+          <span className="text-sm text-muted">{t('lectures.quizSaved', { saved, revisit: toRevisit })}</span>
+        )}
+        <Link to="/study/practice" className="ml-auto text-sm font-semibold">
+          {t('practice.open')}
+        </Link>
+      </nav>
 
       <form
         onSubmit={submit}
