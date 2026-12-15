@@ -1,0 +1,320 @@
+import type Anthropic from '@anthropic-ai/sdk'
+import {
+  type DocJSON,
+  type LectureQuiz,
+  type Locale,
+  type QuizQuestion,
+  type QuizRating,
+  type QuizStats,
+  docToText,
+  extractTerms,
+  notesLanguage,
+  sectionOf,
+} from '@nc/shared'
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm'
+import { z } from 'zod'
+import { memberCourseIds } from '../../access'
+import { db, schema } from '../../db'
+import { HttpError, notFound } from '../../http'
+import { callTool, fromSchema } from '../ai-tool'
+import { createMessage } from '../claude-client'
+import { lectureQuizPrompt } from '../prompts'
+
+/**
+ * Lecture quizzes with a question bank: questions are saved, so practising again shows saved ones first at no cost,
+ * and new ones are asked about the sections asked about least, with the earlier questions shown to Claude so it
+ * asks something different.
+ */
+
+/** A part of a lecture a question can be about: a top-level heading of one of its pages, or a page without any. */
+export interface QuizSection {
+  pageId: string
+  pageTitle: string
+  nodeId: string | null
+  label: string
+  text: string
+}
+
+/** The sections of a lecture's pages, in order: each page split at its top heading level. */
+export function quizSections(pages: { id: string; title: string; content: DocJSON }[]): QuizSection[] {
+  return pages.flatMap((p): QuizSection[] => {
+    const base = { pageId: p.id, pageTitle: p.title }
+    const terms = extractTerms(p.content)
+    const top = Math.min(...terms.map((t) => t.level))
+    const headings = terms.filter((t) => t.level === top)
+    const sections = headings.length
+      ? headings.map((h) => ({
+          ...base,
+          nodeId: h.nodeId,
+          label: h.text,
+          text: docToText(sectionOf(p.content, h.nodeId)).trim(),
+        }))
+      : [{ ...base, nodeId: null, label: p.title, text: docToText(p.content).trim() }]
+    // A heading with nothing under it has nothing to ask about.
+    return sections.filter((s) =>
+      (s.nodeId && s.text.startsWith(s.label) ? s.text.slice(s.label.length) : s.text).trim(),
+    )
+  })
+}
+
+const sectionKey = (s: { pageId: string; nodeId: string | null }) => `${s.pageId}#${s.nodeId ?? ''}`
+
+/** How many sections one quiz is about, and how much of each Claude reads. */
+export const QUIZ_SECTIONS = 3
+export const QUIZ_SECTION_CHARS = 6000
+
+/**
+ * The sections for new questions: those with the fewest saved questions, at random among equals (so the same
+ * lecture gives different quizzes), back in lecture order.
+ */
+export function pickSections(
+  sections: QuizSection[],
+  asked: { pageId: string; nodeId: string | null }[],
+  random: () => number = Math.random,
+  count = QUIZ_SECTIONS,
+): QuizSection[] {
+  const times = new Map<string, number>()
+  for (const a of asked) times.set(sectionKey(a), (times.get(sectionKey(a)) ?? 0) + 1)
+  const ranked = sections
+    .map((s, i) => ({ s, i, n: times.get(sectionKey(s)) ?? 0, r: random() }))
+    .sort((a, b) => a.n - b.n || a.r - b.r)
+    .slice(0, count)
+  return ranked.sort((a, b) => a.i - b.i).map(({ s }) => s)
+}
+
+/** Questions in one practice round, and how long a question marked "Got it" stays away. */
+export const PRACTICE_SIZE = 5
+export const GOT_IT_RESTS_DAYS = 14
+/** Earlier questions on the chosen sections that Claude is shown. */
+const EARLIER_SHOWN = 15
+
+const quizTool: Anthropic.Tool = {
+  name: 'lecture_quiz',
+  description: 'Return three to five short questions about the lecture notes, with answers.',
+  input_schema: {
+    type: 'object',
+    required: ['questions'],
+    properties: {
+      questions: {
+        type: 'array',
+        items: {
+          type: 'object',
+          required: ['section', 'question', 'answer'],
+          properties: {
+            section: { type: 'string', description: 'The ref of the section it is about, such as S1' },
+            question: { type: 'string', description: 'Markdown; LaTeX in $…$' },
+            answer: { type: 'string', description: 'A short model answer; Markdown, LaTeX in $…$' },
+          },
+        },
+      },
+    },
+  },
+}
+const quizSchema = z.object({
+  questions: z
+    .array(
+      z.object({
+        section: z.string().trim().max(20),
+        question: z.string().trim().min(1).max(1000),
+        answer: z.string().trim().min(1).max(3000),
+      }),
+    )
+    .min(1)
+    .max(PRACTICE_SIZE),
+})
+
+const questionColumns = {
+  id: schema.quizQuestions.id,
+  pageId: schema.quizQuestions.pageId,
+  pageTitle: schema.pages.title,
+  nodeId: schema.quizQuestions.nodeId,
+  section: schema.quizQuestions.section,
+  question: schema.quizQuestions.question,
+  answer: schema.quizQuestions.answer,
+  rating: schema.quizQuestions.rating,
+  createdAt: schema.quizQuestions.createdAt,
+}
+type QuestionRow = Omit<QuizQuestion, 'createdAt'> & { createdAt: Date }
+const toQuestion = (r: QuestionRow): QuizQuestion => ({ ...r, createdAt: r.createdAt.toISOString() })
+
+/** The user's saved questions of a lecture (their pages' course and number decide it). */
+const ofLecture = (userId: string, courseId: string, lectureNumber: number) =>
+  and(
+    eq(schema.quizQuestions.userId, userId),
+    eq(schema.pages.courseId, courseId),
+    eq(schema.pages.lectureNumber, lectureNumber),
+  )
+
+/**
+ * Saved questions to practise, at most {@link PRACTICE_SIZE}: "Not yet" first, then never shown, then the ones
+ * shown longest ago. "Got it" ones rest for {@link GOT_IT_RESTS_DAYS} days. They are marked as shown now.
+ */
+export async function practiceQuestions(
+  userId: string,
+  courseId: string,
+  lectureNumber: number,
+  now = new Date(),
+): Promise<QuizQuestion[]> {
+  const rested = new Date(now.getTime() - GOT_IT_RESTS_DAYS * 86_400_000)
+  const q = schema.quizQuestions
+  const rows = await db
+    .select(questionColumns)
+    .from(q)
+    .innerJoin(schema.pages, eq(schema.pages.id, q.pageId))
+    .where(
+      and(
+        ofLecture(userId, courseId, lectureNumber),
+        or(isNull(q.rating), eq(q.rating, 'missed'), lt(q.ratedAt, rested)),
+      ),
+    )
+    .orderBy(
+      sql`CASE WHEN ${q.rating} = 'missed' THEN 0 WHEN ${q.servedAt} IS NULL THEN 1 ELSE 2 END`,
+      sql`${q.servedAt} ASC NULLS FIRST`,
+      asc(q.createdAt),
+    )
+    .limit(PRACTICE_SIZE)
+  if (rows.length)
+    await db
+      .update(q)
+      .set({ servedAt: now })
+      .where(
+        inArray(
+          q.id,
+          rows.map((r) => r.id),
+        ),
+      )
+  return rows.map(toQuestion)
+}
+
+/** New questions about the lecture's least-asked sections, saved to the user's bank. */
+export async function generateLectureQuiz(
+  userId: string,
+  courseId: string,
+  lectureNumber: number,
+  locale: Locale = 'en',
+  create: typeof createMessage = createMessage,
+  random: () => number = Math.random,
+): Promise<LectureQuiz> {
+  const pages = await db
+    .select({ id: schema.pages.id, title: schema.pages.title, content: schema.pages.content })
+    .from(schema.pages)
+    .where(
+      and(
+        eq(schema.pages.courseId, courseId),
+        eq(schema.pages.lectureNumber, lectureNumber),
+        eq(schema.pages.aiVisible, true),
+      ),
+    )
+    .orderBy(asc(schema.pages.sortOrder), asc(schema.pages.title))
+  const sections = quizSections(pages)
+  if (!sections.length)
+    throw new HttpError(400, `Lecture ${lectureNumber} has no notes shared with AI to quiz you on.`)
+  const asked = await db
+    .select({
+      pageId: schema.quizQuestions.pageId,
+      nodeId: schema.quizQuestions.nodeId,
+      question: schema.quizQuestions.question,
+    })
+    .from(schema.quizQuestions)
+    .innerJoin(schema.pages, eq(schema.pages.id, schema.quizQuestions.pageId))
+    .where(ofLecture(userId, courseId, lectureNumber))
+    .orderBy(desc(schema.quizQuestions.createdAt))
+  const chosen = pickSections(sections, asked, random)
+  const chosenKeys = new Set(chosen.map(sectionKey))
+  const earlier = asked
+    .filter((a) => chosenKeys.has(sectionKey(a)))
+    .slice(0, EARLIER_SHOWN)
+    .map((a) => `- ${a.question.replace(/\s+/g, ' ').slice(0, 300)}`)
+  const notes = chosen
+    .map((s, i) => {
+      const where = s.nodeId ? `${s.pageTitle} › ${s.label}` : s.pageTitle
+      return `<section ref="S${i + 1}" title=${JSON.stringify(where)}>\n${s.text.slice(0, QUIZ_SECTION_CHARS)}\n</section>`
+    })
+    .join('\n')
+  const { value, usage } = await callTool({
+    feature: 'quick-check',
+    operation: 'lecture-quiz',
+    userId,
+    create,
+    tool: quizTool,
+    maxTokens: 3000,
+    prompt: lectureQuizPrompt({
+      lecture: `lecture ${lectureNumber}`,
+      language: notesLanguage(chosen.map((s) => s.text).join(' '), locale),
+      earlier,
+      notes,
+    }),
+    parse: fromSchema(quizSchema),
+    messages: { invalid: 'The AI returned invalid questions. Try again.' },
+  })
+  const now = new Date()
+  const rows = value.questions.map((q) => {
+    // A question without a valid ref belongs to the first section.
+    const s = chosen[Number(/^S(\d+)$/i.exec(q.section)?.[1] ?? 1) - 1] ?? (chosen[0] as QuizSection)
+    return {
+      userId,
+      pageId: s.pageId,
+      nodeId: s.nodeId,
+      section: s.label,
+      question: q.question,
+      answer: q.answer,
+      servedAt: now,
+    }
+  })
+  const saved = await db
+    .insert(schema.quizQuestions)
+    .values(rows)
+    .returning({ id: schema.quizQuestions.id, createdAt: schema.quizQuestions.createdAt })
+  const titles = new Map(chosen.map((s) => [s.pageId, s.pageTitle]))
+  return {
+    questions: rows.map((r, i) =>
+      toQuestion({
+        id: saved[i]?.id as string,
+        pageId: r.pageId,
+        pageTitle: titles.get(r.pageId) ?? '',
+        nodeId: r.nodeId,
+        section: r.section,
+        question: r.question,
+        answer: r.answer,
+        rating: null,
+        createdAt: saved[i]?.createdAt ?? now,
+      }),
+    ),
+    fromBank: false,
+    usage,
+  }
+}
+
+/** Mark how a saved question went (or clear it). */
+export async function rateQuestion(id: string, userId: string, rating: QuizRating | null) {
+  const [row] = await db
+    .update(schema.quizQuestions)
+    .set({ rating, ratedAt: rating ? new Date() : null })
+    .where(and(eq(schema.quizQuestions.id, id), eq(schema.quizQuestions.userId, userId)))
+    .returning({ id: schema.quizQuestions.id })
+  if (!row) throw notFound('Question not found')
+}
+
+/** How many questions the user has saved per lecture of their courses, and how many to revisit. */
+export async function quizStats(userId: string): Promise<QuizStats[]> {
+  const courses = await memberCourseIds(userId)
+  if (!courses.length) return []
+  const rows = await db
+    .select({
+      courseId: schema.pages.courseId,
+      lectureNumber: schema.pages.lectureNumber,
+      saved: sql<number>`count(*)::int`,
+      toRevisit: sql<number>`(count(*) FILTER (WHERE ${schema.quizQuestions.rating} = 'missed'))::int`,
+    })
+    .from(schema.quizQuestions)
+    .innerJoin(schema.pages, eq(schema.pages.id, schema.quizQuestions.pageId))
+    .where(
+      and(
+        eq(schema.quizQuestions.userId, userId),
+        inArray(schema.pages.courseId, courses),
+        isNotNull(schema.pages.lectureNumber),
+      ),
+    )
+    .groupBy(schema.pages.courseId, schema.pages.lectureNumber)
+  return rows.map((r) => ({ ...r, lectureNumber: r.lectureNumber as number }))
+}

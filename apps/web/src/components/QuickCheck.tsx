@@ -38,11 +38,17 @@ export function QuickCheck({ messageId, initial }: { messageId: string; initial?
 export function QuickCheckView({
   check,
   title,
+  note,
   actions,
+  afterAnswer,
 }: {
-  check: Check
+  check: Pick<Check, 'questions' | 'usage'>
   title: string
+  /** Said instead of the cost, such as where the questions came from. */
+  note?: string
   actions?: ReactNode
+  /** Shown under a question's answer once it is shown. */
+  afterAnswer?: (index: number) => ReactNode
 }) {
   const { t } = useTranslation()
   const [shown, setShown] = useState<number[]>([])
@@ -50,10 +56,14 @@ export function QuickCheckView({
     <section aria-label={title} className="flex w-full flex-col gap-3 rounded-[12px] bg-surface-2 p-4">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="m-0 text-[15px] font-bold">{title}</h3>
-        {check.usage?.costUsd != null && (
-          <span className="text-xs text-muted">
-            {t('quickCheck.cost', { cost: formatCost(check.usage.costUsd) })}
-          </span>
+        {note ? (
+          <span className="text-xs text-muted">{note}</span>
+        ) : (
+          check.usage?.costUsd != null && (
+            <span className="text-xs text-muted">
+              {t('quickCheck.cost', { cost: formatCost(check.usage.costUsd) })}
+            </span>
+          )
         )}
       </div>
       <ol className="m-0 flex list-decimal flex-col gap-3 pl-5">
@@ -65,6 +75,7 @@ export function QuickCheckView({
                 <Markdown text={q.answer} />
               </div>
             )}
+            {shown.includes(i) && afterAnswer?.(i)}
             <button
               type="button"
               className="cursor-pointer self-start border-0 bg-transparent p-0 text-sm font-semibold text-accent"

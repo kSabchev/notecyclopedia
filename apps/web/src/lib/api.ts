@@ -19,6 +19,7 @@ import type {
   ExamPlan,
   FileAsset,
   Formula,
+  LectureQuiz,
   Locale,
   OverviewSummary,
   Page,
@@ -28,6 +29,8 @@ import type {
   PageType,
   PlanShare,
   QuickCheck,
+  QuizRating,
+  QuizStats,
   SearchHit,
   SummaryScope,
   TodaysRevision,
@@ -265,13 +268,16 @@ export const api = {
       toLectureNumber: number
       withParts: boolean
     }) => request<{ pages: number; calculators: number }>('POST', '/lectures/move', b),
-    /** "Quiz me on this lecture": questions over its pages, made by AI only when asked; `fresh` for new ones. */
+    /** "Quiz me on this lecture": saved questions first; new ones by AI when none are left, or with `fresh`. */
     quiz: (courseId: string, lectureNumber: number, fresh?: boolean) =>
-      request<Kept<QuickCheck>>('POST', `/lectures/quiz${freshQuery(fresh)}`, {
+      request<LectureQuiz>('POST', `/lectures/quiz${freshQuery(fresh)}`, {
         courseId,
         lectureNumber,
         locale: uiLocale(),
       }),
+    quizStats: () => get<QuizStats[]>('/lectures/quiz/stats'),
+    rateQuestion: (id: string, rating: QuizRating | null) =>
+      request<void>('PATCH', `/lectures/quiz/questions/${id}`, { rating }),
   },
   calculators: {
     list: () => get<Calculator[]>('/calculators'),

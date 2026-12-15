@@ -46,6 +46,10 @@ four.
       draft them a part at a time and join the parts.
 - [x] ***Quiz me on this lecture*** on a lecture card: three to five questions over the lecture's pages shared with AI,
       only when clicked, with answers hidden until shown.
+- [x] **Question bank for lecture quizzes:** questions are saved; saved ones are practised first at no cost; new ones go
+      to the least-asked sections, with the earlier questions shown to Claude; *Got it* / *Not yet* under each answer.
+- [ ] **Practice in Exam prep:** the question bank by course and lecture (to revisit, not seen, all), mixed practice
+      rounds, removing a bad question, and plan tasks that open practice for their lecture.
 - [ ] **Each day's lecture in a plan:** show it with its original, pages and example problems (plans already go
       lecture by lecture, [#41](https://github.com/kSabchev/notecyclopedia/pull/41)).
 - [ ] **Use what the app knows** when proposing a plan: pages you asked about most and pages you barely opened go into
