@@ -769,6 +769,25 @@ export const en = {
     confirmAnotherArticle: 'Create another article from this upload?',
     confirmAnotherArticleBody: 'It already has one: {{title}}. A new draft uses AI credits.',
     generatingArticle: 'Generating draft…',
+    generatingPart: 'Drafting part {{part}} of {{count}}…',
+    splitTitle: 'Draft this file in {{count}} parts?',
+    splitBody:
+      'It is too long for one request, so it is drafted in {{count}} parts, one after another, and joined into one article to review. It takes about a minute per part and costs about ${{cost}} in AI credits. If a part fails, trying again reuses the parts already drafted.',
+    splitConfirm: 'Draft in {{count}} parts',
+    articleFrom: 'Article from {{name}}',
+    pagesLabel: 'Pages (blank for all {{count}})',
+    pagesPlaceholder: 'e.g. 20-35, 37-42',
+    pagesHint:
+      'Ranges and single pages, separated by commas. 20- is page 20 to the end; -10 is up to page 10.',
+    planChecking: 'Checking the pages…',
+    planPages: 'Pages {{pages}}.',
+    planOne:
+      'About {{chars}} characters, drafted in one request for about ${{cost}} in AI credits. You review the draft before it is saved.',
+    planTooLong:
+      'Too long for one article: it would take {{count}} parts, at most {{max}}. Split the file first.',
+    planTooLongPdf:
+      'Too long for one article: it would take {{count}} parts, at most {{max}}. Choose fewer pages.',
+    draftArticle: 'Draft article',
     reviewArticle: 'Review article draft',
     preview: 'Preview',
     hidePreview: 'Hide preview',

@@ -9,11 +9,12 @@
     "build": "tsup --config tsup.config.ts",
     "start": "node --env-file-if-exists=../../.env dist/index.js",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "tsx --test \"src/**/*.test.ts\"",
-    "test:coverage": "tsx --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-exclude=\"src/**/*.test.ts\" --test-coverage-lines=90 --test-coverage-branches=79 --test-coverage-functions=82 \"src/**/*.test.ts\"",
+    "test": "tsx --test \"src/**/*.test.ts\" \"evals/**/*.test.ts\"",
+    "test:coverage": "tsx --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-exclude=\"src/**/*.test.ts\" --test-coverage-lines=90 --test-coverage-branches=79 --test-coverage-functions=82 \"src/**/*.test.ts\" \"evals/**/*.test.ts\"",
     "bench": "tsx src/bench.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts"
+    "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts",
+    "evals": "tsx --env-file-if-exists=../../.env evals/run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",

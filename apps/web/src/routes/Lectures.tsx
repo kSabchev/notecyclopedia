@@ -69,6 +69,7 @@ export function Lectures() {
 
   return (
     <div className="flex flex-col gap-8 px-6 pb-18 pt-10 md:px-12">
+      {article.dialog}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <h1 className="m-0 text-[40px] font-extrabold tracking-[-0.025em]">{t('lectures.title')}</h1>
@@ -332,7 +333,7 @@ function LectureCard({
               {article.drafting === original.id ? (
                 <span role="status" className="inline-flex items-center gap-2">
                   <Spinner />
-                  {t('files.generatingArticle')}
+                  {article.status}
                 </span>
               ) : (
                 t('lectures.createArticle')

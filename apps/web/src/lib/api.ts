@@ -137,6 +137,19 @@ export interface ArticleDraft {
   content: DocJSON
 }
 
+/**
+ * Drafting an upload: in one request (`parts` 1) or in several, at about `estimateUsd` in all. For a PDF, its
+ * `pageCount`, and `pages` chosen as short ranges ("20–35, 37–42"; null for all).
+ */
+export interface ArticlePlan {
+  parts: number
+  chars: number
+  maxParts: number
+  estimateUsd: number
+  pageCount: number | null
+  pages: string | null
+}
+
 export interface PageReview {
   page: Page
   review: {
@@ -257,8 +270,18 @@ export const api = {
     /** With another `courseId`, the file moves there and becomes the original of that course's lecture. */
     setLecture: (id: string, lectureNumber: number | null, courseId?: string) =>
       request<FileAsset>('PATCH', `/files/${id}/lecture`, { lectureNumber, courseId }),
-    articleDraft: (id: string, fresh?: boolean) =>
-      request<Kept<ArticleDraft>>('POST', `/files/${id}/article-draft${freshQuery(fresh)}`),
+    /** How many parts drafting the upload takes and about what it costs; no AI. */
+    articlePlan: (id: string, pages?: string) =>
+      request<ArticlePlan>(
+        'GET',
+        `/files/${id}/article-plan${pages?.trim() ? `?pages=${encodeURIComponent(pages)}` : ''}`,
+      ),
+    /** The draft, or with `part` one part of a long upload's draft (see `articlePlan`). */
+    articleDraft: (
+      id: string,
+      fresh?: boolean,
+      opts?: { pages?: string; part?: number; earlierHeadings?: string[] },
+    ) => request<Kept<ArticleDraft>>('POST', `/files/${id}/article-draft${freshQuery(fresh)}`, opts ?? {}),
     url: (id: string, inline = false) => `/api/files/${id}/download${inline ? '?inline=1' : ''}`,
   },
   lectures: {

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type Anthropic from '@anthropic-ai/sdk'
 import {
+  type AiUsage,
   type DocJSON,
   type LectureQuiz,
   type Locale,
@@ -271,43 +272,18 @@ export async function generateLectureQuiz(
     .filter((a) => chosenKeys.has(sectionKey(a)))
     .slice(0, EARLIER_SHOWN)
     .map((a) => `- ${a.question.replace(/\s+/g, ' ').slice(0, 300)}`)
-  const notes = chosen
-    .map((s, i) => {
-      const where = s.nodeId ? `${s.pageTitle} › ${s.label}` : s.pageTitle
-      return `<section ref="S${i + 1}" title=${JSON.stringify(where)}>\n${s.text.slice(0, QUIZ_SECTION_CHARS)}\n</section>`
-    })
-    .join('\n')
-  const { value, usage } = await callTool({
-    feature: 'quick-check',
-    operation: 'lecture-quiz',
-    userId,
-    create,
-    tool: quizTool,
-    maxTokens: 3000,
-    prompt: lectureQuizPrompt({
-      lecture: `lecture ${lectureNumber}`,
-      language: notesLanguage(chosen.map((s) => s.text).join(' '), locale),
-      earlier,
-      notes,
-    }),
-    parse: fromSchema(quizSchema),
-    messages: { invalid: 'The AI returned invalid questions. Try again.' },
-  })
+  const written = await writeQuizQuestions({ lectureNumber, chosen, earlier, locale, userId, create })
   const now = new Date()
-  const rows = value.questions.map((q) => {
-    // A question without a valid ref belongs to the first section.
-    const s = chosen[Number(/^S(\d+)$/i.exec(q.section)?.[1] ?? 1) - 1] ?? (chosen[0] as QuizSection)
-    return {
-      userId,
-      pageId: s.pageId,
-      nodeId: s.nodeId,
-      section: s.label,
-      question: q.question,
-      answer: q.answer,
-      sectionHash: sectionHash(s.text),
-      servedAt: now,
-    }
-  })
+  const rows = written.questions.map(({ section: s, question, answer }) => ({
+    userId,
+    pageId: s.pageId,
+    nodeId: s.nodeId,
+    section: s.label,
+    question,
+    answer,
+    sectionHash: sectionHash(s.text),
+    servedAt: now,
+  }))
   const saved = await db
     .insert(schema.quizQuestions)
     .values(rows)
@@ -328,6 +304,56 @@ export async function generateLectureQuiz(
       createdAt: (saved[i]?.createdAt ?? now).toISOString(),
     })),
     fromBank: false,
+    usage: written.usage,
+  }
+}
+
+/**
+ * The Claude call of a lecture quiz: three to five questions about the chosen sections, each assigned to its
+ * section, with the earlier questions on them shown so it asks something new. Separate so evals can run it.
+ */
+export async function writeQuizQuestions(o: {
+  lectureNumber: number
+  chosen: QuizSection[]
+  /** Earlier questions on these sections, as list lines. */
+  earlier: string[]
+  locale: Locale
+  userId: string
+  create: typeof createMessage
+}): Promise<{
+  questions: { section: QuizSection; question: string; answer: string }[]
+  usage: AiUsage | null
+}> {
+  const { chosen } = o
+  const notes = chosen
+    .map((s, i) => {
+      const where = s.nodeId ? `${s.pageTitle} › ${s.label}` : s.pageTitle
+      return `<section ref="S${i + 1}" title=${JSON.stringify(where)}>\n${s.text.slice(0, QUIZ_SECTION_CHARS)}\n</section>`
+    })
+    .join('\n')
+  const { value, usage } = await callTool({
+    feature: 'quick-check',
+    operation: 'lecture-quiz',
+    userId: o.userId,
+    create: o.create,
+    tool: quizTool,
+    maxTokens: 3000,
+    prompt: lectureQuizPrompt({
+      lecture: `lecture ${o.lectureNumber}`,
+      language: notesLanguage(chosen.map((s) => s.text).join(' '), o.locale),
+      earlier: o.earlier,
+      notes,
+    }),
+    parse: fromSchema(quizSchema),
+    messages: { invalid: 'The AI returned invalid questions. Try again.' },
+  })
+  return {
+    questions: value.questions.map((q) => ({
+      // A question without a valid ref belongs to the first section.
+      section: chosen[Number(/^S(\d+)$/i.exec(q.section)?.[1] ?? 1) - 1] ?? (chosen[0] as QuizSection),
+      question: q.question,
+      answer: q.answer,
+    })),
     usage,
   }
 }

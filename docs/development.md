@@ -153,6 +153,7 @@ migrations itself; at start it names any it is missing (in development too, afte
 | Integration | `apps/server/src/**/*.integration.test.ts` | `node --test` (tsx) | The API on the test database, one file per area |
 | Unit and integration | `apps/mcp/src/*.test.ts` | `node --test` (tsx) | The MCP tools through an MCP client, against the API on the test database |
 | End to end | `apps/web/tests/e2e` | Playwright | Journeys in a real browser against the real API, with Claude mocked |
+| Prompt evals | `apps/server/evals` | `pnpm evals --run` | The AI features against the real Claude API; on request, not in CI (see below) |
 
 Setting up once:
 
@@ -174,6 +175,25 @@ Integration tests use `apps/server/src/testing/`:
   it through the real SDK, so a test covers the chat route, tool rounds, the usage log and the budget.
 
 The web app has no unit tests of its own: its logic lives in `@nc/shared`, and the browser tests cover the screens.
+
+### Prompt evals
+
+Tests stub Claude, so a prompt change that makes answers worse, or a request the API rejects, still passes them (an
+article draft that forced its tool call failed for every user; only a real call showed it). The evals send fixed inputs
+through each feature's real prompt, request and parsing code to the real API and check the answers automatically:
+formulas present, the right number from a generated calculator, the notes' language kept, the math style followed,
+an earlier quiz question not repeated.
+
+- `pnpm evals` lists the cases and what a run costs, without calling the API (about $0.20 for all of them).
+- `pnpm evals --run` runs them all; `pnpm evals --run article quiz` only the cases whose id contains a word given.
+- Run them before and after changing a prompt, a request (model, `tool_choice`, limits) or the parsing of an answer.
+  Each case says PASS or FAIL with the failing checks, and whether it got better or worse than the last run (kept in
+  `apps/server/evals/.last-run.json`, not committed).
+
+They use `ANTHROPIC_API_KEY` and the models configured in `.env`, so they test what the app would send. Calls go
+straight to the API: not to the usage log or anyone's daily budget. A case is one entry in `evals/cases.ts`, with its
+fixed input in `fixtures.ts` and checks from `checks.ts` (which has its own unit tests). Features that need the
+database (exam plans, daily questions, topic hubs, chat) are not covered yet.
 
 ### Coverage
 

@@ -84,6 +84,7 @@ export function Files() {
 
   return (
     <div className="flex flex-col gap-6 px-6 pb-18 pt-10 md:px-12">
+      {article.dialog}
       <h1 className="m-0 text-[40px] font-extrabold tracking-[-0.025em]">{t('files.title')}</h1>
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex flex-col gap-1.5">
@@ -251,7 +252,7 @@ export function Files() {
                             {article.drafting === f.id ? (
                               <span role="status" className="inline-flex items-center gap-2">
                                 <Spinner />
-                                {t('files.generatingArticle')}
+                                {article.status}
                               </span>
                             ) : f.articles?.length ? (
                               t('files.createAnotherArticle')
