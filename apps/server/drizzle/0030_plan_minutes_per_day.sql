@@ -1,0 +1,1 @@
+ALTER TABLE "exam_plans" ADD COLUMN "minutes_per_day" integer;

@@ -211,6 +211,13 @@
       "when": 1797350130112,
       "tag": "0029_quiz_section_hash",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797500363892,
+      "tag": "0030_plan_minutes_per_day",
+      "breakpoints": true
     }
   ]
 }

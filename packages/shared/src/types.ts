@@ -291,6 +291,8 @@ export interface ExamPlan {
   studyWeekdays: number[]
   /** False when paused: kept, but left out of today's revision and of the duplicate warning. */
   active: boolean
+  /** The time a study day has, to weigh each day's tasks against; null for plans made before it was kept. */
+  minutesPerDay: number | null
   days: ExamPlanDay[]
   usage: AiUsage | null
   createdAt: string

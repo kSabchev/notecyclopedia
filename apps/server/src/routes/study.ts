@@ -24,6 +24,7 @@ import {
   setTaskDone,
   todaysTasks,
 } from '../services/study/plans'
+import { coursePageMinutes } from '../services/study/task-minutes'
 import { whereWasI } from '../services/study/where-was-i'
 
 /** The study companion: where you left off, and revision plans for exams. */
@@ -88,6 +89,12 @@ study.get('/plans/:id', async (req, res) => {
   const plan = plans.find((p) => p.id === param(req, 'id'))
   if (!plan) throw new HttpError(404, 'Plan not found')
   res.json(plan)
+})
+
+/** About how many minutes each page of the plan's course takes to revise, by page id; no AI. */
+study.get('/plans/:id/minutes', async (req, res) => {
+  const plan = await loadPlan(param(req, 'id'), me(req).id)
+  res.json(await coursePageMinutes(plan.courseId))
 })
 
 study.put('/plans/:id', async (req, res) => {

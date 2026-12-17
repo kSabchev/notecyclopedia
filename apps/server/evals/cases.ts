@@ -4,6 +4,7 @@ import { generateCalculators } from '../src/services/calculator-generation'
 import { reviewCalculator } from '../src/services/calculator-review'
 import type { createMessage } from '../src/services/claude-client'
 import { generateSummary } from '../src/services/overview-summary'
+import { planDays, writeExamPlan } from '../src/services/study/exam-plan'
 import { quizSections, writeQuizQuestions } from '../src/services/study/lecture-quiz'
 import { generateQuickCheck } from '../src/services/study/quick-check'
 import { type CheckResult, check, inBulgarian, inEnglish, mathStyle, overlap, within } from './checks'
@@ -17,6 +18,8 @@ import {
   MU_EARTH,
   OUTLINE_BG,
   OUTLINE_EN,
+  PLAN_DATES,
+  PLAN_PAGES,
   WRONG_SPEED_CALCULATOR,
 } from './fixtures'
 
@@ -71,7 +74,7 @@ export const CASES: EvalCase[] = [
   {
     id: 'article-draft-en',
     about: 'Slides become an article: headings, formulas, no slide clutter, not padded',
-    estimateUsd: 0.04,
+    estimateUsd: 0.02,
     async run(create, userId) {
       const draft = await generateArticleDraft('lecture-3-kepler.pdf', KEPLER_SLIDES, userId, create)
       const doc = draft.content as DocJSON
@@ -102,7 +105,7 @@ export const CASES: EvalCase[] = [
   {
     id: 'article-draft-bg',
     about: 'A Bulgarian source gives a Bulgarian article with its formulas',
-    estimateUsd: 0.03,
+    estimateUsd: 0.015,
     async run(create, userId) {
       const draft = await generateArticleDraft('лекция-5-хоман.docx', HOHMANN_BG, userId, create)
       const doc = draft.content as DocJSON
@@ -116,7 +119,7 @@ export const CASES: EvalCase[] = [
   {
     id: 'lecture-quiz',
     about: 'Three to five questions spread over the sections, not repeating an earlier one',
-    estimateUsd: 0.015,
+    estimateUsd: 0.01,
     async run(create, userId) {
       const chosen = quizSections([KEPLER_PAGE])
       const { questions } = await writeQuizQuestions({
@@ -153,7 +156,7 @@ export const CASES: EvalCase[] = [
   {
     id: 'quick-check',
     about: 'Two or three questions about an explanation',
-    estimateUsd: 0.01,
+    estimateUsd: 0.006,
     async run(create, userId) {
       const check_ = await generateQuickCheck(
         HOHMANN_EXPLANATION.asked,
@@ -171,7 +174,7 @@ export const CASES: EvalCase[] = [
   {
     id: 'calculator-generation',
     about: 'A formula becomes a calculator that computes the right number, with μ as a constant',
-    estimateUsd: 0.05,
+    estimateUsd: 0.012,
     async run(create, userId) {
       const { calculators } = await generateCalculators(
         'Circular orbit speed around the Earth: v = sqrt(mu / r), with mu = 398600.4418 km^3/s^2 and r the orbit radius in km.',
@@ -193,7 +196,7 @@ export const CASES: EvalCase[] = [
   {
     id: 'calculator-review',
     about: 'A wrong formula (μ·r instead of μ/r) is found and the correction computes the right number',
-    estimateUsd: 0.05,
+    estimateUsd: 0.01,
     async run(create, userId) {
       const review = await reviewCalculator(WRONG_SPEED_CALCULATOR, userId, 'en', create)
       return [
@@ -209,7 +212,7 @@ export const CASES: EvalCase[] = [
   {
     id: 'overview-summary-en',
     about: 'A lecture summary: a gist and three to seven points, from the outline only',
-    estimateUsd: 0.002,
+    estimateUsd: 0.001,
     async run(create, userId) {
       const s = await generateSummary(OUTLINE_EN, 3, userId, 'en', create)
       return [
@@ -223,13 +226,60 @@ export const CASES: EvalCase[] = [
   {
     id: 'overview-summary-bg',
     about: 'A Bulgarian outline gives a Bulgarian summary, even with an English interface',
-    estimateUsd: 0.002,
+    estimateUsd: 0.001,
     async run(create, userId) {
       const s = await generateSummary(OUTLINE_BG, 5, userId, 'en', create)
       return [
         check('three to seven points', s.points.length >= 3 && s.points.length <= 7, `${s.points.length}`),
         inBulgarian(`${s.gist} ${s.points.join(' ')}`),
         mathStyle([s.gist, ...s.points]),
+      ]
+    },
+  },
+  {
+    id: 'exam-plan',
+    about:
+      'A plan uses what the app knows: Not yet pages twice, a never-opened page early, days near the minutes a day',
+    estimateUsd: 0.02,
+    async run(create, userId) {
+      const minutesPerDay = 60
+      const { plan } = await writeExamPlan({
+        pages: PLAN_PAGES,
+        dates: PLAN_DATES,
+        courseName: 'Astrodynamics',
+        examDate: '2027-01-15',
+        minutesPerDay,
+        locale: 'en',
+        userId,
+        create,
+      })
+      const days = planDays(plan, PLAN_PAGES, PLAN_DATES)
+      const dayOf = (id: string) => days.findIndex((d) => d.items.some((i) => i.pageId === id))
+      const times = (id: string) => days.flatMap((d) => d.items).filter((i) => i.pageId === id).length
+      const minutesOf = (id: string | null) => PLAN_PAGES.find((p) => p.id === id)?.minutes ?? 30
+      const loads = days.map((d) => d.items.reduce((n, i) => n + minutesOf(i.pageId), 0))
+      const last = days.at(-1)
+      const newOnLast = (last?.items ?? []).filter((i) => i.pageId && dayOf(i.pageId) === days.length - 1)
+      const missing = PLAN_PAGES.filter((p) => times(p.id) === 0).map((p) => p.title)
+      return [
+        check('covers every page', !missing.length, missing.join(', ')),
+        check(
+          'gives the page with Not yet questions a second look',
+          times('p2') >= 2,
+          `${times('p2')} time(s)`,
+        ),
+        check(
+          'reads the never-opened page in the first half',
+          dayOf('p3') >= 0 && dayOf('p3') < Math.ceil(days.length / 2),
+          `day ${dayOf('p3') + 1} of ${days.length}`,
+        ),
+        check(
+          'no day far over the minutes a day',
+          loads.every((m) => m <= minutesPerDay * 1.5),
+          `${loads.join(', ')} min`,
+        ),
+        check('nothing new on the last day', !newOnLast.length, newOnLast.map((i) => i.pageTitle).join(', ')),
+        inEnglish(`${plan.title} ${days.flatMap((d) => d.items.map((i) => i.focus)).join(' ')}`),
       ]
     },
   },

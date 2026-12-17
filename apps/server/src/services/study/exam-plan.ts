@@ -1,7 +1,9 @@
 import type Anthropic from '@anthropic-ai/sdk'
 import {
   ALL_WEEKDAYS,
+  type AiUsage,
   type Confidence,
+  type DocJSON,
   type ExamPlan,
   type ExamPlanItem,
   type Locale,
@@ -19,6 +21,7 @@ import { createMessage } from '../claude-client'
 import { examPlanPrompt } from '../prompts'
 
 import { MAX_PLAN_DAYS, toPlan } from './plans'
+import { pageMinutes } from './task-minutes'
 
 /** Exam prep: one Claude call proposes a plan; the dates, page links and checks are made here. */
 
@@ -33,6 +36,96 @@ export interface PlanPage {
   sections: string[]
   /** How well the student says they know it, if they said. */
   confidence?: Confidence | null
+  /** About how long revising it takes. */
+  minutes?: number
+  /** Its saved quiz questions the student marked *Not yet*. */
+  notYet?: number
+  /** How many recent tutor answers drew on it. */
+  asked?: number
+  /** Days since the student last opened it: null when never, undefined when not known. */
+  lastOpenedDays?: number | null
+}
+
+/** How far back tutor questions count as "asked about recently". */
+const ASKED_DAYS = 60
+/** A page last opened at least this long ago counts as not opened for weeks. */
+const STALE_DAYS = 14
+
+/**
+ * What the app knows about the student and each page, for the plan, without AI: its minutes, its quiz questions
+ * marked *Not yet*, how often recent tutor answers drew on it, and when it was last opened.
+ */
+export async function withStudySignals(
+  userId: string,
+  pages: PlanPage[],
+  today: string,
+): Promise<PlanPage[]> {
+  if (!pages.length) return pages
+  const ids = pages.map((p) => p.id)
+  const idList = sql`ARRAY[${sql.join(
+    ids.map((i) => sql`${i}`),
+    sql`, `,
+  )}]::uuid[]`
+  const [contents, notYet, asked, visits] = await Promise.all([
+    db
+      .select({ id: schema.pages.id, content: schema.pages.content })
+      .from(schema.pages)
+      .where(inArray(schema.pages.id, ids)),
+    db
+      .select({ pageId: schema.quizQuestions.pageId, n: sql<number>`count(*)::int` })
+      .from(schema.quizQuestions)
+      .where(
+        and(
+          eq(schema.quizQuestions.userId, userId),
+          eq(schema.quizQuestions.rating, 'missed'),
+          inArray(schema.quizQuestions.pageId, ids),
+        ),
+      )
+      .groupBy(schema.quizQuestions.pageId),
+    db.execute<{ page_id: string; n: number }>(sql`
+      SELECT c->>'sourceId' AS page_id, count(DISTINCT m.id)::int AS n
+        FROM ai_messages m
+        JOIN ai_threads t ON t.id = m.thread_id
+        CROSS JOIN LATERAL jsonb_array_elements(m.citations) c
+       WHERE t.user_id = ${userId} AND m.role = 'assistant' AND c->>'sourceType' = 'page'
+         AND m.created_at > now() - make_interval(days => ${ASKED_DAYS})
+         AND (c->>'sourceId')::uuid = ANY(${idList})
+       GROUP BY c->>'sourceId'`),
+    db
+      .select({ pageId: schema.pageVisits.pageId, at: schema.pageVisits.visitedAt })
+      .from(schema.pageVisits)
+      .where(and(eq(schema.pageVisits.userId, userId), inArray(schema.pageVisits.pageId, ids))),
+  ])
+  const minutes = new Map(contents.map((c) => [c.id, pageMinutes(c.content as DocJSON)]))
+  const missed = new Map(notYet.map((r) => [r.pageId, Number(r.n)]))
+  const askedOf = new Map(asked.rows.map((r) => [r.page_id, Number(r.n)]))
+  const opened = new Map(visits.map((v) => [v.pageId, v.at]))
+  const day = (d: Date) => d.toISOString().slice(0, 10)
+  return pages.map((p) => {
+    const at = opened.get(p.id)
+    return {
+      ...p,
+      minutes: minutes.get(p.id),
+      notYet: missed.get(p.id) ?? 0,
+      asked: askedOf.get(p.id) ?? 0,
+      lastOpenedDays: at ? Math.max(0, daysBetween(day(at), today)) : null,
+    }
+  })
+}
+
+/** A page as Claude sees it in the plan request: its ref, title, lecture, and what is known about it. */
+export function planPageLine(p: PlanPage, i: number) {
+  const notes: string[] = [p.type]
+  if (p.lectureNumber !== null) notes.push(`lecture ${p.lectureNumber}`)
+  if (p.minutes) notes.push(`about ${p.minutes} min`)
+  if (p.confidence) notes.push(`student: ${CONFIDENCE_WORDS[p.confidence]}`)
+  if (p.notYet) notes.push(`${p.notYet} quiz question${p.notYet === 1 ? '' : 's'} not known yet`)
+  if (p.asked) notes.push(`asked the tutor about it ${p.asked} time${p.asked === 1 ? '' : 's'} recently`)
+  if (p.lastOpenedDays === null) notes.push('never opened')
+  else if (p.lastOpenedDays !== undefined && p.lastOpenedDays >= STALE_DAYS)
+    notes.push(`last opened ${p.lastOpenedDays} days ago`)
+  const sections = p.sections.length ? `: ${p.sections.join('; ')}` : ''
+  return `P${i + 1}: "${p.title}" (${notes.join(', ')})${sections}`
 }
 
 /**
@@ -184,6 +277,57 @@ export function planDays(draft: PlanDraft, pages: PlanPage[], dates: string[]) {
 }
 
 /**
+ * The Claude call of a plan: the study days and the pages, with what is known about each, in; the draft plan out.
+ * Without the database, so evals can run it.
+ */
+export async function writeExamPlan(o: {
+  pages: PlanPage[]
+  dates: string[]
+  courseName: string
+  examDate: string
+  minutesPerDay: number
+  note?: string
+  locale?: Locale
+  userId: string
+  create: typeof createMessage
+}): Promise<{ plan: PlanDraft; usage: AiUsage | null }> {
+  const calendar = o.dates
+    .map((date, i) => {
+      const weekday = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', {
+        weekday: 'short',
+        timeZone: 'UTC',
+      })
+      return `Day ${i + 1}: ${weekday} ${date}`
+    })
+    .join('\n')
+  const language = notesLanguage(
+    `${o.pages.map((p) => `${p.title} ${p.sections.join(' ')}`).join(' ')} ${o.note ?? ''}`,
+    o.locale,
+  )
+  const { value: plan, usage } = await callTool({
+    feature: 'exam-plan',
+    userId: o.userId,
+    create: o.create,
+    tool: planTool,
+    prompt: examPlanPrompt({
+      courseName: o.courseName,
+      examDate: o.examDate,
+      minutesPerDay: o.minutesPerDay,
+      language,
+      calendar,
+      pages: o.pages.map(planPageLine).join('\n'),
+      note: o.note,
+    }),
+    parse: fromSchema(planDraftSchema),
+    messages: {
+      cutOff: 'The plan was cut off at the AI output limit. Try a later start or fewer days.',
+      invalid: 'The AI returned an invalid plan. Try again.',
+    },
+  })
+  return { plan, usage }
+}
+
+/**
  * Propose a revision plan from today until the day before the exam, over the course's pages, in one Claude
  * call, and save it. The dates, links and checks are made here.
  */
@@ -218,46 +362,16 @@ export async function generateExamPlan(
         ? 'Choose at least one page of the course.'
         : 'This course has no pages to plan a revision over yet.',
     )
-  const list = pages
-    .map((p, i) => {
-      const lecture = p.lectureNumber !== null ? `, lecture ${p.lectureNumber}` : ''
-      const sections = p.sections.length ? `: ${p.sections.join('; ')}` : ''
-      const known = p.confidence ? `, student: ${CONFIDENCE_WORDS[p.confidence]}` : ''
-      return `P${i + 1}: "${p.title}" (${p.type}${lecture}${known})${sections}`
-    })
-    .join('\n')
-  const calendar = dates
-    .map((date, i) => {
-      const weekday = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', {
-        weekday: 'short',
-        timeZone: 'UTC',
-      })
-      return `Day ${i + 1}: ${weekday} ${date}`
-    })
-    .join('\n')
-  const language = notesLanguage(
-    `${pages.map((p) => `${p.title} ${p.sections.join(' ')}`).join(' ')} ${opts.note ?? ''}`,
-    opts.locale,
-  )
-  const { value: plan, usage } = await callTool({
-    feature: 'exam-plan',
+  const { plan, usage } = await writeExamPlan({
+    pages: await withStudySignals(opts.userId, pages, opts.today),
+    dates,
+    courseName: opts.courseName,
+    examDate: opts.examDate,
+    minutesPerDay: opts.minutesPerDay,
+    note: opts.note,
+    locale: opts.locale,
     userId: opts.userId,
     create,
-    tool: planTool,
-    prompt: examPlanPrompt({
-      courseName: opts.courseName,
-      examDate: opts.examDate,
-      minutesPerDay: opts.minutesPerDay,
-      language,
-      calendar,
-      pages: list,
-      note: opts.note,
-    }),
-    parse: fromSchema(planDraftSchema),
-    messages: {
-      cutOff: 'The plan was cut off at the AI output limit. Try a later start or fewer days.',
-      invalid: 'The AI returned an invalid plan. Try again.',
-    },
   })
   const days = planDays(plan, pages, dates)
   if (!days.length) throw new HttpError(502, 'The AI returned an empty plan. Try again.')
@@ -269,6 +383,7 @@ export async function generateExamPlan(
       title: plan.title,
       examDate: opts.examDate,
       studyWeekdays: weekdays,
+      minutesPerDay: opts.minutesPerDay,
       days,
       usage,
     })

@@ -518,6 +518,8 @@ export const examPlans = pgTable(
     studyWeekdays: jsonb('study_weekdays').$type<number[]>().notNull().default([0, 1, 2, 3, 4, 5, 6]),
     /** False when paused: kept, but left out of today's revision and of the duplicate warning. */
     active: boolean('active').notNull().default(true),
+    /** The time a study day has, to weigh each day's tasks against; null for plans made before it was kept. */
+    minutesPerDay: integer('minutes_per_day'),
     days: jsonb('days').$type<ExamPlan['days']>().notNull().default([]),
     usage: jsonb('usage').$type<AiUsage>(),
     createdAt: timestamp('created_at').notNull().defaultNow(),

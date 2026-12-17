@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { useConfirm, useToast } from '../components/FeedbackProvider'
 import { CloseIcon, PenIcon } from '../components/Icons'
 import { PlanActions } from '../components/PlanSharing'
-import { Countdown, TaskLinks, progressOf } from '../components/StudyParts'
+import { Countdown, DayLectures, DayLoad, TaskLinks, progressOf, taskMinutes } from '../components/StudyParts'
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { ErrorNote, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
@@ -46,6 +46,12 @@ export function StudyPlan() {
     queryFn: () => api.pages.list(plan.data?.courseId),
     enabled: !!plan.data,
   })
+  const ai = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
+  // About how long each page takes, to weigh each day against the minutes a day.
+  const minutes = useQuery({
+    queryKey: ['study', 'plan-minutes', planId],
+    queryFn: () => api.study.planMinutes(planId),
+  })
   const save = useMutation({
     mutationFn: api.study.savePlan,
     onSuccess: (saved) => {
@@ -76,11 +82,20 @@ export function StudyPlan() {
   const progress = progressOf(p)
   const course = courses.data?.find((c) => c.id === p.courseId)
   // Shown at once (a ticked box stays ticked), then saved.
-  const update = (changes: Partial<Pick<ExamPlan, 'title' | 'examDate' | 'days'>>) => {
+  const update = (changes: Partial<Pick<ExamPlan, 'title' | 'examDate' | 'days' | 'minutesPerDay'>>) => {
     const next = { ...p, ...changes }
     setEdited(next)
-    save.mutate({ id: p.id, title: next.title, examDate: next.examDate, days: next.days })
+    save.mutate({
+      id: p.id,
+      title: next.title,
+      examDate: next.examDate,
+      days: next.days,
+      minutesPerDay: next.minutesPerDay,
+    })
   }
+  // Plans made before the minutes a day were kept count an hour.
+  const budget = p.minutesPerDay ?? 60
+  const quizzable = (n: number) => (coursePages.data ?? []).some((cp) => cp.lectureNumber === n)
   const setItem = (date: string, id: string, change: (item: ExamPlanItem) => ExamPlanItem | null) =>
     update({
       days: p.days.map((d) =>
@@ -194,6 +209,23 @@ export function StudyPlan() {
               onChange={(e) => e.target.value && update({ examDate: e.target.value })}
             />
           </label>
+          <label className="flex items-center gap-2">
+            {t('study.minutesPerDay')}
+            <input
+              type="number"
+              min={15}
+              max={600}
+              step={5}
+              key={budget}
+              defaultValue={budget}
+              className={`${inputCls} min-h-9 w-20 py-1`}
+              onBlur={(e) => {
+                const value = Math.round(Number(e.target.value))
+                if (value >= 15 && value <= 600 && value !== p.minutesPerDay) update({ minutesPerDay: value })
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            />
+          </label>
           <span>
             <Countdown examDate={p.examDate} />
           </span>
@@ -292,7 +324,24 @@ export function StudyPlan() {
                   {t('study.today')}
                 </span>
               )}
+              <span className="flex-1" />
+              {minutes.data && (
+                <DayLoad
+                  minutes={d.items
+                    .filter((i) => !i.done)
+                    .reduce((n, i) => n + taskMinutes(i, minutes.data), 0)}
+                  budget={budget}
+                />
+              )}
             </h2>
+            <DayLectures
+              courseId={p.courseId}
+              lectures={[...new Set(d.items.map((i) => taskLecture(i, pageLecture)))]
+                .filter((n): n is number => n !== null)
+                .sort((a, b) => a - b)}
+              pages={coursePages.data ?? []}
+              original={(courseId, n) => extras.original(courseId, n)}
+            />
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {d.items.map((item) => (
                 <li key={item.id} className="flex flex-wrap items-center gap-3">
@@ -317,9 +366,16 @@ export function StudyPlan() {
                       className={`resize-none border-0 bg-transparent p-0 font-medium text-ink [field-sizing:content] ${item.done ? 'line-through text-muted' : ''}`}
                     />
                     {item.pageId ? (
-                      <Link to="/pages/$pageId" params={{ pageId: item.pageId }} className="text-sm">
-                        {item.pageTitle}
-                      </Link>
+                      <span className="flex flex-wrap items-baseline gap-2 text-sm">
+                        <Link to="/pages/$pageId" params={{ pageId: item.pageId }}>
+                          {item.pageTitle}
+                        </Link>
+                        {minutes.data?.[item.pageId] && (
+                          <span className="text-xs text-muted">
+                            {t('study.taskMinutes', { n: minutes.data[item.pageId] })}
+                          </span>
+                        )}
+                      </span>
                     ) : (
                       item.pageTitle && (
                         <span className="text-sm text-muted">
@@ -333,6 +389,8 @@ export function StudyPlan() {
                       lectures={lectureNumbers}
                       pageLecture={pageLecture}
                       onChange={(change) => setItem(d.date, item.id, (i) => ({ ...i, ...change }))}
+                      ai={!!ai.data?.configured}
+                      quizzable={quizzable}
                     />
                   </div>
                   <label className="flex items-center gap-1.5 text-xs text-muted">
