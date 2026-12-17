@@ -12,16 +12,14 @@ In order. Reviewed in December 2026 from four sides: a student revising for exam
 developer keeping it safe to change, and the app's design. The student's daily path comes first (depth before
 breadth); professor features follow once a course can be handed over; hosting stays later.
 
-1. **[Prompt evals](#engineering-health)** before the next prompt change: the article and quiz prompts just changed,
-   and the plan prompt is next. Tests stub Claude, so only evals notice worse answers.
-2. **The plan as the place you study from:** [each day's lecture](#lectures-and-exam-prep), the rest of the
+1. **The plan as the place you study from:** [each day's lecture](#lectures-and-exam-prep), the rest of the
    [one-click task actions](#lectures-and-exam-prep) and [time per task](#lectures-and-exam-prep). No AI.
-3. **[Plans that use what the app knows](#lectures-and-exam-prep):** your *Not yet* questions, the pages you asked
+2. **[Plans that use what the app knows](#lectures-and-exam-prep):** your *Not yet* questions, the pages you asked
    about and the ones you barely opened, in the same single call.
-4. **[One place to practise](#design-and-navigation):** daily questions, lecture quizzes and practice problems
+3. **[One place to practise](#design-and-navigation):** daily questions, lecture quizzes and practice problems
    together, with daily questions in the question bank.
-5. **[Past exams](#lectures-and-exam-prep):** which lectures past exams drew on, the strongest signal before finals.
-6. **For professors: [course packs](#practice-and-teaching) with
+4. **[Past exams](#lectures-and-exam-prep):** which lectures past exams drew on, the strongest signal before finals.
+5. **For professors: [course packs](#practice-and-teaching) with
    [shared question sets](#practice-and-teaching),** then [printable handouts](#practice-and-teaching) and the
    [notation check](#practice-and-teaching).
 
@@ -59,8 +57,9 @@ four.
 - [x] **Article from the original:** on a lecture card whose original has no article yet. Long lectures failed because
       drafts stopped at 8,192 output tokens; they now have 32,000 (streamed), a forced tool call and room for 400
       blocks, and ask for an article rather than a transcript.
-- [ ] **Articles from very long files:** sources over 80,000 characters (a manual, a whole course's notes) are refused;
-      draft them a part at a time and join the parts.
+- [x] **Articles from very long files:** sources over 60,000 characters are drafted in up to 8 parts, one request
+      each, after the user accepts the number of parts and the estimated cost; each part continues after the earlier
+      parts' headings, and the parts are joined into one draft. A PDF's pages can be chosen ("20-35, 37-42", "20-").
 - [x] ***Quiz me on this lecture*** on a lecture card: three to five questions over the lecture's pages shared with AI,
       only when clicked, with answers hidden until shown.
 - [x] **Question bank for lecture quizzes:** questions are saved; saved ones are practised first at no cost; new ones go
@@ -161,9 +160,11 @@ From an architecture review in December 2026: what keeps a growing app safe to c
 - [ ] **Structured logs and error tracking:** the server logs with about 17 `console` calls. Use structured logs (pino)
       with a request id, and error tracking (Sentry or similar) for the web app and the server, so failures are seen
       without someone reporting them.
-- [ ] **Prompt evals:** tests stub Claude, so a prompt change that makes answers worse still passes. Keep 20–30 fixed
-      questions with saved answers and simple automatic checks (cites its sources, calls the calculator, follows the
-      math style), run on request before changing a prompt; a few cents a run.
+- [x] **Prompt evals:** `pnpm evals --run` sends fixed inputs through the real prompts to the real API and checks the
+      answers (formulas, the right number from a calculator, the notes' language, the math style, no repeated quiz
+      question); about $0.20 a run, on request ([development guide](development.md#prompt-evals)).
+- [ ] **Evals for the features that need the database:** exam plans, daily questions, topic hubs and chat (citing
+      its sources, calling the calculator), with a seeded course in the test database.
 - [ ] **Widget data as one attribute:** every widget kind's attributes must be declared on the one TipTap `Widget`
       node, or the editor drops them on load (the transfer radii nearly were). Store a widget's data as a single JSON
       attribute, or give each kind its own node.
@@ -290,3 +291,4 @@ Then, for teaching with it:
 | Smaller calculator engine ([#51](https://github.com/kSabchev/notecyclopedia/pull/51)) | math.js built from only the parsing, units, operators and functions calculators use: the calculator bundle from 181 kB to 94 kB gzipped, the MCP server from 1.4 MB to 0.8 MB; a test runs every supported operator and function against the exported JavaScript |
 | Lecture card actions ([#53](https://github.com/kSabchev/notecyclopedia/pull/53)) | *Article from the original* drafts a lecture's wiki article from its upload (drafts now get 32,000 output tokens, streamed, so long PDFs no longer stop halfway); *Quiz me on this lecture* asks three to five questions over the lecture's pages shared with AI, only when clicked |
 | Question bank and Quiz practice ([#54](https://github.com/kSabchev/notecyclopedia/pull/54)) | Lecture quiz questions are saved and practised first at no AI cost (*Not yet* first, *Got it* rests 14 days); new ones go to the least-asked sections with the earlier questions shown to Claude; *Quiz practice* in Exam prep lists, filters, searches and deletes them and gives rounds without AI |
+| Prompt evals, long files and PDF pages ([#57](https://github.com/kSabchev/notecyclopedia/pull/57)) | `pnpm evals` runs 8 features' real prompts against the API and checks the answers (about $0.07); articles from files over 60,000 characters are drafted in up to 8 parts after the user accepts the parts and cost; a PDF's pages can be chosen ("20-35, 37-42") |

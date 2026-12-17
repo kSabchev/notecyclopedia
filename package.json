@@ -17,7 +17,8 @@
     "docs:screenshots": "pnpm --filter @nc/web docs:screenshots",
     "db:up": "docker compose up -d db",
     "db:generate": "pnpm --filter @nc/server db:generate",
-    "db:migrate": "pnpm --filter @nc/server db:migrate"
+    "db:migrate": "pnpm --filter @nc/server db:migrate",
+    "evals": "pnpm --filter @nc/server evals"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",

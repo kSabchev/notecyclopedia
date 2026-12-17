@@ -522,8 +522,18 @@ Markdown, or MATLAB code (`.m` or `.mlx`, explained with its key equations as fo
 1. After the file is indexed, choose **Create wiki article** in Uploads. An upload that already has an article shows
    *Article: <title>*, linking to it, and its button reads **Create another article** (it asks first, as a new draft
    uses credits).
-2. Claude drafts an article from the file's text (up to 80,000 characters): an article, not a transcript, of about a
-   third of the source's length. Review and edit the title, tags, text and formulas.
+2. Claude drafts an article from the file's text: an article, not a transcript. Review and edit the title, tags, text
+   and formulas.
+   - For a PDF you first choose the pages: blank drafts all of them, or write ranges and single pages such as
+     `20-35, 37-42`, `20-` (page 20 to the end) or `-10` (up to page 10). The dialog shows the size of the chosen
+     pages, in how many parts they will be drafted and about what it costs, and follows as you type.
+   - Text over 60,000 characters (about 20 pages) is too long for one request. You are first told in how many parts
+     it will be drafted and about what it costs; nothing is sent until you accept. The parts are drafted
+     one after another (about a minute each, with *Drafting part 2 of 4…* on the button), each continuing after the
+     headings of the parts before it, and joined into one draft to review. If a part fails, trying again within
+     15 minutes reuses the parts already drafted.
+   - Text that would take more than 8 parts (about 320,000 characters) is refused: choose fewer pages of a PDF, or
+     split another file first.
 3. **Accept** creates a lecture page in the same course, with the file as its source.
 
 Scanned PDFs without embedded text need OCR first.

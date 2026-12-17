@@ -30,6 +30,12 @@ export async function extractFileText(
   return String((out as { value: unknown }).value ?? '')
 }
 
+/** The text of each page of a PDF, in order: what `extractFileText` joins into one. */
+export async function pdfPageTexts(filePath: string): Promise<string[]> {
+  const { text } = await extractText(new Uint8Array(await readFile(filePath)), { mergePages: false })
+  return text
+}
+
 /** Transcribe an image (whiteboard photo, scanned page) to text. Null when AI is not configured. */
 export async function describeImage(buf: Buffer, mime: string, userId: string): Promise<string | null> {
   if (!aiConfigured()) return null

@@ -1,6 +1,15 @@
-import assert from 'node:assert/strict'
+﻿import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ARTICLE_MAX_TOKENS, articleDraftRequest, parseArticleDraftResponse } from './article-draft'
+import {
+  ARTICLE_MAX_PARTS,
+  ARTICLE_MAX_TOKENS,
+  ARTICLE_PART_CHARS,
+  ONE_ARTICLE_CHARS,
+  articleDraftRequest,
+  articleParts,
+  articlePlan,
+  parseArticleDraftResponse,
+} from './article-draft'
 
 const response = (input: unknown, stop_reason = 'tool_use') => ({
   stop_reason,
@@ -77,4 +86,63 @@ test('accepts the many blocks of a long lecture', () => {
   )
   const draft = parseArticleDraftResponse(response({ title: 'Long lecture', tags: [], blocks }))
   assert.equal(draft.content.content.length, 300)
+})
+
+test('a source that fits one request is one part', () => {
+  assert.deepEqual(articleParts('short'), ['short'])
+  const fits = 'x'.repeat(ONE_ARTICLE_CHARS)
+  assert.equal(articleParts(fits).length, 1)
+})
+
+test('a long source is cut into about equal parts at paragraph breaks, losing nothing', () => {
+  const paragraph = `${'A sentence about orbits. '.repeat(40)}\n\n`
+  const text = paragraph.repeat(Math.ceil(150_000 / paragraph.length))
+  const parts = articleParts(text)
+  assert.equal(parts.length, Math.ceil(text.length / ARTICLE_PART_CHARS))
+  assert.equal(parts.join(''), text)
+  for (const p of parts.slice(0, -1)) {
+    assert.ok(p.endsWith('\n\n'), 'ends at a paragraph break')
+    assert.ok(p.length <= ARTICLE_PART_CHARS + 1000)
+  }
+  assert.deepEqual(articleParts(text), parts, 'the same parts every time')
+})
+
+test('a source with no breaks is still cut, at sentence ends or exactly', () => {
+  const sentences = 'Orbit. '.repeat(20_000)
+  const parts = articleParts(sentences)
+  assert.equal(parts.join(''), sentences)
+  for (const p of parts.slice(0, -1)) assert.ok(p.endsWith('. '))
+  const none = 'x'.repeat(130_000)
+  assert.equal(articleParts(none).join(''), none)
+  assert.ok(articleParts(none).length > 1)
+})
+
+test('the plan counts the parts and prices them with the configured model', () => {
+  const seen: string[] = []
+  const plan = articlePlan('word '.repeat(30_000), (model, usage) => {
+    seen.push(model)
+    assert.ok(usage.input_tokens > usage.output_tokens)
+    return '0.25'
+  })
+  assert.equal(plan.parts, 4)
+  assert.equal(plan.estimateUsd, 0.25)
+  assert.equal(plan.maxParts, ARTICLE_MAX_PARTS)
+  assert.equal(seen.length, 1)
+})
+
+test('a part asks for only its own section, and later parts continue the earlier headings', () => {
+  const first = articleDraftRequest('long.pdf', 'part one', { index: 0, count: 3, earlierHeadings: [] })
+  const firstPrompt = String(first.messages[0]?.content)
+  assert.match(firstPrompt, /part 1 of 3/)
+  assert.match(firstPrompt, /short introduction/)
+  const later = articleDraftRequest('long.pdf', 'part two', {
+    index: 1,
+    count: 3,
+    earlierHeadings: ['Keplerâ€™s laws'],
+  })
+  const laterPrompt = String(later.messages[0]?.content)
+  assert.match(laterPrompt, /part 2 of 3/)
+  assert.match(laterPrompt, /no new introduction/)
+  assert.ok(laterPrompt.includes('Keplerâ€™s laws'))
+  assert.doesNotMatch(String(articleDraftRequest('x.pdf', 'all').messages[0]?.content), /consecutive parts/)
 })

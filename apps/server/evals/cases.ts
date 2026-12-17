@@ -1,0 +1,236 @@
+import { type CalculatorSpec, type DocJSON, docToText, evaluateCalculator } from '@nc/shared'
+import { generateArticleDraft } from '../src/services/article-draft'
+import { generateCalculators } from '../src/services/calculator-generation'
+import { reviewCalculator } from '../src/services/calculator-review'
+import type { createMessage } from '../src/services/claude-client'
+import { generateSummary } from '../src/services/overview-summary'
+import { quizSections, writeQuizQuestions } from '../src/services/study/lecture-quiz'
+import { generateQuickCheck } from '../src/services/study/quick-check'
+import { type CheckResult, check, inBulgarian, inEnglish, mathStyle, overlap, within } from './checks'
+import {
+  CIRCULAR_SPEED_7000,
+  EARLIER_QUIZ_QUESTION,
+  HOHMANN_BG,
+  HOHMANN_EXPLANATION,
+  KEPLER_PAGE,
+  KEPLER_SLIDES,
+  MU_EARTH,
+  OUTLINE_BG,
+  OUTLINE_EN,
+  WRONG_SPEED_CALCULATOR,
+} from './fixtures'
+
+/**
+ * One eval: a fixed input through the app's real prompt, request and parsing code, against the real API, and the
+ * automatic checks on the answer. A thrown error (an API error such as a 400, or the app refusing the answer) fails
+ * the case.
+ */
+export interface EvalCase {
+  id: string
+  /** What it checks, in a line. */
+  about: string
+  /** A rough cost in dollars, to show before running. */
+  estimateUsd: number
+  run: (create: typeof createMessage, userId: string) => Promise<CheckResult[]>
+}
+
+/** Every text and LaTeX string in a page document. */
+function docStrings(doc: unknown): string[] {
+  const out: string[] = []
+  const walk = (n: unknown) => {
+    if (!n || typeof n !== 'object') return
+    const node = n as { text?: unknown; attrs?: { latex?: unknown }; content?: unknown[] }
+    if (typeof node.text === 'string') out.push(node.text)
+    if (typeof node.attrs?.latex === 'string') out.push(`$${node.attrs.latex}$`)
+    for (const c of node.content ?? []) walk(c)
+  }
+  walk(doc)
+  return out
+}
+
+const blocksOf = (doc: DocJSON, type: string) =>
+  ((doc.content ?? []) as { type: string; attrs?: { latex?: string } }[]).filter((b) => b.type === type)
+
+/** A calculator run at a radius of 7000 km (or 7,000,000 m): does an output give the circular speed? */
+function givesCircularSpeed(spec: CalculatorSpec): CheckResult {
+  const radius = spec.inputs.find((i) => /^(km|m)$/.test(i.unit ?? '')) ?? spec.inputs[0]
+  if (!radius) return check('computes the circular speed at 7000 km', false, 'no inputs')
+  const inMetres = radius.unit === 'm'
+  const result = evaluateCalculator(spec, { [radius.key]: inMetres ? 7_000_000 : 7000 })
+  if (!result.ok) return check('computes the circular speed at 7000 km', false, result.error)
+  const values = Object.values(result.values)
+  const found = values.some((v) => within(v, CIRCULAR_SPEED_7000) || within(v, CIRCULAR_SPEED_7000 * 1000))
+  return check(
+    'computes the circular speed at 7000 km',
+    found,
+    `expected ${CIRCULAR_SPEED_7000.toFixed(4)} km/s, got ${values.map((v) => v.toPrecision(5)).join(', ')}`,
+  )
+}
+
+export const CASES: EvalCase[] = [
+  {
+    id: 'article-draft-en',
+    about: 'Slides become an article: headings, formulas, no slide clutter, not padded',
+    estimateUsd: 0.04,
+    async run(create, userId) {
+      const draft = await generateArticleDraft('lecture-3-kepler.pdf', KEPLER_SLIDES, userId, create)
+      const doc = draft.content as DocJSON
+      const textOf = docToText(doc)
+      const ratio = textOf.length / KEPLER_SLIDES.length
+      const formulas = blocksOf(doc, 'formula')
+      return [
+        check('has at least three headings', blocksOf(doc, 'heading').length >= 3),
+        check(
+          'has the three equations as formula blocks',
+          formulas.length >= 3,
+          `${formulas.length} formulas`,
+        ),
+        check(
+          'has the vis-viva equation',
+          formulas.some((f) => /\\sqrt/.test(f.attrs?.latex ?? '') && /2/.test(f.attrs?.latex ?? '')),
+        ),
+        // Short, dense slides get explained in prose, so the article can be about as long as the
+        // source; "a third" is for long, repetitive decks. A transcript is caught by the clutter check.
+        check('not much longer than the slides', ratio < 1.3, `${Math.round(ratio * 100)}% of the source`),
+        check('keeps the content', ratio > 0.2, `${Math.round(ratio * 100)}% of the source`),
+        check('leaves out slide numbers and "Questions?"', !/Slide \d+\/9|Questions\?/.test(textOf)),
+        inEnglish(textOf),
+        mathStyle(docStrings(doc)),
+      ]
+    },
+  },
+  {
+    id: 'article-draft-bg',
+    about: 'A Bulgarian source gives a Bulgarian article with its formulas',
+    estimateUsd: 0.03,
+    async run(create, userId) {
+      const draft = await generateArticleDraft('лекция-5-хоман.docx', HOHMANN_BG, userId, create)
+      const doc = draft.content as DocJSON
+      return [
+        check('has formula blocks', blocksOf(doc, 'formula').length >= 3),
+        inBulgarian(`${draft.title} ${docToText(doc)}`),
+        mathStyle(docStrings(doc)),
+      ]
+    },
+  },
+  {
+    id: 'lecture-quiz',
+    about: 'Three to five questions spread over the sections, not repeating an earlier one',
+    estimateUsd: 0.015,
+    async run(create, userId) {
+      const chosen = quizSections([KEPLER_PAGE])
+      const { questions } = await writeQuizQuestions({
+        lectureNumber: 3,
+        chosen,
+        earlier: [`- ${EARLIER_QUIZ_QUESTION}`],
+        locale: 'en',
+        userId,
+        create,
+      })
+      const sections = new Set(questions.map((q) => q.section.nodeId))
+      const repeats = questions.filter((q) => overlap(q.question, EARLIER_QUIZ_QUESTION) > 0.6)
+      return [
+        check(
+          'three to five questions',
+          questions.length >= 3 && questions.length <= 5,
+          `${questions.length}`,
+        ),
+        check(
+          'covers both sections',
+          sections.size === chosen.length,
+          `${sections.size} of ${chosen.length}`,
+        ),
+        check(
+          'does not repeat the earlier question',
+          !repeats.length,
+          repeats.map((q) => q.question).join(' | '),
+        ),
+        inEnglish(questions.map((q) => q.question).join(' ')),
+        mathStyle(questions.flatMap((q) => [q.question, q.answer])),
+      ]
+    },
+  },
+  {
+    id: 'quick-check',
+    about: 'Two or three questions about an explanation',
+    estimateUsd: 0.01,
+    async run(create, userId) {
+      const check_ = await generateQuickCheck(
+        HOHMANN_EXPLANATION.asked,
+        HOHMANN_EXPLANATION.explanation,
+        userId,
+        'en',
+        create,
+      )
+      return [
+        check('two or three questions', check_.questions.length >= 2, `${check_.questions.length}`),
+        mathStyle(check_.questions.flatMap((q) => [q.question, q.answer])),
+      ]
+    },
+  },
+  {
+    id: 'calculator-generation',
+    about: 'A formula becomes a calculator that computes the right number, with μ as a constant',
+    estimateUsd: 0.05,
+    async run(create, userId) {
+      const { calculators } = await generateCalculators(
+        'Circular orbit speed around the Earth: v = sqrt(mu / r), with mu = 398600.4418 km^3/s^2 and r the orbit radius in km.',
+        userId,
+        undefined,
+        create,
+      )
+      const spec = calculators[0]
+      if (!spec) return [check('makes a calculator', false)]
+      const muIsConstant = Object.values(spec.constants ?? {}).some((v) => within(Number(v), MU_EARTH, 1e-6))
+      const muIsInput = spec.inputs.some((i) => within(Number(i.default), MU_EARTH, 1e-6))
+      return [
+        check('makes a calculator', true, spec.name),
+        check('μ is a constant, not an input', muIsConstant && !muIsInput),
+        givesCircularSpeed(spec),
+      ]
+    },
+  },
+  {
+    id: 'calculator-review',
+    about: 'A wrong formula (μ·r instead of μ/r) is found and the correction computes the right number',
+    estimateUsd: 0.05,
+    async run(create, userId) {
+      const review = await reviewCalculator(WRONG_SPEED_CALCULATOR, userId, 'en', create)
+      return [
+        check(
+          'reports a problem with the formula',
+          review.findings.some((f) => f.severity !== 'note'),
+          review.findings.map((f) => `${f.severity}: ${f.message.slice(0, 80)}`).join(' | '),
+        ),
+        review.revised ? givesCircularSpeed(review.revised) : check('proposes a correction', false),
+      ]
+    },
+  },
+  {
+    id: 'overview-summary-en',
+    about: 'A lecture summary: a gist and three to seven points, from the outline only',
+    estimateUsd: 0.002,
+    async run(create, userId) {
+      const s = await generateSummary(OUTLINE_EN, 3, userId, 'en', create)
+      return [
+        check('has a gist', s.gist.trim().length > 20),
+        check('three to seven points', s.points.length >= 3 && s.points.length <= 7, `${s.points.length}`),
+        inEnglish(`${s.gist} ${s.points.join(' ')}`),
+        mathStyle([s.gist, ...s.points]),
+      ]
+    },
+  },
+  {
+    id: 'overview-summary-bg',
+    about: 'A Bulgarian outline gives a Bulgarian summary, even with an English interface',
+    estimateUsd: 0.002,
+    async run(create, userId) {
+      const s = await generateSummary(OUTLINE_BG, 5, userId, 'en', create)
+      return [
+        check('three to seven points', s.points.length >= 3 && s.points.length <= 7, `${s.points.length}`),
+        inBulgarian(`${s.gist} ${s.points.join(' ')}`),
+        mathStyle([s.gist, ...s.points]),
+      ]
+    },
+  },
+]

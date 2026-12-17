@@ -48,6 +48,11 @@ test('a lecture card makes a wiki article from its original, links to it, and qu
   })
 
   let drafts = 0
+  await page.route(/\/api\/files\/[^/]+\/article-plan/, (route) =>
+    route.fulfill({
+      json: { parts: 1, chars: 80, maxParts: 8, estimateUsd: 0.01, pageCount: null, pages: null },
+    }),
+  )
   await page.route(/\/api\/files\/[^/]+\/article-draft/, (route) => {
     drafts++
     return route.fulfill({ json: { ...draft, rememberedAt: null } })

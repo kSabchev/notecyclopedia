@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test'
 test('uploads can be searched, filtered and paged; the backup page says when the last backup was', async ({
   page,
 }) => {
+  // 51 uploads, one after another, before anything is checked: tight in 30 s while the other specs run alongside.
+  test.slow()
   await page.goto('/login')
   await page.getByRole('button', { name: 'Create account' }).click()
   await page.getByLabel('Name').fill('Archivist')

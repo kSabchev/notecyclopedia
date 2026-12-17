@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+﻿import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { unlink } from 'node:fs/promises'
 import path from 'node:path'
@@ -12,11 +12,14 @@ import { db, isUniqueViolation, schema } from '../db'
 import { env } from '../env'
 import { HttpError, me, notFound, param, sendAs } from '../http'
 import { remembered } from '../services/ai-results'
-import { generateArticleDraft } from '../services/article-draft'
+import { ARTICLE_MAX_PARTS, articleParts, articlePlan, generateArticleDraft } from '../services/article-draft'
 import { aiConfigured } from '../services/claude-client'
+import { estimateCost } from '../services/claude-usage'
+import { pdfPageTexts } from '../services/extract'
 import { fileType } from '../services/file-types'
 import { removeSource } from '../services/indexing'
 import { queueIngest } from '../services/jobs'
+import { formatPageRanges, parsePageRanges } from '../services/page-ranges'
 
 mkdirSync(env.uploadDir, { recursive: true })
 
@@ -201,9 +204,25 @@ files.get('/:id/download', async (req, res) => {
   res.sendFile(path.join(env.uploadDir, f.storageKey), { dotfiles: 'allow' })
 })
 
-files.post('/:id/article-draft', async (req, res) => {
-  const userId = me(req).id
-  const file = await loadFile(param(req, 'id'), userId, 'editor')
+/** Each PDF's pages, read again from the upload when pages are chosen; the last few are kept. */
+const pdfPagesKept = new Map<string, string[]>()
+async function pdfPages(storageKey: string) {
+  const kept = pdfPagesKept.get(storageKey)
+  if (kept) return kept
+  const pages = await pdfPageTexts(path.join(env.uploadDir, storageKey))
+  pdfPagesKept.set(storageKey, pages)
+  for (const key of pdfPagesKept.keys()) if (pdfPagesKept.size > 10) pdfPagesKept.delete(key)
+  return pages
+}
+
+const isPdf = (name: string) => name.toLowerCase().endsWith('.pdf')
+
+/**
+ * The upload's text to draft an article from, when it can be drafted now: of the chosen pages, for a PDF (`pages`
+ * as "20-35, 37-42", blank for all), and cut into the parts it is drafted in.
+ */
+async function draftSource(id: string, userId: string, pagesInput: string | undefined) {
+  const file = await loadFile(id, userId, 'editor')
   if (!canDraftArticle(file.name))
     throw new HttpError(
       400,
@@ -212,16 +231,73 @@ files.post('/:id/article-draft', async (req, res) => {
   if (file.status !== 'indexed' || !file.text?.trim())
     throw new HttpError(409, 'Wait for the file to finish indexing before creating an article')
   if (!aiConfigured()) throw new HttpError(503, 'AI is not configured. Add ANTHROPIC_API_KEY to .env')
-  if (file.text.length > 80_000)
+
+  let text = file.text
+  let pageCount: number | null = null
+  let pages: string | null = null
+  if (isPdf(file.name)) {
+    const all = await pdfPages(file.storageKey)
+    pageCount = all.length
+    if (pagesInput?.trim()) {
+      const chosen = parsePageRanges(pagesInput, all.length)
+      if (chosen.length < all.length) {
+        pages = formatPageRanges(chosen)
+        text = chosen.map((p) => all[p - 1] ?? '').join('\n')
+        if (!text.trim())
+          throw new HttpError(400, `Pages ${pages} have no text (scanned pages need OCR first)`)
+      }
+    }
+  } else if (pagesInput?.trim()) throw new HttpError(400, 'Pages can be chosen only in PDF files')
+  return { file, text, parts: articleParts(text), pageCount, pages }
+}
+
+/**
+ * Before drafting, no AI: how long the source is (for a PDF, its pages and those chosen with `?pages=`), how many
+ * parts the draft takes and about what it costs, for the user to accept.
+ */
+files.get('/:id/article-plan', async (req, res) => {
+  const pagesInput = typeof req.query.pages === 'string' ? req.query.pages : undefined
+  const { text, pageCount, pages } = await draftSource(param(req, 'id'), me(req).id, pagesInput)
+  res.json({ ...articlePlan(text, estimateCost), pageCount, pages })
+})
+
+/**
+ * Draft the article, of the chosen `pages` of a PDF. A long source is drafted in parts (see /article-plan), one
+ * request each, which the client sends in order with `part` and the headings of the parts before it, then joins.
+ */
+files.post('/:id/article-draft', async (req, res) => {
+  const userId = me(req).id
+  const body = z
+    .object({
+      part: z.number().int().min(0).optional(),
+      earlierHeadings: z.array(z.string().max(1000)).max(400).default([]),
+      pages: z.string().max(500).optional(),
+    })
+    .parse(req.body ?? {})
+  const { file, text, parts, pages } = await draftSource(param(req, 'id'), userId, body.pages)
+  if (parts.length > ARTICLE_MAX_PARTS)
     throw new HttpError(
       413,
-      'This file is too long to turn into one article. Use a shorter file or split it into sections.',
+      `This is too long to turn into an article (it would take ${parts.length} parts; at most ${ARTICLE_MAX_PARTS}). ${
+        isPdf(file.name) ? 'Choose fewer pages.' : 'Split it into shorter files.'
+      }`,
     )
+  if (parts.length > 1 && body.part === undefined)
+    throw new HttpError(409, 'This file is drafted in parts: ask for the plan first')
+  if (body.part !== undefined && body.part >= parts.length)
+    throw new HttpError(400, `This file has ${parts.length} part(s)`)
 
-  const text = file.text
+  const part =
+    body.part === undefined || parts.length === 1
+      ? undefined
+      : { index: body.part, count: parts.length, earlierHeadings: body.earlierHeadings }
   res.json(
-    await remembered(userId, 'article-draft', { id: file.id }, req.query.fresh === '1', () =>
-      generateArticleDraft(file.name, text, userId),
+    await remembered(
+      userId,
+      'article-draft',
+      { id: file.id, pages, part: part?.index ?? null, of: parts.length },
+      req.query.fresh === '1',
+      () => generateArticleDraft(file.name, (part && parts[part.index]) || text, userId, undefined, part),
     ),
   )
 })

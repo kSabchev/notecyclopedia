@@ -8,3 +8,5 @@ test-results
 .playwright-uploads
 playwright-report
 coverage
+# Prompt eval results (pnpm evals --run)
+apps/server/evals/.last-run.json
