@@ -427,12 +427,17 @@ export const api = {
       pages?: { id: string; confidence: Confidence | null }[]
       note?: string
     }) => request<ExamPlan>('POST', '/study/plans', { ...input, locale: uiLocale() }),
-    savePlan: (plan: Pick<ExamPlan, 'id' | 'title' | 'examDate' | 'days'>) =>
+    savePlan: (
+      plan: Pick<ExamPlan, 'id' | 'title' | 'examDate' | 'days'> & { minutesPerDay?: number | null },
+    ) =>
       request<ExamPlan>('PUT', `/study/plans/${plan.id}`, {
         title: plan.title,
         examDate: plan.examDate,
         days: plan.days,
+        ...(plan.minutesPerDay !== undefined && { minutesPerDay: plan.minutesPerDay }),
       }),
+    /** About how many minutes each page of the plan's course takes to revise, by page id; no AI. */
+    planMinutes: (id: string) => get<Record<string, number>>(`/study/plans/${id}/minutes`),
     deletePlan: (id: string) => request<void>('DELETE', `/study/plans/${id}`),
     /** Pause (kept, out of today's revision) or resume a plan. */
     setPlanActive: (id: string, active: boolean) =>

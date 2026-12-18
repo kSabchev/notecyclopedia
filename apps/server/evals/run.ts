@@ -121,4 +121,5 @@ console.log(`\n${passed} of ${results.length} passed, ${dollars(cost)} in all.`)
 // Keep earlier results of cases not run this time, so a partial run still compares the rest next time.
 const kept = previous.filter((p) => !results.some((r) => r.id === p.id))
 await writeFile(lastRunFile, JSON.stringify([...kept, ...results], null, 2))
-process.exit(passed === results.length ? 0 : 1)
+// Not process.exit(): on Windows it can abort Node while the API's keep-alive sockets are still closing.
+process.exitCode = passed === results.length ? 0 : 1

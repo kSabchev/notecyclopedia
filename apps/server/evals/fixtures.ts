@@ -1,4 +1,5 @@
 import type { CalculatorSpec, DocJSON } from '@nc/shared'
+import type { PlanPage } from '../src/services/study/exam-plan'
 
 /**
  * Fixed inputs for the evals: short lecture material written for them (not anyone's notes), in English and
@@ -133,3 +134,79 @@ export const WRONG_SPEED_CALCULATOR: CalculatorSpec = {
   constantMetadata: { mu: { name: 'Gravitational parameter of the Earth', symbol: 'μ', unit: 'km^3/s^2' } },
   outputs: [{ key: 'v', label: 'Circular speed', unit: 'km/s', expr: 'sqrt(mu * r)', precision: 3 }],
 } as CalculatorSpec
+
+/**
+ * A course's pages for an exam plan, with what the app knows about each: one the student keeps missing quiz
+ * questions on and asked the tutor about (P2), one never opened (P3), one opened lately (P1).
+ */
+export const PLAN_PAGES: PlanPage[] = [
+  {
+    id: 'p1',
+    title: 'Kepler orbits',
+    type: 'lecture',
+    lectureNumber: 1,
+    sections: ['Orbit equation', 'Vis-viva'],
+    minutes: 30,
+    notYet: 0,
+    asked: 0,
+    lastOpenedDays: 2,
+  },
+  {
+    id: 'p2',
+    title: 'Orbital elements',
+    type: 'lecture',
+    lectureNumber: 1,
+    sections: ['Inclination', 'RAAN', 'Argument of periapsis'],
+    minutes: 25,
+    notYet: 3,
+    asked: 2,
+    lastOpenedDays: 5,
+  },
+  {
+    id: 'p3',
+    title: 'Hohmann transfers',
+    type: 'lecture',
+    lectureNumber: 2,
+    sections: ['Two-burn transfer', 'Transfer time'],
+    minutes: 40,
+    notYet: 0,
+    asked: 0,
+    lastOpenedDays: null,
+  },
+  {
+    id: 'p4',
+    title: 'Hohmann examples',
+    type: 'seminar',
+    lectureNumber: 2,
+    sections: ['LEO to GEO'],
+    minutes: 20,
+    notYet: 0,
+    asked: 0,
+    lastOpenedDays: 3,
+  },
+  {
+    id: 'p5',
+    title: 'Perturbations',
+    type: 'lecture',
+    lectureNumber: 3,
+    sections: ['J2', 'Drag'],
+    minutes: 35,
+    notYet: 0,
+    asked: 0,
+    lastOpenedDays: 4,
+  },
+  {
+    id: 'p6',
+    title: 'Constants',
+    type: 'note',
+    lectureNumber: null,
+    sections: [],
+    minutes: 5,
+    notYet: 0,
+    asked: 0,
+    lastOpenedDays: 1,
+  },
+]
+
+/** Six study days before the exam on 2027-01-15. */
+export const PLAN_DATES = ['2027-01-08', '2027-01-09', '2027-01-10', '2027-01-11', '2027-01-12', '2027-01-13']

@@ -12,14 +12,10 @@ In order. Reviewed in December 2026 from four sides: a student revising for exam
 developer keeping it safe to change, and the app's design. The student's daily path comes first (depth before
 breadth); professor features follow once a course can be handed over; hosting stays later.
 
-1. **The plan as the place you study from:** [each day's lecture](#lectures-and-exam-prep), the rest of the
-   [one-click task actions](#lectures-and-exam-prep) and [time per task](#lectures-and-exam-prep). No AI.
-2. **[Plans that use what the app knows](#lectures-and-exam-prep):** your *Not yet* questions, the pages you asked
-   about and the ones you barely opened, in the same single call.
-3. **[One place to practise](#design-and-navigation):** daily questions, lecture quizzes and practice problems
+1. **[One place to practise](#design-and-navigation):** daily questions, lecture quizzes and practice problems
    together, with daily questions in the question bank.
-4. **[Past exams](#lectures-and-exam-prep):** which lectures past exams drew on, the strongest signal before finals.
-5. **For professors: [course packs](#practice-and-teaching) with
+2. **[Past exams](#lectures-and-exam-prep):** which lectures past exams drew on, the strongest signal before finals.
+3. **For professors: [course packs](#practice-and-teaching) with
    [shared question sets](#practice-and-teaching),** then [printable handouts](#practice-and-teaching) and the
    [notation check](#practice-and-teaching).
 
@@ -71,15 +67,14 @@ four.
       section is edited, the question says *Notes changed since* in rounds and in the list.
 - [ ] **Longer rests for questions you know:** *Got it* rests 3, then 7, 14 and 30 days as it is confirmed again,
       instead of always 14. Still only when you practise: no schedule and no reminders (see [Dropped](#dropped)).
-- [ ] **Each day's lecture in a plan:** show it with its original, pages and example problems (plans already go
+- [x] **Each day's lecture in a plan:** show it with its original, pages and example problems (plans already go
       lecture by lecture, [#41](https://github.com/kSabchev/notecyclopedia/pull/41)).
-- [ ] **Use what the app knows** when proposing a plan: your *Not yet* quiz questions by lecture, pages you asked about
+- [x] **Use what the app knows** when proposing a plan: your *Not yet* quiz questions by lecture, pages you asked about
       most and pages you barely opened go into the same call, at no extra cost.
-- [ ] **Time per task:** estimate minutes from a page's length and formulas, and show each day's load against the
+- [x] **Time per task:** estimate minutes from a page's length and formulas, and show each day's load against the
       minutes a day.
-- [ ] **One-click task actions:** tasks already open their page and, when the lecture has saved questions,
-      *Practise*. Still to add: *Quiz me on this* for a lecture with no saved questions yet, and *Ask the tutor* with
-      the page as the source; AI only when clicked.
+- [x] **One-click task actions:** tasks open their page; *Practise* when the lecture has saved questions, *Quiz me on
+      this* when it has none yet, and *Ask the tutor* with the page as the source; AI only when clicked.
 - [ ] **Past exams:** upload a past exam, tag each problem with its lecture and link it to the calculator that solves
       it; a view of which lectures past exams drew on most (no AI), which plans can also use.
 - [ ] **Prerequisites on a page:** "builds on…", from the page's existing references, so a newcomer knows what to read
@@ -162,8 +157,8 @@ From an architecture review in December 2026: what keeps a growing app safe to c
       without someone reporting them.
 - [x] **Prompt evals:** `pnpm evals --run` sends fixed inputs through the real prompts to the real API and checks the
       answers (formulas, the right number from a calculator, the notes' language, the math style, no repeated quiz
-      question); about $0.20 a run, on request ([development guide](development.md#prompt-evals)).
-- [ ] **Evals for the features that need the database:** exam plans, daily questions, topic hubs and chat (citing
+      question); about $0.07 a run, on request ([development guide](development.md#prompt-evals)).
+- [ ] **Evals for the features that need the database:** daily questions, topic hubs and chat (citing
       its sources, calling the calculator), with a seeded course in the test database.
 - [ ] **Widget data as one attribute:** every widget kind's attributes must be declared on the one TipTap `Widget`
       node, or the editor drops them on load (the transfer radii nearly were). Store a widget's data as a single JSON
@@ -292,3 +287,4 @@ Then, for teaching with it:
 | Lecture card actions ([#53](https://github.com/kSabchev/notecyclopedia/pull/53)) | *Article from the original* drafts a lecture's wiki article from its upload (drafts now get 32,000 output tokens, streamed, so long PDFs no longer stop halfway); *Quiz me on this lecture* asks three to five questions over the lecture's pages shared with AI, only when clicked |
 | Question bank and Quiz practice ([#54](https://github.com/kSabchev/notecyclopedia/pull/54)) | Lecture quiz questions are saved and practised first at no AI cost (*Not yet* first, *Got it* rests 14 days); new ones go to the least-asked sections with the earlier questions shown to Claude; *Quiz practice* in Exam prep lists, filters, searches and deletes them and gives rounds without AI |
 | Prompt evals, long files and PDF pages ([#57](https://github.com/kSabchev/notecyclopedia/pull/57)) | `pnpm evals` runs 8 features' real prompts against the API and checks the answers (about $0.07); articles from files over 60,000 characters are drafted in up to 8 parts after the user accepts the parts and cost; a PDF's pages can be chosen ("20-35, 37-42") |
+| Plans to study from ([#58](https://github.com/kSabchev/notecyclopedia/pull/58)) | Each plan day shows its lectures with the original, pages and example problems; minutes per task and each day's load against the minutes a day; *Quiz me on this* and *Ask the tutor* on tasks; the plan call also gets each page's minutes, *Not yet* questions, tutor questions and when it was last opened; an exam-plan eval |

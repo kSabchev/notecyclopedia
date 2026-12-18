@@ -66,8 +66,8 @@ test('a plan is scoped by lecture, and its lectures open in the course overview'
   await page.goto(`/study/${plan.id}`)
   const lectures = page.getByRole('navigation', { name: 'Lectures in this plan' })
   await expect(lectures.getByRole('link', { name: /^Lecture/ })).toHaveText(['Lecture 1', 'Lecture 2'])
-  // The task's own chip (after the plan's list of lectures).
-  await expect(page.getByRole('link', { name: 'Lecture 2' })).toHaveCount(2)
+  // The plan's list, the day's lectures, then the task's own chip.
+  await expect(page.getByRole('link', { name: 'Lecture 2' })).toHaveCount(3)
   await page.getByRole('link', { name: 'Lecture 2' }).last().click()
   await expect(page).toHaveURL(new RegExp(`/courses/${course.id}/overview#overview-lecture-2$`))
   await expect(page.getByRole('region', { name: 'Lecture 2' })).toBeInViewport()

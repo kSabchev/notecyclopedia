@@ -10,3 +10,6 @@ playwright-report
 coverage
 # Prompt eval results (pnpm evals --run)
 apps/server/evals/.last-run.json
+
+# Editor settings of one machine
+.vscode/settings.json

@@ -184,7 +184,7 @@ through each feature's real prompt, request and parsing code to the real API and
 formulas present, the right number from a generated calculator, the notes' language kept, the math style followed,
 an earlier quiz question not repeated.
 
-- `pnpm evals` lists the cases and what a run costs, without calling the API (about $0.20 for all of them).
+- `pnpm evals` lists the cases and what a run costs, without calling the API (about $0.07 for all of them, measured).
 - `pnpm evals --run` runs them all; `pnpm evals --run article quiz` only the cases whose id contains a word given.
 - Run them before and after changing a prompt, a request (model, `tool_choice`, limits) or the parsing of an answer.
   Each case says PASS or FAIL with the failing checks, and whether it got better or worse than the last run (kept in

@@ -251,6 +251,72 @@ test(
       assert.ok(firstPage?.pageId && firstPage.pageTitle)
       assert.deepEqual(plan.studyWeekdays, [0, 1, 2, 3, 4, 5, 6])
 
+      // The plan keeps its minutes a day; each page tells Claude its minutes and what the student's activity shows.
+      assert.equal(plan.minutesPerDay, 45)
+      // Plans made only to read the prompt are deleted, so today's tasks below stay as they were.
+      const drop = (p: { id: string }) => db.delete(schema.examPlans).where(eq(schema.examPlans.id, p.id))
+      // Earlier steps opened the lecture and asked the tutor about it; start from pages never opened.
+      await db.delete(schema.pageVisits).where(eq(schema.pageVisits.userId, owner.id))
+      await drop(await ask({}))
+      assert.match(
+        planPrompt,
+        /Orbital transfers\\" \(lecture, about 5 min, asked the tutor about it 1 time recently, never opened\)/,
+      )
+      await db
+        .insert(schema.pageVisits)
+        .values({ userId: owner.id, pageId: lecture.id, visitedAt: new Date('2026-10-01T12:00:00Z') })
+      await db.insert(schema.quizQuestions).values([
+        {
+          userId: owner.id,
+          pageId: visViva.id,
+          section: 'Vis-viva',
+          question: 'Why?',
+          answer: 'Energy.',
+          rating: 'missed',
+        },
+        {
+          userId: owner.id,
+          pageId: visViva.id,
+          section: 'Vis-viva',
+          question: 'How?',
+          answer: 'Like so.',
+          rating: 'got',
+        },
+        {
+          userId: editor.id,
+          pageId: visViva.id,
+          section: 'Vis-viva',
+          question: 'Who?',
+          answer: 'Not mine.',
+          rating: 'missed',
+        },
+      ])
+      await drop(await ask({}))
+      assert.match(
+        planPrompt,
+        /Orbital transfers\\" \(lecture, about 5 min, asked .*, last opened 36 days ago\)/,
+      )
+      assert.match(
+        planPrompt,
+        /Vis-viva\\" \(lecture, about 5 min, 1 quiz question not known yet, never opened\)/,
+      )
+      assert.deepEqual(await ok(request(owner, `/study/plans/${plan.id}/minutes`)), {
+        [lecture.id]: 5,
+        [visViva.id]: 5,
+      })
+      assert.equal((await request(viewer, `/study/plans/${plan.id}/minutes`)).status, 404)
+      const edit = (minutesPerDay?: number) =>
+        ok<typeof plan>(
+          send(owner, 'PUT', `/study/plans/${plan.id}`, {
+            title: plan.title,
+            examDate: plan.examDate,
+            days: plan.days,
+            ...(minutesPerDay !== undefined && { minutesPerDay }),
+          }),
+        )
+      assert.equal((await edit(90)).minutesPerDay, 90)
+      assert.equal((await edit()).minutesPerDay, 90, 'Left out, it is kept')
+
       // Weekdays only, and the exam's scope: just the lecture, marked shaky. Day numbers map to study days.
       const scoped = await ask({
         examDate: '2026-11-12',

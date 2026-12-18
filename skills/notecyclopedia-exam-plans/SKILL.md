@@ -29,6 +29,7 @@ revision*, and can be shared with classmates.
   "title": "Orbital mechanics final",
   "examDate": "2027-01-28",
   "studyWeekdays": [1, 2, 3, 4, 5, 6],
+  "minutesPerDay": 90,
   "courseName": "Orbital mechanics",
   "days": [
     {
@@ -54,6 +55,7 @@ revision*, and can be shared with classmates.
 | `title` | 1 to 120 characters. |
 | `examDate` | `YYYY-MM-DD`. |
 | `studyWeekdays` | Days of the week the student studies, `0` = Sunday to `6` = Saturday. Put tasks only on these days. |
+| `minutesPerDay` | Optional: the minutes the student has on a study day, 15 to 600. Fill each day to about this; the app shows each day's load against it. |
 | `courseName` | Optional, for reference only; the student picks the course on import. |
 | `days` | Up to 400, each with a `date` (`YYYY-MM-DD`, before the exam) and up to 30 `items`. |
 | `items[].focus` | What to do, 1 to 300 characters, as a concrete task ("Derive …", "Solve …", "Read about …"). |

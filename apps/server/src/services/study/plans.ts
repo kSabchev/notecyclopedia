@@ -17,6 +17,7 @@ export const toPlan = (row: typeof schema.examPlans.$inferSelect): ExamPlan => (
   examDate: row.examDate,
   studyWeekdays: row.studyWeekdays,
   active: row.active,
+  minutesPerDay: row.minutesPerDay ?? null,
   days: row.days,
   usage: row.usage ?? null,
   createdAt: row.createdAt.toISOString(),
@@ -46,6 +47,8 @@ export async function loadPlan(id: string, userId: string) {
 export const planEditSchema = z.object({
   title: z.string().trim().min(1).max(120),
   examDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  /** Left out: kept as it is. */
+  minutesPerDay: z.number().int().min(15).max(600).nullable().optional(),
   days: z
     .array(
       z.object({
@@ -114,7 +117,13 @@ export async function savePlan(id: string, userId: string, edit: z.infer<typeof 
     }))
   const [row] = await db
     .update(schema.examPlans)
-    .set({ title: edit.title, examDate: edit.examDate, days, updatedAt: new Date() })
+    .set({
+      title: edit.title,
+      examDate: edit.examDate,
+      ...(edit.minutesPerDay !== undefined && { minutesPerDay: edit.minutesPerDay }),
+      days,
+      updatedAt: new Date(),
+    })
     .where(eq(schema.examPlans.id, plan.id))
     .returning()
   if (!row) throw new HttpError(404, 'Plan not found')

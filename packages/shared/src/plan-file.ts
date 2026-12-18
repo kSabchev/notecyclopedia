@@ -15,6 +15,8 @@ export const planFileSchema = z.object({
   title: z.string().trim().min(1).max(120),
   examDate: date,
   studyWeekdays: z.array(z.number().int().min(0).max(6)).max(7).default([0, 1, 2, 3, 4, 5, 6]),
+  /** The time a study day has; left out in files from before it was kept. */
+  minutesPerDay: z.number().int().min(15).max(600).nullable().optional(),
   /** The course it was made for, for reference only. */
   courseName: z.string().max(200).optional(),
   days: z
@@ -49,6 +51,7 @@ export function toPlanFile(plan: ExamPlan, courseName?: string): PlanFile {
     title: plan.title,
     examDate: plan.examDate,
     studyWeekdays: plan.studyWeekdays,
+    ...(plan.minutesPerDay != null && { minutesPerDay: plan.minutesPerDay }),
     courseName,
     days: plan.days.map((d) => ({
       date: d.date,

@@ -43,6 +43,7 @@ export async function importPlan(userId: string, courseId: string, file: PlanFil
       title: file.title,
       examDate: file.examDate,
       studyWeekdays: file.studyWeekdays.length ? file.studyWeekdays : ALL_WEEKDAYS,
+      minutesPerDay: file.minutesPerDay ?? null,
       days,
       usage: null,
     })

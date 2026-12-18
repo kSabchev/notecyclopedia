@@ -1,7 +1,7 @@
 import type { LectureQuiz as Quiz, QuizStats } from '@nc/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { QuizRound } from './QuizRound'
@@ -17,12 +17,18 @@ export function LectureQuiz({
   lectureNumber,
   ai,
   stats,
+  autoStart,
+  onClose,
 }: {
   courseId: string
   lectureNumber: number
   /** AI is set up, so new questions can be written. */
   ai: boolean
   stats?: QuizStats
+  /** Ask at once, without a second click: it was opened from a button that already said "Quiz me". */
+  autoStart?: boolean
+  /** Closing the round also closes what opened it. */
+  onClose?: () => void
 }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
@@ -38,12 +44,19 @@ export function LectureQuiz({
       qc.invalidateQueries({ queryKey: ['quiz-questions'] })
     },
   })
+  const started = useRef(false)
+  useEffect(() => {
+    if (!autoStart || started.current) return
+    started.current = true
+    make.mutate(false)
+  }, [autoStart, make])
   const asking = make.isPending && (
     <span role="status" className="inline-flex items-center gap-2">
       <Spinner />
       {t('lectures.quizAsking')}
     </span>
   )
+  if (!quiz && autoStart && !make.isError) return asking || null
   if (!quiz)
     return (
       <div className="flex flex-col gap-2">
@@ -89,7 +102,14 @@ export function LectureQuiz({
                 {asking || t('lectures.quizAgain')}
               </button>
             )}
-            <button type="button" className={btn('ghost', 'sm')} onClick={() => setQuiz(null)}>
+            <button
+              type="button"
+              className={btn('ghost', 'sm')}
+              onClick={() => {
+                setQuiz(null)
+                onClose?.()
+              }}
+            >
               {t('lectures.quizClose')}
             </button>
           </>

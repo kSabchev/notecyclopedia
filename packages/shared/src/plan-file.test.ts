@@ -9,6 +9,7 @@ const plan: ExamPlan = {
   examDate: '2026-12-01',
   studyWeekdays: [1, 2, 3, 4, 5],
   active: true,
+  minutesPerDay: 90,
   days: [
     {
       date: '2026-11-10',
@@ -39,6 +40,10 @@ describe('plan files', () => {
   it('round-trip through the file format, which is checked on import', () => {
     const file = planFileSchema.parse(JSON.parse(JSON.stringify(toPlanFile(plan, 'Astrodynamics'))))
     expect(file.title).toBe('Astro final')
+    expect(file.minutesPerDay).toBe(90)
+    // Files from before the minutes a day were kept still import.
+    const { minutesPerDay: _, ...older } = file
+    expect(planFileSchema.parse(older).minutesPerDay).toBeUndefined()
     expect(file.days[0]?.items[0]).toEqual({
       focus: 'Read',
       done: true,

@@ -464,6 +464,22 @@ pages your answers of the last 30 days came from). It comes from your own activi
    the app fills in the dates and page links, so they always point at real days and pages. A task about a whole
    lecture (say, its formulas) keeps that lecture.
 
+The same call also gets what the app already knows, at no extra cost: about how long each page takes, your *Not yet*
+quiz questions on it, how often you asked the tutor about it in the last 60 days, and whether you have never opened it
+(or not for two weeks or more). Pages you keep missing or asking about get more time and a second look; pages you have
+never opened get a first read early; each day is filled to about your minutes a day.
+
+**Studying from the plan.** Each day shows:
+
+- **Its lectures**, each with what to study from: *Original* opens the uploaded slides or PDF, then the lecture's
+  pages and its example problems.
+- **About how long each task takes** (*≈ 35 min*): about a minute per 100 words of its page and two per formula. A task
+  without a page counts 30 minutes. The day's total of unfinished tasks is shown against **Minutes a day**, which you
+  can change at the top; a day well over it is marked, so you can move a task to a lighter day.
+- **One-click actions** on a task: **Practise** when its lecture has saved quiz questions; **Quiz me on this** when it
+  has none yet (AI writes the first ones, only when clicked); **Ask the tutor**, which asks the tutor about the task's
+  page with that page as the source.
+
 Keeping the plan current needs no AI:
 
 - Tick tasks off, rename, remove or add tasks, move a task to another study day, or change the exam date. Each change is
