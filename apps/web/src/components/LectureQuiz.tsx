@@ -71,7 +71,7 @@ export function LectureQuiz({
           </button>
           {stats?.saved ? (
             <Link
-              to="/study/practice"
+              to="/practise"
               search={{ courseId, lecture: lectureNumber }}
               className="text-xs font-semibold"
             >

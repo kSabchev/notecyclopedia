@@ -10,6 +10,7 @@ import {
   questionBlocks,
   questionForDay,
   today,
+  withBank,
 } from '../services/daily-question'
 import { saveRevision } from '../services/page-revisions'
 
@@ -21,22 +22,23 @@ const timeZoneOf = (user: ReturnType<typeof me>) => (user as { timezone?: string
 daily.get('/today', async (req, res) => {
   const user = me(req)
   const day = today(timeZoneOf(user))
-  res.json({ day, question: await questionForDay(user.id, day) })
+  const question = await questionForDay(user.id, day)
+  res.json({ day, question: question ? (await withBank(user.id, [question]))[0] : null })
 })
 
 daily.post('/today', async (req, res) => {
   const body = z.object({ courseId: z.string().uuid().optional(), locale }).parse(req.body ?? {})
   const user = me(req)
-  res.json(await generateDailyQuestion(user.id, today(timeZoneOf(user)), body))
+  const question = await generateDailyQuestion(user.id, today(timeZoneOf(user)), body)
+  res.json((await withBank(user.id, [question]))[0])
 })
 
 /** A question on demand, at any time: in addition to today's question, avoiding repeats. */
 daily.post('/', async (req, res) => {
   const body = z.object({ courseId: z.string().uuid().optional(), locale }).parse(req.body ?? {})
   const user = me(req)
-  res
-    .status(201)
-    .json(await generateDailyQuestion(user.id, today(timeZoneOf(user)), { ...body, onDemand: true }))
+  const question = await generateDailyQuestion(user.id, today(timeZoneOf(user)), { ...body, onDemand: true })
+  res.status(201).json((await withBank(user.id, [question]))[0])
 })
 
 /** All the user's questions, newest first, a page at a time. */
@@ -48,14 +50,19 @@ daily.get('/', async (req, res) => {
       offset: z.coerce.number().int().min(0).max(100_000).default(0),
     })
     .parse(req.query)
-  res.json(await listQuestions(me(req).id, { ...query, q: query.q || undefined, limit: 30 }))
+  const userId = me(req).id
+  res.json(
+    await withBank(userId, await listQuestions(userId, { ...query, q: query.q || undefined, limit: 30 })),
+  )
 })
 
 daily.post('/:id/expand', async (req, res) => {
   const body = z.object({ kind: z.enum(['story', 'advanced']), locale }).parse(req.body)
   const user = me(req)
   const question = await loadDailyQuestion(param(req, 'id'), user.id)
-  res.json(await expandDailyQuestion(question, body.kind, user.id, body.locale))
+  res.json(
+    (await withBank(user.id, [await expandDailyQuestion(question, body.kind, user.id, body.locale)]))[0],
+  )
 })
 
 /** Append the question, its answer and expansions to the page it is about, as a new revision. */

@@ -135,6 +135,41 @@ test(
       )
       assert.deepEqual(await ok(request(owner, '/daily?q=no-such-question')), [])
       assert.equal((await ok<unknown[]>(request(owner, '/daily?q=two%20burns'))).length, 2)
+
+      // Both are in the question bank too, marked as daily questions, and practised like the others.
+      type Banked = { id: string; question: string; daily: boolean; rating: string | null }
+      const bank = await ok<Banked[]>(request(owner, `/lectures/quiz/questions?courseId=${source.id}`))
+      const dailyInBank = bank.filter((q) => q.daily)
+      assert.equal(dailyInBank.length, 2)
+      const asListed = await ok<{ id: string; questionId: string | null; rating: string | null }[]>(
+        request(owner, '/daily'),
+      )
+      const madeListed = asListed.find((q) => q.id === made.id)
+      assert.ok(madeListed?.questionId && dailyInBank.some((q) => q.id === madeListed.questionId))
+      assert.equal(madeListed.rating, null)
+      // Marked Not yet from the daily question, it says so there and in the bank.
+      const marked = await send(owner, 'PATCH', `/lectures/quiz/questions/${madeListed.questionId}`, {
+        rating: 'missed',
+      })
+      assert.equal(marked.status, 204)
+      const rated = await ok<{ question: { questionId: string; rating: string } }>(
+        request(owner, '/daily/today'),
+      )
+      assert.equal(rated.question.rating, 'missed')
+      assert.equal(
+        (
+          await ok<Banked[]>(request(owner, `/lectures/quiz/questions?courseId=${source.id}&filter=missed`))
+        )[0]?.id,
+        madeListed.questionId,
+      )
+      assert.equal(
+        (
+          await send(outsider, 'PATCH', `/lectures/quiz/questions/${madeListed.questionId}`, {
+            rating: 'got',
+          })
+        ).status,
+        404,
+      )
     })
 
     let answerId = ''
@@ -260,7 +295,8 @@ test(
       await drop(await ask({}))
       assert.match(
         planPrompt,
-        /Orbital transfers\\" \(lecture, about 5 min, asked the tutor about it 1 time recently, never opened\)/,
+        // The daily question marked Not yet above counts as one.
+        /Orbital transfers\\" \(lecture, about 5 min, 1 quiz question not known yet, asked the tutor about it 1 time recently, never opened\)/,
       )
       await db
         .insert(schema.pageVisits)
@@ -294,7 +330,7 @@ test(
       await drop(await ask({}))
       assert.match(
         planPrompt,
-        /Orbital transfers\\" \(lecture, about 5 min, asked .*, last opened 36 days ago\)/,
+        /Orbital transfers\\" \(lecture, about 5 min, .*asked .*, last opened 36 days ago\)/,
       )
       assert.match(
         planPrompt,

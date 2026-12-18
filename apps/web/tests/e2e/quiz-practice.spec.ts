@@ -21,7 +21,7 @@ const question = (
   createdAt: new Date().toISOString(),
 })
 
-test('Quiz practice: saved questions in rounds without AI, listed by lecture, filtered, searched and deleted', async ({
+test('Practise: saved questions in rounds without AI, listed by lecture, filtered, searched and deleted', async ({
   page,
 }) => {
   await page.goto('/login')
@@ -86,10 +86,11 @@ test('Quiz practice: saved questions in rounds without AI, listed by lecture, fi
 
   // From Exam prep, which counts the saved questions.
   await page.goto('/study')
-  const practice = page.getByRole('navigation', { name: 'Quiz practice' })
+  const practice = page.getByRole('navigation', { name: 'Practise', exact: true })
   await expect(practice.getByText('Saved: 3 · to revisit: 1')).toBeVisible()
   await practice.getByRole('link', { name: 'Practise saved questions' }).click()
-  await expect(page.getByRole('heading', { name: 'Quiz practice', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Practise', level: 1 })).toBeVisible()
+  await expect(page).toHaveURL(/\/practise/)
 
   // The bank, by lecture; answers hidden until asked for.
   const bankSection = page.getByRole('region', { name: 'Saved questions' })

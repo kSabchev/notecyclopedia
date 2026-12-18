@@ -218,6 +218,13 @@
       "when": 1797500363892,
       "tag": "0030_plan_minutes_per_day",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797590371912,
+      "tag": "0031_daily_questions_in_bank",
+      "breakpoints": true
     }
   ]
 }

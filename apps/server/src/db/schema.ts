@@ -577,9 +577,16 @@ export const quizQuestions = pgTable(
     ratedAt: timestamp('rated_at'),
     /** When it was last shown in a quiz. */
     servedAt: timestamp('served_at'),
+    /** Set when it is a daily question, kept in the bank to practise like the others. */
+    dailyQuestionId: uuid('daily_question_id').references((): AnyPgColumn => dailyQuestions.id, {
+      onDelete: 'cascade',
+    }),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
-  (t) => [index('quiz_questions_user_page_idx').on(t.userId, t.pageId)],
+  (t) => [
+    index('quiz_questions_user_page_idx').on(t.userId, t.pageId),
+    uniqueIndex('quiz_questions_daily_idx').on(t.dailyQuestionId),
+  ],
 )
 
 export const dailyQuestions = pgTable(

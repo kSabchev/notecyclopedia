@@ -242,6 +242,9 @@ export interface DailyQuestion {
   }
   usage: AiUsage | null
   createdAt: string
+  /** Its copy in the question bank, to mark *Got it* or *Not yet*; null when its page was deleted. */
+  questionId: string | null
+  rating: QuizRating | null
 }
 
 /** "Where was I" on the home page: what you read and asked recently, from your own activity (no AI). */
@@ -361,6 +364,8 @@ export interface QuizQuestion {
   rating: QuizRating | null
   /** The section's text has changed since the question was made, so its answer may be out of date. */
   notesChanged: boolean
+  /** A daily question, kept in the bank to practise like the lecture-quiz ones. */
+  daily: boolean
   createdAt: string
 }
 
