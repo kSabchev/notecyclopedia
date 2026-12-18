@@ -1,0 +1,77 @@
+/** Past exams of a course: their problems, each tagged with the lecture it drew on. */
+
+export interface PastExamProblem {
+  id: string
+  /** As numbered on the exam: "1", "2b". */
+  label: string
+  lectureNumber: number | null
+  /** An example problem (or other page) of the course that solves one like it. */
+  pageId: string | null
+  pageTitle: string | null
+  /** Your own calculator for it; calculators are personal, so each student links their own. */
+  calculator: { id: string; name: string } | null
+}
+
+export interface PastExam {
+  id: string
+  courseId: string
+  title: string
+  /** YYYY-MM-DD, when known. */
+  takenOn: string | null
+  fileId: string | null
+  fileName: string | null
+  problems: PastExamProblem[]
+  createdAt: string
+}
+
+/** A problem as an editor saves it: an `id` keeps an existing problem (and the calculators linked to it). */
+export interface PastExamProblemInput {
+  id?: string
+  label: string
+  lectureNumber: number | null
+  pageId: string | null
+}
+
+export interface PastExamInput {
+  title: string
+  takenOn: string | null
+  fileId: string | null
+  problems: PastExamProblemInput[]
+}
+
+export const MAX_EXAM_PROBLEMS = 100
+
+export interface ExamLecture {
+  lectureNumber: number
+  /** Problems that drew on it, over all exams. */
+  problems: number
+  /** Exams with at least one such problem. */
+  exams: number
+}
+
+/**
+ * Which lectures past exams drew on, most first (then by lecture number), without AI. Problems not tagged with a
+ * lecture are counted apart.
+ */
+export function examLectures(exams: { problems: { lectureNumber: number | null }[] }[]) {
+  const byLecture = new Map<number, ExamLecture>()
+  let untagged = 0
+  for (const exam of exams) {
+    const seen = new Set<number>()
+    for (const p of exam.problems) {
+      if (p.lectureNumber === null) {
+        untagged++
+        continue
+      }
+      const row = byLecture.get(p.lectureNumber) ?? { lectureNumber: p.lectureNumber, problems: 0, exams: 0 }
+      row.problems++
+      if (!seen.has(p.lectureNumber)) row.exams++
+      seen.add(p.lectureNumber)
+      byLecture.set(p.lectureNumber, row)
+    }
+  }
+  const lectures = [...byLecture.values()].sort(
+    (a, b) => b.problems - a.problems || b.exams - a.exams || a.lectureNumber - b.lectureNumber,
+  )
+  return { lectures, untagged }
+}

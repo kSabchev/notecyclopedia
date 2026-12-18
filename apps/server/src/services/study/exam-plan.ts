@@ -9,6 +9,7 @@ import {
   type Locale,
   type PageType,
   daysBetween,
+  examLectures,
   notesLanguage,
   studyDates,
 } from '@nc/shared'
@@ -44,6 +45,8 @@ export interface PlanPage {
   asked?: number
   /** Days since the student last opened it: null when never, undefined when not known. */
   lastOpenedDays?: number | null
+  /** Past exam problems that drew on its lecture, and in how many exams. */
+  pastExams?: { problems: number; exams: number }
 }
 
 /** How far back tutor questions count as "asked about recently". */
@@ -53,7 +56,8 @@ const STALE_DAYS = 14
 
 /**
  * What the app knows about the student and each page, for the plan, without AI: its minutes, its quiz questions
- * marked *Not yet*, how often recent tutor answers drew on it, and when it was last opened.
+ * marked *Not yet*, how often recent tutor answers drew on it, when it was last opened, and how much past exams
+ * drew on its lecture.
  */
 export async function withStudySignals(
   userId: string,
@@ -66,7 +70,7 @@ export async function withStudySignals(
     ids.map((i) => sql`${i}`),
     sql`, `,
   )}]::uuid[]`
-  const [contents, notYet, asked, visits] = await Promise.all([
+  const [contents, notYet, asked, visits, exams] = await Promise.all([
     db
       .select({ id: schema.pages.id, content: schema.pages.content })
       .from(schema.pages)
@@ -95,7 +99,23 @@ export async function withStudySignals(
       .select({ pageId: schema.pageVisits.pageId, at: schema.pageVisits.visitedAt })
       .from(schema.pageVisits)
       .where(and(eq(schema.pageVisits.userId, userId), inArray(schema.pageVisits.pageId, ids))),
+    db
+      .select({
+        examId: schema.pastExamProblems.examId,
+        lectureNumber: schema.pastExamProblems.lectureNumber,
+      })
+      .from(schema.pastExamProblems)
+      .innerJoin(schema.pastExams, eq(schema.pastExams.id, schema.pastExamProblems.examId))
+      .innerJoin(schema.pages, eq(schema.pages.courseId, schema.pastExams.courseId))
+      .where(eq(schema.pages.id, ids[0] as string)),
   ])
+  const byExam = new Map<string, { lectureNumber: number | null }[]>()
+  for (const p of exams) byExam.set(p.examId, [...(byExam.get(p.examId) ?? []), p])
+  const examCounts = new Map(
+    examLectures([...byExam.values()].map((problems) => ({ problems }))).lectures.map(
+      ({ lectureNumber, problems, exams }) => [lectureNumber, { problems, exams }],
+    ),
+  )
   const minutes = new Map(contents.map((c) => [c.id, pageMinutes(c.content as DocJSON)]))
   const missed = new Map(notYet.map((r) => [r.pageId, Number(r.n)]))
   const askedOf = new Map(asked.rows.map((r) => [r.page_id, Number(r.n)]))
@@ -109,6 +129,7 @@ export async function withStudySignals(
       notYet: missed.get(p.id) ?? 0,
       asked: askedOf.get(p.id) ?? 0,
       lastOpenedDays: at ? Math.max(0, daysBetween(day(at), today)) : null,
+      pastExams: p.lectureNumber === null ? undefined : examCounts.get(p.lectureNumber),
     }
   })
 }
@@ -121,6 +142,10 @@ export function planPageLine(p: PlanPage, i: number) {
   if (p.confidence) notes.push(`student: ${CONFIDENCE_WORDS[p.confidence]}`)
   if (p.notYet) notes.push(`${p.notYet} quiz question${p.notYet === 1 ? '' : 's'} not known yet`)
   if (p.asked) notes.push(`asked the tutor about it ${p.asked} time${p.asked === 1 ? '' : 's'} recently`)
+  if (p.pastExams)
+    notes.push(
+      `its lecture was on ${p.pastExams.problems} past exam problem${p.pastExams.problems === 1 ? '' : 's'} in ${p.pastExams.exams} exam${p.pastExams.exams === 1 ? '' : 's'}`,
+    )
   if (p.lastOpenedDays === null) notes.push('never opened')
   else if (p.lastOpenedDays !== undefined && p.lastOpenedDays >= STALE_DAYS)
     notes.push(`last opened ${p.lastOpenedDays} days ago`)

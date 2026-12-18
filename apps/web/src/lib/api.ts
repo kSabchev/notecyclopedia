@@ -27,6 +27,8 @@ import type {
   PageRevision,
   PageSummary,
   PageType,
+  PastExam,
+  PastExamInput,
   PlanShare,
   QuickCheck,
   QuizFilter,
@@ -112,6 +114,8 @@ export interface BackupSummary {
   calculators: number
   constants: number
   files: number
+  /** Older servers do not count them. */
+  pastExams?: number
   createdAt: string
 }
 
@@ -121,6 +125,8 @@ export interface BackupImportResult {
   calculators: number
   constants: number
   files: number
+  /** Older servers do not count them. */
+  pastExams?: number
   warnings: string[]
 }
 
@@ -313,6 +319,18 @@ export const api = {
     deleteQuestion: (id: string) => request<void>('DELETE', `/lectures/quiz/questions/${id}`),
     rateQuestion: (id: string, rating: QuizRating | null) =>
       request<void>('PATCH', `/lectures/quiz/questions/${id}`, { rating }),
+  },
+  /** Past exams of a course, their problems tagged by lecture; no AI. */
+  pastExams: {
+    list: (courseId: string) => get<PastExam[]>(`/past-exams${qs({ courseId })}`),
+    get: (id: string) => get<PastExam>(`/past-exams/${id}`),
+    create: (courseId: string, b: PastExamInput) =>
+      request<PastExam>('POST', '/past-exams', { courseId, ...b }),
+    save: (id: string, b: PastExamInput) => request<PastExam>('PUT', `/past-exams/${id}`, b),
+    remove: (id: string) => request<void>('DELETE', `/past-exams/${id}`),
+    /** Your own calculator for a problem, or none. */
+    linkCalculator: (problemId: string, calculatorId: string | null) =>
+      request<void>('PUT', `/past-exams/problems/${problemId}/calculator`, { calculatorId }),
   },
   calculators: {
     list: () => get<Calculator[]>('/calculators'),

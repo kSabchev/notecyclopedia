@@ -12,8 +12,7 @@ In order. Reviewed in December 2026 from four sides: a student revising for exam
 developer keeping it safe to change, and the app's design. The student's daily path comes first (depth before
 breadth); professor features follow once a course can be handed over; hosting stays later.
 
-1. **[Past exams](#lectures-and-exam-prep):** which lectures past exams drew on, the strongest signal before finals.
-2. **For professors: [course packs](#practice-and-teaching) with
+1. **For professors: [course packs](#practice-and-teaching) with
    [shared question sets](#practice-and-teaching),** then [printable handouts](#practice-and-teaching) and the
    [notation check](#practice-and-teaching).
 
@@ -73,8 +72,9 @@ four.
       minutes a day.
 - [x] **One-click task actions:** tasks open their page; *Practise* when the lecture has saved questions, *Quiz me on
       this* when it has none yet, and *Ask the tutor* with the page as the source; AI only when clicked.
-- [ ] **Past exams:** upload a past exam, tag each problem with its lecture and link it to the calculator that solves
-      it; a view of which lectures past exams drew on most (no AI), which plans can also use.
+- [x] **Past exams:** a past exam with its upload, each problem tagged with its lecture and an example problem, and
+      your own calculator linked to it; Exam prep shows which lectures past exams drew on most (no AI), and plans
+      count it.
 - [ ] **Prerequisites on a page:** "builds on…", from the page's existing references, so a newcomer knows what to read
       first.
 
@@ -286,3 +286,4 @@ Then, for teaching with it:
 | Question bank and Quiz practice ([#54](https://github.com/kSabchev/notecyclopedia/pull/54)) | Lecture quiz questions are saved and practised first at no AI cost (*Not yet* first, *Got it* rests 14 days); new ones go to the least-asked sections with the earlier questions shown to Claude; *Quiz practice* in Exam prep lists, filters, searches and deletes them and gives rounds without AI |
 | Prompt evals, long files and PDF pages ([#57](https://github.com/kSabchev/notecyclopedia/pull/57)) | `pnpm evals` runs 8 features' real prompts against the API and checks the answers (about $0.07); articles from files over 60,000 characters are drafted in up to 8 parts after the user accepts the parts and cost; a PDF's pages can be chosen ("20-35, 37-42") |
 | Plans to study from ([#58](https://github.com/kSabchev/notecyclopedia/pull/58)) | Each plan day shows its lectures with the original, pages and example problems; minutes per task and each day's load against the minutes a day; *Quiz me on this* and *Ask the tutor* on tasks; the plan call also gets each page's minutes, *Not yet* questions, tutor questions and when it was last opened; an exam-plan eval |
+| One place to practise ([#59](https://github.com/kSabchev/notecyclopedia/pull/59)) | *Practise* in the sidebar holds today's question, practice problems from the course's calculators and the saved questions; daily questions join the question bank with *Got it* / *Not yet*, so rounds and plans count them |

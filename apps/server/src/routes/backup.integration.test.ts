@@ -60,7 +60,27 @@ test(
     )
     // The lecture is the article drafted from the slides.
     await db.update(schema.pages).set({ sourceFileId: slides?.id }).where(eq(schema.pages.id, lecture.id))
-    await api.createCalculator(owner, 'Hohmann transfer', { courseId: course.id, lectureNumber: 4 })
+    const calculator = await api.createCalculator(owner, 'Hohmann transfer', {
+      courseId: course.id,
+      lectureNumber: 4,
+    })
+    const exam = await ok<{ problems: { id: string }[] }>(
+      send(owner, 'POST', '/past-exams', {
+        courseId: course.id,
+        title: 'June 2025',
+        takenOn: '2025-06-20',
+        fileId: slides?.id,
+        problems: [
+          { label: '1', lectureNumber: 3, pageId: lecture.id },
+          { label: '2', lectureNumber: null },
+        ],
+      }),
+      201,
+    )
+    const linked = await send(owner, 'PUT', `/past-exams/problems/${exam.problems[0]?.id}/calculator`, {
+      calculatorId: calculator.id,
+    })
+    assert.equal(linked.status, 204)
 
     const lastBackup = async (actor: typeof owner) =>
       (await ok<{ lastBackupAt: string | null }>(request(actor, '/backup/status'))).lastBackupAt
@@ -74,11 +94,11 @@ test(
       body.set('archive', archive, 'backup.zip')
       return body
     }
-    type Summary = { pages: number; files: number; constants: number }
+    type Summary = { pages: number; files: number; constants: number; pastExams: number }
 
     await t.test('a preview counts what the archive holds, changing nothing', async () => {
       const preview = await ok<Summary>(request(owner, '/backup/preview', { method: 'POST', body: form() }))
-      assert.deepEqual([preview.pages, preview.files, preview.constants], [2, 1, 1])
+      assert.deepEqual([preview.pages, preview.files, preview.constants, preview.pastExams], [2, 1, 1, 1])
       assert.ok(await lastBackup(owner), 'The Backup page knows when your last backup finished')
       assert.equal(await lastBackup(viewer), null)
     })
@@ -87,7 +107,10 @@ test(
       'restoring makes copies whose references, originals and calculators point at each other',
       async () => {
         const restored = await ok<Summary>(request(owner, '/backup/import', { method: 'POST', body: form() }))
-        assert.deepEqual([restored.pages, restored.files, restored.constants], [2, 1, 1])
+        assert.deepEqual(
+          [restored.pages, restored.files, restored.constants, restored.pastExams],
+          [2, 1, 1, 1],
+        )
         const pages = await db
           .select({ id: schema.pages.id, title: schema.pages.title })
           .from(schema.pages)
@@ -147,6 +170,31 @@ test(
           [4, 4],
           'A calculator keeps its lecture in the copy',
         )
+        // The copied past exam points at the copied upload, page and calculator.
+        type Exam = {
+          title: string
+          takenOn: string
+          fileId: string
+          problems: {
+            label: string
+            lectureNumber: number | null
+            pageId: string
+            calculator: { id: string } | null
+          }[]
+        }
+        const [examCopy] = await ok<Exam[]>(request(owner, `/past-exams?courseId=${lectureRow?.courseId}`))
+        assert.equal(examCopy?.title, 'June 2025')
+        assert.equal(examCopy?.takenOn, '2025-06-20')
+        assert.equal(examCopy?.fileId, copiedSlides.id)
+        assert.deepEqual(
+          examCopy?.problems.map((p) => [p.label, p.lectureNumber, p.pageId]),
+          [
+            ['1', 3, lectureCopy.id],
+            ['2', null, null],
+          ],
+        )
+        const calculatorCopy = examCopy?.problems[0]?.calculator?.id
+        assert.ok(calculatorCopy && calculatorCopy !== calculator.id, 'Linked to the copied calculator')
       },
     )
 

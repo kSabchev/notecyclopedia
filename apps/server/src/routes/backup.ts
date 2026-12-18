@@ -88,6 +88,7 @@ backup.post('/preview', receiveArchive, async (req, res) => {
       calculators: data.calculators.length,
       constants: data.constants.length,
       files: data.files.length,
+      pastExams: data.pastExams.length,
       createdAt: data.createdAt,
     })
   })

@@ -1,4 +1,11 @@
-import { BUILT_IN_CONSTANTS, type DocJSON, PAGE_TYPES, calculatorSpecSchema } from '@nc/shared'
+import {
+  BUILT_IN_CONSTANTS,
+  type DocJSON,
+  MAX_EXAM_PROBLEMS,
+  PAGE_TYPES,
+  calculatorSpecSchema,
+  isCalendarDate,
+} from '@nc/shared'
 import { z } from 'zod'
 
 /** The backup archive format: a manifest (validated here) and the uploaded files. */
@@ -116,6 +123,29 @@ const backupObjectSchema = z.object({
       }),
     )
     .max(20_000),
+  /** Past exams of the courses, with your own calculator for each problem; older backups have none. */
+  pastExams: z
+    .array(
+      z.object({
+        courseId: z.string().uuid(),
+        title: z.string().min(1).max(200),
+        takenOn: z.string().refine(isCalendarDate).nullable(),
+        fileId: z.string().uuid().nullable(),
+        createdAt: timestampSchema,
+        problems: z
+          .array(
+            z.object({
+              label: z.string().min(1).max(20),
+              lectureNumber: lectureNumberSchema.nullable(),
+              pageId: z.string().uuid().nullable(),
+              calculatorId: z.string().uuid().nullable(),
+            }),
+          )
+          .max(MAX_EXAM_PROBLEMS),
+      }),
+    )
+    .max(5000)
+    .default([]),
 })
 export const backupSchema = backupObjectSchema.superRefine((backup, ctx) => {
   const courseIds = new Set(backup.courses.map((course) => course.id))
@@ -130,6 +160,14 @@ export const backupSchema = backupObjectSchema.superRefine((backup, ctx) => {
         path: ['files', index, 'lectureNumber'],
       })
     originals.add(key)
+  })
+  backup.pastExams.forEach((exam, index) => {
+    if (!courseIds.has(exam.courseId))
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Past exam references a course not included in the backup',
+        path: ['pastExams', index, 'courseId'],
+      })
   })
   const keysByCourse = new Set<string>()
   const builtInKeys = new Set(BUILT_IN_CONSTANTS.map((constant) => constant.key))

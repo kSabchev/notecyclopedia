@@ -552,6 +552,66 @@ export const planShares = pgTable(
 )
 
 /**
+ * A past exam of a course, kept as course content: what it was, when, and the upload it is in. Its problems say
+ * which lecture each drew on, so the course can show which lectures exams favour (no AI).
+ */
+export const pastExams = pgTable(
+  'past_exams',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    /** YYYY-MM-DD, when known. */
+    takenOn: text('taken_on'),
+    /** The upload with the exam's text, if there is one. */
+    fileId: uuid('file_id').references(() => files.id, { onDelete: 'set null' }),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => user.id),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (t) => [index('past_exams_course_idx').on(t.courseId)],
+)
+
+export const pastExamProblems = pgTable(
+  'past_exam_problems',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    examId: uuid('exam_id')
+      .notNull()
+      .references(() => pastExams.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    /** As numbered on the exam: "1", "2b". */
+    label: text('label').notNull(),
+    /** The lecture it drew on; null until tagged. */
+    lectureNumber: integer('lecture_number'),
+    /** An example problem (or other page) of the course that solves one like it. */
+    pageId: uuid('page_id').references(() => pages.id, { onDelete: 'set null' }),
+  },
+  (t) => [index('past_exam_problems_exam_idx').on(t.examId)],
+)
+
+/** The calculator a student uses for a past exam problem: calculators are personal, so each links their own. */
+export const pastExamCalculators = pgTable(
+  'past_exam_calculators',
+  {
+    problemId: uuid('problem_id')
+      .notNull()
+      .references(() => pastExamProblems.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    calculatorId: uuid('calculator_id')
+      .notNull()
+      .references(() => calculators.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.problemId, t.userId] })],
+)
+
+/**
  * Saved questions of lecture quizzes, personal like daily questions. Each is about a section of a page; its course
  * and lecture are the page's, so it follows the page when it moves, and goes when the page is deleted.
  */

@@ -63,6 +63,7 @@ export async function restoreBackup(userId: string, archivePath: string) {
     const courseMap = new Map(data.courses.map((course) => [course.id, randomUUID()]))
     const pageMap = new Map(data.pages.map((page) => [page.id, randomUUID()]))
     const fileMap = new Map(data.files.map((file) => [file.id, randomUUID()]))
+    const calculatorMap = new Map(data.calculators.map((calculator) => [calculator.id, randomUUID()]))
 
     await db.transaction(async (tx) => {
       if (data.courses.length) {
@@ -181,6 +182,7 @@ export async function restoreBackup(userId: string, archivePath: string) {
       if (data.calculators.length) {
         await insertBatches(
           data.calculators.map((calculator) => ({
+            id: calculatorMap.get(calculator.id) as string,
             courseId: calculator.courseId ? (courseMap.get(calculator.courseId) as string) : null,
             ownerId: userId,
             name: calculator.name,
@@ -212,6 +214,39 @@ export async function restoreBackup(userId: string, archivePath: string) {
           })),
           (batch) => tx.insert(schema.courseConstants).values(batch),
         )
+      }
+
+      for (const exam of data.pastExams) {
+        const [made] = await tx
+          .insert(schema.pastExams)
+          .values({
+            courseId: courseMap.get(exam.courseId) as string,
+            title: exam.title,
+            takenOn: exam.takenOn,
+            fileId: exam.fileId ? (fileMap.get(exam.fileId) ?? null) : null,
+            createdBy: userId,
+            createdAt: exam.createdAt,
+          })
+          .returning({ id: schema.pastExams.id })
+        if (!made || !exam.problems.length) continue
+        const problems = await tx
+          .insert(schema.pastExamProblems)
+          .values(
+            exam.problems.map((p, position) => ({
+              examId: made.id,
+              position,
+              label: p.label,
+              lectureNumber: p.lectureNumber,
+              pageId: p.pageId ? (pageMap.get(p.pageId) ?? null) : null,
+            })),
+          )
+          .returning({ id: schema.pastExamProblems.id, position: schema.pastExamProblems.position })
+        const links = problems.flatMap((row) => {
+          const id = exam.problems[row.position]?.calculatorId
+          const calculatorId = id ? calculatorMap.get(id) : undefined
+          return calculatorId ? [{ problemId: row.id, userId, calculatorId }] : []
+        })
+        if (links.length) await tx.insert(schema.pastExamCalculators).values(links)
       }
     })
     committed = true
@@ -248,6 +283,7 @@ export async function restoreBackup(userId: string, archivePath: string) {
       calculators: data.calculators.length,
       constants: data.constants.length,
       files: data.files.length,
+      pastExams: data.pastExams.length,
       warnings: [...new Set(warnings)],
     }
   } finally {

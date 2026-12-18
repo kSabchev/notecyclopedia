@@ -17,6 +17,7 @@ import { links } from './routes/links'
 import { overview } from './routes/overview'
 import { pageRevisions } from './routes/page-revisions'
 import { pages } from './routes/pages'
+import { pastExams } from './routes/past-exams'
 import { search } from './routes/search'
 import { study } from './routes/study'
 import { tokens } from './routes/tokens'
@@ -46,6 +47,7 @@ export function createApp() {
   api.use('/ai', ai)
   api.use('/daily', daily)
   api.use('/study', study)
+  api.use('/past-exams', pastExams)
   api.use('/lectures', lectures)
   api.use('/links', links)
   api.use('/overview', overview)
