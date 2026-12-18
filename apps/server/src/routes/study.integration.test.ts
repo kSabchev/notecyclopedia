@@ -170,6 +170,12 @@ test(
         ).status,
         404,
       )
+      // Unmarked again: which lecture the question is about depends on the topic order, and the plan steps below
+      // count Not yet questions per page.
+      const unmarked = await send(owner, 'PATCH', `/lectures/quiz/questions/${madeListed.questionId}`, {
+        rating: null,
+      })
+      assert.equal(unmarked.status, 204)
     })
 
     let answerId = ''
@@ -295,8 +301,7 @@ test(
       await drop(await ask({}))
       assert.match(
         planPrompt,
-        // The daily question marked Not yet above counts as one.
-        /Orbital transfers\\" \(lecture, about 5 min, 1 quiz question not known yet, asked the tutor about it 1 time recently, never opened\)/,
+        /Orbital transfers\\" \(lecture, about 5 min, asked the tutor about it 1 time recently, never opened\)/,
       )
       await db
         .insert(schema.pageVisits)
