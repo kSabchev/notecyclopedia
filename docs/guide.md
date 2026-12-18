@@ -471,8 +471,9 @@ pages your answers of the last 30 days came from). It comes from your own activi
 
 The same call also gets what the app already knows, at no extra cost: about how long each page takes, your *Not yet*
 quiz questions on it, how often you asked the tutor about it in the last 60 days, and whether you have never opened it
-(or not for two weeks or more). Pages you keep missing or asking about get more time and a second look; pages you have
-never opened get a first read early; each day is filled to about your minutes a day.
+(or not for two weeks or more), and how many [past exam](#past-exams) problems drew on its lecture. Pages you keep
+missing or asking about, and lectures exams favour, get more time and a second look; pages you have never opened get a
+first read early; each day is filled to about your minutes a day.
 
 **Studying from the plan.** Each day shows:
 
@@ -495,7 +496,7 @@ Keeping the plan current needs no AI:
   in the [course overview](#course-overview); **Lectures in this plan** at the top lists them all, with a link to the
   overview.
 - **Pause / Resume** keeps a plan but leaves it out of today's revision. Plans whose exam has passed are folded under
-  **Past exams**. A course can have several plans (a midterm and a final); proposing another while one is ahead warns
+  **Plans for past exams**. A course can have several plans (a midterm and a final); proposing another while one is ahead warns
   first.
 - **Today's revision** on the home page shows today's tasks to tick off, and a link to catch up when earlier ones are
   left.
@@ -504,6 +505,24 @@ Keeping the plan current needs no AI:
 course's pages by id or title. **Share a copy** sends a plan to a member of its course, who can accept it (it becomes
 their own plan, with nothing ticked off) or decline it. Shared and imported plans keep each task's lecture but not its
 calculators, which are personal.
+
+### Past exams
+
+**Past exams** in Exam prep (for the course chosen in the plan form) show which lectures past exams drew on, the
+strongest signal before finals. No AI: problems are tagged by hand and counted.
+
+- **Add a past exam** (editors of the course): a title, the date and the upload with the exam, if you have it. Then
+  each problem as numbered on the exam ("1", "2b"), the lecture it drew on and, if there is one, an example problem that
+  solves one like it.
+- **What past exams drew on** lists the lectures by how many problems drew on them, and in how many of the exams.
+  Problems without a lecture are counted apart.
+- **On the exam's page**, each problem links to its lecture and example problem. **My calculator** links one of your
+  own calculators to a problem; calculators are personal, so every student links their own, and **Calculator** opens
+  it.
+- [Exam plans](#exam-prep) are told how many past exam problems drew on each page's lecture, and give those pages more
+  time.
+- Past exams are course content: members read them, editors change them, and they are in the
+  [backup](#backup) with your own calculator links.
 
 ### Practise
 
@@ -628,7 +647,7 @@ elsewhere. On Windows, write the path with forward slashes, e.g. `D:/coding/note
 ## Backup
 
 **Profile → Data backup** downloads a ZIP of the courses you can access: pages and their history, calculators, course
-constants and uploaded files. It leaves out passwords, sessions, AI conversations and browser preferences.
+constants, past exams (with your own calculator links) and uploaded files. It leaves out passwords, sessions, AI conversations and browser preferences.
 
 **Import a backup** checks and previews an archive (**Preview backup**), then creates new private copies owned by
 you. It never merges with or

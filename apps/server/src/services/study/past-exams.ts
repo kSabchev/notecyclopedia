@@ -1,0 +1,183 @@
+import type { PastExam, PastExamInput } from '@nc/shared'
+import { and, asc, desc, eq, inArray, notInArray } from 'drizzle-orm'
+import { db, schema } from '../../db'
+import { HttpError } from '../../http'
+
+/** Past exams: course content that editors keep; each student links their own calculators to the problems. */
+
+/** A course's past exams with their problems, newest first; the calculators are the user's own. */
+export async function listPastExams(courseId: string, userId: string, examId?: string): Promise<PastExam[]> {
+  const exams = await db
+    .select({
+      id: schema.pastExams.id,
+      courseId: schema.pastExams.courseId,
+      title: schema.pastExams.title,
+      takenOn: schema.pastExams.takenOn,
+      fileId: schema.pastExams.fileId,
+      fileName: schema.files.name,
+      createdAt: schema.pastExams.createdAt,
+    })
+    .from(schema.pastExams)
+    .leftJoin(schema.files, eq(schema.files.id, schema.pastExams.fileId))
+    .where(and(eq(schema.pastExams.courseId, courseId), examId ? eq(schema.pastExams.id, examId) : undefined))
+    .orderBy(desc(schema.pastExams.takenOn), desc(schema.pastExams.createdAt))
+  if (!exams.length) return []
+  const problems = await db
+    .select({
+      id: schema.pastExamProblems.id,
+      examId: schema.pastExamProblems.examId,
+      label: schema.pastExamProblems.label,
+      lectureNumber: schema.pastExamProblems.lectureNumber,
+      pageId: schema.pages.id,
+      pageTitle: schema.pages.title,
+      calculatorId: schema.calculators.id,
+      calculatorName: schema.calculators.name,
+    })
+    .from(schema.pastExamProblems)
+    // A linked page that moved to another course is no longer shown.
+    .leftJoin(
+      schema.pages,
+      and(eq(schema.pages.id, schema.pastExamProblems.pageId), eq(schema.pages.courseId, courseId)),
+    )
+    .leftJoin(
+      schema.pastExamCalculators,
+      and(
+        eq(schema.pastExamCalculators.problemId, schema.pastExamProblems.id),
+        eq(schema.pastExamCalculators.userId, userId),
+      ),
+    )
+    .leftJoin(schema.calculators, eq(schema.calculators.id, schema.pastExamCalculators.calculatorId))
+    .where(
+      inArray(
+        schema.pastExamProblems.examId,
+        exams.map((e) => e.id),
+      ),
+    )
+    .orderBy(asc(schema.pastExamProblems.position))
+  return exams.map((e) => ({
+    ...e,
+    createdAt: e.createdAt.toISOString(),
+    problems: problems
+      .filter((p) => p.examId === e.id)
+      .map((p) => ({
+        id: p.id,
+        label: p.label,
+        lectureNumber: p.lectureNumber,
+        pageId: p.pageId,
+        pageTitle: p.pageTitle,
+        calculator:
+          p.calculatorId && p.calculatorName ? { id: p.calculatorId, name: p.calculatorName } : null,
+      })),
+  }))
+}
+
+/** The exam's upload and linked pages must be of its course. */
+async function checkLinks(courseId: string, input: PastExamInput) {
+  if (input.fileId) {
+    const [file] = await db
+      .select({ id: schema.files.id })
+      .from(schema.files)
+      .where(and(eq(schema.files.id, input.fileId), eq(schema.files.courseId, courseId)))
+    if (!file) throw new HttpError(400, 'The upload must be one of this course')
+  }
+  const pageIds = [...new Set(input.problems.flatMap((p) => (p.pageId ? [p.pageId] : [])))]
+  if (pageIds.length) {
+    const found = await db
+      .select({ id: schema.pages.id })
+      .from(schema.pages)
+      .where(and(inArray(schema.pages.id, pageIds), eq(schema.pages.courseId, courseId)))
+    if (found.length !== pageIds.length) throw new HttpError(400, 'Linked pages must be of this course')
+  }
+}
+
+export async function createPastExam(courseId: string, userId: string, input: PastExamInput) {
+  await checkLinks(courseId, input)
+  return db.transaction(async (tx) => {
+    const [exam] = await tx
+      .insert(schema.pastExams)
+      .values({
+        courseId,
+        title: input.title,
+        takenOn: input.takenOn,
+        fileId: input.fileId,
+        createdBy: userId,
+      })
+      .returning({ id: schema.pastExams.id })
+    if (!exam) throw new Error('Past exam not saved')
+    if (input.problems.length)
+      await tx.insert(schema.pastExamProblems).values(
+        input.problems.map((p, position) => ({
+          examId: exam.id,
+          position,
+          label: p.label,
+          lectureNumber: p.lectureNumber,
+          pageId: p.pageId,
+        })),
+      )
+    return exam.id
+  })
+}
+
+/**
+ * Saves the exam and its problems as given: a problem with the id of one of this exam's keeps it (and the
+ * calculators students linked to it); others are new; problems left out are deleted.
+ */
+export async function updatePastExam(examId: string, courseId: string, input: PastExamInput) {
+  await checkLinks(courseId, input)
+  await db.transaction(async (tx) => {
+    await tx
+      .update(schema.pastExams)
+      .set({ title: input.title, takenOn: input.takenOn, fileId: input.fileId, updatedAt: new Date() })
+      .where(eq(schema.pastExams.id, examId))
+    const existing = new Set(
+      (
+        await tx
+          .select({ id: schema.pastExamProblems.id })
+          .from(schema.pastExamProblems)
+          .where(eq(schema.pastExamProblems.examId, examId))
+      ).map((r) => r.id),
+    )
+    const kept = input.problems.flatMap((p) => (p.id && existing.has(p.id) ? [p.id] : []))
+    await tx
+      .delete(schema.pastExamProblems)
+      .where(
+        and(
+          eq(schema.pastExamProblems.examId, examId),
+          kept.length ? notInArray(schema.pastExamProblems.id, kept) : undefined,
+        ),
+      )
+    for (const [position, p] of input.problems.entries()) {
+      const values = { label: p.label, lectureNumber: p.lectureNumber, pageId: p.pageId, position }
+      if (p.id && existing.has(p.id))
+        await tx.update(schema.pastExamProblems).set(values).where(eq(schema.pastExamProblems.id, p.id))
+      else await tx.insert(schema.pastExamProblems).values({ ...values, examId })
+    }
+  })
+}
+
+/** Links one of the user's own calculators to a problem, or unlinks it (null). */
+export async function linkCalculator(problemId: string, userId: string, calculatorId: string | null) {
+  if (!calculatorId) {
+    await db
+      .delete(schema.pastExamCalculators)
+      .where(
+        and(
+          eq(schema.pastExamCalculators.problemId, problemId),
+          eq(schema.pastExamCalculators.userId, userId),
+        ),
+      )
+    return
+  }
+  const [calculator] = await db
+    .select({ id: schema.calculators.id })
+    .from(schema.calculators)
+    .where(and(eq(schema.calculators.id, calculatorId), eq(schema.calculators.ownerId, userId)))
+  if (!calculator) throw new HttpError(400, 'Link one of your own calculators')
+  await db
+    .insert(schema.pastExamCalculators)
+    .values({ problemId, userId, calculatorId })
+    .onConflictDoUpdate({
+      target: [schema.pastExamCalculators.problemId, schema.pastExamCalculators.userId],
+      set: { calculatorId },
+    })
+}

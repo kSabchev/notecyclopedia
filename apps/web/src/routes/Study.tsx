@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PastExams } from '../components/PastExams'
 import { ImportPlan, SharedWithYou } from '../components/PlanSharing'
 import { Countdown, progressOf } from '../components/StudyParts'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
@@ -345,6 +346,15 @@ export function Study() {
           {create.isPending ? t('study.creating') : existing ? t('study.another') : t('study.create')}
         </button>
       </form>
+
+      {chosen && (
+        <PastExams
+          courseId={chosen}
+          courseName={courses.data?.find((c) => c.id === chosen)?.name ?? ''}
+          canEdit={courses.data?.find((c) => c.id === chosen)?.role !== 'viewer'}
+          pages={coursePages.data ?? []}
+        />
+      )}
 
       <SharedWithYou />
 

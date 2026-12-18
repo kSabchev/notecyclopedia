@@ -5,6 +5,7 @@ import { memberCourseIds } from '../../access'
 import { db, schema } from '../../db'
 import { env } from '../../env'
 import { HttpError } from '../../http'
+import { listPastExams } from '../study/past-exams'
 import { formatManifest, validateBackupManifest } from './archive'
 import { type BackupData, FORMAT, MAX_FILE_SIZE, MAX_MANIFEST_SIZE, MAX_TOTAL_SIZE, VERSION } from './format'
 
@@ -61,6 +62,8 @@ export async function collectBackup(userId: string) {
         .from(schema.courseConstants)
         .where(inArray(schema.courseConstants.courseId, courseIds))
     : []
+
+  const pastExams = (await Promise.all(courseIds.map((id) => listPastExams(id, userId)))).flat()
 
   const revisionsByPage = new Map<string, typeof revisions>()
   for (const revision of revisions) {
@@ -167,6 +170,19 @@ export async function collectBackup(userId: string) {
       lectureNumber,
       entryPath: `files/${id}`,
       createdAt,
+    })),
+    pastExams: pastExams.map((exam) => ({
+      courseId: exam.courseId,
+      title: exam.title,
+      takenOn: exam.takenOn,
+      fileId: exam.fileId,
+      createdAt: new Date(exam.createdAt),
+      problems: exam.problems.map((p) => ({
+        label: p.label,
+        lectureNumber: p.lectureNumber,
+        pageId: p.pageId,
+        calculatorId: p.calculator?.id ?? null,
+      })),
     })),
   }
 

@@ -43,6 +43,14 @@ test('a page tells Claude its minutes and what the student’s activity shows', 
     planPageLine(page({ lastOpenedDays: null, notYet: 1 }), 4),
     /1 quiz question not known yet, never opened/,
   )
+  assert.match(
+    planPageLine(page({ pastExams: { problems: 3, exams: 2 } }), 0),
+    /\(lecture, lecture 3, its lecture was on 3 past exam problems in 2 exams\)/,
+  )
+  assert.match(
+    planPageLine(page({ pastExams: { problems: 1, exams: 1 } }), 0),
+    /on 1 past exam problem in 1 exam\)/,
+  )
   // Opened lately, nothing missed or asked: nothing to say about it.
   assert.equal(
     planPageLine(page({ lastOpenedDays: 3, notYet: 0, asked: 0 }), 1),

@@ -225,6 +225,13 @@
       "when": 1797590371912,
       "tag": "0031_daily_questions_in_bank",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797593731648,
+      "tag": "0032_past_exams",
+      "breakpoints": true
     }
   ]
 }
