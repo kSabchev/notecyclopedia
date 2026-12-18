@@ -81,7 +81,7 @@ that are saved, so practising costs AI only when there is nothing saved left:
   the list), as its answer may be out of date; delete it or keep it.
 - Questions are your own. Each belongs to a section of a page, so it follows the page when it moves to another
   lecture, and goes when the page is deleted.
-- The count on the card opens them in [Quiz practice](#quiz-practice).
+- The count on the card opens them in [Practise](#practise).
 
 **Edit → Move lecture** moves a whole lecture to another course or number: the original and, by default, its pages,
 example problems and calculators, renumbered. Their attached files and search index follow. A number already taken
@@ -431,8 +431,13 @@ made once, when you press it, and kept with the answer; answers stay hidden unti
 
 ### Daily questions
 
-**Daily questions** (sidebar, and **Today's question** on the home page) are study questions about your recent
-lectures, made only when you ask; answers stay hidden until you want them.
+**Daily questions** (**Today's question** on the home page and in [Practise](#practise), where **All daily
+questions** opens the whole list) are study questions about your recent lectures, made only when you ask; answers stay
+hidden until you want them.
+
+- **In the question bank:** each daily question is also one of your saved questions, labelled *Daily question* in
+  Practise. Mark it *Got it* or *Not yet* under its answer; it then comes up in practice rounds like the rest, and
+  [exam plans](#exam-prep) count it.
 
 - **Today's question:** **Generate** makes the first question of your day; pressing it again costs nothing. Pick a
   course or all of them (remembered in the browser).
@@ -500,16 +505,21 @@ course's pages by id or title. **Share a copy** sends a plan to a member of its 
 their own plan, with nothing ticked off) or decline it. Shared and imported plans keep each task's lecture but not its
 calculators, which are personal.
 
-### Quiz practice
+### Practise
 
-**Quiz practice** (from Exam prep) is where your saved lecture-quiz questions are, with no AI:
+**Practise** (sidebar, and from Exam prep; it used to be *Quiz practice*) answers "what should I practise now?" in
+one place, with no AI:
+
+- **Today's question**, or a way to get it, and a link to all daily questions.
+- **Practice problems** from the course's calculators (of the chosen lecture, if one is chosen): new numbers each time,
+  checked without AI. See [Practice problems](#calculators).
 
 - **Practise** gives a round of up to five, mixed from the whole course or from one lecture, in the same order as on a
   lecture card (*Not yet* first; *Got it* rests for 14 days). Mark them *Got it* or *Not yet* under each answer;
   **Next round** gives the next ones.
 - **Saved questions** lists them by lecture with their page and section, filtered (*To revisit*, *Not rated*, *Got
   it*, *All*) and searched. Answers stay hidden until shown; **Delete** removes a bad one, after asking.
-- A plan task whose lecture has saved questions shows **Practise**, which opens Quiz practice for that lecture, as does
+- A plan task whose lecture has saved questions shows **Practise**, which opens Practise for that lecture, as does
   the count on a lecture card.
 
 ## Uploads and articles

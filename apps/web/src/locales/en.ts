@@ -138,10 +138,21 @@ export const en = {
     horizons: 'Ephemerides and orbital elements of planets, moons, asteroids and spacecraft.',
     celestrak: 'Current orbital elements (TLE / OMM) of Earth satellites, and orbit tools.',
   },
+  practise: {
+    today: 'Today’s question',
+    noToday: 'No question yet today. It is made only when you ask, from a topic of your lectures.',
+    openToday: 'Open today’s question',
+    getToday: 'Get today’s question',
+    allDaily: 'All daily questions',
+    problems: 'Practice problems',
+    noProblems:
+      'No calculators of this course (or lecture) to practise with. Save a calculator to the course, and its problems come with new numbers here.',
+  },
   practice: {
-    title: 'Quiz practice',
+    title: 'Practise',
     intro:
-      'Your saved lecture-quiz questions. Practise them in rounds with no AI cost, mixed from a whole course or from one lecture; questions marked “Not yet” come first. New questions are made with “Quiz me on this lecture” on a lecture card.',
+      'What to practise now. Your saved questions, from lecture quizzes and daily questions, in rounds with no AI cost: those marked “Not yet” come first. Then today’s question and practice problems from your calculators. New quiz questions are made with “Quiz me on this lecture” on a lecture card.',
+    daily: 'Daily question',
     open: 'Practise saved questions',
     lecture: 'Lecture',
     allLectures: 'All lectures (mixed)',
@@ -331,6 +342,7 @@ export const en = {
   },
   nav: {
     home: 'Home',
+    practise: 'Practise',
     daily: 'Daily questions',
     study: 'Exam prep',
     lectures: 'Lectures',

@@ -5,6 +5,7 @@ import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConfirm } from '../components/FeedbackProvider'
 import { Markdown } from '../components/Markdown'
+import { PracticeProblems, TodaysQuestion } from '../components/PractiseParts'
 import { NotesChanged, QuizRound } from '../components/QuizRound'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, SectionHeader, btn, inputCls } from '../components/ui'
@@ -16,13 +17,15 @@ export interface PracticeSearch {
 }
 
 /**
- * Practice (in Exam prep): your saved lecture-quiz questions, practised in rounds without AI, mixed from the whole
- * course or from one lecture, and listed by lecture to look through, search, and delete bad ones.
+ * Practise: one place for what to practise now. Saved questions (lecture quizzes and daily questions) in rounds
+ * without AI, *Not yet* first, mixed from the whole course or from one lecture; today's daily question; practice
+ * problems from the course's calculators; and the saved questions listed by lecture to look through, search, and
+ * delete bad ones.
  */
 export function Practice() {
   const { t } = useTranslation()
   usePageTitle(t('practice.title'))
-  const search = useSearch({ from: '/app/study/practice' })
+  const search = useSearch({ from: '/app/practise' })
   const navigate = useNavigate()
   const qc = useQueryClient()
   const confirm = useConfirm()
@@ -34,7 +37,7 @@ export function Practice() {
     .filter((s) => s.courseId === courseId)
     .sort((a, b) => a.lectureNumber - b.lectureNumber)
   const setScope = (next: PracticeSearch) =>
-    navigate({ to: '/study/practice', search: { courseId, lecture, ...next }, replace: true })
+    navigate({ to: '/practise', search: { courseId, lecture, ...next }, replace: true })
 
   const [filter, setFilter] = useState<QuizFilter>('all')
   const [query, setQuery] = useState('')
@@ -70,9 +73,6 @@ export function Practice() {
   return (
     <div className="flex flex-col gap-8 px-6 pb-18 pt-10 md:px-12">
       <header className="flex flex-col gap-2">
-        <Link to="/study" className="text-sm font-semibold">
-          {t('study.back')}
-        </Link>
         <h1 className="m-0 text-[36px] font-extrabold tracking-[-0.02em]">{t('practice.title')}</h1>
         <p className="m-0 max-w-[640px] text-muted">{t('practice.intro')}</p>
       </header>
@@ -157,6 +157,11 @@ export function Practice() {
           ))}
       </section>
 
+      <div className="grid items-start gap-8 lg:grid-cols-2">
+        <TodaysQuestion />
+        {courseId && <PracticeProblems courseId={courseId} lecture={lecture} />}
+      </div>
+
       <section aria-labelledby="practice-bank" className="flex flex-col gap-4">
         <SectionHeader id="practice-bank" title={t('practice.bank')} />
         <div className="flex flex-wrap items-center gap-3">
@@ -211,6 +216,11 @@ export function Practice() {
                       <Link to="/pages/$pageId" params={{ pageId: q.pageId }} className="font-semibold">
                         {q.nodeId ? `${q.pageTitle} › ${q.section}` : q.pageTitle}
                       </Link>
+                      {q.daily && (
+                        <span className="rounded-md bg-accent-soft px-2 py-0.5 font-semibold text-accent">
+                          {t('practice.daily')}
+                        </span>
+                      )}
                       {q.notesChanged && <NotesChanged />}
                       {ratingLabel(q) && (
                         <span className="rounded-md bg-line-soft px-2 py-0.5 font-semibold">

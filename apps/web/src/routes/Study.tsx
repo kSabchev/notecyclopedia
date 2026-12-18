@@ -142,7 +142,7 @@ export function Study() {
         {saved > 0 && (
           <span className="text-sm text-muted">{t('lectures.quizSaved', { saved, revisit: toRevisit })}</span>
         )}
-        <Link to="/study/practice" className="ml-auto text-sm font-semibold">
+        <Link to="/practise" className="ml-auto text-sm font-semibold">
           {t('practice.open')}
         </Link>
       </nav>

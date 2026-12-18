@@ -1,4 +1,4 @@
-import type { DailyExpansionKind, DailyQuestion } from '@nc/shared'
+import type { DailyExpansionKind, DailyQuestion, QuizRating } from '@nc/shared'
 import { type InfiniteData, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -42,6 +42,26 @@ export function DailyQuestionView({ question: q }: { question: DailyQuestion }) 
       }),
     onSuccess: () => q.pageId && qc.invalidateQueries({ queryKey: ['page', q.pageId] }),
   })
+  // Daily questions sit in the question bank too, so they take the same Got it / Not yet as quiz questions.
+  const rate = useMutation({
+    mutationFn: (rating: QuizRating | null) => api.lectures.rateQuestion(q.questionId as string, rating),
+    onMutate: (rating) => update({ ...q, rating }),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['daily'] })
+      qc.invalidateQueries({ queryKey: ['quiz-stats'] })
+      qc.invalidateQueries({ queryKey: ['quiz-questions'] })
+    },
+  })
+  const rateButton = (rating: QuizRating, label: string) => (
+    <button
+      type="button"
+      className={btn(q.rating === rating ? 'primary' : 'secondary', 'sm')}
+      aria-pressed={q.rating === rating}
+      onClick={() => rate.mutate(q.rating === rating ? null : rating)}
+    >
+      {label}
+    </button>
+  )
   const cost = q.usage?.costUsd
 
   return (
@@ -117,6 +137,12 @@ export function DailyQuestionView({ question: q }: { question: DailyQuestion }) 
             <p className="m-0 text-sm text-muted">
               <strong>{t('daily.beyondNotes')}</strong> {q.beyondNotes}
             </p>
+          )}
+          {q.questionId && (
+            <div className="flex gap-2">
+              {rateButton('got', t('lectures.gotIt'))}
+              {rateButton('missed', t('lectures.notYet'))}
+            </div>
           )}
         </section>
       )}

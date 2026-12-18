@@ -145,6 +145,7 @@ const questionColumns = {
   answer: schema.quizQuestions.answer,
   rating: schema.quizQuestions.rating,
   sectionHash: schema.quizQuestions.sectionHash,
+  daily: sql<boolean>`${schema.quizQuestions.dailyQuestionId} IS NOT NULL`,
   createdAt: schema.quizQuestions.createdAt,
 }
 type QuestionRow = Omit<QuizQuestion, 'createdAt' | 'notesChanged'> & {
@@ -301,6 +302,7 @@ export async function generateLectureQuiz(
       answer: r.answer,
       rating: null,
       notesChanged: false,
+      daily: false,
       createdAt: (saved[i]?.createdAt ?? now).toISOString(),
     })),
     fromBank: false,

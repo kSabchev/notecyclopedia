@@ -5,6 +5,7 @@ import {
   createRoute,
   createRouter,
   lazyRouteComponent,
+  redirect,
 } from '@tanstack/react-router'
 import { Layout } from './components/Layout'
 import { ErrorScreen, NotFoundScreen } from './components/RouteStatus'
@@ -51,6 +52,15 @@ const appRoute = createRoute({ getParentRoute: () => rootRoute, id: 'app', compo
 
 const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined)
 
+/** Practise's course and lecture, from the address. */
+const practiceSearch = (s: Record<string, unknown>): PracticeSearch => {
+  const lecture = Number(s.lecture)
+  return {
+    courseId: str(s.courseId),
+    lecture: Number.isInteger(lecture) && lecture > 0 ? lecture : undefined,
+  }
+}
+
 const routes = [
   createRoute({ getParentRoute: () => appRoute, path: '/', component: Home }),
   createRoute({ getParentRoute: () => appRoute, path: '/wiki', component: Wiki }),
@@ -79,14 +89,17 @@ const routes = [
   createRoute({ getParentRoute: () => appRoute, path: '/links', component: Links }),
   createRoute({
     getParentRoute: () => appRoute,
-    path: '/study/practice',
+    path: '/practise',
     component: Practice,
-    validateSearch: (s: Record<string, unknown>): PracticeSearch => {
-      const lecture = Number(s.lecture)
-      return {
-        courseId: str(s.courseId),
-        lecture: Number.isInteger(lecture) && lecture > 0 ? lecture : undefined,
-      }
+    validateSearch: practiceSearch,
+  }),
+  // Where Quiz practice was before Practise had its own place: old links still work.
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/study/practice',
+    validateSearch: practiceSearch,
+    beforeLoad: ({ search }) => {
+      throw redirect({ to: '/practise', search, replace: true })
     },
   }),
   createRoute({ getParentRoute: () => appRoute, path: '/study/$planId', component: StudyPlan }),

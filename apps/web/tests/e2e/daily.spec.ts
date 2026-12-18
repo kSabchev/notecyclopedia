@@ -37,6 +37,8 @@ test('today’s question is made on request, then answered, expanded, checked an
     answer: 'The first burn raises apoapsis to the target orbit; the second circularises there.',
     beyondNotes: null,
     expansions: {},
+    questionId: crypto.randomUUID(),
+    rating: null as string | null,
     usage: {
       models: ['claude-haiku-5-5'],
       inputTokens: 900,
@@ -64,6 +66,13 @@ test('today’s question is made on request, then answered, expanded, checked an
       },
     }),
   )
+  // Daily questions sit in the question bank, so they take Got it / Not yet like quiz questions.
+  const rated: unknown[] = []
+  await page.route(`**/api/lectures/quiz/questions/${question.questionId}`, (route) => {
+    rated.push(route.request().postDataJSON())
+    question.rating = route.request().postDataJSON().rating
+    return route.fulfill({ status: 204 })
+  })
   await page.route(`**/api/daily/${question.id}/save`, (route) => {
     saved = true
     return route.fulfill({ json: { pageId } })
@@ -80,6 +89,9 @@ test('today’s question is made on request, then answered, expanded, checked an
   await card.getByRole('button', { name: 'Show answer' }).click()
   await expect(card.getByText('The first burn raises apoapsis')).toBeVisible()
   await expect(card.getByText('AI cost so far: ≈ $0.0002')).toBeVisible()
+  await card.getByRole('button', { name: 'Not yet' }).click()
+  await expect(card.getByRole('button', { name: 'Not yet' })).toHaveAttribute('aria-pressed', 'true')
+  expect(rated).toEqual([{ rating: 'missed' }])
 
   await card.getByRole('button', { name: 'Tell it as a story' }).click()
   await expect(card.getByRole('region', { name: 'Story' })).toContainText('Walter Hohmann')
@@ -107,6 +119,12 @@ test('today’s question is made on request, then answered, expanded, checked an
   await page.goto('/')
   await expect(card.getByText('need two burns?')).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('nc.daily.course'))).toBe(courseId)
+
+  // Practise shows it too, with how it was marked.
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Practise' }).click()
+  const today = page.getByRole('region', { name: 'Today’s question' })
+  await expect(today.getByText('need two burns?')).toBeVisible()
+  await expect(today.getByText('Not yet')).toBeVisible()
 })
 
 // Claude is not called in tests: making questions is answered here; the page, filters and paging are real.
@@ -155,9 +173,10 @@ test('the daily questions page makes questions on demand and lists them by day',
     return route.fulfill({ json: stored.filter((x) => x.question.includes(q)) })
   })
 
-  // The questions have their own place in the navigation.
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Daily questions' }).click()
-  await expect(page).toHaveURL('/daily')
+  // All of them are a link away from Practise.
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Practise' }).click()
+  await page.getByRole('link', { name: 'All daily questions' }).click()
+  await expect(page).toHaveURL('/daily#h-all')
   const all = page.getByRole('region', { name: 'All questions' })
   await expect(all.getByText('Question 2 about Vis-viva equation?')).toBeVisible()
   await expect(all.getByRole('region')).toHaveCount(2) // one section per day

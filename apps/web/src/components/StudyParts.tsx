@@ -74,7 +74,7 @@ export function TaskLinks({
         )}
         {practisable && (
           <Link
-            to="/study/practice"
+            to="/practise"
             search={{ courseId, lecture: lecture ?? undefined }}
             aria-label={`${t('practice.practiseLecture')}: ${t('page.lectureNumber', { n: lecture })}`}
             className={chip}

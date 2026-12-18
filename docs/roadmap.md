@@ -12,10 +12,8 @@ In order. Reviewed in December 2026 from four sides: a student revising for exam
 developer keeping it safe to change, and the app's design. The student's daily path comes first (depth before
 breadth); professor features follow once a course can be handed over; hosting stays later.
 
-1. **[One place to practise](#design-and-navigation):** daily questions, lecture quizzes and practice problems
-   together, with daily questions in the question bank.
-2. **[Past exams](#lectures-and-exam-prep):** which lectures past exams drew on, the strongest signal before finals.
-3. **For professors: [course packs](#practice-and-teaching) with
+1. **[Past exams](#lectures-and-exam-prep):** which lectures past exams drew on, the strongest signal before finals.
+2. **For professors: [course packs](#practice-and-teaching) with
    [shared question sets](#practice-and-teaching),** then [printable handouts](#practice-and-teaching) and the
    [notation check](#practice-and-teaching).
 
@@ -100,9 +98,9 @@ four.
 
 From the same review: the study features grew one at a time, and now meet in several places.
 
-- [ ] **One place to practise:** daily questions, lecture quizzes (Quiz practice) and practice problems sit on three
-      screens. Group them under one *Practise* entry in the sidebar, with daily questions joining the question bank
-      (same *Got it* / *Not yet*), so "what should I practise now?" has one answer.
+- [x] **One place to practise:** *Practise* in the sidebar holds today's question, the course's practice problems and
+      the question bank (rounds, filters, search); daily questions join the bank with the same *Got it* / *Not yet*,
+      so plans and rounds count them.
 - [ ] **Lean lecture cards:** a card now holds the original, its article, the quiz, pages, problems, calculators and
       tasks. Keep the actions in one row and fold the lists after a few items, checked at phone width.
 - [ ] **A quiet "to revisit" count on Home:** how many saved questions are marked *Not yet*, linking to practice. A

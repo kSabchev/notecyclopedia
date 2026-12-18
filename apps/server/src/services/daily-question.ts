@@ -19,6 +19,7 @@ import { HttpError } from '../http'
 import { callTool, fromSchema } from './ai-tool'
 import { createMessage } from './claude-client'
 import { advancedPrompt, dailyQuestionPrompt, storyPrompt } from './prompts'
+import { sectionHash, sectionText } from './study/lecture-quiz'
 
 /** A topic a daily question can be about: a heading (term) of a recent page, or the page itself. */
 export interface TopicCandidate {
@@ -178,7 +179,67 @@ const questionSchema = z.object({
 })
 
 type Row = typeof schema.dailyQuestions.$inferSelect
-const toQuestion = (row: Row): DailyQuestion => ({ ...row, createdAt: row.createdAt.toISOString() })
+const toQuestion = (row: Row): DailyQuestion => ({
+  ...row,
+  createdAt: row.createdAt.toISOString(),
+  // Filled in from the bank by `withBank`.
+  questionId: null,
+  rating: null,
+})
+
+type Executor = Pick<typeof db, 'select' | 'insert'>
+
+/**
+ * Keep a new daily question in the question bank too, so it is practised like the lecture-quiz ones (*Got it* /
+ * *Not yet*), with a fingerprint of its section to tell when the notes change. Not when its page is gone.
+ */
+async function bankDailyQuestion(row: Row, tx: Executor = db) {
+  if (!row.pageId) return
+  const [page] = await tx
+    .select({ content: schema.pages.content })
+    .from(schema.pages)
+    .where(eq(schema.pages.id, row.pageId))
+  if (!page) return
+  await tx
+    .insert(schema.quizQuestions)
+    .values({
+      userId: row.userId,
+      pageId: row.pageId,
+      nodeId: row.nodeId,
+      section: row.topic,
+      sectionHash: sectionHash(sectionText(page.content, row.nodeId)),
+      question: row.question,
+      answer: row.answer,
+      dailyQuestionId: row.id,
+    })
+    .onConflictDoNothing()
+}
+
+/** The questions with their copy in the bank and its rating. */
+export async function withBank(userId: string, questions: DailyQuestion[]): Promise<DailyQuestion[]> {
+  if (!questions.length) return questions
+  const rows = await db
+    .select({
+      id: schema.quizQuestions.id,
+      dailyQuestionId: schema.quizQuestions.dailyQuestionId,
+      rating: schema.quizQuestions.rating,
+    })
+    .from(schema.quizQuestions)
+    .where(
+      and(
+        eq(schema.quizQuestions.userId, userId),
+        inArray(
+          schema.quizQuestions.dailyQuestionId,
+          questions.map((q) => q.id),
+        ),
+      ),
+    )
+  const banked = new Map(rows.map((r) => [r.dailyQuestionId, r]))
+  return questions.map((q) => {
+    const b = banked.get(q.id)
+    return { ...q, questionId: b?.id ?? null, rating: b?.rating ?? null }
+  })
+}
 
 /** The user's local date. */
 export const today = (timeZone?: string | null) => localDate(new Date(), timeZone ?? undefined)
@@ -258,6 +319,7 @@ export async function generateDailyQuestion(
   }
   if (opts.onDemand) {
     const [row] = await db.insert(schema.dailyQuestions).values(values).returning()
+    await bankDailyQuestion(row as Row)
     return toQuestion(row as Row)
   }
   // Two tabs asking for today's question at once: the first one made stays today's question.
@@ -270,6 +332,7 @@ export async function generateDailyQuestion(
       .limit(1)
     if (existing) return toQuestion(existing)
     const [row] = await tx.insert(schema.dailyQuestions).values(values).returning()
+    await bankDailyQuestion(row as Row, tx)
     return toQuestion(row as Row)
   })
 }

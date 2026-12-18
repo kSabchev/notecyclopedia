@@ -220,9 +220,9 @@ export function Layout() {
               <HomeIcon />
               {t('nav.home')}
             </Link>
-            <Link to="/daily" className={navCls} onClick={() => setMobileNavOpen(false)}>
+            <Link to="/practise" className={navCls} onClick={() => setMobileNavOpen(false)}>
               <QuestionIcon />
-              {t('nav.daily')}
+              {t('nav.practise')}
             </Link>
             <Link to="/study" className={navCls} onClick={() => setMobileNavOpen(false)}>
               <CalendarIcon />
