@@ -7,6 +7,7 @@ import { DailyQuestionCard } from '../components/DailyQuestionCard'
 import { useToast } from '../components/FeedbackProvider'
 import { FileDrop } from '../components/FileDrop'
 import { CloseIcon, PlusIcon, SparkIcon, UploadIcon } from '../components/Icons'
+import { RevisitCount } from '../components/PractiseParts'
 import { Tex } from '../components/Tex'
 import { TodayRevision } from '../components/TodayRevision'
 import { SkeletonCards, SkeletonList, usePageTitle } from '../components/feedback'
@@ -81,6 +82,7 @@ export function Home() {
         <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-10">
           <TodayRevision />
           <DailyQuestionCard />
+          <RevisitCount />
           <WhereWasI pages={pages.data} pagesError={pages.error} courseOf={courseOf} />
 
           <section aria-labelledby="h-pinned" className="flex flex-col gap-4">

@@ -19,6 +19,7 @@ export function LectureQuiz({
   stats,
   autoStart,
   onClose,
+  compact,
 }: {
   courseId: string
   lectureNumber: number
@@ -29,6 +30,8 @@ export function LectureQuiz({
   autoStart?: boolean
   /** Closing the round also closes what opened it. */
   onClose?: () => void
+  /** Without the hint, to sit in a row of actions; the round, once open, takes the full width. */
+  compact?: boolean
 }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
@@ -78,14 +81,14 @@ export function LectureQuiz({
               {t('lectures.quizSaved', { saved: stats.saved, revisit: stats.toRevisit })}
             </Link>
           ) : (
-            <span className="text-xs text-muted">{t('lectures.quizHint')}</span>
+            !compact && <span className="text-xs text-muted">{t('lectures.quizHint')}</span>
           )}
         </div>
         <ErrorNote error={make.error} />
       </div>
     )
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex w-full flex-col gap-2">
       <QuizRound
         key={round}
         quiz={quiz}

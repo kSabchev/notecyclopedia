@@ -59,7 +59,8 @@ is unmarked.
 ### The Lectures tab
 
 **Lectures** in the sidebar lists the originals in order. Each card opens the original and lists the lecture's pages,
-example problems, calculators and exam-prep tasks. Lectures with pages or calculators but no original yet are named
+example problems, calculators and exam-prep tasks; a list longer than four is folded behind *N more*. The card's
+actions (**Article from the original**, **Quiz me on this lecture**) sit in one row. Lectures with pages or calculators but no original yet are named
 underneath, with a link to Uploads.
 
 A card whose original has no wiki article yet offers **Article from the original** (for editors of the course): Claude
@@ -75,8 +76,9 @@ that are saved, so practising costs AI only when there is nothing saved left:
 - **New questions:** when none are left, or on **New questions**, Claude writes three to five about the lecture's
   sections asked about least (each page split at its top headings; pages hidden from AI are left out). It is shown
   your earlier questions on those sections and asked for other aspects. The cost is shown.
-- **Got it / Not yet:** under a shown answer. *Not yet* brings the question back first; *Got it* rests it for 14
-  days. Press it again to clear it.
+- **Got it / Not yet:** under a shown answer. *Not yet* brings the question back first; *Got it* rests it for 3
+  days, then 7, 14 and 30 each time you know it again after it comes back (*Not yet* starts over). Pressing it twice
+  in one round counts once; press it again to clear it.
 - **Notes changed since:** a question whose section has been edited since it was made says so (in a round and in
   the list), as its answer may be out of date; delete it or keep it.
 - Questions are your own. Each belongs to a section of a page, so it follows the page when it moves to another
@@ -534,12 +536,14 @@ one place, with no AI:
   checked without AI. See [Practice problems](#calculators).
 
 - **Practise** gives a round of up to five, mixed from the whole course or from one lecture, in the same order as on a
-  lecture card (*Not yet* first; *Got it* rests for 14 days). Mark them *Got it* or *Not yet* under each answer;
+  lecture card (*Not yet* first; *Got it* rests for 3 days, longer each time you know it again). Mark them *Got it* or *Not yet* under each answer;
   **Next round** gives the next ones.
 - **Saved questions** lists them by lecture with their page and section, filtered (*To revisit*, *Not rated*, *Got
   it*, *All*) and searched. Answers stay hidden until shown; **Delete** removes a bad one, after asking.
 - A plan task whose lecture has saved questions shows **Practise**, which opens Practise for that lecture, as does
   the count on a lecture card.
+- **On the home page**, a quiet line counts the questions to revisit (*Not yet*) and links to Practise. It shows only
+  when there are some; there are no reminders.
 
 ## Uploads and articles
 

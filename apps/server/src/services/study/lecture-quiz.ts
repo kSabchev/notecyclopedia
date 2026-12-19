@@ -14,7 +14,7 @@ import {
   notesLanguage,
   sectionOf,
 } from '@nc/shared'
-import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { memberCourseIds } from '../../access'
 import { db, schema } from '../../db'
@@ -93,9 +93,15 @@ export function pickSections(
   return ranked.sort((a, b) => a.i - b.i).map(({ s }) => s)
 }
 
-/** Questions in one practice round, and how long a question marked "Got it" stays away. */
+/** Questions in one practice round. */
 export const PRACTICE_SIZE = 5
-export const GOT_IT_RESTS_DAYS = 14
+/**
+ * How long a question marked "Got it" stays away, in days: longer each time it is marked "Got it" again after being
+ * shown again, up to the last. "Not yet" starts over.
+ */
+export const GOT_IT_RESTS_DAYS = [3, 7, 14, 30] as const
+export const gotItRestDays = (gotCount: number) =>
+  GOT_IT_RESTS_DAYS[Math.min(Math.max(gotCount, 1), GOT_IT_RESTS_DAYS.length) - 1] as number
 /** Earlier questions on the chosen sections that Claude is shown. */
 const EARLIER_SHOWN = 15
 
@@ -195,7 +201,7 @@ const ofLecture = (userId: string, courseId: string, lectureNumber: number | nul
 /**
  * Saved questions to practise, of a lecture or (with null) of the whole course, at most {@link PRACTICE_SIZE}:
  * "Not yet" first, then never shown, then the ones shown longest ago. "Got it" ones rest for
- * {@link GOT_IT_RESTS_DAYS} days. They are marked as shown now.
+ * {@link GOT_IT_RESTS_DAYS}, by how often they were known. They are marked as shown now.
  */
 export async function practiceQuestions(
   userId: string,
@@ -203,17 +209,19 @@ export async function practiceQuestions(
   lectureNumber: number | null,
   now = new Date(),
 ): Promise<QuizQuestion[]> {
-  const rested = new Date(now.getTime() - GOT_IT_RESTS_DAYS * 86_400_000)
   const q = schema.quizQuestions
+  const restDays = sql.raw(
+    `CASE ${GOT_IT_RESTS_DAYS.slice(0, -1)
+      .map((days, i) => `WHEN got_count <= ${i + 1} THEN ${days}`)
+      .join(' ')} ELSE ${GOT_IT_RESTS_DAYS.at(-1)} END`,
+  )
+  const rested = sql`${q.ratedAt} < ${now.toISOString()}::timestamp - make_interval(days => ${restDays})`
   const rows = await db
     .select(questionColumns)
     .from(q)
     .innerJoin(schema.pages, eq(schema.pages.id, q.pageId))
     .where(
-      and(
-        ofLecture(userId, courseId, lectureNumber),
-        or(isNull(q.rating), eq(q.rating, 'missed'), lt(q.ratedAt, rested)),
-      ),
+      and(ofLecture(userId, courseId, lectureNumber), or(isNull(q.rating), eq(q.rating, 'missed'), rested)),
     )
     .orderBy(
       sql`CASE WHEN ${q.rating} = 'missed' THEN 0 WHEN ${q.servedAt} IS NULL THEN 1 ELSE 2 END`,
@@ -361,10 +369,21 @@ export async function writeQuizQuestions(o: {
 }
 
 /** Mark how a saved question went (or clear it). */
-export async function rateQuestion(id: string, userId: string, rating: QuizRating | null) {
+export async function rateQuestion(id: string, userId: string, rating: QuizRating | null, now = new Date()) {
+  const q = schema.quizQuestions
+  // Known again since it was last shown: it rests longer. Marked again in the same round: no change.
+  const again = sql`(${q.confirmedAt} IS NULL OR ${q.servedAt} > ${q.confirmedAt})`
   const [row] = await db
-    .update(schema.quizQuestions)
-    .set({ rating, ratedAt: rating ? new Date() : null })
+    .update(q)
+    .set({
+      rating,
+      ratedAt: rating ? now : null,
+      ...(rating === 'missed' && { gotCount: 0, confirmedAt: null }),
+      ...(rating === 'got' && {
+        gotCount: sql`CASE WHEN ${again} THEN ${q.gotCount} + 1 ELSE GREATEST(${q.gotCount}, 1) END`,
+        confirmedAt: sql`CASE WHEN ${again} THEN ${now.toISOString()}::timestamp ELSE ${q.confirmedAt} END`,
+      }),
+    })
     .where(and(eq(schema.quizQuestions.id, id), eq(schema.quizQuestions.userId, userId)))
     .returning({ id: schema.quizQuestions.id })
   if (!row) throw notFound('Question not found')

@@ -7,7 +7,7 @@ import {
 } from '@nc/shared'
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LectureQuiz } from '../components/LectureQuiz'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
@@ -237,6 +237,9 @@ function MoveLecture({
   )
 }
 
+/** Items of a list on a lecture card shown before the rest are folded. */
+const SHOWN = 4
+
 function LectureCard({
   original,
   pages,
@@ -272,20 +275,34 @@ function LectureCard({
   const canDraft =
     article && !articles.length && original.status === 'indexed' && canDraftArticle(original.name)
   const problems = pages.filter((p) => p.type === 'seminar')
+  const showQuiz = !!quiz && pages.length > 0 && (quiz.ai || !!quiz.stats?.saved)
+  /** A list folded after {@link SHOWN} items, the rest behind "N more". */
+  const folded = <T,>(items: T[], item: (x: T) => ReactNode) => (
+    <ul className="m-0 flex list-none flex-col gap-1 p-0">
+      {items.slice(0, SHOWN).map(item)}
+      {items.length > SHOWN && (
+        <li>
+          <details>
+            <summary className="cursor-pointer text-xs font-semibold text-muted">
+              {t('connect.more', { count: items.length - SHOWN })}
+            </summary>
+            <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">{items.slice(SHOWN).map(item)}</ul>
+          </details>
+        </li>
+      )}
+    </ul>
+  )
   const heading = (text: string) => (
     <h3 className="m-0 text-xs font-semibold uppercase tracking-[0.06em] text-muted">{text}</h3>
   )
-  const list = (items: PageSummary[]) => (
-    <ul className="m-0 flex list-none flex-col gap-1 p-0">
-      {items.map((p) => (
-        <li key={p.id}>
-          <Link to="/pages/$pageId" params={{ pageId: p.id }} className="text-sm">
-            {p.title}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
+  const list = (items: PageSummary[]) =>
+    folded(items, (p) => (
+      <li key={p.id}>
+        <Link to="/pages/$pageId" params={{ pageId: p.id }} className="text-sm">
+          {p.title}
+        </Link>
+      </li>
+    ))
   return (
     <li
       id={lectureAnchor(original.courseId, original.lectureNumber)}
@@ -321,13 +338,15 @@ function LectureCard({
           {t('files.articleBadge', { title: a.title })}
         </Link>
       ))}
-      {canDraft && (
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+      {(canDraft || showQuiz) && (
+        // The card's actions in one row; a quiz round, once open, takes the full width.
+        <div className="flex flex-wrap items-start gap-2">
+          {canDraft && (
             <button
               type="button"
               className={btn('secondary', 'sm')}
               disabled={article.busy}
+              title={t('lectures.createArticleHint')}
               onClick={() => article.start(original)}
             >
               {article.drafting === original.id ? (
@@ -339,19 +358,19 @@ function LectureCard({
                 t('lectures.createArticle')
               )}
             </button>
-            <span className="text-xs text-muted">{t('lectures.createArticleHint')}</span>
-          </div>
-          {article.failed === original.id && <ErrorNote error={article.error} />}
+          )}
+          {showQuiz && quiz && (
+            <LectureQuiz
+              courseId={original.courseId}
+              lectureNumber={original.lectureNumber}
+              ai={quiz.ai}
+              stats={quiz.stats}
+              compact
+            />
+          )}
         </div>
       )}
-      {quiz && pages.length > 0 && (quiz.ai || !!quiz.stats?.saved) && (
-        <LectureQuiz
-          courseId={original.courseId}
-          lectureNumber={original.lectureNumber}
-          ai={quiz.ai}
-          stats={quiz.stats}
-        />
-      )}
+      {canDraft && article.failed === original.id && <ErrorNote error={article.error} />}
       <div className="flex flex-col gap-1">
         {heading(t('lectures.parts'))}
         {parts.length ? list(parts) : <p className="m-0 text-sm text-muted">{t('lectures.noParts')}</p>}
@@ -365,34 +384,30 @@ function LectureCard({
       {calculators.length > 0 && (
         <div className="flex flex-col gap-1">
           {heading(t('lectures.calculators'))}
-          <ul className="m-0 flex list-none flex-col gap-1 p-0">
-            {calculators.map((c) => (
-              <li key={c.id}>
-                <Link to="/calculators/$calcId" params={{ calcId: c.id }} className="text-sm">
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {folded(calculators, (c) => (
+            <li key={c.id}>
+              <Link to="/calculators/$calcId" params={{ calcId: c.id }} className="text-sm">
+                {c.name}
+              </Link>
+            </li>
+          ))}
         </div>
       )}
       {tasks.length > 0 && (
         <div className="flex flex-col gap-1">
           {heading(t('connect.tasks'))}
-          <ul className="m-0 flex list-none flex-col gap-1 p-0">
-            {tasks.slice(0, 5).map((task) => (
-              <li key={`${task.planId}-${task.item.id}`} className="text-sm">
-                <Link
-                  to="/study/$planId"
-                  params={{ planId: task.planId }}
-                  className={task.item.done ? 'text-muted line-through' : ''}
-                >
-                  {task.item.focus}
-                </Link>{' '}
-                <span className="text-xs text-muted">· {shortDay(task.date)}</span>
-              </li>
-            ))}
-          </ul>
+          {folded(tasks, (task) => (
+            <li key={`${task.planId}-${task.item.id}`} className="text-sm">
+              <Link
+                to="/study/$planId"
+                params={{ planId: task.planId }}
+                className={task.item.done ? 'text-muted line-through' : ''}
+              >
+                {task.item.focus}
+              </Link>{' '}
+              <span className="text-xs text-muted">· {shortDay(task.date)}</span>
+            </li>
+          ))}
         </div>
       )}
     </li>
