@@ -108,6 +108,9 @@ export interface PageInput {
 }
 
 export interface BackupSummary {
+  /** A course pack, or a whole backup; older servers do not say. */
+  kind?: 'backup' | 'course-pack'
+  courseNames?: string[]
   courses: number
   pages: number
   revisions: number
@@ -357,6 +360,9 @@ export const api = {
   },
   backup: {
     exportUrl: () => '/api/backup/export',
+    /** A course pack for students; `sources` adds the uploads its articles were drafted from. */
+    packUrl: (courseId: string, sources: boolean) =>
+      `/api/backup/pack/${courseId}${sources ? '?sources=1' : ''}`,
     /** When your last backup download finished (null: never). */
     status: () => get<{ lastBackupAt: string | null }>('/backup/status'),
     preview: (file: File) => {

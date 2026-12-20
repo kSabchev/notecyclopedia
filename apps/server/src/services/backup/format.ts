@@ -30,6 +30,8 @@ export const timestampSchema = z
 const backupObjectSchema = z.object({
   format: z.literal(FORMAT),
   version: z.literal(VERSION),
+  /** A course pack is one course without personal data, for students to import; older archives are backups. */
+  kind: z.enum(['backup', 'course-pack']).default('backup'),
   createdAt: timestampSchema,
   courses: z
     .array(

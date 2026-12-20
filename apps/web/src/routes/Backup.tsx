@@ -135,7 +135,11 @@ export function Backup() {
         {preview && (
           <div className="flex flex-col gap-4 rounded-[10px] border border-line bg-surface-2 p-4">
             <div>
-              <h3 className="m-0 font-bold">{t('backup.previewTitle')}</h3>
+              <h3 className="m-0 font-bold">
+                {preview.kind === 'course-pack'
+                  ? t('backup.packTitle', { names: preview.courseNames?.join(', ') })
+                  : t('backup.previewTitle')}
+              </h3>
               <p className="mb-0 mt-1 text-sm text-muted">
                 {t('backup.previewDate', { date: new Date(preview.createdAt).toLocaleString() })}
               </p>

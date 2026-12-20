@@ -123,6 +123,37 @@ function Members({ courseId, isOwner }: { courseId: string; isOwner: boolean }) 
   )
 }
 
+/**
+ * A course pack to hand to students (owners and editors): the course without personal data, which they import as
+ * their own copy with Import a backup. The lecture originals always go; the sources of articles on request.
+ */
+function CoursePack({ courseId }: { courseId: string }) {
+  const { t } = useTranslation()
+  const [sources, setSources] = useState(false)
+  return (
+    <Card className="flex flex-col gap-3 p-5">
+      <h2 className="m-0 text-base font-bold">{t('course.pack')}</h2>
+      <p className="m-0 text-sm text-muted">{t('course.packHint')}</p>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="mt-1"
+          checked={sources}
+          onChange={(e) => setSources(e.target.checked)}
+        />
+        {t('course.packSources')}
+      </label>
+      <a
+        className={`${btn('secondary', 'sm')} self-start`}
+        href={api.backup.packUrl(courseId, sources)}
+        download
+      >
+        {t('course.packDownload')}
+      </a>
+    </Card>
+  )
+}
+
 export function CourseView() {
   const { t } = useTranslation()
   const { courseId } = useParams({ from: '/app/courses/$courseId' })
@@ -178,6 +209,7 @@ export function CourseView() {
         <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-4">
           <CourseLinks courseId={courseId} />
           <Members courseId={courseId} isOwner={course.role === 'owner'} />
+          {course.role !== 'viewer' && <CoursePack courseId={courseId} />}
         </div>
       </div>
     </div>

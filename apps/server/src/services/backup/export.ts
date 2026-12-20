@@ -1,6 +1,7 @@
 import { access, stat } from 'node:fs/promises'
 import path from 'node:path'
-import { asc, eq, inArray, or } from 'drizzle-orm'
+import { type DocJSON, imageFileIds } from '@nc/shared'
+import { and, asc, eq, inArray, or } from 'drizzle-orm'
 import { memberCourseIds } from '../../access'
 import { db, schema } from '../../db'
 import { env } from '../../env'
@@ -9,12 +10,41 @@ import { listPastExams } from '../study/past-exams'
 import { formatManifest, validateBackupManifest } from './archive'
 import { type BackupData, FORMAT, MAX_FILE_SIZE, MAX_MANIFEST_SIZE, MAX_TOTAL_SIZE, VERSION } from './format'
 
+/** A course pack: one course to hand to students, without personal data. */
+export interface PackOptions {
+  courseId: string
+  /** Also the uploads the course's articles were drafted from (the lecture originals always go). */
+  withSources: boolean
+}
+
 /**
  * Everything a user can back up: their courses with pages, revisions, constants and uploads, and their own
  * calculators. Checks every uploaded file is still on disk, so the archive is complete.
+ *
+ * With `pack`, a course pack instead: that course only, each page as it is now (no history), the lecture originals,
+ * the images its pages show and (with `withSources`) the uploads its articles were drafted from, your calculators
+ * tagged with it, and its past exams without your calculator links. No members, plans, questions or AI threads.
  */
-export async function collectBackup(userId: string) {
-  const courseIds = await memberCourseIds(userId)
+/**
+ * The uploads a pack carries: the lecture originals, the images its pages show, and with `withSources` the uploads its
+ * articles were drafted from.
+ */
+function packFileIds(
+  pages: { content: DocJSON; sourceFileId: string | null }[],
+  files: { id: string; lectureNumber: number | null }[],
+  withSources: boolean,
+) {
+  const ids = new Set(files.filter((file) => file.lectureNumber !== null).map((file) => file.id))
+  for (const page of pages) {
+    for (const id of imageFileIds(page.content)) ids.add(id)
+    if (withSources && page.sourceFileId) ids.add(page.sourceFileId)
+  }
+  const ofCourse = new Set(files.map((file) => file.id))
+  return new Set([...ids].filter((id) => ofCourse.has(id)))
+}
+
+export async function collectBackup(userId: string, pack?: PackOptions) {
+  const courseIds = pack ? [pack.courseId] : await memberCourseIds(userId)
   const courses = courseIds.length
     ? await db
         .select({
@@ -26,7 +56,12 @@ export async function collectBackup(userId: string) {
         })
         .from(schema.courseMembers)
         .innerJoin(schema.courses, eq(schema.courses.id, schema.courseMembers.courseId))
-        .where(eq(schema.courseMembers.userId, userId))
+        .where(
+          and(
+            eq(schema.courseMembers.userId, userId),
+            pack ? eq(schema.courseMembers.courseId, pack.courseId) : undefined,
+          ),
+        )
         .orderBy(asc(schema.courseMembers.sortOrder), asc(schema.courses.name))
     : []
   const pages = courseIds.length
@@ -37,23 +72,30 @@ export async function collectBackup(userId: string) {
         .orderBy(asc(schema.pages.courseId), asc(schema.pages.sortOrder), asc(schema.pages.id))
     : []
   const pageIds = pages.map((page) => page.id)
-  const revisions = pageIds.length
-    ? await db
-        .select()
-        .from(schema.pageRevisions)
-        .where(inArray(schema.pageRevisions.pageId, pageIds))
-        .orderBy(schema.pageRevisions.pageId, schema.pageRevisions.revision)
-    : []
-  const files = courseIds.length
+  const revisions = pack
+    ? []
+    : pageIds.length
+      ? await db
+          .select()
+          .from(schema.pageRevisions)
+          .where(inArray(schema.pageRevisions.pageId, pageIds))
+          .orderBy(schema.pageRevisions.pageId, schema.pageRevisions.revision)
+      : []
+  const allFiles = courseIds.length
     ? await db.select().from(schema.files).where(inArray(schema.files.courseId, courseIds))
     : []
+  const packed = pack && packFileIds(pages, allFiles, pack.withSources)
+  const files = packed ? allFiles.filter((file) => packed.has(file.id)) : allFiles
   const calculators = await db
     .select()
     .from(schema.calculators)
     .where(
       or(
-        // Calculators are personal: yours only, whatever their course tag.
-        eq(schema.calculators.ownerId, userId),
+        // Calculators are personal: yours only, whatever their course tag; in a pack, those tagged with its course.
+        and(
+          eq(schema.calculators.ownerId, userId),
+          pack ? eq(schema.calculators.courseId, pack.courseId) : undefined,
+        ),
       ),
     )
   const constants = courseIds.length
@@ -74,6 +116,7 @@ export async function collectBackup(userId: string) {
   const manifest: BackupData = {
     format: FORMAT,
     version: VERSION,
+    kind: pack ? 'course-pack' : 'backup',
     createdAt: new Date(),
     courses: courses.map(({ id, name, color, description, createdAt }) => ({
       id,
@@ -105,19 +148,21 @@ export async function collectBackup(userId: string) {
         tags,
         content,
         aiVisible,
-        sourceFileId,
-        revision,
+        // An article's upload that is not in the pack is left out of the link too.
+        sourceFileId: sourceFileId && (!packed || packed.has(sourceFileId)) ? sourceFileId : null,
+        // A pack has each page as it is now, as its only revision.
+        revision: pack ? 1 : revision,
         createdAt,
         updatedAt,
-        revisions: (revisionsByPage.get(id) ?? []).map(
-          ({ revision, title, content, message, createdAt }) => ({
-            revision,
-            title,
-            content,
-            message,
-            createdAt,
-          }),
-        ),
+        revisions: pack
+          ? [{ revision: 1, title, content, message: null, createdAt: updatedAt }]
+          : (revisionsByPage.get(id) ?? []).map(({ revision, title, content, message, createdAt }) => ({
+              revision,
+              title,
+              content,
+              message,
+              createdAt,
+            })),
       }),
     ),
     calculators: calculators.map(
@@ -181,7 +226,8 @@ export async function collectBackup(userId: string) {
         label: p.label,
         lectureNumber: p.lectureNumber,
         pageId: p.pageId,
-        calculatorId: p.calculator?.id ?? null,
+        // Your calculator links are personal: a pack leaves them out.
+        calculatorId: pack ? null : (p.calculator?.id ?? null),
       })),
     })),
   }

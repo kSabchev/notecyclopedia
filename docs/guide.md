@@ -31,6 +31,17 @@ when the connection is back; you stay signed in.
 A course holds pages, uploads and constants. Members are an **owner**, **editors** (who write) and **viewers** (who
 read). To share a course, the other person signs up first; then the owner invites them by email from the course page.
 
+**Course pack** (on the course page, for owners and editors) downloads the course for students to import as their own
+copy, for example on another server, or to keep an editable copy of their own:
+
+- **In it:** the pages as they are now (without their history), the lecture originals, the images pages show, the
+  course constants, its past exams, and your calculators tagged with the course (they become the student's own).
+- **Also the uploads its articles were drafted from:** tick it to add them; other uploads stay out.
+- **Never in it:** members, page history, plans, quiz and daily questions, AI conversations, or your calculator links on
+  past exam problems.
+- **Importing:** students use **Import a backup or course pack** on the [Backup](#backup) page; the preview names the
+  course, and the import makes a new course they own.
+
 A course page lists its pages in sections: **Lectures** (by lecture number), **Example problems**, **Theory**,
 **Notes** and **Sources**. Empty sections are hidden and each can be collapsed. **Edit order** moves pages within
 their section. An example problem's lecture number is the lecture it practises, so problems are listed under their
@@ -653,9 +664,9 @@ elsewhere. On Windows, write the path with forward slashes, e.g. `D:/coding/note
 **Profile → Data backup** downloads a ZIP of the courses you can access: pages and their history, calculators, course
 constants, past exams (with your own calculator links) and uploaded files. It leaves out passwords, sessions, AI conversations and browser preferences.
 
-**Import a backup** checks and previews an archive (**Preview backup**), then creates new private copies owned by
-you. It never merges with or
-overwrites existing data; references, lecture originals and calculator tags point at the copies, and search indexes
+**Import a backup or course pack** checks and previews an archive (**Preview backup**; a
+[course pack](#courses-and-members) is named as one), then creates new private copies owned by you. It never merges
+with or overwrites existing data; references, lecture originals and calculator tags point at the copies, and search indexes
 are rebuilt.
 
 The page shows when your last backup finished and reminds you when there is none or it is older than 14 days. Nothing
