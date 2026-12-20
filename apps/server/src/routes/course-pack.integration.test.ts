@@ -81,16 +81,16 @@ test(
       calculatorId: calculator.id,
     })
 
+    const status = async (actor: typeof professor) =>
+      (await request(actor, `/backup/pack/${course.id}`)).status
     const download = async (actor: typeof professor, query = '') => {
       const response = await request(actor, `/backup/pack/${course.id}${query}`)
-      if (response.status !== 200) return { status: response.status }
+      assert.equal(response.status, 200)
       const file = path.join(os.tmpdir(), `pack-${crypto.randomUUID()}.zip`)
       const bytes = Buffer.from(await response.arrayBuffer())
       await writeFile(file, bytes)
       t.after(() => rm(file, { force: true }))
       return {
-        status: 200,
-        file,
         bytes,
         name: response.headers.get('content-disposition') ?? '',
         ...(await readBackupArchive(file)),
@@ -98,8 +98,8 @@ test(
     }
 
     await t.test('only editors of the course export it', async () => {
-      assert.equal((await download(viewer)).status, 403)
-      assert.equal((await download(student)).status, 404)
+      assert.equal(await status(viewer), 403)
+      assert.equal(await status(student), 404)
     })
 
     await t.test('the pack holds the course as it is now, without anything personal', async () => {
@@ -144,7 +144,7 @@ test(
       const pack = await download(professor)
       const form = () => {
         const body = new FormData()
-        body.set('archive', new Blob([new Uint8Array(pack.bytes as Buffer)]), 'pack.zip')
+        body.set('archive', new Blob([new Uint8Array(pack.bytes)]), 'pack.zip')
         return body
       }
       const preview = await ok<{ kind: string; courseNames: string[]; pages: number; files: number }>(
