@@ -1,10 +1,13 @@
 import { rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import { fileSlug } from '@nc/shared'
 import { ZipArchive } from 'archiver'
 import { eq } from 'drizzle-orm'
-import { type Request, type RequestHandler, Router } from 'express'
+import { type Request, type RequestHandler, type Response, Router } from 'express'
 import multer from 'multer'
+import { z } from 'zod'
+import { assertCourse } from '../access'
 import { db, schema } from '../db'
 import { env } from '../env'
 import { HttpError, me, sendAs } from '../http'
@@ -43,16 +46,27 @@ backup.get('/status', async (req, res) => {
   res.json({ lastBackupAt: row?.lastBackupAt ?? null })
 })
 
-backup.get('/export', async (req, res) => {
-  const user = me(req)
-  const { manifestJson, files } = await collectBackup(user.id)
+/** Sends the archive: the manifest and the uploaded files. */
+async function sendArchive(
+  res: Response,
+  name: string,
+  { manifestJson, files }: Awaited<ReturnType<typeof collectBackup>>,
+) {
   const archive = new ZipArchive({ zlib: { level: 6 } })
   archive.on('error', (error) => res.destroy(error))
   archive.on('warning', (error) => res.destroy(error))
-  sendAs(res, `notecyclopedia-backup-${new Date().toISOString().slice(0, 10)}.zip`, {
-    type: 'application/zip',
-  })
+  sendAs(res, name, { type: 'application/zip' })
   res.setHeader('x-content-type-options', 'nosniff')
+  archive.pipe(res)
+  archive.append(manifestJson, { name: 'manifest.json' })
+  for (const file of files)
+    archive.file(path.join(env.uploadDir, file.storageKey), { name: `files/${file.id}` })
+  await archive.finalize()
+}
+
+backup.get('/export', async (req, res) => {
+  const user = me(req)
+  const collected = await collectBackup(user.id)
   // Counted as a backup once the whole archive has been sent.
   res.on('finish', () => {
     db.update(schema.user)
@@ -60,11 +74,24 @@ backup.get('/export', async (req, res) => {
       .where(eq(schema.user.id, user.id))
       .catch((error) => console.error('Could not record the backup time', error))
   })
-  archive.pipe(res)
-  archive.append(manifestJson, { name: 'manifest.json' })
-  for (const file of files)
-    archive.file(path.join(env.uploadDir, file.storageKey), { name: `files/${file.id}` })
-  await archive.finalize()
+  await sendArchive(res, `notecyclopedia-backup-${new Date().toISOString().slice(0, 10)}.zip`, collected)
+})
+
+/**
+ * A course pack (owners and editors): the course without personal data, for students to import as their own copy
+ * with Import a backup. `sources=1` adds the uploads its articles were drafted from.
+ */
+backup.get('/pack/:courseId', async (req, res) => {
+  const user = me(req)
+  const courseId = z.string().uuid().parse(req.params.courseId)
+  const { sources } = z.object({ sources: z.literal('1').optional() }).parse(req.query)
+  await assertCourse(courseId, user.id, 'editor')
+  const [course] = await db
+    .select({ name: schema.courses.name })
+    .from(schema.courses)
+    .where(eq(schema.courses.id, courseId))
+  const collected = await collectBackup(user.id, { courseId, withSources: sources === '1' })
+  await sendArchive(res, `${fileSlug(course?.name ?? '', 'course')}-course-pack.zip`, collected)
 })
 
 async function withUploadedArchive(req: Request, action: (filePath: string) => Promise<void>) {
@@ -82,6 +109,8 @@ backup.post('/preview', receiveArchive, async (req, res) => {
     const { data, entries } = await readBackupArchive(filePath)
     await validateBackupPayloads(data, entries)
     res.json({
+      kind: data.kind,
+      courseNames: data.courses.map((course) => course.name),
       courses: data.courses.length,
       pages: data.pages.length,
       revisions: data.pages.reduce((count, page) => count + page.revisions.length, 0),

@@ -12,8 +12,7 @@ In order. Reviewed in December 2026 from four sides: a student revising for exam
 developer keeping it safe to change, and the app's design. The student's daily path comes first (depth before
 breadth); professor features follow once a course can be handed over; hosting stays later.
 
-1. **For professors: [course packs](#practice-and-teaching) with
-   [shared question sets](#practice-and-teaching),** then [printable handouts](#practice-and-teaching) and the
+1. **For professors: [shared question sets](#practice-and-teaching)** (they travel in course packs), then [printable handouts](#practice-and-teaching) and the
    [notation check](#practice-and-teaching).
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
@@ -88,8 +87,8 @@ four.
       term defined in one lecture and used differently in another (no AI; built on the overview's notation).
 - [ ] **Presentation mode:** a page in full screen with large type and live orbit diagrams, so notes double as slides.
 - [ ] **Printable handouts:** a page as clean print or PDF output, like the problem sets and the overview.
-- [ ] **Course packs:** a course exported without personal data, for students to import as their own copy (built on
-      backup).
+- [x] **Course packs:** a course exported without personal data, for students to import as their own copy (built on
+      backup): lecture originals and the images pages show, optionally the uploads articles were drafted from.
 - [ ] **Shared question sets:** an editor picks good questions from their quiz bank (or writes them) and adds them to
       the course, so every student practises checked questions at no AI cost; they travel in course packs. Personal
       ratings stay personal.
