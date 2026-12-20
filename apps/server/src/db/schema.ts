@@ -635,6 +635,10 @@ export const quizQuestions = pgTable(
     answer: text('answer').notNull(),
     rating: text('rating', { enum: ['got', 'missed'] }),
     ratedAt: timestamp('rated_at'),
+    /** How many times in a row it was marked "Got it", each after being shown again; it rests longer each time. */
+    gotCount: integer('got_count').notNull().default(0),
+    /** When `gotCount` last went up, so marking it again in the same round does not count twice. */
+    confirmedAt: timestamp('confirmed_at'),
     /** When it was last shown in a quiz. */
     servedAt: timestamp('served_at'),
     /** Set when it is a daily question, kept in the bank to practise like the others. */

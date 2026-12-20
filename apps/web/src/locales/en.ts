@@ -190,6 +190,9 @@ export const en = {
     openToday: 'Open today’s question',
     getToday: 'Get today’s question',
     allDaily: 'All daily questions',
+    toRevisit_one: '{{count}} saved question to revisit.',
+    toRevisit_other: '{{count}} saved questions to revisit.',
+    goPractise: 'Practise',
     problems: 'Practice problems',
     noProblems:
       'No calculators of this course (or lecture) to practise with. Save a calculator to the course, and its problems come with new numbers here.',
@@ -207,7 +210,7 @@ export const en = {
     roundTitle: 'Practice round',
     next: 'Next round',
     nothingDue:
-      'Nothing to practise here right now: questions marked “Got it” rest for 14 days. Use “Quiz me on this lecture” on a lecture card for new ones.',
+      'Nothing to practise here right now: questions marked “Got it” rest for 3 days, and longer each time you know them again (up to 30). Use “Quiz me on this lecture” on a lecture card for new ones.',
     bank: 'Saved questions',
     show: 'Show',
     filter: { missed: 'To revisit', unrated: 'Not rated', got: 'Got it', all: 'All' },

@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test'
+
+// No AI: quiz counts are answered here; the lecture card and its lists are real.
+test('Home counts questions to revisit, quietly; lecture cards keep long lists folded', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Name').fill('Card reader')
+  await page.getByLabel('Email').fill(`cards-${crypto.randomUUID()}@example.test`)
+  await page.getByLabel('Password').fill('browser-test-password')
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
+  await expect(page).toHaveURL('/')
+
+  const courseId = (
+    (await (await page.request.post('/api/courses', { data: { name: 'Astrodynamics' } })).json()) as {
+      id: string
+    }
+  ).id
+  for (let i = 1; i <= 6; i++)
+    await page.request.post('/api/pages', {
+      data: {
+        courseId,
+        title: `Part ${i}`,
+        type: 'note',
+        lectureNumber: 1,
+        content: { type: 'doc', content: [] },
+      },
+    })
+  await page.request.post('/api/files', {
+    multipart: {
+      courseId,
+      lectureNumber: '1',
+      files: { name: 'lecture-1.txt', mimeType: 'text/plain', buffer: Buffer.from('Kepler orbits: slides') },
+    },
+  })
+
+  // Nothing to revisit: Home says nothing about it.
+  let stats = [{ courseId, lectureNumber: 1, saved: 3, toRevisit: 0 }]
+  await page.route('**/api/lectures/quiz/stats', (route) => route.fulfill({ json: stats }))
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Where was I' })).toBeVisible()
+  await expect(page.getByText(/to revisit\./)).toHaveCount(0)
+
+  // Two marked Not yet: a count, and a link to practise them in their course.
+  stats = [{ courseId, lectureNumber: 1, saved: 3, toRevisit: 2 }]
+  await page.reload()
+  await expect(page.getByText('2 saved questions to revisit.')).toBeVisible()
+  await page.getByRole('link', { name: 'Practise', exact: true }).last().click()
+  await expect(page).toHaveURL(new RegExp(`/practise\\?courseId=${courseId}`))
+
+  // The lecture card shows four parts and folds the rest.
+  await page.goto('/lectures')
+  const card = page.getByRole('listitem', { name: 'Lecture 1' })
+  const parts = card.getByRole('link', { name: /^Part \d$/ })
+  await expect(parts.filter({ visible: true })).toHaveCount(4)
+  await card.getByText('2 more').click()
+  await expect(parts.filter({ visible: true })).toHaveCount(6)
+})

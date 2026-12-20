@@ -62,7 +62,7 @@ four.
       and lecture cards.
 - [x] **Quiz questions whose notes changed:** each question keeps a fingerprint of its section's text; when the
       section is edited, the question says *Notes changed since* in rounds and in the list.
-- [ ] **Longer rests for questions you know:** *Got it* rests 3, then 7, 14 and 30 days as it is confirmed again,
+- [x] **Longer rests for questions you know:** *Got it* rests 3, then 7, 14 and 30 days as it is confirmed again,
       instead of always 14. Still only when you practise: no schedule and no reminders (see [Dropped](#dropped)).
 - [x] **Each day's lecture in a plan:** show it with its original, pages and example problems (plans already go
       lecture by lecture, [#41](https://github.com/kSabchev/notecyclopedia/pull/41)).
@@ -101,9 +101,9 @@ From the same review: the study features grew one at a time, and now meet in sev
 - [x] **One place to practise:** *Practise* in the sidebar holds today's question, the course's practice problems and
       the question bank (rounds, filters, search); daily questions join the bank with the same *Got it* / *Not yet*,
       so plans and rounds count them.
-- [ ] **Lean lecture cards:** a card now holds the original, its article, the quiz, pages, problems, calculators and
+- [x] **Lean lecture cards:** a card now holds the original, its article, the quiz, pages, problems, calculators and
       tasks. Keep the actions in one row and fold the lists after a few items, checked at phone width.
-- [ ] **A quiet "to revisit" count on Home:** how many saved questions are marked *Not yet*, linking to practice. A
+- [x] **A quiet "to revisit" count on Home:** how many saved questions are marked *Not yet*, linking to practice. A
       count, not a reminder.
 
 ### Writing and keeping your notes
@@ -287,3 +287,4 @@ Then, for teaching with it:
 | Prompt evals, long files and PDF pages ([#57](https://github.com/kSabchev/notecyclopedia/pull/57)) | `pnpm evals` runs 8 features' real prompts against the API and checks the answers (about $0.07); articles from files over 60,000 characters are drafted in up to 8 parts after the user accepts the parts and cost; a PDF's pages can be chosen ("20-35, 37-42") |
 | Plans to study from ([#58](https://github.com/kSabchev/notecyclopedia/pull/58)) | Each plan day shows its lectures with the original, pages and example problems; minutes per task and each day's load against the minutes a day; *Quiz me on this* and *Ask the tutor* on tasks; the plan call also gets each page's minutes, *Not yet* questions, tutor questions and when it was last opened; an exam-plan eval |
 | One place to practise ([#59](https://github.com/kSabchev/notecyclopedia/pull/59)) | *Practise* in the sidebar holds today's question, practice problems from the course's calculators and the saved questions; daily questions join the question bank with *Got it* / *Not yet*, so rounds and plans count them |
+| Past exams ([#60](https://github.com/kSabchev/notecyclopedia/pull/60)) | A past exam with its upload and problems tagged by lecture and example problem, each student linking their own calculator; Exam prep shows which lectures past exams drew on most (no AI), plan requests count it, and past exams are in the backup |
