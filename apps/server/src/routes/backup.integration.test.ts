@@ -99,7 +99,13 @@ test(
     await t.test('a preview counts what the archive holds, changing nothing', async () => {
       const preview = await ok<Summary>(request(owner, '/backup/preview', { method: 'POST', body: form() }))
       assert.deepEqual([preview.pages, preview.files, preview.constants, preview.pastExams], [2, 1, 1, 1])
-      assert.ok(await lastBackup(owner), 'The Backup page knows when your last backup finished')
+      // The time is written once the download finishes, without the response waiting for it.
+      let finished = await lastBackup(owner)
+      for (let tries = 0; !finished && tries < 20; tries++) {
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        finished = await lastBackup(owner)
+      }
+      assert.ok(finished, 'The Backup page knows when your last backup finished')
       assert.equal(await lastBackup(viewer), null)
     })
 
