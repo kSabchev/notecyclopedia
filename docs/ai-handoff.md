@@ -4,34 +4,32 @@ Last updated 21 December 2026. Check the working tree and GitHub before resuming
 
 ## Current state
 
-- Branch `fix/ai-visibility-and-project-standards` adds [project standards](../README.md#documentation), a decision template,
-  [known issues](known-issues.md) and link checks for both root guidance files. Review these separately
-  from the server fix.
-
-- Local main started at `f625e7e` (PR #64). PRs #60–64 were confirmed merged. [PR #65](https://github.com/kSabchev/notecyclopedia/pull/65)
-  was open at the last status check. Its [authorization review](phase-0-authorization-review.md) is copied
-  here unchanged. Preserve that historical assessment and track remediation here.
-- **F-01 implemented in `3b0b661`, pending integration.** See the
-  [regression file](../apps/server/src/routes/ai-visibility.integration.test.ts). Hidden pages and their
-  attachments are excluded from new AI sources. Explicit hidden selections return 403. Saved history remains.
-- All seven focused cases passed. The [local baseline](phase-0-local-baseline.md) records the full results,
-  Windows tooling workaround, existing lint issue and Playwright timing failures. Browser cases passed across
-  retries. A clean default browser run and coverage gates remain unverified.
+- [PR #65](https://github.com/kSabchev/notecyclopedia/pull/65) merged the authorization review.
+  [PR #66](https://github.com/kSabchev/notecyclopedia/pull/66) merged F-01 and project standards.
+  Local main was updated to `9ad8f6b`. See the [baseline](phase-0-local-baseline.md) for prior results.
+- **F-02 on `fix/calculator-metadata-isolation`, pending integration.** [Search](../apps/server/src/routes/search.ts) requires ownership
+  for both course-tagged and untagged calculators. The course membership filter remains in place.
+  Before the fix, the [search regression](../apps/server/src/routes/search.integration.test.ts)
+  showed that a course owner and viewer each received the other's calculator name and ID.
+  Removing a member clears course tags, so the former member retains both personal results.
+- All three cases passed after the change in `pnpm --filter @nc/server test` (179 passed, zero skipped).
+  Workspace type checking and Biome on both changed TypeScript files passed.
+- F-02 verification with `pnpm test` passed shared (184), server (179) and MCP (10).
+  Playwright passed 31/57 initially, then 25/26 with `--last-failed --workers=2 --timeout=90000`.
+  The remaining recent-pages case passed alone with one worker and default timeouts (TEST-01).
+  Build and documentation links passed. Lint still flags only the ignored editor settings (ENV-01).
 
 ## Next task
 
-**F-02 · Isolate personal calculator metadata in global search.** Start in
-[search.ts](../apps/server/src/routes/search.ts). Reproduce with two members of one course, each owning
-a calculator with a matching name. Assert that each user sees their own result and neither the other
-member's ID nor name. Preserve personal and course filters. Run the focused test before and after the fix.
+**F-03 · Plan sharing after membership removal.** Reproduce sharing a retained plan after the sender
+loses membership. Require current membership for both participants and verify denied sharing creates
+no copy. Keep authorised sharing working. See the [review](phase-0-authorization-review.md).
 
 ## Queue
 
-1. **F-03** Check the sender's current course membership when sharing a retained plan. Test removal and
-   continued access for authorised members.
-2. **F-04** Check upload authorisation before disk writes. Verify rejection leaves no files and permitted
+1. **F-04** Check upload authorisation before disk writes. Verify rejection leaves no files and permitted
    uploads still work.
-3. **Runtime and visual audit** Walk the [student journeys](phase-0-baseline-audit.md) on desktop and at
+2. **Runtime and visual audit** Walk the [student journeys](phase-0-baseline-audit.md) on desktop and at
    360 px using synthetic data. Record reproducible issues before changing the interface.
 
 Replace stale status as work advances. Keep the durable priorities in the [roadmap](roadmap.md).

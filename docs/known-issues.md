@@ -5,8 +5,8 @@ Update the status and evidence together. A local pass alone does not establish a
 
 | ID | Priority or impact | Status | Evidence needed to close |
 |---|---|---|---|
-| F-01 | High · hidden AI sources | Fixed in `3b0b661`, pending integration | Merged change with passing [visibility tests](../apps/server/src/routes/ai-visibility.integration.test.ts) |
-| F-02 | Medium · calculator names and IDs in search | Open | Two members see only their own calculators |
+| F-01 | High · hidden AI sources | Merged in [#66](https://github.com/kSabchev/notecyclopedia/pull/66) | [Visibility tests](../apps/server/src/routes/ai-visibility.integration.test.ts) passed |
+| F-02 | Medium · calculator names and IDs in search | Pending integration | Merge with passing [search tests](../apps/server/src/routes/search.integration.test.ts) |
 | F-03 | Medium · retained plan sharing | Open | Removed sender denied, authorised pair succeeds |
 | F-04 | Hardening · uploads before role check | Open | Denied upload writes nothing, editor upload succeeds |
 | ENV-01 | Local lint · ignored editor settings | Open locally | Clean lint with the developer's settings preserved |
