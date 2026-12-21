@@ -209,6 +209,21 @@ ai.post('/chat', async (req, res) => {
   // Checked again per Claude call; here so the error arrives as a status code rather than mid-stream.
   await assertAiBudget(user.id)
 
+  // Sources: explicit pages, otherwise retrieval over the user's notes.
+  let sources: RetrievedChunk[] = []
+  if (body.pageIds?.length) {
+    for (const id of body.pageIds) {
+      const p = await loadPage(id, user.id)
+      if (!p.aiVisible) throw new HttpError(403, 'This page is unavailable to AI.')
+      sources.push({
+        sourceType: 'page',
+        sourceId: p.id,
+        title: p.title,
+        text: p.contentText.slice(0, 40000),
+      })
+    }
+  }
+
   const thread = body.threadId
     ? await loadThread(body.threadId, user.id)
     : (
@@ -229,21 +244,8 @@ ai.post('/chat', async (req, res) => {
     .where(eq(schema.aiMessages.threadId, thread.id))
     .orderBy(asc(schema.aiMessages.createdAt))
 
-  // Sources: explicit pages, otherwise retrieval over the user's notes.
-  let sources: RetrievedChunk[]
-  if (body.pageIds?.length) {
-    sources = []
-    for (const id of body.pageIds) {
-      const p = await loadPage(id, user.id)
-      sources.push({
-        sourceType: 'page',
-        sourceId: p.id,
-        title: p.title,
-        text: p.contentText.slice(0, 40000),
-      })
-    }
-  } else {
-    sources = body.message ? await retrieve(body.message, user.id, { courseIds: body.courseIds }) : []
+  if (!body.pageIds?.length && body.message) {
+    sources = await retrieve(body.message, user.id, { courseIds: body.courseIds })
   }
   const citations: AiCitation[] = []
   for (const s of sources)

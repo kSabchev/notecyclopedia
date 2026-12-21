@@ -11,6 +11,13 @@ repository state and the risks to address.
 
 How each finished feature works is in the [user guide](guide.md).
 
+## Phase 0 priorities
+
+Before adding features, address the [authorization findings](phase-0-authorization-review.md) in order.
+Enforce AI source visibility (F-01), isolate personal calculator search results (F-02), check plan sharing
+after membership removal (F-03) and authorise uploads before disk writes (F-04). Then audit the running
+student journeys on desktop and phone. See the [handoff](ai-handoff.md) for current progress and verification.
+
 ## Next up
 
 In order. Reviewed in December 2026 against the product direction above. Prioritise the student's self-paced
@@ -31,6 +38,38 @@ Workspace packages and subject packs wait until something outside the app needs 
 **Depth before breadth.** The app already covers a lot. Before adding new areas, the daily path (open a page, revise,
 practise) should be excellent, and the [engineering health](#engineering-health) items below keep the existing
 features cheap to maintain.
+
+## Acceptance criteria for upcoming student features
+
+These are planned checks following Phase 0. Use the [student journey](product-principles.md#student-journey)
+and [interface checklist](design-system.md#review-a-changed-screen) when reviewing them.
+
+### Prerequisites on a page
+
+Students should be able to revisit an unfamiliar concept without losing their reading position.
+
+- [ ] Use existing page references. Omit inaccessible targets, duplicates and self-links.
+- [ ] Open a prerequisite and return to the original passage on desktop and phone.
+- [ ] Keep the reading view uncluttered when no prerequisites exist. Require no model call.
+
+### Step-through worked examples
+
+Students should be able to explain each intermediate calculation before revealing the next one.
+
+- [ ] Reuse calculator outputs in dependency order. Show each step's purpose, substituted values and units.
+- [ ] Allow back, next and reveal-all actions. Recompute affected steps when an input changes.
+- [ ] Match the engine's result, explain invalid inputs and work at 360 px without AI.
+
+### Common-mistakes notes
+
+Students should understand why a specific step was incorrect and how to retry it.
+
+- [ ] Associate a hand-written explanation with the relevant page or calculator and mistake.
+- [ ] Show the explanation for a matching mistake and suppress it for a correct or unrelated answer.
+- [ ] Respect existing edit permissions and avoid an additional model request.
+
+For later items record the learner's problem, expected outcome, dependencies, scope and observable
+acceptance checks. Track implementation state in the [handoff](ai-handoff.md).
 
 ## Who it helps
 

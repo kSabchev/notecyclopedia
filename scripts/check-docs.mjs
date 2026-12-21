@@ -5,6 +5,8 @@ import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '..')
 const files = [
+  'AGENTS.md',
+  'CHANGELOG.md',
   'README.md',
   'design/README.md',
   ...readdirSync(path.join(root, 'docs')).map((f) => `docs/${f}`),

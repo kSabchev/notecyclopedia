@@ -1,0 +1,45 @@
+# Technical decisions
+
+This log explains choices that affect future changes. See [development](development.md#how-it-fits-together)
+for implementation details. When a decision changes, record the date, reason, trade-off and replacement.
+
+## ADR-001 Keep the shared package together
+
+Existing direction, recorded 21 December 2026. Calculator, document and study logic stay in
+`@nc/shared` while the applications can reuse them directly. This avoids extra build and release steps.
+The trade-off is a broader package whose imports need care. Revisit when a second subject or an external
+consumer needs an independent package. See the [roadmap](roadmap.md#reuse-and-modularity-deferred).
+
+## ADR-002 Separate course access from personal ownership
+
+Existing design, recorded 21 December 2026. Course membership permits collaboration on course material.
+It does not grant access to classmates' personal calculators, AI conversations or plans. Check ownership
+even when returning only a name or ID. Explicit sharing needs its own permission checks. This adds query
+conditions but keeps personal study activity private. The [authorization review](phase-0-authorization-review.md)
+identifies gaps in enforcement.
+
+## ADR-003 Check AI visibility when choosing sources
+
+Implemented locally on 21 December 2026 for F-01. Background indexing can lag behind visibility changes.
+Both retrieval queries check current source records before ranking limits. Unattached course files remain
+eligible. Attached files follow the linked page. Topic hubs and exam plans filter their page selections too.
+
+An explicit hidden page rejects the whole chat request with HTTP 403 so students know their selection
+could not be used. This adds database checks but avoids relying on worker timing or silently answering
+from incomplete sources. The change does not rewrite saved conversations.
+See the [regression cases](../apps/server/src/routes/ai-visibility.integration.test.ts).
+
+## New decision template
+
+Use the next unused ADR number. Keep old numbers stable when a decision is superseded.
+
+```markdown
+## ADR-NNN Short decision title
+
+Date and status (proposed, accepted or superseded)
+Context and constraint
+Options considered
+Decision and rationale
+Consequences and trade-offs
+Evidence, review trigger and any superseding ADR
+```
