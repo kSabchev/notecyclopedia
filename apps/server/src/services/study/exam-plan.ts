@@ -172,6 +172,7 @@ export async function planPages(
     .where(
       and(
         eq(schema.pages.courseId, courseId),
+        eq(schema.pages.aiVisible, true),
         scope
           ? inArray(schema.pages.id, scope.length ? scope.map((s) => s.id) : [crypto.randomUUID()])
           : undefined,

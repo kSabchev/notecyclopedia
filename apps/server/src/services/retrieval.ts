@@ -27,12 +27,25 @@ export async function retrieve(
     sql`, `,
   )}]::uuid[]`
 
+  // Chunks can outlive a visibility change. Check the current source before either ranking limit.
+  const eligible = sql`chunks.course_id = ANY(${ids}) AND (
+    (chunks.source_type = 'page' AND EXISTS (
+      SELECT 1 FROM pages p
+      WHERE p.id = chunks.source_id AND p.course_id = chunks.course_id AND p.ai_visible
+    )) OR
+    (chunks.source_type = 'file' AND EXISTS (
+      SELECT 1 FROM files f
+      LEFT JOIN pages p ON p.id = f.page_id AND p.course_id = f.course_id
+      WHERE f.id = chunks.source_id AND f.course_id = chunks.course_id
+        AND (f.page_id IS NULL OR p.ai_visible)
+    ))
+  )`
   type Row = { id: string; source_type: 'page' | 'file'; source_id: string; text: string }
   const terms = anyTermQuery(query)
   const keyword = terms
     ? await db.execute<Row>(sql`
     SELECT id, source_type, source_id, text FROM chunks
-    WHERE course_id = ANY(${ids})
+    WHERE ${eligible}
       AND to_tsvector('simple', text) @@ to_tsquery('simple', ${terms})
     ORDER BY ts_rank(to_tsvector('simple', text), to_tsquery('simple', ${terms})) DESC
     LIMIT ${limit * 2}`)
@@ -44,7 +57,7 @@ export async function retrieve(
     const vec = `[${qv[0].join(',')}]`
     const r = await db.execute<Row>(sql`
       SELECT id, source_type, source_id, text FROM chunks
-      WHERE course_id = ANY(${ids}) AND embedding IS NOT NULL
+      WHERE ${eligible} AND embedding IS NOT NULL
       ORDER BY embedding <=> ${vec}::vector
       LIMIT ${limit * 2}`)
     semantic = r.rows
