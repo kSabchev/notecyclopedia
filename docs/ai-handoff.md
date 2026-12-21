@@ -19,6 +19,9 @@ Last updated 22 December 2026. Check the working tree and GitHub before resuming
   The combined test command exited 1 despite reporting 57 passing browser cases. A standalone
   `pnpm --filter @nc/web exec playwright test --workers=3` confirmed 57 passes and exit 0.
 - Per-user throttling and storage quotas remain deferred until before shared hosting.
+- [PR #69 CI](https://github.com/kSabchev/notecyclopedia/actions/runs/50919059176) failed the calculator
+  library date assertion when UTC and Sofia fell on different days. The test now formats each saved
+  timestamp in the browser. The focused Playwright run passed with a UTC runner and Sofia browser.
 
 ## Next task
 
