@@ -192,3 +192,8 @@ This review used GitHub repository metadata, source files, documentation, recent
 - validate the correctness of every scientific formula or generated AI answer.
 
 Those are follow-up activities, not assumptions. The audit should be updated as those checks are completed.
+
+
+## Follow-up reviews
+
+The route-by-route authorization and data-isolation follow-up is documented in the [Phase 0 authorization review](phase-0-authorization-review.md). It records the current API access model, confirmed source-level findings, test gaps and recommended fix order. This follow-up was reviewed against the merged baseline commit and does not change application behavior.
