@@ -127,6 +127,40 @@ Do each of these in one place, and reuse it:
 | `pnpm skills:pack` | Zip each Claude skill in `skills/` into `dist/skills`, to upload in Claude Desktop |
 | `pnpm docs:screenshots` | Retake the screenshots in `docs/images` from sample data (needs the test database); check them before committing |
 
+## Change workflow
+
+### Windows and dependencies
+
+Use the Node version from the [quick start](../README.md#quick-start) and pnpm pinned in
+[package.json](../package.json). In PowerShell compare `Get-Command pnpm -All` with
+`corepack.cmd pnpm --version`. Nested scripts resolve pnpm from PATH. If they disagree, correct
+the current session's PATH before changing project settings. See the [Windows run](phase-0-local-baseline.md)
+for the observed profile restriction and browser timeouts.
+
+Start with `pnpm install --frozen-lockfile`. For intentional dependency changes use the narrowest
+workspace scope, review the lockfile diff and check bundle or runtime impact. Keep unrelated upgrades separate.
+
+### Schema and fixtures
+
+1. Change the Drizzle schema, run `pnpm db:generate` and review SQL and metadata together. Keep applied
+   migrations intact. Plan data preservation and recovery before any destructive operation.
+2. Verify the local target before `pnpm db:migrate`. Server startup warns about pending migrations.
+   Check both a clean test database and representative synthetic existing rows when upgrading data.
+3. Use unique synthetic users and courses with the test helpers. Clean up fixtures and avoid relying
+   on test execution order. Include owners, peers and outsiders where relevant.
+
+### Review and continuous integration
+
+Keep each proposed PR independently reviewable. Include the problem, scope, verification, any
+migration steps and screenshots for visible changes. Link the relevant issue or decision.
+The [CI workflow](../.github/workflows/ci.yml) installs locked dependencies, runs lint, documentation
+checks and type checking, migrates the test database, installs Chromium, runs coverage and browser
+tests, then builds. Record remote CI separately from local results.
+
+For changes affecting [performance](#performance), compare before and after on the same machine,
+fixture and build mode. Record compressed route size or median latency and explain regressions.
+Agree on a budget from repeatable measurements before adding a new CI threshold.
+
 ## Running in production
 
 One server process serves both the API and the built web app.
@@ -145,6 +179,10 @@ Run `pnpm db:migrate` again after every update, before starting the new version.
 migrations itself; at start it names any it is missing (in development too, after pulling a branch with one).
 
 ## Tests
+
+Start with the [local setup](../README.md#quick-start). Check that both database targets are local and
+distinct without printing connection strings. Use synthetic data. Missing test configuration can skip
+integration tests, so check the runner's skipped count.
 
 | Layer | Where | Runner | Covers |
 |---|---|---|---|
@@ -175,6 +213,22 @@ Integration tests use `apps/server/src/testing/`:
   it through the real SDK, so a test covers the chat route, tool rounds, the usage log and the budget.
 
 The web app has no unit tests of its own: its logic lives in `@nc/shared`, and the browser tests cover the screens.
+
+### Verification by change
+
+| Change | First check |
+|---|---|
+| Markdown | `pnpm docs:check` and review links and instructions |
+| Shared logic | `pnpm --filter @nc/shared test` |
+| Server route | From `apps/server`, run `node --import tsx --test src/routes/ai-visibility.integration.test.ts`, substituting the relevant file |
+| MCP | `pnpm --filter @nc/mcp test` |
+| Web | `pnpm --filter @nc/web exec playwright test` with the relevant spec path, then inspect desktop and 360 px layouts |
+
+For code changes, follow focused checks with `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`.
+Use [coverage](#coverage) for the CI thresholds. Record failures before retrying. To investigate browser
+timeouts, run `pnpm --filter @nc/web exec playwright test --last-failed --workers=1` immediately after the
+failure. Report any changed timeouts or worker counts. See the [Windows baseline](phase-0-local-baseline.md)
+for local tooling issues observed in December 2026.
 
 ### Prompt evals
 

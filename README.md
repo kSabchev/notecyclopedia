@@ -82,11 +82,17 @@ The API runs on port 3001. `docker compose stop db` stops the database. Every se
 
 ## Documentation
 
+- [Product principles](docs/product-principles.md), [design system](docs/design-system.md) and [scientific standards](docs/scientific-standards.md).
+- [In-app AI behaviour](docs/ai-behaviour.md), [security](docs/security.md) and [known issues](docs/known-issues.md).
+- [Architecture](docs/development.md#how-it-fits-together) and [changelog](CHANGELOG.md).
+
 - [User guide](docs/guide.md): how every feature works.
 - [Claude Desktop and Claude Code](docs/mcp.md): connecting Claude to your notes, step by step.
 - [Configuration](docs/configuration.md): every environment variable, with its default.
 - [Development](docs/development.md): the code's layout, tests, coverage, performance and troubleshooting.
 - [Roadmap](docs/roadmap.md): what comes next, and what each phase brought.
+- [Agent instructions](AGENTS.md) and [development handoff](docs/ai-handoff.md) for resuming work.
+- [Technical decisions](docs/decisions.md) and the [Phase 0 authorization review](docs/phase-0-authorization-review.md).
 - [Design reference](design/README.md).
 
 ## License
