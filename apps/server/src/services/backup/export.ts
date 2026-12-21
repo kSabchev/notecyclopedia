@@ -23,7 +23,8 @@ export interface PackOptions {
  *
  * With `pack`, a course pack instead: that course only, each page as it is now (no history), the lecture originals,
  * the images its pages show and (with `withSources`) the uploads its articles were drafted from, your calculators
- * tagged with it, and its past exams without your calculator links. No members, plans, questions or AI threads.
+ * tagged with it, its course questions, and its past exams without your calculator links. No members, plans, personal
+ * questions or AI threads.
  */
 /**
  * The uploads a pack carries: the lecture originals, the images its pages show, and with `withSources` the uploads its
@@ -106,6 +107,13 @@ export async function collectBackup(userId: string, pack?: PackOptions) {
     : []
 
   const pastExams = (await Promise.all(courseIds.map((id) => listPastExams(id, userId)))).flat()
+  const courseQuestions = pageIds.length
+    ? await db
+        .select()
+        .from(schema.courseQuestions)
+        .where(inArray(schema.courseQuestions.pageId, pageIds))
+        .orderBy(asc(schema.courseQuestions.createdAt), asc(schema.courseQuestions.id))
+    : []
 
   const revisionsByPage = new Map<string, typeof revisions>()
   for (const revision of revisions) {
@@ -216,6 +224,17 @@ export async function collectBackup(userId: string, pack?: PackOptions) {
       entryPath: `files/${id}`,
       createdAt,
     })),
+    courseQuestions: courseQuestions.map(
+      ({ pageId, nodeId, section, sectionHash, question, answer, createdAt }) => ({
+        pageId,
+        nodeId,
+        section,
+        sectionHash,
+        question,
+        answer,
+        createdAt,
+      }),
+    ),
     pastExams: pastExams.map((exam) => ({
       courseId: exam.courseId,
       title: exam.title,

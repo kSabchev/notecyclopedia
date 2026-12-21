@@ -6,6 +6,12 @@ import { assertCourse } from '../access'
 import { db, schema } from '../db'
 import { HttpError, localeInput, me, param } from '../http'
 import {
+  editCourseQuestion,
+  removeCourseQuestion,
+  shareQuestion,
+  writeCourseQuestion,
+} from '../services/study/course-questions'
+import {
   deleteQuestion,
   generateLectureQuiz,
   listQuestions,
@@ -225,6 +231,39 @@ lectures.get('/quiz/questions', async (req, res) => {
       query: q.q,
     }),
   )
+})
+
+/** Share one of your saved questions with the course (editors): every member then practises it. */
+lectures.post('/quiz/questions/:id/share', async (req, res) => {
+  const id = await shareQuestion(z.string().uuid().parse(param(req, 'id')), me(req).id)
+  res.status(201).json({ courseQuestionId: id })
+})
+
+const courseQuestionText = z.object({
+  question: z.string().trim().min(1).max(1000),
+  answer: z.string().trim().min(1).max(3000),
+})
+
+/** Write a question about a page for the course (editors). */
+lectures.post('/course-questions', async (req, res) => {
+  const body = courseQuestionText.extend({ pageId: z.string().uuid() }).parse(req.body)
+  res.status(201).json({ courseQuestionId: await writeCourseQuestion(me(req).id, body) })
+})
+
+/** Correct a course question (editors); members' copies get the new text and keep their ratings. */
+lectures.put('/course-questions/:id', async (req, res) => {
+  await editCourseQuestion(
+    z.string().uuid().parse(param(req, 'id')),
+    me(req).id,
+    courseQuestionText.parse(req.body),
+  )
+  res.status(204).end()
+})
+
+/** Remove a question from the course (editors); members keep their copies as their own. */
+lectures.delete('/course-questions/:id', async (req, res) => {
+  await removeCourseQuestion(z.string().uuid().parse(param(req, 'id')), me(req).id)
+  res.status(204).end()
 })
 
 /** Delete a saved question (a bad one, or one you no longer need). */

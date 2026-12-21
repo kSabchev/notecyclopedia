@@ -22,6 +22,7 @@ import { HttpError, notFound } from '../../http'
 import { callTool, fromSchema } from '../ai-tool'
 import { createMessage } from '../claude-client'
 import { lectureQuizPrompt } from '../prompts'
+import { syncCourseQuestions } from './course-questions'
 
 /**
  * Lecture quizzes with a question bank: questions are saved, so practising again shows saved ones first at no cost,
@@ -152,6 +153,7 @@ const questionColumns = {
   rating: schema.quizQuestions.rating,
   sectionHash: schema.quizQuestions.sectionHash,
   daily: sql<boolean>`${schema.quizQuestions.dailyQuestionId} IS NOT NULL`,
+  courseQuestionId: schema.quizQuestions.courseQuestionId,
   createdAt: schema.quizQuestions.createdAt,
 }
 type QuestionRow = Omit<QuizQuestion, 'createdAt' | 'notesChanged'> & {
@@ -209,6 +211,7 @@ export async function practiceQuestions(
   lectureNumber: number | null,
   now = new Date(),
 ): Promise<QuizQuestion[]> {
+  await syncCourseQuestions(userId, [courseId])
   const q = schema.quizQuestions
   const restDays = sql.raw(
     `CASE ${GOT_IT_RESTS_DAYS.slice(0, -1)
@@ -311,6 +314,7 @@ export async function generateLectureQuiz(
       rating: null,
       notesChanged: false,
       daily: false,
+      courseQuestionId: null,
       createdAt: (saved[i]?.createdAt ?? now).toISOString(),
     })),
     fromBank: false,
@@ -393,6 +397,7 @@ export async function rateQuestion(id: string, userId: string, rating: QuizRatin
 export async function quizStats(userId: string): Promise<QuizStats[]> {
   const courses = await memberCourseIds(userId)
   if (!courses.length) return []
+  await syncCourseQuestions(userId, courses)
   const rows = await db
     .select({
       courseId: schema.pages.courseId,
@@ -422,6 +427,7 @@ export async function listQuestions(
   courseId: string,
   opts: { lectureNumber?: number | null; filter?: QuizFilter; query?: string } = {},
 ): Promise<QuizQuestion[]> {
+  await syncCourseQuestions(userId, [courseId])
   const q = schema.quizQuestions
   const filter = opts.filter ?? 'all'
   const rated = filter === 'all' ? undefined : filter === 'unrated' ? isNull(q.rating) : eq(q.rating, filter)
@@ -446,8 +452,19 @@ export async function listQuestions(
   return toQuestions(rows)
 }
 
-/** Delete one of the user's saved questions. */
+/** Delete one of the user's saved questions; a course question stays until its editors remove it. */
 export async function deleteQuestion(id: string, userId: string) {
+  const [shared] = await db
+    .select({ id: schema.quizQuestions.id })
+    .from(schema.quizQuestions)
+    .where(
+      and(
+        eq(schema.quizQuestions.id, id),
+        eq(schema.quizQuestions.userId, userId),
+        isNotNull(schema.quizQuestions.courseQuestionId),
+      ),
+    )
+  if (shared) throw new HttpError(409, 'This is a question of the course; its editors can remove it.')
   const [row] = await db
     .delete(schema.quizQuestions)
     .where(and(eq(schema.quizQuestions.id, id), eq(schema.quizQuestions.userId, userId)))

@@ -35,9 +35,10 @@ read). To share a course, the other person signs up first; then the owner invite
 copy, for example on another server, or to keep an editable copy of their own:
 
 - **In it:** the pages as they are now (without their history), the lecture originals, the images pages show, the
-  course constants, its past exams, and your calculators tagged with the course (they become the student's own).
+  course constants, its past exams, its course questions, and your calculators tagged with the course (they become
+  the student's own).
 - **Also the uploads its articles were drafted from:** tick it to add them; other uploads stay out.
-- **Never in it:** members, page history, plans, quiz and daily questions, AI conversations, or your calculator links on
+- **Never in it:** members, page history, plans, your own quiz and daily questions and their ratings, AI conversations, or your calculator links on
   past exam problems.
 - **Importing:** students use **Import a backup or course pack** on the [Backup](#backup) page; the preview names the
   course, and the import makes a new course they own.
@@ -553,6 +554,11 @@ one place, with no AI:
   it*, *All*) and searched. Answers stay hidden until shown; **Delete** removes a bad one, after asking.
 - A plan task whose lecture has saved questions shows **Practise**, which opens Practise for that lecture, as does
   the count on a lecture card.
+- **Course questions:** editors of a course can **Share with the course** one of their own saved questions, or
+  **Write a course question** about one of its pages. Every member then has it among their saved questions, labelled
+  *Course question*, and practises it at no AI cost; each member's *Got it* / *Not yet* is their own. **Edit for
+  everyone** corrects it in every member's copy (ratings stay); **Remove from the course** takes it away from the
+  course, and members who have it keep it as their own question. Members cannot delete a course question.
 - **On the home page**, a quiet line counts the questions to revisit (*Not yet*) and links to Practise. It shows only
   when there are some; there are no reminders.
 

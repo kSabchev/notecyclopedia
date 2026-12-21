@@ -12,7 +12,7 @@ In order. Reviewed in December 2026 from four sides: a student revising for exam
 developer keeping it safe to change, and the app's design. The student's daily path comes first (depth before
 breadth); professor features follow once a course can be handed over; hosting stays later.
 
-1. **For professors: [shared question sets](#practice-and-teaching)** (they travel in course packs), then [printable handouts](#practice-and-teaching) and the
+1. **For professors: [printable handouts](#practice-and-teaching)**, then the
    [notation check](#practice-and-teaching).
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
@@ -89,7 +89,7 @@ four.
 - [ ] **Printable handouts:** a page as clean print or PDF output, like the problem sets and the overview.
 - [x] **Course packs:** a course exported without personal data, for students to import as their own copy (built on
       backup): lecture originals and the images pages show, optionally the uploads articles were drafted from.
-- [ ] **Shared question sets:** an editor picks good questions from their quiz bank (or writes them) and adds them to
+- [x] **Shared question sets:** an editor picks good questions from their quiz bank (or writes them) and adds them to
       the course, so every student practises checked questions at no AI cost; they travel in course packs. Personal
       ratings stay personal.
 
@@ -287,3 +287,5 @@ Then, for teaching with it:
 | Plans to study from ([#58](https://github.com/kSabchev/notecyclopedia/pull/58)) | Each plan day shows its lectures with the original, pages and example problems; minutes per task and each day's load against the minutes a day; *Quiz me on this* and *Ask the tutor* on tasks; the plan call also gets each page's minutes, *Not yet* questions, tutor questions and when it was last opened; an exam-plan eval |
 | One place to practise ([#59](https://github.com/kSabchev/notecyclopedia/pull/59)) | *Practise* in the sidebar holds today's question, practice problems from the course's calculators and the saved questions; daily questions join the question bank with *Got it* / *Not yet*, so rounds and plans count them |
 | Past exams ([#60](https://github.com/kSabchev/notecyclopedia/pull/60)) | A past exam with its upload and problems tagged by lecture and example problem, each student linking their own calculator; Exam prep shows which lectures past exams drew on most (no AI), plan requests count it, and past exams are in the backup |
+| Rests, Home count, lecture cards ([#61](https://github.com/kSabchev/notecyclopedia/pull/61)) | *Got it* rests 3, 7, 14, then 30 days as a question is known again; a quiet count of questions to revisit on Home; lecture cards with their actions in one row and long lists folded |
+| Course packs ([#62](https://github.com/kSabchev/notecyclopedia/pull/62)) | A course without personal data for students to import as their own copy: pages as they are now, lecture originals and the images pages show, optionally the uploads articles were drafted from, constants, past exams and the course's calculators |
