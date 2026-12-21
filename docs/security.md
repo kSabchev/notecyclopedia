@@ -17,8 +17,8 @@ membership on the server for each request. The matrix describes permission to co
 | Use an AI-hidden page as a chat source | No | No | No | No |
 
 Use [access.ts](../apps/server/src/access.ts) for role checks. Compare [pages](../apps/server/src/routes/pages.ts)
-and [files](../apps/server/src/routes/files.ts) for route handling. The upload role check currently comes
-after middleware writes files (F-04). [Calculator reads](../apps/server/src/routes/calculators.ts) use
+and [files](../apps/server/src/routes/files.ts) for route handling. The [upload target](development.md#file-upload-requests)
+is checked before disk storage and again before inserting records. [Calculator reads](../apps/server/src/routes/calculators.ts) use
 owner ID. [Search](../apps/server/src/routes/search.ts) also requires ownership for both tagged and
 untagged calculators. See the [search regression](../apps/server/src/routes/search.integration.test.ts).
 

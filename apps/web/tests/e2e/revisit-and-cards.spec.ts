@@ -26,8 +26,8 @@ test('Home counts questions to revisit, quietly; lecture cards keep long lists f
       },
     })
   await page.request.post('/api/files', {
+    params: { courseId },
     multipart: {
-      courseId,
       lectureNumber: '1',
       files: { name: 'lecture-1.txt', mimeType: 'text/plain', buffer: Buffer.from('Kepler orbits: slides') },
     },

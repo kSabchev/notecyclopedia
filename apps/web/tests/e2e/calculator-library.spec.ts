@@ -76,9 +76,11 @@ test('personal calculators sorted by course tag, archived, duplicated and rework
     `/calculators/${visViva}`,
   )
   const copyId = page.url().split('/').at(-1) as string
-  // When it was made; no change yet, so no second date.
-  const today = new Date().toLocaleDateString('en', { dateStyle: 'medium' })
-  await expect(page.getByText(`Created ${today}`, { exact: true })).toBeVisible()
+  // The browser and CI runner can be on different dates, and a save can cross midnight.
+  const browserDate = (iso: string) =>
+    page.evaluate((value) => new Date(value).toLocaleDateString('en', { dateStyle: 'medium' }), iso)
+  const copy = (await (await page.request.get(`/api/calculators/${copyId}`)).json()) as { createdAt: string }
+  await expect(page.getByText(`Created ${await browserDate(copy.createdAt)}`, { exact: true })).toBeVisible()
   await expect(page.getByText(/^modified /)).toHaveCount(0)
 
   // Rework with AI: describe the change, review it as changes, edit and save.
@@ -113,10 +115,13 @@ test('personal calculators sorted by course tag, archived, duplicated and rework
   await expect(page.getByText('Only you see your calculators.')).toBeVisible()
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible()
-  await expect(page.getByText(`modified ${today}`, { exact: true })).toBeVisible()
   const saved = (await (await page.request.get(`/api/calculators/${copyId}`)).json()) as {
+    updatedAt: string
     spec: { outputs: { key: string }[] }
   }
+  await expect(
+    page.getByText(`modified ${await browserDate(saved.updatedAt)}`, { exact: true }),
+  ).toBeVisible()
   expect(saved.spec.outputs.map((o) => o.key)).toEqual(['v', 'v_esc'])
   // The original is untouched.
   const original = (await (await page.request.get(`/api/calculators/${visViva}`)).json()) as {

@@ -139,8 +139,11 @@ export async function startTestApi(
     fields: Record<string, string> = {},
   ) {
     const form = new FormData()
-    form.set('courseId', courseId)
-    for (const [k, v] of Object.entries(fields)) form.set(k, v)
+    const query = new URLSearchParams({ courseId })
+    for (const [k, v] of Object.entries(fields)) {
+      if (k === 'pageId') query.set(k, v)
+      else form.set(k, v)
+    }
     for (const f of files)
       form.append(
         'files',
@@ -149,7 +152,7 @@ export async function startTestApi(
         }),
         f.name,
       )
-    return request(actor, '/files', { method: 'POST', body: form })
+    return request(actor, `/files?${query}`, { method: 'POST', body: form })
   }
 
   /** A personal calculator (tagged with a course when `courseId` is given). */

@@ -1,31 +1,32 @@
 # Development handoff
 
-Last updated 21 December 2026. Check the working tree and GitHub before resuming.
+Last updated 22 December 2026. Check the working tree and GitHub before resuming.
 
 ## Current state
 
 - [PR #65](https://github.com/kSabchev/notecyclopedia/pull/65) merged the authorization review.
   [PR #66](https://github.com/kSabchev/notecyclopedia/pull/66) merged F-01 and project standards.
 - [PR #67](https://github.com/kSabchev/notecyclopedia/pull/67) merged F-02 at `d0d141d`.
-- **F-03 on `fix/study-plan-membership`, pending integration.** Before the fix a removed sender could
-  create a pending copy (201) and read revision estimates (200). Both now return 404. Exports
-  omit the live course name and personal edits resolve only links saved in the retained plan.
-  Rejoining restores sharing and estimates. Existing copies sent before removal are unchanged.
-- All five [regression cases](../apps/server/src/routes/plan-membership.integration.test.ts)
-  passed in the full server suite (185 passed, none skipped). Type checking and changed-file Biome
-  passed. Repository lint still flags only the ignored editor settings (ENV-01).
-- Shared (184), MCP (10), build and documentation checks passed. Playwright passed 52/57 with
-  three workers. All five retries passed with `--last-failed --workers=1 --timeout=90000` (TEST-01).
+- [PR #68](https://github.com/kSabchev/notecyclopedia/pull/68) merged F-03 at `3b23635`.
+- **F-04 on `fix/upload-authorization`, pending integration.** The server checks the course and optional
+  page before invoking Multer and again before inserting records. Updated the web client and test
+  callers to use [URL parameters](development.md#file-upload-requests). Older clients must update.
+- The local Compose database was stopped. After starting it, the pre-fix test observed disk writes
+  for viewers, non-members and mismatched pages. All seven [upload cases](../apps/server/src/routes/upload-access.integration.test.ts)
+  now pass. Server tests passed (193, zero skipped), as did workspace type checking.
+  Repository lint still reports only the ignored editor settings file (ENV-01).
+- Shared (184), MCP (10), build, changed-file Biome and documentation checks passed.
+  The combined test command exited 1 despite reporting 57 passing browser cases. A standalone
+  `pnpm --filter @nc/web exec playwright test --workers=3` confirmed 57 passes and exit 0.
+- Per-user throttling and storage quotas remain deferred until before shared hosting.
+- [PR #69 CI](https://github.com/kSabchev/notecyclopedia/actions/runs/50919059176) failed the calculator
+  library date assertion when UTC and Sofia fell on different days. The test now formats each saved
+  timestamp in the browser. The focused Playwright run passed with a UTC runner and Sofia browser.
 
 ## Next task
 
-**F-04 · Upload authorisation.** Check editor access before disk writes. Verify rejection leaves no
-files and permitted uploads still work. See the [review](phase-0-authorization-review.md).
-
-## Queue
-
-1. **Runtime and visual audit** Walk the [student journeys](phase-0-baseline-audit.md) on desktop and at
-   360 px using synthetic data. Record reproducible issues before changing the interface.
+**Runtime and visual audit.** Walk the [student journeys](phase-0-baseline-audit.md) on desktop and at
+360 px using synthetic data. Record reproducible issues before changing the interface.
 
 Replace stale status as work advances. Keep the durable priorities in the [roadmap](roadmap.md).
 

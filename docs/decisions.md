@@ -29,6 +29,14 @@ could not be used. This adds database checks but avoids relying on worker timing
 from incomplete sources. The change does not rewrite saved conversations.
 See the [regression cases](../apps/server/src/routes/ai-visibility.integration.test.ts).
 
+## ADR-004 Authorise upload targets before disk storage
+
+22 December 2026 · F-04. Multipart fields can arrive after file bytes. Send the course and optional
+page IDs in the URL so the existing editor checks can run before disk storage in one request.
+This keeps streaming and avoids a separate upload-token lifecycle. Existing clients must move those
+fields to the query string. A second check before insertion costs extra queries but catches access
+changes during long uploads. Revisit if direct object storage or per-course reservations are introduced.
+
 ## New decision template
 
 Use the next unused ADR number. Keep old numbers stable when a decision is superseded.

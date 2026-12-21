@@ -85,6 +85,16 @@ skills/               Claude skills (SKILL.md each) for the calculator JSON, the
   editor drops it on load.
 - **Days** are counted in each user's time zone (`user.timezone`, `localDate()` in `packages/shared/src/time.ts`).
 
+### File upload requests
+
+Send `POST /api/files?courseId=<uuid>` with optional `&pageId=<uuid>`. Use multipart fields
+`files` and optional `lectureNumber`. Update direct clients and reload older web tabs when
+deploying this change. Body-only targets and duplicate target fields in the body return 400.
+
+The server validates editor access and page ownership by the course before Multer can open a file.
+It repeats these checks after the transfer to catch membership changes and page moves. A rejected
+post-transfer validation removes staged files. See the [upload tests](../apps/server/src/routes/upload-access.integration.test.ts).
+
 ## Shared helpers
 
 Do each of these in one place, and reuse it:
