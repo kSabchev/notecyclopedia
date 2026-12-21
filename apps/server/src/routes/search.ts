@@ -56,7 +56,7 @@ search.get('/', async (req, res) => {
     UNION ALL
     (SELECT 'calculator', id, name, course_id, '', 0.5, NULL
        FROM calculators
-      WHERE (course_id = ANY(${arr}) OR (course_id IS NULL AND owner_id = ${user.id})) AND name ILIKE ${like}
+      WHERE owner_id = ${user.id} AND (course_id IS NULL OR course_id = ANY(${arr})) AND name ILIKE ${like}
       LIMIT 10)`)
   res.json(result.rows.sort((a, b) => b.rank - a.rank).map(({ rank: _r, ...hit }) => hit))
 })
