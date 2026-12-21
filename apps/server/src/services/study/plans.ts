@@ -1,7 +1,7 @@
 import { type ExamPlan, overdueTasks } from '@nc/shared'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
-import { memberCourseIds } from '../../access'
+import { courseRole, memberCourseIds } from '../../access'
 import { db, schema } from '../../db'
 import { HttpError } from '../../http'
 
@@ -77,16 +77,19 @@ export async function savePlan(id: string, userId: string, edit: z.infer<typeof 
   const linked = [
     ...new Set(edit.days.flatMap((d) => d.items.map((i) => i.pageId).filter((p) => p !== null))),
   ]
-  const inCourse = linked.length
-    ? new Map(
-        (
-          await db
-            .select({ id: schema.pages.id, title: schema.pages.title })
-            .from(schema.pages)
-            .where(and(eq(schema.pages.courseId, plan.courseId), inArray(schema.pages.id, linked)))
-        ).map((p) => [p.id, p.title]),
-      )
-    : new Map<string, string>()
+  const inCourse = new Map<string, string>()
+  if (linked.length && (await courseRole(plan.courseId, userId))) {
+    const pages = await db
+      .select({ id: schema.pages.id, title: schema.pages.title })
+      .from(schema.pages)
+      .where(and(eq(schema.pages.courseId, plan.courseId), inArray(schema.pages.id, linked)))
+    for (const page of pages) inCourse.set(page.id, page.title)
+  } else if (linked.length) {
+    // Former members can edit their own copy using only the links already saved in it.
+    for (const day of plan.days)
+      for (const item of day.items)
+        if (item.pageId && item.pageTitle) inCourse.set(item.pageId, item.pageTitle)
+  }
   // Calculators are personal: a task links only to the user's own.
   const wanted = [...new Set(edit.days.flatMap((d) => d.items.flatMap((i) => i.calculatorIds ?? [])))]
   const own = new Set(
