@@ -645,12 +645,44 @@ export const quizQuestions = pgTable(
     dailyQuestionId: uuid('daily_question_id').references((): AnyPgColumn => dailyQuestions.id, {
       onDelete: 'cascade',
     }),
+    /**
+     * Set when it is your copy of a question of the course, so your rating stays yours. When the course question is
+     * removed, your copy stays as your own question.
+     */
+    courseQuestionId: uuid('course_question_id').references((): AnyPgColumn => courseQuestions.id, {
+      onDelete: 'set null',
+    }),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
   (t) => [
     index('quiz_questions_user_page_idx').on(t.userId, t.pageId),
     uniqueIndex('quiz_questions_daily_idx').on(t.dailyQuestionId),
+    uniqueIndex('quiz_questions_user_course_question_idx').on(t.userId, t.courseQuestionId),
   ],
+)
+
+/**
+ * A question of the course, kept by its editors (shared from their own bank, or written), that every member
+ * practises at no AI cost. Each member practises their own copy in `quiz_questions`. It belongs to a section of a
+ * page, so it follows the page to another course and goes when the page is deleted.
+ */
+export const courseQuestions = pgTable(
+  'course_questions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    pageId: uuid('page_id')
+      .notNull()
+      .references(() => pages.id, { onDelete: 'cascade' }),
+    nodeId: text('node_id'),
+    section: text('section').notNull(),
+    sectionHash: text('section_hash'),
+    question: text('question').notNull(),
+    answer: text('answer').notNull(),
+    createdBy: text('created_by').references(() => user.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (t) => [index('course_questions_page_idx').on(t.pageId)],
 )
 
 export const dailyQuestions = pgTable(

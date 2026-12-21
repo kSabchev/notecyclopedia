@@ -366,6 +366,8 @@ export interface QuizQuestion {
   notesChanged: boolean
   /** A daily question, kept in the bank to practise like the lecture-quiz ones. */
   daily: boolean
+  /** Your copy of a question of the course (its editors keep it); your rating stays yours. */
+  courseQuestionId: string | null
   createdAt: string
 }
 

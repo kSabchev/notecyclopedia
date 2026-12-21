@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CourseQuestionControls, WriteCourseQuestion } from '../components/CourseQuestions'
 import { useConfirm } from '../components/FeedbackProvider'
 import { Markdown } from '../components/Markdown'
 import { PracticeProblems, TodaysQuestion } from '../components/PractiseParts'
@@ -32,6 +33,7 @@ export function Practice() {
   const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
   const stats = useQuery({ queryKey: ['quiz-stats'], queryFn: api.lectures.quizStats })
   const courseId = search.courseId ?? courses.data?.[0]?.id ?? ''
+  const canEdit = !!courseId && courses.data?.find((c) => c.id === courseId)?.role !== 'viewer'
   const lecture = search.lecture
   const lectures = (stats.data ?? [])
     .filter((s) => s.courseId === courseId)
@@ -164,6 +166,7 @@ export function Practice() {
 
       <section aria-labelledby="practice-bank" className="flex flex-col gap-4">
         <SectionHeader id="practice-bank" title={t('practice.bank')} />
+        {canEdit && <WriteCourseQuestion courseId={courseId} lecture={lecture} />}
         <div className="flex flex-wrap items-center gap-3">
           <fieldset className="m-0 flex flex-wrap gap-2 border-0 p-0">
             <legend className="sr-only">{t('practice.show')}</legend>
@@ -221,6 +224,11 @@ export function Practice() {
                           {t('practice.daily')}
                         </span>
                       )}
+                      {q.courseQuestionId && (
+                        <span className="rounded-md bg-accent-soft px-2 py-0.5 font-semibold text-accent">
+                          {t('courseQuestions.badge')}
+                        </span>
+                      )}
                       {q.notesChanged && <NotesChanged />}
                       {ratingLabel(q) && (
                         <span className="rounded-md bg-line-soft px-2 py-0.5 font-semibold">
@@ -237,21 +245,25 @@ export function Practice() {
                       >
                         {shown.includes(q.id) ? t('quickCheck.hide') : t('quickCheck.show')}
                       </button>
-                      <button
-                        type="button"
-                        className="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-danger"
-                        disabled={remove.isPending}
-                        onClick={async () => {
-                          const ok = await confirm({
-                            title: t('practice.confirmDelete'),
-                            confirmLabel: t('practice.delete'),
-                            danger: true,
-                          })
-                          if (ok) remove.mutate(q.id)
-                        }}
-                      >
-                        {t('practice.delete')}
-                      </button>
+                      {canEdit && <CourseQuestionControls question={q} />}
+                      {/* A course question is its editors' to remove. */}
+                      {!q.courseQuestionId && (
+                        <button
+                          type="button"
+                          className="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-danger"
+                          disabled={remove.isPending}
+                          onClick={async () => {
+                            const ok = await confirm({
+                              title: t('practice.confirmDelete'),
+                              confirmLabel: t('practice.delete'),
+                              danger: true,
+                            })
+                            if (ok) remove.mutate(q.id)
+                          }}
+                        >
+                          {t('practice.delete')}
+                        </button>
+                      )}
                     </div>
                   </li>
                 ))}

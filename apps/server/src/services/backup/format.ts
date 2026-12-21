@@ -148,6 +148,21 @@ const backupObjectSchema = z.object({
     )
     .max(5000)
     .default([]),
+  /** Questions of the courses, which every member practises; older backups have none. */
+  courseQuestions: z
+    .array(
+      z.object({
+        pageId: z.string().uuid(),
+        nodeId: z.string().max(100).nullable(),
+        section: z.string().min(1).max(300),
+        sectionHash: z.string().max(100).nullable(),
+        question: z.string().min(1).max(1000),
+        answer: z.string().min(1).max(3000),
+        createdAt: timestampSchema,
+      }),
+    )
+    .max(50_000)
+    .default([]),
 })
 export const backupSchema = backupObjectSchema.superRefine((backup, ctx) => {
   const courseIds = new Set(backup.courses.map((course) => course.id))
@@ -169,6 +184,15 @@ export const backupSchema = backupObjectSchema.superRefine((backup, ctx) => {
         code: 'custom',
         message: 'Past exam references a course not included in the backup',
         path: ['pastExams', index, 'courseId'],
+      })
+  })
+  const pageIds = new Set(backup.pages.map((page) => page.id))
+  backup.courseQuestions.forEach((question, index) => {
+    if (!pageIds.has(question.pageId))
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Course question references a page not included in the backup',
+        path: ['courseQuestions', index, 'pageId'],
       })
   })
   const keysByCourse = new Set<string>()

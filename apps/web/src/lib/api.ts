@@ -119,6 +119,7 @@ export interface BackupSummary {
   files: number
   /** Older servers do not count them. */
   pastExams?: number
+  courseQuestions?: number
   createdAt: string
 }
 
@@ -130,6 +131,7 @@ export interface BackupImportResult {
   files: number
   /** Older servers do not count them. */
   pastExams?: number
+  courseQuestions?: number
   warnings: string[]
 }
 
@@ -322,6 +324,14 @@ export const api = {
     deleteQuestion: (id: string) => request<void>('DELETE', `/lectures/quiz/questions/${id}`),
     rateQuestion: (id: string, rating: QuizRating | null) =>
       request<void>('PATCH', `/lectures/quiz/questions/${id}`, { rating }),
+    /** Questions of the course (editors): share one of yours, write one, correct or remove one. */
+    shareQuestion: (id: string) =>
+      request<{ courseQuestionId: string }>('POST', `/lectures/quiz/questions/${id}/share`),
+    writeCourseQuestion: (b: { pageId: string; question: string; answer: string }) =>
+      request<{ courseQuestionId: string }>('POST', '/lectures/course-questions', b),
+    editCourseQuestion: (id: string, b: { question: string; answer: string }) =>
+      request<void>('PUT', `/lectures/course-questions/${id}`, b),
+    removeCourseQuestion: (id: string) => request<void>('DELETE', `/lectures/course-questions/${id}`),
   },
   /** Past exams of a course, their problems tagged by lecture; no AI. */
   pastExams: {
