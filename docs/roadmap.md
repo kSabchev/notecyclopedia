@@ -1,18 +1,25 @@
 # Roadmap
 
-Notecyclopedia is first a personal study assistant and tutor; hosting it for others comes later. Every item follows
-the four rules in the [README](../README.md): help on request, tutor before solver, compute, don't guess, and keep what
-you paid for.
+Notecyclopedia is first a personal, self-paced study assistant for scientific lectures. Students upload and review
+their material, break down difficult concepts, build calculators and worked examples, and use the app as a study guide.
+Lecturer tools (especially test and exam-question creation) support that learning workflow; they do not turn the app
+into a learning-management system. Use it personally first; prepare for a small group of colleagues later.
+
+Every item follows the four rules in the [README](../README.md): help on request, tutor before solver, compute, don't
+guess, and keep what you paid for. The [Phase 0 baseline audit](phase-0-baseline-audit.md) records the current
+repository state and the risks to address.
 
 How each finished feature works is in the [user guide](guide.md).
 
 ## Next up
 
-In order. Reviewed in December 2026 from four sides: a student revising for exams, a professor running a course, the
-developer keeping it safe to change, and the app's design. The student's daily path comes first (depth before
-breadth); professor features follow once a course can be handed over; hosting stays later.
+In order. Reviewed in December 2026 against the product direction above. Prioritise the student's self-paced
+learning loop first; add lecturer workflows that directly improve the quality and reuse of course material next;
+defer multi-user hosting until the personal application is dependable.
 
-1. **For professors: [printable handouts](#practice-and-teaching)**, then the
+1. **For students: [prerequisites on a page](#lectures-and-exam-prep)**, then
+   [step-through worked examples](#practice-and-teaching) and [common-mistakes notes](#practice-and-teaching).
+2. **For lecturers: [printable handouts](#practice-and-teaching)**, then the
    [notation check](#practice-and-teaching).
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
