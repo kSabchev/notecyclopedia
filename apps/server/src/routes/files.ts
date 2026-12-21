@@ -4,7 +4,7 @@ import { unlink } from 'node:fs/promises'
 import path from 'node:path'
 import { canDraftArticle } from '@nc/shared'
 import { and, asc, desc, eq, ilike, inArray, isNotNull } from 'drizzle-orm'
-import { Router } from 'express'
+import { type Request, type RequestHandler, Router } from 'express'
 import multer from 'multer'
 import { z } from 'zod'
 import { assertCourse, loadPage, memberCourseIds } from '../access'
@@ -132,17 +132,34 @@ files.get('/', async (req, res) => {
   )
 })
 
-files.post('/', upload.array('files'), async (req, res) => {
+// Multipart fields may follow the file bytes. Authorise the URL target before Multer opens a stream.
+const uploadTarget = z.object({ courseId: z.string().uuid(), pageId: z.string().uuid().optional() })
+
+async function checkUploadTarget(req: Request) {
+  const { courseId, pageId } = uploadTarget.parse(req.query)
+  const user = me(req)
+  await assertCourse(courseId, user.id, 'editor')
+  if (pageId) {
+    const page = await loadPage(pageId, user.id, 'editor')
+    if (page.courseId !== courseId) throw new HttpError(400, 'Page is in a different course')
+  }
+  return { courseId, pageId, user }
+}
+
+const authoriseUpload: RequestHandler = async (req, _res, next) => {
+  await checkUploadTarget(req)
+  next()
+}
+
+files.post('/', authoriseUpload, upload.array('files'), async (req, res) => {
   const uploaded = (req.files as Express.Multer.File[] | undefined) ?? []
   try {
-    const {
-      courseId,
-      pageId,
-      lectureNumber: original,
-    } = z
+    // Membership or the target page may have changed during a long transfer.
+    const { courseId, pageId, user } = await checkUploadTarget(req)
+    const { lectureNumber: original } = z
       .object({
-        courseId: z.string().uuid(),
-        pageId: z.string().uuid().optional(),
+        courseId: z.never().optional(),
+        pageId: z.never().optional(),
         /** Mark the (single) upload as the original of this lecture. */
         lectureNumber: z.preprocess(
           (v) => (v === '' ? undefined : v),
@@ -150,12 +167,6 @@ files.post('/', upload.array('files'), async (req, res) => {
         ),
       })
       .parse(req.body)
-    const user = me(req)
-    await assertCourse(courseId, user.id, 'editor')
-    if (pageId) {
-      const page = await loadPage(pageId, user.id, 'editor')
-      if (page.courseId !== courseId) throw new HttpError(400, 'Page is in a different course')
-    }
     if (!uploaded.length) throw new HttpError(400, 'No files received')
     if (original !== undefined && uploaded.length > 1)
       throw new HttpError(400, 'Upload the original of a lecture on its own.')

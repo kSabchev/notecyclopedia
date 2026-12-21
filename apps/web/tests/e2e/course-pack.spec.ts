@@ -32,8 +32,8 @@ test('a course pack goes from a professor to a student as the student’s own co
     },
   })
   await professor.request.post('/api/files', {
+    params: { courseId },
     multipart: {
-      courseId,
       lectureNumber: '1',
       files: { name: 'lecture-1.txt', mimeType: 'text/plain', buffer: Buffer.from('Kepler slides') },
     },

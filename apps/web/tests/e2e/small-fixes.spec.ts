@@ -18,8 +18,8 @@ test('uploads can be searched, filtered and paged; the backup page says when the
   const mission = await course('Mission design')
   const upload = (courseId: string, name: string) =>
     page.request.post('/api/files', {
+      params: { courseId },
       multipart: {
-        courseId,
         files: { name, mimeType: 'text/plain', buffer: Buffer.from(`Notes: ${name}`) },
       },
     })

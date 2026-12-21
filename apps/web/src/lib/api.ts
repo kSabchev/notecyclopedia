@@ -270,11 +270,9 @@ export const api = {
     /** With `lectureNumber`, the (single) upload becomes the original of that lecture. */
     upload: (courseId: string, files: File[], pageId?: string, lectureNumber?: number) => {
       const fd = new FormData()
-      fd.set('courseId', courseId)
-      if (pageId) fd.set('pageId', pageId)
       if (lectureNumber) fd.set('lectureNumber', String(lectureNumber))
       for (const f of files) fd.append('files', f)
-      return request<FileAsset[]>('POST', '/files', fd)
+      return request<FileAsset[]>('POST', `/files${qs({ courseId, pageId })}`, fd)
     },
     remove: (id: string) => request<void>('DELETE', `/files/${id}`),
     /** Mark an upload as the original of a lecture, or unmark it (null). */

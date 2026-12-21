@@ -23,8 +23,8 @@ test('past exams: added with problems tagged by lecture, counted in Exam prep, a
   await createPage({ title: 'Orbital transfers', type: 'lecture', lectureNumber: 4 })
   await createPage({ title: 'Hohmann example', type: 'seminar', lectureNumber: 4 })
   await page.request.post('/api/files', {
+    params: { courseId },
     multipart: {
-      courseId,
       files: {
         name: 'final-2025.txt',
         mimeType: 'text/plain',

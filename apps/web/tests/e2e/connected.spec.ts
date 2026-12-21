@@ -24,8 +24,8 @@ test('pages, lectures, exam prep tasks, calculators and courses link to one anot
   const kepler = await pageOf('Kepler orbits', 'lecture', 1)
   await pageOf('Kepler notes', 'note', 1)
   await page.request.post('/api/files', {
+    params: { courseId },
     multipart: {
-      courseId,
       lectureNumber: '1',
       files: { name: 'lecture-1.txt', mimeType: 'text/plain', buffer: Buffer.from('Kepler orbits: slides') },
     },
