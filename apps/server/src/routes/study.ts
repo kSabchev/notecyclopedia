@@ -93,7 +93,9 @@ study.get('/plans/:id', async (req, res) => {
 
 /** About how many minutes each page of the plan's course takes to revise, by page id; no AI. */
 study.get('/plans/:id/minutes', async (req, res) => {
-  const plan = await loadPlan(param(req, 'id'), me(req).id)
+  const user = me(req)
+  const plan = await loadPlan(param(req, 'id'), user.id)
+  await assertCourse(plan.courseId, user.id)
   res.json(await coursePageMinutes(plan.courseId))
 })
 

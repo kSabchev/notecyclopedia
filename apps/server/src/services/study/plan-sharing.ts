@@ -7,7 +7,7 @@ import {
   toPlanFile,
 } from '@nc/shared'
 import { and, desc, eq, inArray } from 'drizzle-orm'
-import { courseRole, memberCourseIds } from '../../access'
+import { assertCourse, courseRole, memberCourseIds } from '../../access'
 import { db, schema } from '../../db'
 import { HttpError } from '../../http'
 
@@ -25,7 +25,8 @@ async function courseName(courseId: string) {
 
 export async function exportPlan(id: string, userId: string): Promise<PlanFile> {
   const plan = toPlan(await loadPlan(id, userId))
-  return toPlanFile(plan, await courseName(plan.courseId))
+  const member = await courseRole(plan.courseId, userId)
+  return toPlanFile(plan, member ? await courseName(plan.courseId) : undefined)
 }
 
 /** A plan from a file (or a shared copy) as a new plan of the user in `courseId`; no AI involved. */
@@ -58,6 +59,7 @@ export async function importPlan(userId: string, courseId: string, file: PlanFil
  */
 export async function sharePlan(id: string, userId: string, toUserId: string) {
   const plan = toPlan(await loadPlan(id, userId))
+  await assertCourse(plan.courseId, userId)
   if (toUserId === userId) throw new HttpError(400, 'You already have this plan.')
   if (!(await courseRole(plan.courseId, toUserId)))
     throw new HttpError(404, 'That person is not a member of this course.')

@@ -516,7 +516,8 @@ Keeping the plan current needs no AI:
   left.
 
 **Export** downloads a plan as a JSON file; **Import a plan** reads one into any of your courses, linking tasks to that
-course's pages by id or title. **Share a copy** sends a plan to a member of its course, who can accept it (it becomes
+course's pages by id or title. **Share a copy** requires both people to be current members of the course.
+The recipient can accept it (it becomes
 their own plan, with nothing ticked off) or decline it. Shared and imported plans keep each task's lecture but not its
 calculators, which are personal.
 

@@ -6,8 +6,8 @@ Update the status and evidence together. A local pass alone does not establish a
 | ID | Priority or impact | Status | Evidence needed to close |
 |---|---|---|---|
 | F-01 | High · hidden AI sources | Merged in [#66](https://github.com/kSabchev/notecyclopedia/pull/66) | [Visibility tests](../apps/server/src/routes/ai-visibility.integration.test.ts) passed |
-| F-02 | Medium · calculator names and IDs in search | Pending integration | Merge with passing [search tests](../apps/server/src/routes/search.integration.test.ts) |
-| F-03 | Medium · retained plan sharing | Open | Removed sender denied, authorised pair succeeds |
+| F-02 | Medium · calculator names and IDs in search | Merged in [#67](https://github.com/kSabchev/notecyclopedia/pull/67) | [Search tests](../apps/server/src/routes/search.integration.test.ts) passed |
+| F-03 | Medium · retained plan access | Pending integration | Merge with passing [membership tests](../apps/server/src/routes/plan-membership.integration.test.ts) |
 | F-04 | Hardening · uploads before role check | Open | Denied upload writes nothing, editor upload succeeds |
 | ENV-01 | Local lint · ignored editor settings | Open locally | Clean lint with the developer's settings preserved |
 | TEST-01 | Browser timing · timeouts under load | Intermittent | Repeatable default runs including the 51-upload case |
