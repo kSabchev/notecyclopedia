@@ -164,6 +164,28 @@ accepted. Removing one takes effect at once, with **Undo** for a few seconds.
 
 ## Pages, math and references
 
+### Cite uploaded material
+
+Open **Source files** on a saved page. **Reference list** includes attached uploads (including
+figures), the file used to create the article and the numbered lecture's original, when available
+in the same course. Each file appears once. Review the list and keep only sources you used.
+
+Choose **Copy references** for a numbered list or **Download BibTeX** for a UTF-8 `.bib`
+file with one `@misc` entry per file. If clipboard access is blocked, select the text and copy it
+manually. The list uses filenames as provisional titles with the course and page as context.
+Verify titles, authors, dates and other required details against each work before submission.
+Uploading a file does not establish who wrote it or when it was published.
+
+### Download Markdown
+
+Select **Download Markdown** in **Read** to save the current page as a UTF-8 `.md` file.
+Open it in a Markdown editor with LaTeX support to edit inline math (`$…$`) and displayed
+equations (`$$…$$`). The file includes **My note** callouts. Check them before sharing.
+
+Images and internal references point to the original server and still require access.
+Interactive blocks link back to the page. The download includes neither a copy of the
+uploads nor your current calculator inputs. Use the backup feature to restore a workbook.
+
 ### Print a handout
 
 In **Read**, select **Print handout**. Choose a printer or **Save as PDF** in the browser dialog.

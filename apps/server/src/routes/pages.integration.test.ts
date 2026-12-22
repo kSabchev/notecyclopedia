@@ -183,6 +183,38 @@ test(
       assert.ok(chunks.some((c) => c.text.includes('Kepler orbit notes') && c.text.includes('Plot of Speed')))
     })
 
+    await t.test('bibliography includes each source once and stays inside the page course', async () => {
+      const path = `/pages/${page.id}/bibliography`
+      assert.equal((await request(outsider, path)).status, 404)
+      const list = () => ok<{ id: string; name: string }[]>(request(viewer, path))
+      const attached = [
+        { id: imageId, name: 'orbit.png' },
+        { id: uploaded.id, name: 'source.txt' },
+      ]
+      assert.deepEqual(await list(), attached)
+      const current = await ok<Page>(request(viewer, `/pages/${page.id}`))
+      assert.equal(current.lectureNumber, 2)
+      const original = async (courseId: string) => {
+        const [file] = await ok<{ id: string }[]>(
+          api.upload(owner, courseId, [{ name: 'lecture.txt', body: 'Original' }]),
+          201,
+        )
+        assert.ok(file)
+        await db
+          .update(schema.files)
+          .set({ lectureNumber: current.lectureNumber })
+          .where(eq(schema.files.id, file.id))
+        return file.id
+      }
+      const id = await original(source.id)
+      const other = await original(target.id)
+      assert.deepEqual(await list(), [{ id, name: 'lecture.txt' }, ...attached])
+      await db
+        .update(schema.files)
+        .set({ lectureNumber: null })
+        .where(api.orm.inArray(schema.files.id, [id, other]))
+    })
+
     await t.test('a page moves to another course with its source file and images', async () => {
       assert.equal(
         (await send(viewer, 'POST', `/pages/${page.id}/move`, { courseId: target.id })).status,
