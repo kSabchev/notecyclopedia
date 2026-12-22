@@ -88,7 +88,7 @@ The existing spec carries the notes through save, reload and JSON export. No dat
 
 ## Printable handouts
 
-Local on `feat/printable-handouts` from `origin/main` at `2504ecc`. The reader uses browser print
+[PR #73](https://github.com/kSabchev/notecyclopedia/pull/73) merged handouts and notation at `ae1d171`. The reader uses browser print
 and PDF output with a scoped print stylesheet. It waits for fonts and figures, fits display
 equations to the column and substitutes labels for live widgets. Saved callouts remain visible.
 See [the handout guide](guide.md#print-a-handout).
@@ -115,9 +115,46 @@ first-sentence excerpts. It cannot infer semantic equivalence or detect changes 
 - Final combined regression run passed all 455 tests on the first attempt. Package tests passed
   for shared (187), server (197) and MCP (10). Chromium passed all 61 cases with three workers.
 
+## Single-page Markdown export
+
+On `feat/page-markdown-export` from `ae1d171`. Chose this student workflow after the
+previous priorities merged. [Download Markdown](guide.md#download-markdown) exports the saved
+page locally, including math and callouts. Images and widgets link back to the app. No new
+dependencies, server routes or AI calls. This does not package image files for offline use.
+
+- Shared tests passed (190). Playwright passed doc-render, phone-width and references
+  (4 cases, two workers), including reading the downloaded file. Repeated both runs after
+  resolving template-literal lint findings and refining escaping. Checked desktop and 360 px.
+- Workspace typecheck, build, changed-file Biome, documentation links and diff checks passed.
+  Root lint still reports only ENV-01.
+
+## Reference lists from uploads
+
+The Source files tab requests names and IDs for
+same-course attachments, the article source and the lecture original in one query after checking
+page access. The ordinary uploads list is paginated. The separate bibliography query avoids
+truncation and duplicate rows. [Citation guide](guide.md#cite-uploaded-material).
+
+The list includes figures and may include files the student did not cite. BibTeX uses provisional
+filenames and course context, with no inferred publication metadata. No migrations or dependencies.
+
+- Shared tests passed (191). The initial bibliography test missed a previously attached image
+  and used the original lecture number. After correcting that fixture, all nine page integration
+  tests passed, including viewer access, outsider denial and cross-course exclusion.
+- Playwright passed lecture-article, doc-render and phone-width with two workers. Checked downloads,
+  simulated clipboard success and denial, empty, loading and failure states. Inspected desktop and
+  360 px layouts. Workspace typecheck, build, changed-file Biome, documentation links and diff
+  checks passed. ENV-01 remains.
+
+## Combined regression results
+
+All 460 tests passed on the first full run using local test services. Package tests passed
+for shared (191), server (198) and MCP (10). The web suite passed all 61 Chromium tests
+with `pnpm --filter @nc/web exec playwright test --workers=3`.
+
 ## Next task
 
-Review the printable handouts and notation comparison together before integration.
+Review Markdown export and the source list together before integration.
 
 Replace stale status as work advances. Keep the durable priorities in the [roadmap](roadmap.md).
 

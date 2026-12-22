@@ -1,3 +1,4 @@
+import { fileSlug, pageMarkdown } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate, useParams } from '@tanstack/react-router'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
@@ -11,12 +12,14 @@ import { PenIcon, SparkIcon } from '../components/Icons'
 import { LectureLabel, OriginalLink } from '../components/LectureLinks'
 import { type HelpKind, type HelpTarget, SelectionHelp } from '../components/ReadingHelp'
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
+import { Bibliography } from '../components/page/Bibliography'
 import { MoveToCourse } from '../components/page/MoveToCourse'
 import { PageHistory } from '../components/page/PageHistory'
 import { Prerequisites } from '../components/page/Prerequisites'
 import { ReferencedBy } from '../components/page/ReferencedBy'
 import { ErrorNote, Eyebrow, FileBadge, btn } from '../components/ui'
 import { api } from '../lib/api'
+import { downloadText } from '../lib/download'
 import { timeAgo } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
 
@@ -106,6 +109,15 @@ export function PageView() {
       </div>
     )
   const p = page.data
+  const downloadMarkdown = () => {
+    const markdown = pageMarkdown(p, {
+      origin: window.location.origin,
+      imagePath: (id) => api.files.url(id, true),
+      note: t('editor.note'),
+      interactive: t('page.openInteractive'),
+    })
+    downloadText(`${fileSlug(p.title, 'page')}.md`, markdown, 'text/markdown')
+  }
   const course = courses.data?.find((c) => c.id === p.courseId)
   const original = extras.original(p.courseId, p.lectureNumber)
   const canEdit = course && course.role !== 'viewer'
@@ -191,6 +203,11 @@ export function PageView() {
                 {t('page.printHandout')}
               </button>
             )}
+            {tab === 'read' && (
+              <button type="button" className={btn('secondary', 'sm')} onClick={downloadMarkdown}>
+                {t('page.downloadMarkdown')}
+              </button>
+            )}
           </div>
         </div>
 
@@ -220,6 +237,7 @@ export function PageView() {
 
         {tab === 'source' && (
           <div className="flex flex-col gap-3">
+            <Bibliography key={p.id} page={p} course={course?.name} />
             {files.data?.length === 0 && <p className="m-0 text-muted">{t('page.noFiles')}</p>}
             {files.data?.map((f) => (
               <div

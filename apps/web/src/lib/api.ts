@@ -230,6 +230,7 @@ export const api = {
     remove: (id: string) => request<void>('DELETE', `/pages/${id}`),
     revisions: (id: string) => get<PageRevision[]>(`/pages/${id}/revisions`),
     /** Pages that link to this page or to a term on it. */
+    bibliography: (id: string) => get<{ id: string; name: string }[]>(`/pages/${id}/bibliography`),
     prerequisites: (id: string) => get<{ id: string; title: string }[]>(`/pages/${id}/prerequisites`),
     references: (id: string) => get<PageReference[]>(`/pages/${id}/references`),
     revision: (id: string, rev: number) =>

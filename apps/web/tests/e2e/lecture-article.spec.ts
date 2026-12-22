@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
 // Claude is not called in tests: the article draft and the quiz are answered here, the rest of the app is real.
@@ -73,6 +74,46 @@ test('a lecture card makes a wiki article from its original, links to it, and qu
   await page.getByRole('button', { name: 'Accept and create article' }).click()
   await expect(page.getByRole('heading', { name: 'Kepler orbits' })).toBeVisible()
   expect(drafts).toBe(1)
+
+  await page.getByRole('tab', { name: 'Source files' }).click()
+  const refs = page.getByRole('region', { name: 'Reference list' })
+  const citation = '[1] lecture-1-kepler.md — Astrodynamics · Lecture 1 · Kepler orbits'
+  await expect(refs.getByRole('textbox')).toHaveValue(citation)
+  await page.evaluate(() => {
+    let value = ''
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          value = text
+        },
+        readText: async () => value,
+      },
+    })
+  })
+  await refs.getByRole('button', { name: 'Copy references' }).click()
+  await expect(refs.getByText('References copied.')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(citation)
+  const pending = page.waitForEvent('download')
+  await refs.getByRole('button', { name: 'Download BibTeX' }).click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('Kepler-orbits.bib')
+  const bib = await readFile(await file.path(), 'utf8')
+  expect(bib).toContain('title = {{lecture-1-kepler.md}}')
+  expect(bib.match(/@misc/g)).toHaveLength(1)
+  await refs.screenshot({ path: test.info().outputPath('refs.png') })
+  const desktop = page.viewportSize()
+  await page.setViewportSize({ width: 360, height: 800 })
+  await refs.screenshot({ path: test.info().outputPath('refs-mobile.png') })
+  expect(await refs.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {
+      throw new Error('Denied')
+    }
+  })
+  await refs.getByRole('button', { name: 'Copy references' }).click()
+  await expect(refs.getByText('Select and copy the references above.')).toBeVisible()
+  await expect(refs.getByRole('textbox')).toHaveValue(citation)
+  if (desktop) await page.setViewportSize(desktop)
 
   // Back on Lectures the card links to its article instead of offering another, and lists it only once.
   await page.goto('/lectures')

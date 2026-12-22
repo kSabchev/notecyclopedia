@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
 const text = (t: string, marks?: unknown[]) => ({ type: 'text', text: t, ...(marks ? { marks } : {}) })
@@ -125,8 +126,26 @@ test('a page is read without loading the editor, and every kind of block is show
 
   const print = page.getByRole('button', { name: 'Print handout' })
   const desktop = page.viewportSize()
+  await page
+    .locator('article')
+    .getByRole('tablist')
+    .locator('..')
+    .screenshot({ path: testInfo.outputPath('actions.png') })
   await page.setViewportSize({ width: 360, height: 800 })
   await expect(print).toBeInViewport()
+  const download = page.getByRole('button', { name: 'Download Markdown' })
+  await expect(download).toBeInViewport()
+  const pending = page.waitForEvent('download')
+  await download.click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('Everything.md')
+  const md = await readFile(await file.path(), 'utf8')
+  expect(md).toContain('# Everything\n\n## Kinematics')
+  expect(md).toContain('$$\nv = \\frac{s}{t}\n$$\n\n(1.1) Average speed')
+  expect(md).toContain(`[energy](<${new URL(page.url()).origin}/pages/${target}>)`)
+  expect(md).toContain('> Units must match.')
+  expect(md).toContain('Open interactive block in Notecyclopedia · Average speed')
+  expect(md).not.toContain('Check my working')
   await page.screenshot({ path: testInfo.outputPath('handout-mobile.png') })
   if (desktop) await page.setViewportSize(desktop)
   await page.evaluate(() => {
@@ -168,6 +187,28 @@ test('a page is read without loading the editor, and every kind of block is show
   await expect(page.getByText('Energy is conserved.')).toBeVisible()
   await page.getByRole('tab', { name: 'History' }).click()
   await expect(print).toHaveCount(0)
+  await expect(download).toHaveCount(0)
+
+  const sources = page.getByRole('tab', { name: 'Source files' })
+  const empty = page.waitForResponse('**/bibliography')
+  await sources.click()
+  expect(await (await empty).json()).toEqual([])
+  await expect(page.getByText('No files attached.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Download BibTeX' })).toHaveCount(0)
+  await page.getByRole('tab', { name: 'History' }).click()
+  let release!: () => void
+  const pendingList = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/bibliography', async (route) => {
+    await pendingList
+    await route.fulfill({ status: 500, json: { error: 'Source list unavailable' } })
+  })
+  await sources.click()
+  await expect(page.getByRole('status', { name: 'Reference list' })).toBeVisible()
+  release()
+  await expect(page.getByRole('alert')).toContainText('Source list unavailable')
+  await expect(page.getByRole('button', { name: 'Download BibTeX' })).toHaveCount(0)
 
   // The editor still loads when it is needed.
   await page.goto(`/pages/${pageId}/edit`)

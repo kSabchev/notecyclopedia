@@ -22,8 +22,8 @@ In order. Reviewed in December 2026 against the product direction above. Priorit
 learning loop first; add lecturer workflows that directly improve the quality and reuse of course material next;
 defer multi-user hosting until the personal application is dependable.
 
-1. **[Printable handouts](#printable-handouts)** for offline study and seminars.
-2. **[Notation consistency check](#notation-consistency-check)** for course authors.
+1. **[Single-page Markdown export](#single-page-markdown-export)** for reports and study notes.
+2. **[Reference lists from uploads](#reference-lists-from-uploads)** for citing lecture material.
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
 parts (the editor, the Markdown renderer) load only on the screens that use them; check the route bundles with
@@ -76,18 +76,34 @@ and supply a hint for an explicit Check my working request. Both merged in [#72]
 Students need readable lecture pages offline. Lecturers need a copy they can distribute
 without exposing their current practice answers. Use the existing browser print workflow.
 
-- [ ] Print or save a PDF from the reader without navigation, revision controls or the AI sidebar.
-- [ ] Preserve the title, lecture context, code, figures, captions and equations in either theme.
-- [ ] Label interactive content and exclude live inputs. Keep existing print workflows intact.
+- [x] Print or save a PDF from the reader without navigation, revision controls or the AI sidebar.
+- [x] Preserve the title, lecture context, code, figures, captions and equations in either theme.
+- [x] Label interactive content and exclude live inputs. Keep existing print workflows intact.
 
 ### Notation consistency check
 
 Students need to know when two lectures use a symbol differently before substituting numbers.
 Use the course overview's existing data and keep the comparison optional.
 
-- [ ] Compare labels and specified units for the same symbol across numbered lectures.
-- [ ] Show wording differences under repeated headings with links to the original passages.
-- [ ] Use only the reader's active course calculators. Keep suggestions off printed sheets.
+- [x] Compare labels and specified units for the same symbol across numbered lectures.
+- [x] Show wording differences under repeated headings with links to the original passages.
+- [x] Use only the reader's active course calculators. Keep suggestions off printed sheets.
+
+### Single-page Markdown export
+
+Students should be able to reuse a saved lecture in a report without retyping the equations.
+
+- [ ] Download editable Markdown with inline and display LaTeX from the reader.
+- [ ] Keep headings, lists, callouts, code, captions and links to the original sources.
+- [ ] Exclude editor-only metadata and live widget state. Keep existing access checks on links.
+
+### Reference lists from uploads
+
+Students preparing reports need a starting list of the lecture files they consulted.
+
+- [ ] Include attachments, article sources and lecture originals once each within the page's course.
+- [ ] Offer copyable text and BibTeX without inferring authorship or publication dates.
+- [ ] Check current page access and omit storage paths and unrelated course files.
 
 For later items record the learner's problem, expected outcome, dependencies, scope and observable
 acceptance checks. Track implementation state in the [handoff](ai-handoff.md).
@@ -150,10 +166,10 @@ four.
       numbers filled in, so a newcomer can follow the method before trying it.
 - [x] **Common-mistakes notes:** hand-written hints in calculator practice (no AI) and page-based
       Check my working (no additional model request).
-- [ ] **Notation consistency check:** across a course's lectures, a symbol used with two meanings or two units, or a
+- [x] **Notation consistency check:** across a course's lectures, a symbol used with two meanings or two units, or a
       term defined in one lecture and used differently in another (no AI; built on the overview's notation).
 - [ ] **Presentation mode:** a page in full screen with large type and live orbit diagrams, so notes double as slides.
-- [ ] **Printable handouts:** a page as clean print or PDF output, like the problem sets and the overview.
+- [x] **Printable handouts:** a page as clean print or PDF output, like the problem sets and the overview.
 - [x] **Course packs:** a course exported without personal data, for students to import as their own copy (built on
       backup): lecture originals and the images pages show, optionally the uploads articles were drafted from.
 - [x] **Shared question sets:** an editor picks good questions from their quiz bank (or writes them) and adds them to

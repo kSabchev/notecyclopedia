@@ -1,5 +1,5 @@
 import { type DocJSON, PAGE_TYPES, docToText, markdownBlocks } from '@nc/shared'
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, or, sql } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
 import { assertCourse, loadPage, memberCourseIds } from '../access'
@@ -119,6 +119,28 @@ pages.post('/', async (req, res) => {
   })
   await queueReindexPage(page.id)
   res.status(201).json(page)
+})
+
+/** All source names in one query, even when the attachment browser is paginated. */
+pages.get('/:id/bibliography', async (req, res) => {
+  const page = await loadPage(param(req, 'id'), me(req).id)
+  if (fromAiClient(req)) throw new HttpError(403, 'File metadata is unavailable to AI clients.')
+  const f = schema.files
+  const rows = await db
+    .select({ id: f.id, name: f.name })
+    .from(f)
+    .where(
+      and(
+        eq(f.courseId, page.courseId),
+        or(
+          eq(f.pageId, page.id),
+          page.sourceFileId ? eq(f.id, page.sourceFileId) : undefined,
+          page.lectureNumber !== null ? eq(f.lectureNumber, page.lectureNumber) : undefined,
+        ),
+      ),
+    )
+    .orderBy(asc(f.name), asc(f.id))
+  res.json(rows)
 })
 
 /** Resolve outgoing titles only for courses the reader still belongs to. */
