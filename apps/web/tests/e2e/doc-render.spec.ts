@@ -123,6 +123,42 @@ test('a page is read without loading the editor, and every kind of block is show
   await expect(doc.getByText('Two   spaces stay.')).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('doc-render.png'), fullPage: true })
 
+  const print = page.getByRole('button', { name: 'Print handout' })
+  const desktop = page.viewportSize()
+  await page.setViewportSize({ width: 360, height: 800 })
+  await expect(print).toBeInViewport()
+  await page.screenshot({ path: testInfo.outputPath('handout-mobile.png') })
+  if (desktop) await page.setViewportSize(desktop)
+  await page.evaluate(() => {
+    window.print = () => {
+      document.body.dataset.printed = 'yes'
+    }
+  })
+  await print.click()
+  await expect(page.locator('body')).toHaveAttribute('data-printed', 'yes')
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
+  await page.emulateMedia({ media: 'print' })
+  await expect(print).toBeHidden()
+  await expect(page.getByRole('tablist')).toHaveCount(0)
+  await expect(page.locator('[data-handout] > aside')).toBeHidden()
+  await expect(page.locator('#main-navigation')).toBeHidden()
+  await expect(doc.locator('[data-type="image"]')).toContainText('A missing figure')
+  await expect(page.getByRole('heading', { name: 'Everything' })).toBeVisible()
+  await expect(doc.getByText('Units must match.')).toBeVisible()
+  await expect(formula.locator('.katex')).toBeVisible()
+  await expect(doc.getByLabel('Distance')).toBeHidden()
+  await expect(doc.locator('.handout-widget')).toContainText('Average speed')
+  await expect(doc.locator('pre')).toHaveCSS('color', 'rgb(0, 0, 0)')
+  await page.pdf({
+    path: testInfo.outputPath('handout.pdf'),
+    format: 'A4',
+    margin: { top: '15mm', bottom: '15mm', left: '15mm', right: '15mm' },
+  })
+  await page.screenshot({ path: testInfo.outputPath('print.png'), fullPage: true })
+  await page.emulateMedia({ media: 'screen' })
+  await page.evaluate(() => document.documentElement.removeAttribute('data-theme'))
+  await expect(doc.getByLabel('Distance')).toHaveValue('100')
+
   // Reading does not load the editor (TipTap / ProseMirror) or the Markdown renderer.
   expect(requested.filter((u) => /tiptap|prosemirror|react-markdown/i.test(u))).toEqual([])
 
@@ -130,6 +166,8 @@ test('a page is read without loading the editor, and every kind of block is show
   await doc.getByRole('link', { name: 'energy' }).click()
   await expect(page).toHaveURL(`/pages/${target}`)
   await expect(page.getByText('Energy is conserved.')).toBeVisible()
+  await page.getByRole('tab', { name: 'History' }).click()
+  await expect(print).toHaveCount(0)
 
   // The editor still loads when it is needed.
   await page.goto(`/pages/${pageId}/edit`)

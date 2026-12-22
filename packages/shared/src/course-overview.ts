@@ -1,7 +1,7 @@
 import type { CalculatorSpec } from './calculator'
 import { docToText } from './doc'
 import type { PageType } from './pages'
-import type { AiUsage, DocJSON, Formula } from './types'
+import type { AiUsage, Calculator, DocJSON, Formula } from './types'
 
 /**
  * A course overview, assembled from the notes without AI: each page's concepts (its headings, with the first sentence
@@ -168,4 +168,79 @@ export function calculatorNotation(specs: CalculatorSpec[]): NotationEntry[] {
       add({ symbol: io.key, meaning: io.label, unit: io.unit })
   }
   return [...seen.values()]
+}
+
+type Usage = {
+  lecture: number
+  id: string
+  title: string
+  nodeId?: string
+  text: string
+  unit?: string
+}
+
+interface NotationDifference {
+  label: string
+  reason: 'definition' | 'meaning' | 'unit' | 'meaningAndUnit'
+  uses: Usage[]
+}
+
+const clean = (text: string) => text.normalize().trim().replace(/\s+/g, ' ')
+
+/** Compare only numbered lectures. A wording difference is a prompt for review, not a diagnosis. */
+export function notationDifferences(
+  pages: CourseOverviewData['pages'],
+  calculators: Pick<Calculator, 'id' | 'name' | 'lectureNumber' | 'spec'>[],
+): NotationDifference[] {
+  const symbols = new Map<string, Usage[]>()
+  const terms = new Map<string, Usage[]>()
+  function add(groups: Map<string, Usage[]>, label: string, use: Usage) {
+    const key = clean(label)
+    if (!key) return
+    const group = groups.get(key)
+    if (group) group.push(use)
+    else groups.set(key, [use])
+  }
+  for (const { id, name, lectureNumber, spec } of calculators) {
+    if (lectureNumber === null) continue
+    for (const entry of calculatorNotation([spec])) {
+      add(symbols, entry.symbol, {
+        lecture: lectureNumber,
+        id,
+        title: name,
+        text: entry.meaning,
+        unit: entry.unit,
+      })
+    }
+  }
+  for (const { id, title, lectureNumber, concepts } of pages) {
+    if (lectureNumber === null) continue
+    for (const c of concepts) {
+      if (c.definition?.trim())
+        add(terms, c.text, { lecture: lectureNumber, id, title, nodeId: c.nodeId, text: c.definition })
+    }
+  }
+  function differs(uses: Usage[], value: (use: Usage) => string) {
+    const values = new Set<string>()
+    const lectures = new Set<number>()
+    for (const use of uses) {
+      const v = clean(value(use))
+      if (!v) continue
+      values.add(v)
+      lectures.add(use.lecture)
+    }
+    return lectures.size > 1 && values.size > 1
+  }
+  const results: NotationDifference[] = []
+  for (const [label, uses] of symbols) {
+    const meaning = differs(uses, (u) => u.text.toLowerCase())
+    const unit = differs(uses, (u) => u.unit ?? '')
+    if (meaning || unit)
+      results.push({ label, uses, reason: meaning ? (unit ? 'meaningAndUnit' : 'meaning') : 'unit' })
+  }
+  for (const [label, uses] of terms) {
+    if (differs(uses, (u) => u.text)) results.push({ label, uses, reason: 'definition' })
+  }
+  for (const group of results) group.uses.sort((a, b) => a.lecture - b.lecture)
+  return results
 }

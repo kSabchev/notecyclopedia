@@ -4,6 +4,7 @@ import {
   type OverviewSummary,
   type SummaryScope,
   calculatorNotation,
+  notationDifferences,
   summaryKey,
 } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -62,6 +63,7 @@ export function CourseOverview() {
       </div>
     )
   const overview = data.data as CourseOverviewData
+  const differences = notationDifferences(overview.pages, extras.calculatorsOf(courseId))
   const canEdit = course.role !== 'viewer'
   // Editors may ask for a summary when AI is set up; everyone sees the ones made.
   const summary = (scope: SummaryScope) => (
@@ -155,6 +157,50 @@ export function CourseOverview() {
         <p className="m-0 text-muted">{t('overview.empty')}</p>
       ) : (
         <>
+          {differences.length > 0 && (
+            <details data-print-hide className="rounded-xl border border-line bg-surface px-5">
+              <summary className="cursor-pointer py-4 font-semibold">
+                {t('overview.compare')} ({differences.length})
+              </summary>
+              <p className="mt-0 mb-4 text-sm text-muted">{t('overview.compareHelp')}</p>
+              {differences.map(({ label, reason, uses }) => (
+                <section
+                  key={`${reason}:${label}`}
+                  className="border-t border-line-soft py-4 [overflow-wrap:anywhere]"
+                >
+                  <h3 className="m-0 text-base font-semibold">
+                    {label} · {t(`overview.differences.${reason}`)}
+                  </h3>
+                  <ul className="mb-0 mt-2 flex list-none flex-col gap-3 p-0 text-sm">
+                    {uses.map((u) => (
+                      <li key={`${u.id}:${u.nodeId}`} className="flex flex-col gap-1">
+                        <div>
+                          {t('page.lectureNumber', { n: u.lecture })} ·{' '}
+                          {u.nodeId ? (
+                            <Link to="/pages/$pageId" params={{ pageId: u.id }} hash={u.nodeId}>
+                              {u.title}
+                            </Link>
+                          ) : (
+                            <Link to="/calculators/$calcId" params={{ calcId: u.id }}>
+                              {u.title}
+                            </Link>
+                          )}
+                        </div>
+                        {u.nodeId ? (
+                          <MathText text={u.text} />
+                        ) : (
+                          <span>
+                            {u.text}
+                            {u.unit && <strong className="ml-2 font-mono">{u.unit}</strong>}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </details>
+          )}
           {overview.pages.length > 0 && summary('course')}
           <nav aria-label={t('overview.startHere')} className="flex flex-col gap-2" data-print-hide>
             <h2 className="m-0 text-lg font-bold">{t('overview.startHere')}</h2>

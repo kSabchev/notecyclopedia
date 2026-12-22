@@ -70,7 +70,7 @@ The walkthrough resets after invalid inputs. No spec changes, AI calls or depend
 ## Common-mistakes notes
 
 [PR #71](https://github.com/kSabchev/notecyclopedia/pull/71) merged prerequisites and guided steps
-at `618f8b6`. Local work on `feat/common-mistake-notes` adds optional owner-authored hints per
+at `618f8b6`. [PR #72](https://github.com/kSabchev/notecyclopedia/pull/72) merged at `2504ecc` with optional owner-authored hints per
 calculator output. The shared checker matches reversed signs and factors of 1,000 after grading.
 The existing spec carries the notes through save, reload and JSON export. No database migration.
 
@@ -86,10 +86,38 @@ The existing spec carries the notes through save, reload and JSON export. No dat
   with `playwright test --workers=3`). Workspace typecheck and build, Biome on 22 code files,
   documentation links and diff checks passed. Repository lint still reports only ENV-01.
 
+## Printable handouts
+
+Local on `feat/printable-handouts` from `origin/main` at `2504ecc`. The reader uses browser print
+and PDF output with a scoped print stylesheet. It waits for fonts and figures, fits display
+equations to the column and substitutes labels for live widgets. Saved callouts remain visible.
+See [the handout guide](guide.md#print-a-handout).
+
+- Focused doc-render, phone-width and problem-sets tests passed. Inspected the 360 px reader,
+  dark-theme print layout and extracted text from a synthetic one-page A4 PDF, including a
+  missing-image caption. A physical printer and other browser engines were not tested.
+- `pnpm --filter @nc/web exec playwright test --workers=3` passed all 61 browser tests.
+  Workspace typecheck, build, changed-file Biome, documentation links and diff checks passed.
+  Fixed an initial optional-chain lint finding. Root lint still reports only ENV-01.
+
+## Course notation
+
+On the same branch as printable handouts, **Compare notation** in the course overview checks
+numbered lectures using the current reader's active calculators and visible page concepts. No new
+requests, models, storage or dependencies. It compares labels, explicit units and the overview's
+first-sentence excerpts. It cannot infer semantic equivalence or detect changes beyond those excerpts.
+
+- `pnpm --filter @nc/shared test` passed 187 tests. Playwright passed both overview tests,
+  then all four overview, doc-render and phone-width cases with two workers. Inspected desktop
+  and 360 px layouts. The comparison stays hidden with no differences and in print.
+- Fixed two template-literal lint findings. Changed-file Biome, workspace typecheck, build,
+  documentation links and diff checks passed. Root lint still reports only ENV-01.
+- Final combined regression run passed all 455 tests on the first attempt. Package tests passed
+  for shared (187), server (197) and MCP (10). Chromium passed all 61 cases with three workers.
+
 ## Next task
 
-Review both common-mistake workflows before integration. Keep paid evaluations opt-in.
-The next lecturer workflow in the roadmap is printable handouts.
+Review the printable handouts and notation comparison together before integration.
 
 Replace stale status as work advances. Keep the durable priorities in the [roadmap](roadmap.md).
 

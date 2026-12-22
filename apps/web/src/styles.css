@@ -346,6 +346,68 @@
   }
 }
 
+/* Keep the reader's saved content, excluding surrounding tools and transient overlays. */
+@media print {
+  body:has([data-handout]) :has([data-handout]) > :not(:has([data-handout]), [data-handout]),
+  body:has([data-handout]) > :not(:has([data-handout])),
+  [data-handout] > :not(article),
+  [data-handout] > article > :not([data-handout-heading], [data-handout-body]),
+  [data-handout-body] > :not(.prose-nc),
+  [data-handout] button,
+  [data-handout] [data-type="widget"] > :not(.handout-widget) {
+    display: none !important;
+  }
+  body:has([data-handout]) :has([data-handout]),
+  [data-handout],
+  [data-handout] > article {
+    display: block;
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+  }
+  [data-handout] {
+    overflow-wrap: anywhere;
+    color-scheme: light;
+  }
+  [data-handout] * {
+    color: black !important;
+    background: transparent !important;
+  }
+  [data-handout] [data-handout-heading] {
+    margin-bottom: 0.6em;
+    break-after: avoid;
+  }
+  [data-handout] h1 {
+    font-size: 24pt;
+  }
+  [data-handout] .prose-nc {
+    font-size: 12pt;
+    line-height: 1.5;
+  }
+  [data-handout] :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+  [data-handout] :is(figure, [data-formula-node], [data-type="callout"], pre) {
+    break-inside: avoid;
+  }
+  [data-handout] pre {
+    white-space: pre-wrap;
+    overflow: visible;
+    border: 1px solid #bbb;
+  }
+  [data-handout] .handout-widget {
+    display: block;
+    font-style: italic;
+  }
+  [data-handout] [data-formula-node] [role="region"] {
+    container-type: inline-size;
+    overflow: visible;
+  }
+  [data-handout] [data-formula-node] [role="region"] > span {
+    font-size: min(1em, calc(98cqw / var(--formula-em, 1)));
+  }
+}
+
 /* Printing (problem sheets and answer keys): only the content, one sheet per page, in ink on white. */
 @media print {
   [data-print-hide] {
