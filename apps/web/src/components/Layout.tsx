@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Link, Outlet, useNavigate } from '@tanstack/react-router'
-import { type FormEvent, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { setLanguage } from '../i18n'
 import { api } from '../lib/api'
@@ -25,14 +25,13 @@ import {
   UploadIcon,
   UserIcon,
 } from './Icons'
+import { NewCourse } from './NewCourse'
 import { RouteProgress } from './RouteStatus'
 import { SearchDialog } from './SearchDialog'
 import { SymbolPalette } from './SymbolPalette'
 import { ThemeToggle } from './ThemeToggle'
 import { Spinner } from './feedback'
-import { btn, inputCls } from './ui'
-
-const COLORS = ['#1F3FBF', '#B85C00', '#16181D', '#2F7D4F', '#7A3FB8']
+import { btn } from './ui'
 
 const navCls =
   'flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-ink no-underline hover:bg-bg data-[status=active]:bg-accent-soft data-[status=active]:font-semibold data-[status=active]:text-accent'
@@ -55,56 +54,6 @@ export function Brand() {
   )
 }
 
-function NewCourse({ onDone }: { onDone: () => void }) {
-  const { t } = useTranslation()
-  const qc = useQueryClient()
-  const [name, setName] = useState('')
-  const [color, setColor] = useState(COLORS[0])
-  const create = useMutation({
-    mutationFn: () => api.courses.create({ name, color }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['courses'] })
-      onDone()
-    },
-  })
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    if (name.trim()) create.mutate()
-  }
-  return (
-    <form onSubmit={submit} className="flex flex-col gap-2 rounded-[10px] border border-line bg-bg p-3">
-      <label htmlFor="new-course" className="text-[13px] font-semibold text-muted">
-        {t('course.name')}
-      </label>
-      <input
-        id="new-course"
-        autoFocus
-        className={inputCls}
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <div role="radiogroup" aria-label="Color" className="flex gap-2">
-        {COLORS.map((c) => (
-          <button
-            key={c}
-            type="button"
-            role="radio"
-            aria-checked={c === color}
-            aria-label={c}
-            onClick={() => setColor(c)}
-            className={`h-7 w-7 rounded-md border-2 ${c === color ? 'border-ink' : 'border-transparent'}`}
-            style={{ background: c }}
-          />
-        ))}
-      </div>
-      <button type="submit" className={btn('primary', 'sm')} disabled={create.isPending}>
-        {create.isPending && <Spinner />}
-        {t('course.create')}
-      </button>
-    </form>
-  )
-}
-
 /** The last session the server confirmed, kept across remounts while a session check fails. */
 let lastSession: ReturnType<typeof useSession>['data'] = null
 
@@ -117,6 +66,7 @@ export function Layout() {
   const session = data ?? (error ? lastSession : null)
   const navigate = useNavigate()
   const [searchOpen, setSearchOpen] = useState(false)
+  const [symbolsOpen, setSymbolsOpen] = useState(false)
   const [adding, setAdding] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list, enabled: !!session })
@@ -132,7 +82,10 @@ export function Layout() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileNavOpen(false)
+      if (e.key === 'Escape') {
+        setMobileNavOpen(false)
+        setSymbolsOpen(false)
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setSearchOpen(true)
@@ -162,6 +115,18 @@ export function Layout() {
       </div>
     )
 
+  const symbolsButton = (
+    <button
+      type="button"
+      aria-expanded={symbolsOpen}
+      aria-controls="math-symbol-palette"
+      onClick={() => setSymbolsOpen(!symbolsOpen)}
+      className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-3 rounded-lg text-ink hover:bg-bg md:w-full md:justify-start md:px-3"
+    >
+      <SigmaIcon />
+      <span className="max-md:sr-only">{t('symbols.open')}</span>
+    </button>
+  )
   return (
     <FeedbackProvider>
       <RouteProgress />
@@ -169,7 +134,7 @@ export function Layout() {
       <div className="flex min-h-screen flex-col md:flex-row">
         <div
           data-print-hide
-          className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5 md:hidden"
+          className="sticky top-0 z-40 flex items-center justify-between gap-1 border-b border-line bg-surface px-2 py-2.5 md:hidden"
         >
           <button
             type="button"
@@ -183,6 +148,7 @@ export function Layout() {
           </button>
           <Brand />
           <ThemeToggle />
+          {symbolsButton}
         </div>
         {mobileNavOpen && (
           <button
@@ -252,6 +218,7 @@ export function Layout() {
               <LinkIcon />
               {t('nav.links')}
             </Link>
+            <div className="hidden md:block">{symbolsButton}</div>
             <Link to="/ai" className={navCls} onClick={() => setMobileNavOpen(false)}>
               <SparkIcon />
               {t('nav.ai')}
@@ -284,7 +251,7 @@ export function Layout() {
                 <PlusIcon size={16} />
               </button>
             </div>
-            {adding && <NewCourse onDone={() => setAdding(false)} />}
+            {adding && <NewCourse autoFocus onDone={() => setAdding(false)} />}
             {courses.data?.map((c) => (
               <Link
                 key={c.id}
@@ -335,7 +302,7 @@ export function Layout() {
           <Outlet />
         </main>
         <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
-        <SymbolPalette />
+        <SymbolPalette open={symbolsOpen} onClose={() => setSymbolsOpen(false)} />
       </div>
     </FeedbackProvider>
   )

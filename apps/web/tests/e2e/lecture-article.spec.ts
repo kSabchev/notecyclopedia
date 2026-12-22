@@ -62,6 +62,7 @@ test('a lecture card makes a wiki article from its original, links to it, and qu
   const card = page.getByRole('listitem', { name: 'Lecture 1' })
   await expect(card.getByRole('link', { name: /lecture-1-kepler\.md/ })).toBeVisible()
   // No pages yet: nothing to quiz on.
+  await expect(card.getByText('No pages for this lecture yet.')).toBeVisible()
   await expect(card.getByRole('button', { name: 'Quiz me on this lecture' })).toHaveCount(0)
   await card.getByRole('button', { name: 'Article from the original' }).click()
 
@@ -76,6 +77,7 @@ test('a lecture card makes a wiki article from its original, links to it, and qu
   // Back on Lectures the card links to its article instead of offering another, and lists it only once.
   await page.goto('/lectures')
   await expect(card.getByRole('link', { name: 'Article: Kepler orbits' })).toBeVisible()
+  await expect(card.getByText('No pages for this lecture yet.')).toHaveCount(0)
   await expect(card.getByRole('button', { name: 'Article from the original' })).toHaveCount(0)
   await expect(card.getByRole('link', { name: 'Kepler orbits', exact: true })).toHaveCount(0)
 

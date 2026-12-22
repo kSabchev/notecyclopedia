@@ -8,6 +8,7 @@ import { EditorToolbar } from '../components/EditorToolbar'
 import { useConfirm } from '../components/FeedbackProvider'
 import { FileDrop } from '../components/FileDrop'
 import { BackIcon } from '../components/Icons'
+import { CourseSetup } from '../components/NewCourse'
 import { editorExtensions } from '../components/extensions'
 import { KeptResult, SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { ErrorNote, Field, btn, inputCls } from '../components/ui'
@@ -23,7 +24,9 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
   const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
   const editable = courses.data?.filter((c) => c.role !== 'viewer') ?? []
   const [title, setTitle] = useState(page?.title ?? '')
-  const [courseId, setCourseId] = useState(page?.courseId ?? defaultCourseId ?? '')
+  const [selectedCourse, setCourseId] = useState(defaultCourseId)
+  const courseId =
+    page?.courseId ?? editable.find((c) => c.id === selectedCourse)?.id ?? editable[0]?.id ?? ''
   const [type, setType] = useState<PageType>(page?.type ?? 'lecture')
   const [lectureNumber, setLectureNumber] = useState(page?.lectureNumber?.toString() ?? '')
   const parsedLectureNumber = lectureNumber.trim() ? Number(lectureNumber) : null
@@ -36,10 +39,6 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
   const [aiVisible, setAiVisible] = useState(page?.aiVisible ?? true)
   const [message, setMessage] = useState('')
   const [dirty, setDirty] = useState(false)
-
-  useEffect(() => {
-    if (!courseId && editable[0]) setCourseId(editable[0].id)
-  }, [courseId, editable])
 
   const editor = useEditor({
     extensions: editorExtensions,
@@ -121,8 +120,14 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
         </Link>
         <span className="font-semibold">{page ? page.title : t('nav.newPage')}</span>
         <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
-          <span className={`h-2 w-2 rounded-full ${dirty ? 'bg-ai-on-dark' : 'bg-ok'}`} />
-          {save.isPending ? t('editor.saving') : dirty ? t('editor.unsaved') : t('editor.saved')}
+          <span className={`h-2 w-2 rounded-full ${dirty ? 'bg-ai-on-dark' : page ? 'bg-ok' : 'bg-muted'}`} />
+          {save.isPending
+            ? t('editor.saving')
+            : dirty
+              ? t('editor.unsaved')
+              : page
+                ? t('editor.saved')
+                : t('editor.draft')}
         </span>
         <div className="ml-auto flex flex-wrap gap-2.5">
           <button
@@ -137,6 +142,17 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
         </div>
       </header>
 
+      {!page && !courseId && (
+        <div className="px-6 pt-6 md:px-8">
+          {courses.isPending ? (
+            <Spinner />
+          ) : courses.isError ? (
+            <ErrorNote error={courses.error} />
+          ) : (
+            <CourseSetup viewerOnly={courses.data.length > 0} />
+          )}
+        </div>
+      )}
       <div className="flex flex-1 flex-wrap items-start gap-8 p-6 md:p-8">
         <section
           aria-label="Page editor"
@@ -207,21 +223,23 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
             <h2 id="h-props" className="m-0 text-[17px] font-bold">
               {t('editor.settings')}
             </h2>
-            <Field label={t('editor.course')} htmlFor="course">
-              <select
-                id="course"
-                className={inputCls}
-                value={courseId}
-                disabled={!!page}
-                onChange={(e) => setCourseId(e.target.value)}
-              >
-                {editable.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            {courseId && (
+              <Field label={t('editor.course')} htmlFor="course">
+                <select
+                  id="course"
+                  className={inputCls}
+                  value={courseId}
+                  disabled={!!page}
+                  onChange={(e) => setCourseId(e.target.value)}
+                >
+                  {editable.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
             <Field label={t('editor.type')} htmlFor="ptype">
               <select
                 id="ptype"

@@ -44,6 +44,23 @@ test('Home counts questions to revisit, quietly; lecture cards keep long lists f
   stats = [{ courseId, lectureNumber: 1, saved: 3, toRevisit: 2 }]
   await page.reload()
   await expect(page.getByText('2 saved questions to revisit.')).toBeVisible()
+  const desktop = page.viewportSize()
+  await page.setViewportSize({ width: 360, height: 800 })
+  const allPages = page.getByRole('link', { name: 'All pages', exact: true })
+  await expect(allPages).toBeInViewport()
+  expect(
+    await allPages.evaluate((link) => {
+      const box = link.getBoundingClientRect()
+      return [box.left + 2, box.left + box.width / 2, box.right - 2].every((x) =>
+        link.contains(document.elementFromPoint(x, box.bottom - 2)),
+      )
+    }),
+  ).toBe(true)
+  await page.getByRole('button', { name: 'Math symbols' }).click()
+  await expect(page.getByRole('heading', { name: 'Math symbol cheatsheet' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Math symbols' })).toBeFocused()
+  if (desktop) await page.setViewportSize(desktop)
   await page.getByRole('link', { name: 'Practise', exact: true }).last().click()
   await expect(page).toHaveURL(new RegExp(`/practise\\?courseId=${courseId}`))
 

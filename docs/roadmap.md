@@ -13,10 +13,8 @@ How each finished feature works is in the [user guide](guide.md).
 
 ## Phase 0 priorities
 
-Before adding features, address the [authorization findings](phase-0-authorization-review.md) in order.
-Enforce AI source visibility (F-01), isolate personal calculator search results (F-02), check plan sharing
-after membership removal (F-03) and authorise uploads before disk writes (F-04). Then audit the running
-student journeys on desktop and phone. See the [handoff](ai-handoff.md) for current progress and verification.
+The [authorization findings](phase-0-authorization-review.md) F-01 through F-04 have merged fixes.
+All six [student audit findings](phase-0-student-ux.md) have local fixes pending integration. See the [handoff](ai-handoff.md) for the next task and verification.
 
 ## Next up
 

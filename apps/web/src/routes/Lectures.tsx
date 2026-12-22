@@ -371,10 +371,12 @@ function LectureCard({
         </div>
       )}
       {canDraft && article.failed === original.id && <ErrorNote error={article.error} />}
-      <div className="flex flex-col gap-1">
-        {heading(t('lectures.parts'))}
-        {parts.length ? list(parts) : <p className="m-0 text-sm text-muted">{t('lectures.noParts')}</p>}
-      </div>
+      {(parts.length > 0 || !articles.length) && (
+        <div className="flex flex-col gap-1">
+          {heading(t('lectures.parts'))}
+          {parts.length ? list(parts) : <p className="m-0 text-sm text-muted">{t('lectures.noParts')}</p>}
+        </div>
+      )}
       {problems.length > 0 && (
         <div className="flex flex-col gap-1">
           {heading(t('lectures.problems'))}

@@ -28,6 +28,9 @@ when the connection is back; you stay signed in.
 
 ### Courses and members
 
+If you have no courses or can only view them, create a course from **Home**, **Uploads** or
+**New note**. You can keep typing in the editor and create the course without losing your draft.
+
 A course holds pages, uploads and constants. Members are an **owner**, **editors** (who write) and **viewers** (who
 read). To share a course, the other person signs up first; then the owner invites them by email from the course page.
 
@@ -154,6 +157,9 @@ accepted. Removing one takes effect at once, with **Undo** for a few seconds.
 
 ## Pages, math and references
 
+For a wide formula, swipe sideways within the equation or focus it with Tab and use the arrow keys.
+Open **Math symbols** from the sidebar or the Σ button in the phone header. Escape closes the panel.
+
 ![A lecture page with inline math, a formula block and its lecture link](images/page-view.png)
 
 ### Writing and history
@@ -252,7 +258,10 @@ with new numbers, without AI. Each input gets a random value within its min and 
 those are missing), rounded to its step or to three significant figures. Type your answers and **Check my answers**
 marks each one right or wrong without giving it away; an answer within 1% counts, and a decimal comma is fine.
 **Show solution** gives the exact answers and the step-by-step solution with those numbers, and **New problem** draws
-another. The page's **Practice problems with AI** button is the other kind: Claude writes the problems from the page.
+another. **Practice solution** uses the problem's numbers. **Solution for your calculator inputs**
+shows the values you entered in the calculator and the steps for those values.
+
+The page's **Practice problems with AI** button is the other kind: Claude writes the problems from the page.
 
 **Problem sets** (the third tab under Calculators) turns calculators into printable variants for a seminar or an exam,
 without AI. Give the set a title, tick the calculators (one problem each, in the order you tick them), and choose
