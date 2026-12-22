@@ -199,6 +199,11 @@ sections go back into the page, and only they change.
 
 ### Terms and references
 
+**Builds on** lists pages referenced in the text that you can read. Each appears once, in order
+of first mention. Select a title to open its first referenced section or page in a new tab.
+Close that tab to return to your place. The list comes from links in the text, so it can include
+related reading as well as required background. No AI is involved.
+
 Every heading is a **term**: it keeps a stable id across edits and appears in search above whole pages, so searching a
 topic opens the page at that section. Theory pages rank above the lectures they summarise.
 
@@ -252,6 +257,12 @@ adding one copies its value and unit into the calculator (units are descriptive,
 
 A calculator's page shows the theory and a **step-by-step solution**: each result's formula, the same formula with the
 current values and units filled in, and the result.
+
+For calculators with several outputs, start with the first step. Try explaining why the formula
+applies before selecting **Next step**. Use **Back** to revisit a calculation or **Reveal all steps**
+to compare the full solution. **One step at a time** returns to the step you were viewing.
+Changing a valid input updates the calculations in place. If an input is missing or invalid,
+correct it to restart the walkthrough. The results panel still shows all valid outputs.
 
 **Practice problem**, under every calculator (on its page and where a page embeds it), makes a problem like this one
 with new numbers, without AI. Each input gets a random value within its min and max (half to double its default where

@@ -121,6 +121,28 @@ pages.post('/', async (req, res) => {
   res.status(201).json(page)
 })
 
+/** Resolve outgoing titles only for courses the reader still belongs to. */
+pages.get('/:id/prerequisites', async (req, res) => {
+  const user = me(req)
+  const page = await loadPage(param(req, 'id'), user.id)
+  const ai = fromAiClient(req)
+  if (ai && !page.aiVisible) throw new HttpError(403, 'This page is not shared with AI.')
+  const { pages: targets, pageReferences: refs, courseMembers: members } = schema
+  const rows = await db
+    .selectDistinct({ id: targets.id, title: targets.title })
+    .from(refs)
+    .innerJoin(targets, eq(targets.id, refs.targetPageId))
+    .innerJoin(members, eq(members.courseId, targets.courseId))
+    .where(
+      and(
+        eq(refs.sourcePageId, page.id),
+        eq(members.userId, user.id),
+        ai ? eq(targets.aiVisible, true) : undefined,
+      ),
+    )
+  res.json(rows)
+})
+
 /** Pages that link to this page or to a term on it, among the pages the user can read. */
 pages.get('/:id/references', async (req, res) => {
   const user = me(req)

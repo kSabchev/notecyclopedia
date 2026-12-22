@@ -14,7 +14,7 @@ How each finished feature works is in the [user guide](guide.md).
 ## Phase 0 priorities
 
 The [authorization findings](phase-0-authorization-review.md) F-01 through F-04 have merged fixes.
-All six [student audit findings](phase-0-student-ux.md) have local fixes pending integration. See the [handoff](ai-handoff.md) for the next task and verification.
+[PR #70](https://github.com/kSabchev/notecyclopedia/pull/70) fixed all six [student audit findings](phase-0-student-ux.md).
 
 ## Next up
 
@@ -46,6 +46,8 @@ and [interface checklist](design-system.md#review-a-changed-screen) when reviewi
 
 Students should be able to revisit an unfamiliar concept without losing their reading position.
 
+The [Builds on implementation](guide.md#terms-and-references) is awaiting integration.
+
 - [ ] Use existing page references. Omit inaccessible targets, duplicates and self-links.
 - [ ] Open a prerequisite and return to the original passage on desktop and phone.
 - [ ] Keep the reading view uncluttered when no prerequisites exist. Require no model call.
@@ -53,6 +55,8 @@ Students should be able to revisit an unfamiliar concept without losing their re
 ### Step-through worked examples
 
 Students should be able to explain each intermediate calculation before revealing the next one.
+
+The [calculator walkthrough](guide.md#calculators) is awaiting integration.
 
 - [ ] Reuse calculator outputs in dependency order. Show each step's purpose, substituted values and units.
 - [ ] Allow back, next and reveal-all actions. Recompute affected steps when an input changes.
