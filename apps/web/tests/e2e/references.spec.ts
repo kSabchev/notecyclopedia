@@ -78,8 +78,47 @@ test('a topic hub references a lecture section, which shows it, and terms are se
 
   // Following it lands on the section of the lecture.
   const desktop = page.viewportSize()
+  const prerequisites = page.getByRole('navigation', { name: 'Builds on' })
+  for (const width of [1366, 360]) {
+    await page.setViewportSize({ width, height: 800 })
+    const link = prerequisites.getByRole('link', { name: /Orbital manoeuvres/ })
+    await expect(link).toBeVisible()
+    await link.scrollIntoViewIfNeeded()
+    if (width === 360) await page.evaluate(() => window.scrollTo(0, 120))
+    const position = await page.evaluate(() => window.scrollY)
+    if (width === 360) expect(position).toBeGreaterThan(0)
+    const opened = page.waitForEvent('popup')
+    await link.click()
+    const target = await opened
+    await target.setViewportSize({ width, height: 800 })
+    await expect(target).toHaveURL(`/pages/${lecture.id}#${headingId}`)
+    await expect(target.getByRole('heading', { name: 'Bi-elliptic transfer' })).toBeInViewport()
+    await expect(target.getByRole('navigation', { name: 'Builds on' })).toHaveCount(0)
+    await target.close()
+    await expect(page).toHaveURL(`/pages/${hub.id}`)
+    expect(await page.evaluate(() => window.scrollY)).toBe(position)
+  }
   await page.setViewportSize({ width: 360, height: 800 })
-  await page.getByRole('link', { name: 'Bi-elliptic transfer' }).click()
+  // The original passage and inline link remain usable if title lookup fails.
+  let release!: () => void
+  const pending = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/prerequisites', async (route) => {
+    await pending
+    await route.fulfill({ status: 500, json: { error: 'Unavailable' } })
+  })
+  const lookup = page.waitForRequest('**/prerequisites')
+  await page.reload()
+  await lookup
+  const inline = page.getByRole('link', { name: 'Bi-elliptic transfer' })
+  await expect(inline).toBeVisible()
+  await expect(prerequisites).toHaveCount(0)
+  const failed = page.waitForResponse('**/prerequisites')
+  release()
+  await failed
+  await expect(prerequisites).toHaveCount(0)
+  await inline.click()
   await expect(page).toHaveURL(`/pages/${lecture.id}#${headingId}`)
   await expect(page.getByRole('heading', { name: 'Bi-elliptic transfer' })).toBeInViewport()
   const heading = page.getByRole('heading', { name: 'Bi-elliptic transfer' })

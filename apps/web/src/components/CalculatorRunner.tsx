@@ -131,7 +131,13 @@ export function CalculatorRunner({ spec, compact = false }: { spec: CalculatorSp
           {t(practicing ? 'calc.calculatorSteps' : 'calc.steps')}
         </h3>
         {practicing && <GivenValues spec={spec} inputs={numbers} label={t('calc.inputs')} />}
-        <CalculationSteps spec={spec} inputs={numbers} />
+        {result.ok ? (
+          <CalculationSteps guided spec={spec} inputs={numbers} />
+        ) : (
+          <p role="status" className="m-0 text-sm text-danger">
+            {t('calc.invalidSteps')} {result.error}
+          </p>
+        )}
       </section>
     </div>
   )

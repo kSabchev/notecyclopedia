@@ -13,6 +13,7 @@ import { type HelpKind, type HelpTarget, SelectionHelp } from '../components/Rea
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { MoveToCourse } from '../components/page/MoveToCourse'
 import { PageHistory } from '../components/page/PageHistory'
+import { Prerequisites } from '../components/page/Prerequisites'
 import { ReferencedBy } from '../components/page/ReferencedBy'
 import { ErrorNote, Eyebrow, FileBadge, btn } from '../components/ui'
 import { api } from '../lib/api'
@@ -164,6 +165,7 @@ export function PageView() {
 
         {tab === 'read' && (
           <div ref={reading}>
+            <Prerequisites page={p} />
             <DocView
               doc={p.content}
               pageId={p.id}

@@ -24,8 +24,8 @@ Last updated 22 December 2026. Check the working tree and GitHub before resuming
   library date assertion when UTC and Sofia fell on different days. The test now formats each saved
   timestamp in the browser. The focused Playwright run passed with a UTC runner and Sofia browser.
 
-- The [student audit](phase-0-student-ux.md) and UX-01 through UX-06 fixes are on
-  `docs/student-ux-audit` with web changes, tests and 24 screenshots.
+- [PR #70](https://github.com/kSabchev/notecyclopedia/pull/70) merged the
+  [student audit](phase-0-student-ux.md) and UX-01 through UX-06 fixes at `cbe958f`.
   The original first-course tests reproduced the blocked upload and viewer draft flows before the fix.
   Six visual checks passed again after moving the desktop symbols shortcut clear of the editor.
 - With local test data, `pnpm --filter @nc/{shared,server,mcp} test` (one package at a time)
@@ -36,10 +36,40 @@ Last updated 22 December 2026. Check the working tree and GitHub before resuming
   and `git diff --check` passed. The first lint run included temporary screenshot scripts.
   After moving those outside the repository, `pnpm lint` reports only ENV-01.
 
+## Page prerequisites
+
+On `feat/page-prerequisites`, the reader uses the existing reference index and current course
+membership to list linked titles in first-mention order. Opening a separate tab keeps the source
+passage in place. All outgoing page references are treated as suggested background reading.
+No migration, AI call or dependency was needed.
+
+- The focused server test (`tsx --test src/routes/prerequisites.integration.test.ts` in apps/server)
+  passed after correcting the expected source denial from 403 to the course guard's 404.
+- `playwright test references.spec.ts phone-width.spec.ts --workers=1` in apps/web passed all three
+  cases. Checked desktop and phone layouts, empty, pending and failed lookups, and return position.
+
+## Step-through worked examples
+
+The full calculator uses the existing engine to show
+one output at a time with its formula, substitutions, units and any author explanation.
+The results panel stays visible. Practice solutions and printable answer keys show all steps.
+The walkthrough resets after invalid inputs. No spec changes, AI calls or dependencies.
+
+- `playwright test calculators.spec.ts practice.spec.ts problem-sets.spec.ts --workers=2`
+  passed five cases including quiz practice. Checked the desktop and 360 px layouts, missing input,
+  recovery and dependent output recalculation. Steps are synchronous with no separate loading state.
+
+## Combined verification
+
+- Workspace type checking, build, changed-file Biome (11 files), documentation links and
+  diff checks passed. Repository lint still reports only ENV-01.
+- Package tests passed for shared (184), server (194) and MCP (10) using local test services.
+- `pnpm --filter @nc/web exec playwright test --workers=3` passed all 60 browser tests
+  on the first run, bringing the combined total to 448.
+
 ## Next task
 
-Review and integrate the six UX fixes. Then start **Prerequisites on a page** from the roadmap,
-using existing references to help students find what to read first.
+Review both features before integration. The next roadmap item is **Common-mistakes notes**.
 
 Replace stale status as work advances. Keep the durable priorities in the [roadmap](roadmap.md).
 
