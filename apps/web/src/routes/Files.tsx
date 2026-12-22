@@ -13,6 +13,7 @@ import { useConfirm, useToast } from '../components/FeedbackProvider'
 import { FileDrop } from '../components/FileDrop'
 import { FilePreview, isTextPreviewable } from '../components/FilePreview'
 import { TrashIcon } from '../components/Icons'
+import { CourseSetup } from '../components/NewCourse'
 import { Skeleton, SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { LectureMark } from '../components/files/LectureMark'
 import { useArticleDraft } from '../components/files/useArticleDraft'
@@ -36,7 +37,7 @@ export function Files() {
   const [preview, setPreview] = useState<string | null>(null)
   const [original, setOriginal] = useState('')
   const originalNumber = Number(original)
-  const target = courseId ?? editable[0]?.id
+  const target = editable.find((c) => c.id === courseId)?.id ?? editable[0]?.id
   const upTaken = useTaken(
     editable.find((c) => c.id === target),
     original.trim() ? originalNumber : null,
@@ -86,61 +87,66 @@ export function Files() {
     <div className="flex flex-col gap-6 px-6 pb-18 pt-10 md:px-12">
       {article.dialog}
       <h1 className="m-0 text-[40px] font-extrabold tracking-[-0.025em]">{t('files.title')}</h1>
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="up-course" className="text-[13px] font-semibold text-muted">
-            {t('files.course')}
-          </label>
-          <select
-            id="up-course"
-            className={inputCls}
-            value={target ?? ''}
-            onChange={(e) => setCourseId(e.target.value)}
-          >
-            {editable.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="up-original" className="text-[13px] font-semibold text-muted">
-            {t('files.originalOf')}
-          </label>
-          <input
-            id="up-original"
-            type="number"
-            min={1}
-            inputMode="numeric"
-            className={`${inputCls} w-40`}
-            value={original}
-            aria-invalid={!originalValid}
-            aria-describedby="up-original-hint up-original-taken"
-            onChange={(e) => setOriginal(e.target.value)}
-          />
-        </div>
-      </div>
-      <div className="flex max-w-[720px] flex-col gap-1 text-xs">
-        <p id="up-original-hint" className="m-0 text-muted">
-          {t('files.originalHint')}
-        </p>
-        <p
-          id="up-original-taken"
-          className={`m-0 ${upTaken.taken ? 'font-semibold text-danger' : 'text-muted'}`}
-        >
-          {upTaken.note}
-        </p>
-      </div>
-      {/* Until your courses load there is nowhere to upload to: a file dropped then would be refused. */}
       {courses.isPending ? (
         <Skeleton className="h-28 w-full rounded-[14px]" />
+      ) : courses.isError ? (
+        <ErrorNote error={courses.error} />
+      ) : !target ? (
+        <CourseSetup viewerOnly={courses.data.length > 0} />
       ) : (
-        <FileDrop
-          courseId={originalValid ? target : undefined}
-          lectureNumber={original.trim() && originalValid ? originalNumber : undefined}
-          onUploaded={() => setOriginal('')}
-        />
+        <>
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="up-course" className="text-[13px] font-semibold text-muted">
+                {t('files.course')}
+              </label>
+              <select
+                id="up-course"
+                className={inputCls}
+                value={target ?? ''}
+                onChange={(e) => setCourseId(e.target.value)}
+              >
+                {editable.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="up-original" className="text-[13px] font-semibold text-muted">
+                {t('files.originalOf')}
+              </label>
+              <input
+                id="up-original"
+                type="number"
+                min={1}
+                inputMode="numeric"
+                className={`${inputCls} w-40`}
+                value={original}
+                aria-invalid={!originalValid}
+                aria-describedby="up-original-hint up-original-taken"
+                onChange={(e) => setOriginal(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="flex max-w-[720px] flex-col gap-1 text-xs">
+            <p id="up-original-hint" className="m-0 text-muted">
+              {t('files.originalHint')}
+            </p>
+            <p
+              id="up-original-taken"
+              className={`m-0 ${upTaken.taken ? 'font-semibold text-danger' : 'text-muted'}`}
+            >
+              {upTaken.note}
+            </p>
+          </div>
+          <FileDrop
+            courseId={originalValid ? target : undefined}
+            lectureNumber={original.trim() && originalValid ? originalNumber : undefined}
+            onUploaded={() => setOriginal('')}
+          />
+        </>
       )}
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-1.5">

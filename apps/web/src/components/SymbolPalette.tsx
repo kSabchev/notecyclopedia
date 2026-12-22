@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConfirm } from './FeedbackProvider'
-import { CloseIcon, PenIcon, SigmaIcon, TrashIcon } from './Icons'
+import { CloseIcon, PenIcon, TrashIcon } from './Icons'
 import { btn, inputCls } from './ui'
 
 type SymbolGroup = 'greek' | 'operators' | 'relations' | 'custom'
@@ -104,10 +104,9 @@ function loadSymbols(): { symbols: MathSymbol[]; error: string | null } {
   }
 }
 
-export function SymbolPalette() {
+export function SymbolPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const confirm = useConfirm()
-  const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const [state, setState] = useState(loadSymbols)
   const [storageError, setStorageError] = useState<string | null>(state.error)
@@ -116,14 +115,15 @@ export function SymbolPalette() {
   const [display, setDisplay] = useState('')
   const [source, setSource] = useState('')
   const didMount = useRef(false)
+  const closeButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+    const trigger = document.activeElement
+    closeButton.current?.focus()
+    return () => {
+      if (trigger instanceof HTMLElement) trigger.focus()
     }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
   }, [open])
 
   useEffect(() => {
@@ -185,169 +185,152 @@ export function SymbolPalette() {
 
   const groups: SymbolGroup[] = ['greek', 'operators', 'relations', 'custom']
 
+  if (!open) return null
   return (
-    <>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls="math-symbol-palette"
-        data-print-hide
-        onClick={() => setOpen((current) => !current)}
-        className="fixed bottom-5 right-5 z-40 flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-inverse px-3 font-semibold text-inverse-ink shadow-lg hover:bg-inverse-2 sm:px-4"
-      >
-        <SigmaIcon size={20} />
-        {/* Icon only on a phone, so it covers less of the page; the name stays for screen readers. */}
-        <span className="max-sm:sr-only">{t('symbols.open')}</span>
-      </button>
-
-      {open && (
-        <aside
-          id="math-symbol-palette"
-          aria-label={t('symbols.title')}
-          className="nc-slide-right fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col border-l border-line bg-surface shadow-2xl"
+    <aside
+      id="math-symbol-palette"
+      aria-label={t('symbols.title')}
+      className="nc-slide-right fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col border-l border-line bg-surface shadow-2xl"
+    >
+      <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+        <div>
+          <h2 className="m-0 text-lg font-bold">{t('symbols.title')}</h2>
+          <p className="mb-0 mt-1 text-sm text-muted">{t('symbols.subtitle')}</p>
+        </div>
+        <button
+          ref={closeButton}
+          type="button"
+          aria-label={t('symbols.close')}
+          onClick={onClose}
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-bg"
         >
-          <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-            <div>
-              <h2 className="m-0 text-lg font-bold">{t('symbols.title')}</h2>
-              <p className="mb-0 mt-1 text-sm text-muted">{t('symbols.subtitle')}</p>
-            </div>
-            <button
-              type="button"
-              aria-label={t('symbols.close')}
-              onClick={() => setOpen(false)}
-              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-bg"
-            >
-              <CloseIcon />
-            </button>
-          </header>
+          <CloseIcon />
+        </button>
+      </header>
 
-          <div className="flex-1 overflow-y-auto px-5 py-4">
-            <p className="mb-4 mt-0 text-xs text-muted">{t('symbols.copyHint')}</p>
-            {storageError && (
-              <p
-                role="alert"
-                className="mb-4 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger"
+      <div className="flex-1 overflow-y-auto px-5 py-4">
+        <p className="mb-4 mt-0 text-xs text-muted">{t('symbols.copyHint')}</p>
+        {storageError && (
+          <p
+            role="alert"
+            className="mb-4 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger"
+          >
+            {t(storageError === 'invalid' ? 'symbols.invalidStorage' : 'symbols.storageFailed')}
+          </p>
+        )}
+        {groups.map((group) => {
+          const items = state.symbols.filter((symbol) => symbol.group === group)
+          if (items.length === 0) return null
+          return (
+            <section key={group} aria-labelledby={`symbols-${group}`} className="mb-5">
+              <h3
+                id={`symbols-${group}`}
+                className="mb-2 mt-0 text-xs font-semibold uppercase tracking-[0.06em] text-muted"
               >
-                {t(storageError === 'invalid' ? 'symbols.invalidStorage' : 'symbols.storageFailed')}
-              </p>
-            )}
-            {groups.map((group) => {
-              const items = state.symbols.filter((symbol) => symbol.group === group)
-              if (items.length === 0) return null
-              return (
-                <section key={group} aria-labelledby={`symbols-${group}`} className="mb-5">
-                  <h3
-                    id={`symbols-${group}`}
-                    className="mb-2 mt-0 text-xs font-semibold uppercase tracking-[0.06em] text-muted"
+                {t(`symbols.groups.${group}`)}
+              </h3>
+              <div className="grid grid-cols-2 gap-2">
+                {items.map((symbol) => (
+                  <div
+                    key={symbol.id}
+                    className="flex min-w-0 items-stretch overflow-hidden rounded-lg border border-line bg-surface-2"
                   >
-                    {t(`symbols.groups.${group}`)}
-                  </h3>
-                  <div className="grid grid-cols-2 gap-2">
-                    {items.map((symbol) => (
-                      <div
-                        key={symbol.id}
-                        className="flex min-w-0 items-stretch overflow-hidden rounded-lg border border-line bg-surface-2"
+                    <button
+                      type="button"
+                      title={t('symbols.copyTitle', { label: symbol.label, value: symbol.source })}
+                      onClick={() => void copySymbol(symbol)}
+                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2.5 py-2 text-left hover:bg-accent-soft"
+                    >
+                      <span className="min-w-8 text-center font-serif text-xl text-ink">
+                        {symbol.display}
+                      </span>
+                      <span className="min-w-0 truncate font-mono text-xs text-muted">{symbol.source}</span>
+                    </button>
+                    {editing && (
+                      <button
+                        type="button"
+                        aria-label={t('symbols.remove', { label: symbol.label })}
+                        onClick={() => removeSymbol(symbol.id)}
+                        className="flex w-9 shrink-0 cursor-pointer items-center justify-center border-l border-line text-muted hover:bg-danger-soft hover:text-danger"
                       >
-                        <button
-                          type="button"
-                          title={t('symbols.copyTitle', { label: symbol.label, value: symbol.source })}
-                          onClick={() => void copySymbol(symbol)}
-                          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2.5 py-2 text-left hover:bg-accent-soft"
-                        >
-                          <span className="min-w-8 text-center font-serif text-xl text-ink">
-                            {symbol.display}
-                          </span>
-                          <span className="min-w-0 truncate font-mono text-xs text-muted">
-                            {symbol.source}
-                          </span>
-                        </button>
-                        {editing && (
-                          <button
-                            type="button"
-                            aria-label={t('symbols.remove', { label: symbol.label })}
-                            onClick={() => removeSymbol(symbol.id)}
-                            className="flex w-9 shrink-0 cursor-pointer items-center justify-center border-l border-line text-muted hover:bg-danger-soft hover:text-danger"
-                          >
-                            <TrashIcon size={15} />
-                          </button>
-                        )}
-                      </div>
-                    ))}
+                        <TrashIcon size={15} />
+                      </button>
+                    )}
                   </div>
-                </section>
-              )
-            })}
-            {state.symbols.length === 0 && (
-              <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-muted">
-                {t('symbols.empty')}
-              </p>
-            )}
+                ))}
+              </div>
+            </section>
+          )
+        })}
+        {state.symbols.length === 0 && (
+          <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-muted">
+            {t('symbols.empty')}
+          </p>
+        )}
 
-            {editing && (
-              <form onSubmit={addSymbol} className="mt-6 flex flex-col gap-3 border-t border-line pt-5">
-                <h3 className="m-0 text-sm font-bold">{t('symbols.add')}</h3>
-                <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted">
-                  {t('symbols.label')}
-                  <input
-                    className={inputCls}
-                    value={label}
-                    onChange={(event) => setLabel(event.target.value)}
-                    maxLength={40}
-                    required
-                  />
-                </label>
-                <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted">
-                  {t('symbols.display')}
-                  <input
-                    className={inputCls}
-                    value={display}
-                    onChange={(event) => setDisplay(event.target.value)}
-                    maxLength={32}
-                    required
-                  />
-                </label>
-                <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted">
-                  {t('symbols.copyValue')}
-                  <input
-                    className={`${inputCls} font-mono`}
-                    value={source}
-                    onChange={(event) => setSource(event.target.value)}
-                    maxLength={80}
-                    required
-                  />
-                </label>
-                <button
-                  type="submit"
-                  className={`${btn('secondary', 'sm')} self-start`}
-                  disabled={!label.trim() || !display.trim() || !source.trim()}
-                >
-                  {t('symbols.add')}
-                </button>
-              </form>
-            )}
-          </div>
-
-          <footer className="flex flex-col gap-2 border-t border-line px-5 py-3">
-            {editing && (
-              <button type="button" className={`${btn('danger', 'sm')} w-full`} onClick={resetSymbols}>
-                {t('symbols.resetGrid')}
-              </button>
-            )}
+        {editing && (
+          <form onSubmit={addSymbol} className="mt-6 flex flex-col gap-3 border-t border-line pt-5">
+            <h3 className="m-0 text-sm font-bold">{t('symbols.add')}</h3>
+            <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted">
+              {t('symbols.label')}
+              <input
+                className={inputCls}
+                value={label}
+                onChange={(event) => setLabel(event.target.value)}
+                maxLength={40}
+                required
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted">
+              {t('symbols.display')}
+              <input
+                className={inputCls}
+                value={display}
+                onChange={(event) => setDisplay(event.target.value)}
+                maxLength={32}
+                required
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted">
+              {t('symbols.copyValue')}
+              <input
+                className={`${inputCls} font-mono`}
+                value={source}
+                onChange={(event) => setSource(event.target.value)}
+                maxLength={80}
+                required
+              />
+            </label>
             <button
-              type="button"
-              aria-pressed={editing}
-              className={`${btn(editing ? 'primary' : 'secondary', 'sm')} w-full`}
-              onClick={() => setEditing((current) => !current)}
+              type="submit"
+              className={`${btn('secondary', 'sm')} self-start`}
+              disabled={!label.trim() || !display.trim() || !source.trim()}
             >
-              <PenIcon size={16} />
-              {t(editing ? 'symbols.doneEditing' : 'symbols.editGrid')}
+              {t('symbols.add')}
             </button>
-            <div aria-live="polite" className="min-h-5 text-sm text-muted">
-              {copyMessage}
-            </div>
-          </footer>
-        </aside>
-      )}
-    </>
+          </form>
+        )}
+      </div>
+
+      <footer className="flex flex-col gap-2 border-t border-line px-5 py-3">
+        {editing && (
+          <button type="button" className={`${btn('danger', 'sm')} w-full`} onClick={resetSymbols}>
+            {t('symbols.resetGrid')}
+          </button>
+        )}
+        <button
+          type="button"
+          aria-pressed={editing}
+          className={`${btn(editing ? 'primary' : 'secondary', 'sm')} w-full`}
+          onClick={() => setEditing((current) => !current)}
+        >
+          <PenIcon size={16} />
+          {t(editing ? 'symbols.doneEditing' : 'symbols.editGrid')}
+        </button>
+        <div aria-live="polite" className="min-h-5 text-sm text-muted">
+          {copyMessage}
+        </div>
+      </footer>
+    </aside>
   )
 }

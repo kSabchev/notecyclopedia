@@ -51,7 +51,11 @@ test('a practice problem from a calculator: new numbers, answers checked, soluti
   await expect(panel.getByText('1 of 1 right')).toBeVisible()
 
   // The solution shows the exact answer and the steps with these numbers.
+  await expect(panel.getByRole('heading', { name: 'Practice solution' })).toHaveCount(0)
   await panel.getByRole('button', { name: 'Show solution' }).click()
+  await expect(panel.getByRole('heading', { name: 'Practice solution' })).toBeVisible()
+  const original = page.getByRole('region', { name: 'Solution for your calculator inputs' })
+  await expect(original.getByRole('list', { name: 'Inputs' })).toContainText('7000 km')
   await expect(panel.getByText(`Answer: ${Number(exact.toFixed(3))} km/s`)).toBeVisible()
   await expect(panel.getByText(new RegExp(`^= sqrt\\(.*\\(${r} km\\)\\)$`))).toBeVisible()
 
@@ -63,4 +67,5 @@ test('a practice problem from a calculator: new numbers, answers checked, soluti
 
   await panel.getByRole('button', { name: 'Close' }).click()
   await expect(panel).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Step-by-step solution' })).toBeVisible()
 })

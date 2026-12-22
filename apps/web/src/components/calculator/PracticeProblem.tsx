@@ -137,7 +137,7 @@ export function PracticeProblem({ spec, onClose }: { spec: CalculatorSpec; onClo
 
           {revealed && (
             <div className="flex flex-col gap-3 border-t border-line-soft pt-4">
-              <h4 className="m-0 text-sm font-bold">{t('calc.steps')}</h4>
+              <h4 className="m-0 text-sm font-bold">{t('calc.practiceSteps')}</h4>
               <CalculationSteps spec={spec} inputs={problem.inputs} />
             </div>
           )}

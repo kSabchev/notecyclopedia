@@ -1,5 +1,5 @@
 import type { WidgetAttrs } from '@nc/shared'
-import { type KeyboardEvent, type ReactNode, Suspense, lazy, useState } from 'react'
+import { type KeyboardEvent, type ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { Tex } from './Tex'
@@ -34,6 +34,34 @@ export function formulaBlockProps(attrs: FormulaAttrs, reading: boolean) {
   }
 }
 
+function Equation({ latex }: { latex: string }) {
+  const { t } = useTranslation()
+  const viewport = useRef<HTMLSpanElement>(null)
+  const [wide, setWide] = useState(false)
+  useEffect(() => {
+    const box = viewport.current
+    if (!box) return
+    const observer = new ResizeObserver(() => setWide(box.scrollWidth > box.clientWidth + 1))
+    observer.observe(box)
+    if (box.firstElementChild) observer.observe(box.firstElementChild)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div className="min-w-0 flex-1">
+      <span
+        ref={viewport}
+        role="region"
+        aria-label={t('editor.formula')}
+        tabIndex={wide ? 0 : undefined}
+        className="block overflow-x-auto text-[1.15em] focus-visible:outline-accent"
+      >
+        <Tex latex={latex} display className="block w-max min-w-full" />
+      </span>
+      {wide && <span className="block text-center text-xs text-muted">{t('editor.scrollFormula')}</span>}
+    </div>
+  )
+}
+
 /** A formula with its description and label; `actions` and `children` are the editor's controls. */
 export function FormulaFace({
   attrs,
@@ -62,13 +90,12 @@ export function FormulaFace({
         className={`graph-paper flex flex-col gap-1 px-5 py-4 cursor-pointer ${reading ? 'hover:bg-accent-soft' : ''}`}
         onDoubleClick={onDoubleClick}
       >
-        {/* On a narrow screen the label goes under the formula rather than squeezing it to nothing. */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex items-center gap-4">
           {leading}
-          <Tex latex={latex} display className="min-w-0 flex-[1_1_12rem] overflow-x-auto text-[1.15em]" />
-          {label && <span className="min-w-0 font-mono text-sm text-muted">({label})</span>}
+          <Equation key={latex} latex={latex} />
           {actions}
         </div>
+        {label && <span className="text-center font-mono text-sm text-muted break-words">({label})</span>}
         {/* Below the formula, so a long description never squeezes it. */}
         {description && <p className="m-0 text-center text-sm text-muted">{description}</p>}
       </div>

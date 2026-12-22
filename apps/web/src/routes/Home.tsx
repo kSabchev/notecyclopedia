@@ -7,6 +7,7 @@ import { DailyQuestionCard } from '../components/DailyQuestionCard'
 import { useToast } from '../components/FeedbackProvider'
 import { FileDrop } from '../components/FileDrop'
 import { CloseIcon, PlusIcon, SparkIcon, UploadIcon } from '../components/Icons'
+import { CourseSetup } from '../components/NewCourse'
 import { RevisitCount } from '../components/PractiseParts'
 import { Tex } from '../components/Tex'
 import { TodayRevision } from '../components/TodayRevision'
@@ -78,6 +79,8 @@ export function Home() {
         </div>
       </header>
 
+      {courses.data && !firstEditable && <CourseSetup compact viewerOnly={courses.data.length > 0} />}
+      <ErrorNote error={courses.error} />
       <div className="flex flex-wrap items-start gap-8">
         <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-10">
           <TodayRevision />
@@ -237,9 +240,11 @@ export function Home() {
             ))}
           </section>
 
-          <section aria-label={t('home.drop')}>
-            <FileDrop courseId={firstEditable?.id} />
-          </section>
+          {firstEditable && (
+            <section aria-label={t('home.drop')}>
+              <FileDrop courseId={firstEditable.id} />
+            </section>
+          )}
         </aside>
       </div>
     </div>

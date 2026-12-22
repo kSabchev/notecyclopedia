@@ -2,6 +2,7 @@ import { type CalculatorSpec, defaultInputs, evaluateCalculator, formatValue } f
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalculationSteps } from './calculator/CalculationSteps'
+import { GivenValues } from './calculator/GivenValues'
 import { PracticeProblem } from './calculator/PracticeProblem'
 import { Button, Eyebrow } from './ui'
 
@@ -127,8 +128,9 @@ export function CalculatorRunner({ spec, compact = false }: { spec: CalculatorSp
         className="flex flex-col gap-3 border-t border-line-soft px-6 py-5"
       >
         <h3 id="calc-steps" className="m-0 text-base font-bold">
-          {t('calc.steps')}
+          {t(practicing ? 'calc.calculatorSteps' : 'calc.steps')}
         </h3>
+        {practicing && <GivenValues spec={spec} inputs={numbers} label={t('calc.inputs')} />}
         <CalculationSteps spec={spec} inputs={numbers} />
       </section>
     </div>

@@ -77,9 +77,24 @@ test('a topic hub references a lecture section, which shows it, and terms are se
   await expect(page.getByRole('heading', { name: 'Transfers', level: 1 })).toBeVisible()
 
   // Following it lands on the section of the lecture.
+  const desktop = page.viewportSize()
+  await page.setViewportSize({ width: 360, height: 800 })
   await page.getByRole('link', { name: 'Bi-elliptic transfer' }).click()
   await expect(page).toHaveURL(`/pages/${lecture.id}#${headingId}`)
   await expect(page.getByRole('heading', { name: 'Bi-elliptic transfer' })).toBeInViewport()
+  const heading = page.getByRole('heading', { name: 'Bi-elliptic transfer' })
+  const checkTarget = async () => {
+    await expect(heading).toBeInViewport({ ratio: 1 })
+    const header = page.getByRole('button', { name: 'Open navigation' }).locator('..')
+    const bottom = await header.evaluate((el) => el.getBoundingClientRect().bottom)
+    await expect
+      .poll(() => heading.evaluate((el) => el.getBoundingClientRect().top))
+      .toBeGreaterThanOrEqual(bottom)
+  }
+  await checkTarget()
+  await page.reload()
+  await checkTarget()
+  if (desktop) await page.setViewportSize(desktop)
 
   // The lecture shows what references it, and to which section.
   const referencedBy = page.getByRole('region', { name: 'Referenced by' })
