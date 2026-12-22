@@ -4,6 +4,9 @@ Last updated 22 December 2026. Check the working tree and GitHub before resuming
 
 ## Current state
 
+ENV-01 is fixed locally on `feat/offline-reading`. Biome excludes the Git-ignored
+`.vscode/settings.json` file. Earlier lint results below describe the pre-fix state.
+
 - [PR #65](https://github.com/kSabchev/notecyclopedia/pull/65) merged the authorization review.
   [PR #66](https://github.com/kSabchev/notecyclopedia/pull/66) merged F-01 and project standards.
 - [PR #67](https://github.com/kSabchev/notecyclopedia/pull/67) merged F-02 at `d0d141d`.
@@ -152,9 +155,80 @@ All 460 tests passed on the first full run using local test services. Package te
 for shared (191), server (198) and MCP (10). The web suite passed all 61 Chromium tests
 with `pnpm --filter @nc/web exec playwright test --workers=3`.
 
+## Readable notes ZIP
+
+[PR #74](https://github.com/kSabchev/notecyclopedia/pull/74) merged Markdown and BibTeX exports
+at `fdc24b6`. Carried into `feat/offline-reading`, [Download notes ZIP](guide.md#backup)
+uses the Markdown renderer and existing ZIP tools. Includes current pages for course members
+and referenced PNG, JPEG, GIF and WebP files in the same course. No new dependencies or migration.
+Widgets still require the app. Offline section jumps depend on the Markdown reader.
+
+- Shared tests passed (191). Backup and readable archive integration tests passed (6, no skips),
+  including revocation, duplicate names, original image bytes, local links and backup status.
+  Repeated after improving the index and fixing a TypeScript assertion for a missing README.
+- Six Playwright tests passed with two workers (small-fixes, course-pack, doc-render).
+  Inspected desktop and 360 px layouts. Workspace typecheck, build and changed-file Biome passed
+  after addressing a template literal lint finding. Root lint still reports only ENV-01.
+  Full server, browser and MCP suites were not run.
+
+## Temporary offline reading
+
+Local and uncommitted on `feat/offline-reading` alongside the ZIP work. See the
+[reader guide](guide.md#read-during-a-connection-loss) and [session limits](security.md#temporary-offline-reading).
+The focused Playwright test passed, then all eight tests across offline-reading, doc-render,
+references and small-fixes passed after adding an explicit reconnect denial check.
+Inspected 360 px and desktop layouts. The browser test simulates connection events and a
+404 response.
+Workspace typecheck, build and changed-file Biome passed after fixing template literals.
+Root lint still reports ENV-01. Full regression suites were not rerun for this step.
+
+Follow-up privacy checks in `offline-reading.spec.ts` block browser API requests while
+reading. One owner removes a viewer through the local API and the test checks denial
+and removal on reconnect. Another test restores API traffic for sign-out while keeping
+the browser offline indicator active, then registers a different account in the same tab.
+All three reader cases initially failed at registration with Docker Desktop stopped.
+After starting Docker Desktop and checking local database readiness, all three and
+`core-journey.spec.ts` passed with two workers. Workspace typecheck and focused Biome
+passed. No application changes were needed. Physical outages, sign-out without server
+access and cross-tab account changes remain untested.
+
+## Home screen installation
+
+Local on `feat/offline-reading`. Added a static web app manifest, launcher icons and
+[phone instructions](guide.md#install-on-your-phone). The app opens at the site root.
+The initial installation step added no dependencies. On the local Vite preview
+of the production build, Chromium reported no manifest or installability errors.
+The installation test and three offline reading tests passed with two workers.
+Workspace build, typecheck and focused Biome passed. The full suite and physical
+phone installation were not run.
+
+## Offline launch on a trusted device
+
+Local on the same branch. Added a production service worker and one opt-in plain text
+copy with [24-hour limits](security.md#trusted-device-copy). The worker is registered
+explicitly in browser tests so Vite development remains unaffected.
+Ten Playwright tests passed with two workers across install, offline-reading, core-journey
+and doc-render. Checked 360 px English and Bulgarian screens, a fresh offline tab,
+expiry, quota errors, cross-window removal, revocation and sign-out. Local production
+preview confirmed automatic registration, Chromium installability and offline API bypass
+after correcting the preview harness to use a shared context and a visible heading.
+Workspace build, typecheck and changed-file Biome passed. Root lint still reports ENV-01.
+A separate temporary Chromium profile reopened a seeded synthetic lesson after a full
+browser restart with the preview server stopped. Full suites and physical phones remain untested.
+
+## Full branch verification
+
+On `feat/offline-reading`, `pnpm coverage` passed all thresholds with 191 shared,
+200 server and 10 MCP tests. All 69 Playwright tests passed on the first run with
+`pnpm --filter @nc/web exec playwright test --workers=3` against the dedicated local
+test database. Workspace lint, typecheck, build, documentation links and diff checks
+passed. These results supersede the earlier partial checks and local ENV-01 failures.
+
 ## Next task
 
-Review Markdown export and the source list together before integration.
+Verify installation and launch on Android and iOS over HTTPS. Review the archive
+and offline reader separately before integration. Check storage isolation between
+browser and installed app, expiry after suspension and restart on both phone platforms.
 
 Replace stale status as work advances. Keep the durable priorities in the [roadmap](roadmap.md).
 

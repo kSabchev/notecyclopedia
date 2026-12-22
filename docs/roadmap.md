@@ -22,8 +22,8 @@ In order. Reviewed in December 2026 against the product direction above. Priorit
 learning loop first; add lecturer workflows that directly improve the quality and reuse of course material next;
 defer multi-user hosting until the personal application is dependable.
 
-1. **[Single-page Markdown export](#single-page-markdown-export)** for reports and study notes.
-2. **[Reference lists from uploads](#reference-lists-from-uploads)** for citing lecture material.
+1. **[Readable export of all notes](#readable-export-of-all-notes)** for offline study.
+2. **[Offline reading on a phone](#writing-and-keeping-your-notes)** for recently opened pages.
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
 parts (the editor, the Markdown renderer) load only on the screens that use them; check the route bundles with
@@ -93,17 +93,25 @@ Use the course overview's existing data and keep the comparison optional.
 
 Students should be able to reuse a saved lecture in a report without retyping the equations.
 
-- [ ] Download editable Markdown with inline and display LaTeX from the reader.
-- [ ] Keep headings, lists, callouts, code, captions and links to the original sources.
-- [ ] Exclude editor-only metadata and live widget state. Keep existing access checks on links.
+- [x] Download editable Markdown with inline and display LaTeX from the reader.
+- [x] Keep headings, lists, callouts, code, captions and links to the original sources.
+- [x] Exclude editor-only metadata and live widget state. Keep existing access checks on links.
 
 ### Reference lists from uploads
 
 Students preparing reports need a starting list of the lecture files they consulted.
 
-- [ ] Include attachments, article sources and lecture originals once each within the page's course.
-- [ ] Offer copyable text and BibTeX without inferring authorship or publication dates.
-- [ ] Check current page access and omit storage paths and unrelated course files.
+- [x] Include attachments, article sources and lecture originals once each within the page's course.
+- [x] Offer copyable text and BibTeX without inferring authorship or publication dates.
+- [x] Check current page access and omit storage paths and unrelated course files.
+
+### Readable export of all notes
+
+Students should be able to keep reading their course materials outside the application.
+
+- [ ] Group current pages by course with a Markdown index, local links and embedded images.
+- [ ] Respect current membership and exclude unrelated files and historical revisions.
+- [ ] Preserve the restore archive format and backup reminder.
 
 For later items record the learner's problem, expected outcome, dependencies, scope and observable
 acceptance checks. Track implementation state in the [handoff](ai-handoff.md).
@@ -190,11 +198,14 @@ From the same review: the study features grew one at a time, and now meet in sev
 
 ### Writing and keeping your notes
 
-- [ ] **Page export to LaTeX or Markdown,** formulas intact, as the start of a thesis chapter or a report.
-- [ ] **Reference list from uploads:** the sources a page cites (its uploads and originals), as a list to paste into a
+- [x] **Page export to LaTeX or Markdown,** formulas intact, as the start of a thesis chapter or a report.
+- [x] **Reference list from uploads:** the sources a page cites (its uploads and originals), as a list to paste into a
       thesis, and as BibTeX.
 - [ ] **Offline reading on a phone:** the app installable as a PWA, with recently opened pages readable without a
-      connection.
+      connection. The [installation manifest](../apps/web/public/app.webmanifest) supports
+      launching from Home. Up to five pages remain readable in an open tab during a connection
+      loss. One [trusted-device copy](guide.md#save-one-lesson-on-a-trusted-device) can
+      reopen offline for up to 24 hours. Physical phone installation remains to be verified.
 - [ ] **Readable export of all notes:** every course as Markdown with images, so the notes outlive the course and the
       app (backup already keeps everything, but only for restoring into the app).
 

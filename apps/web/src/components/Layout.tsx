@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { setLanguage } from '../i18n'
 import { api } from '../lib/api'
 import { signOut, useSession } from '../lib/auth'
+import { forgetLesson, readLesson } from '../lib/offlineLesson'
 import { ConnectionBanner } from './ConnectionBanner'
 import { FeedbackProvider } from './FeedbackProvider'
 import {
@@ -26,6 +27,7 @@ import {
   UserIcon,
 } from './Icons'
 import { NewCourse } from './NewCourse'
+import { ReadingSession } from './OfflineReader'
 import { RouteProgress } from './RouteStatus'
 import { SearchDialog } from './SearchDialog'
 import { SymbolPalette } from './SymbolPalette'
@@ -62,7 +64,7 @@ export function Layout() {
   const { data, isPending, error, refetch } = useSession()
   // A failed session check (offline, server down) is not a sign-out: keep the session we had, and send to sign-in
   // only when the server says there is none.
-  if (data) lastSession = data
+  if (data || (!isPending && !error)) lastSession = data
   const session = data ?? (error ? lastSession : null)
   const navigate = useNavigate()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -77,8 +79,29 @@ export function Layout() {
   })
 
   useEffect(() => {
-    if (!isPending && !data && !error) navigate({ to: '/login' })
+    if (!isPending && !data && !error) {
+      forgetLesson()
+      navigate({ to: '/login' })
+    }
   }, [isPending, data, error, navigate])
+
+  useEffect(() => {
+    if (!data) return
+    const lesson = readLesson()
+    if (!lesson) return
+    if (
+      lesson.owner !== data.user.id ||
+      (courses.isSuccess && !courses.data.some((c) => c.id === lesson.courseId))
+    ) {
+      forgetLesson(lesson.id)
+      return
+    }
+    const expire = () => {
+      readLesson()
+    }
+    const timer = setTimeout(expire, Math.max(0, lesson.expires - Date.now()) + 10)
+    return () => clearTimeout(timer)
+  }, [data, courses.isSuccess, courses.data])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -127,7 +150,7 @@ export function Layout() {
       <span className="max-md:sr-only">{t('symbols.open')}</span>
     </button>
   )
-  return (
+  const content = (
     <FeedbackProvider>
       <RouteProgress />
       <ConnectionBanner />
@@ -286,7 +309,9 @@ export function Layout() {
                 type="button"
                 className="min-h-11 cursor-pointer text-muted underline"
                 onClick={async () => {
+                  forgetLesson()
                   await signOut()
+                  lastSession = null
                   navigate({ to: '/login' })
                 }}
               >
@@ -305,5 +330,10 @@ export function Layout() {
         <SymbolPalette open={symbolsOpen} onClose={() => setSymbolsOpen(false)} />
       </div>
     </FeedbackProvider>
+  )
+  return (
+    <ReadingSession key={session.session.id} courses={courses.data}>
+      {content}
+    </ReadingSession>
   )
 }

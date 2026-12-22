@@ -10,7 +10,9 @@ import { FileDrop } from '../components/FileDrop'
 import { FilePreview, isTextPreviewable } from '../components/FilePreview'
 import { PenIcon, SparkIcon } from '../components/Icons'
 import { LectureLabel, OriginalLink } from '../components/LectureLinks'
+import { useRememberPage } from '../components/OfflineReader'
 import { type HelpKind, type HelpTarget, SelectionHelp } from '../components/ReadingHelp'
+import { SaveOffline } from '../components/SaveOffline'
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { Bibliography } from '../components/page/Bibliography'
 import { MoveToCourse } from '../components/page/MoveToCourse'
@@ -18,10 +20,11 @@ import { PageHistory } from '../components/page/PageHistory'
 import { Prerequisites } from '../components/page/Prerequisites'
 import { ReferencedBy } from '../components/page/ReferencedBy'
 import { ErrorNote, Eyebrow, FileBadge, btn } from '../components/ui'
-import { api } from '../lib/api'
+import { ApiError, api } from '../lib/api'
 import { downloadText } from '../lib/download'
 import { timeAgo } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
+import { forgetLesson } from '../lib/offlineLesson'
 
 type Tab = 'read' | 'source' | 'history'
 
@@ -59,7 +62,18 @@ export function PageView() {
   }
   const openHelp = (target: HelpTarget, kind: HelpKind | null) =>
     setHelp((h) => ({ target, kind, id: (h?.id ?? 0) + 1 }))
-  const page = useQuery({ queryKey: ['page', pageId], queryFn: () => api.pages.get(pageId) })
+  const remember = useRememberPage()
+  const page = useQuery({ queryKey: ['page', pageId], queryFn: () => api.pages.get(pageId), staleTime: 0 })
+  useEffect(() => {
+    if (!page.isFetchedAfterMount || page.isFetching) return
+    if (page.isSuccess && page.data.id === pageId) {
+      const { id, title, content, courseId } = page.data
+      remember(id, { id, title, content, courseId })
+    } else if (page.error instanceof ApiError && [401, 403, 404].includes(page.error.status)) {
+      remember(pageId, null)
+      forgetLesson(pageId)
+    }
+  }, [pageId, page.isFetchedAfterMount, page.isFetching, page.isSuccess, page.data, page.error, remember])
   // Remember the visit for "Where was I" on the home page, once per page opened.
   const visited = useRef<string | null>(null)
   useEffect(() => {
@@ -96,6 +110,8 @@ export function PageView() {
   const remove = useMutation({
     mutationFn: () => api.pages.remove(pageId),
     onSuccess: () => {
+      remember(pageId, null)
+      forgetLesson(pageId)
       qc.invalidateQueries({ queryKey: ['pages'] })
       toast(t('toast.deleted'))
       navigate({ to: '/wiki' })
@@ -208,6 +224,7 @@ export function PageView() {
                 {t('page.downloadMarkdown')}
               </button>
             )}
+            {tab === 'read' && <SaveOffline key={p.id} id={p.id} />}
           </div>
         </div>
 

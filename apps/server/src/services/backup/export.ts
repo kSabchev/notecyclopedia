@@ -263,6 +263,11 @@ export async function collectBackup(userId: string, pack?: PackOptions) {
   )
     throw new HttpError(413, 'Your data exceeds the supported backup size or item limits')
 
+  await checkStoredFiles(files)
+  return { manifestJson, files }
+}
+
+export async function checkStoredFiles(files: { storageKey: string; name: string; size: number }[]) {
   for (const file of files) {
     if (path.basename(file.storageKey) !== file.storageKey) throw new Error('Invalid stored file path')
     try {
@@ -274,5 +279,4 @@ export async function collectBackup(userId: string, pack?: PackOptions) {
       throw new HttpError(409, `Cannot export missing uploaded file: ${file.name}`)
     }
   }
-  return { manifestJson, files }
 }

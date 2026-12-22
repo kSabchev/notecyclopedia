@@ -50,6 +50,16 @@ second classification request. The tool description and mistake description add 
 Model classification can be wrong. Revisit this choice if real attempts reveal frequent false
 matches or authors need several hints per page.
 
+## ADR-006 Make offline restarts opt-in
+
+Accepted 22 December 2026. Students can explicitly keep one lesson for up to 24 hours
+on a trusted device. A fresh authorised page request supplies the text. A small production
+service worker provides a network failure screen without caching authenticated responses.
+This keeps the five automatic recent pages in memory and avoids persisting the whole app
+or adding dependencies. Anyone with profile access can read the saved copy, and remote
+revocation requires connectivity. See [storage limits](security.md#trusted-device-copy).
+Revisit before adding multiple persistent copies, media or shared-device support.
+
 ## New decision template
 
 Use the next unused ADR number. Keep old numbers stable when a decision is superseded.

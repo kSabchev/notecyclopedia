@@ -369,6 +369,7 @@ export const api = {
       `/api/calculators/${id}/export?format=${format}`,
   },
   backup: {
+    notesUrl: (locale: string) => `/api/backup/notes?locale=${locale === 'bg' ? 'bg' : 'en'}`,
     exportUrl: () => '/api/backup/export',
     /** A course pack for students; `sources` adds the uploads its articles were drafted from. */
     packUrl: (courseId: string, sources: boolean) =>

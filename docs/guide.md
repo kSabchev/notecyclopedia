@@ -164,6 +164,34 @@ accepted. Removing one takes effect at once, with **Undo** for a few seconds.
 
 ## Pages, math and references
 
+### Install on your phone
+
+Open Notecyclopedia over HTTPS. In a supported browser, choose **Install app** or
+**Add to Home Screen** from the browser menu or Share menu. The icon opens the app
+at Home. Connect for the first launch and sign in if prompted. Installing the app
+does not download your lessons.
+
+### Save one lesson on a trusted device
+
+Open a lesson online in the installed app or a supported browser. Choose **Save offline**
+and confirm. This replaces the previous saved lesson with a plain text copy, including
+formulas as LaTeX. Reopen Home in the same app or browser profile without a connection
+to read it. Images, live widgets and editing require a connection.
+
+**Anyone using that browser profile can read the copy.** Avoid shared devices.
+The copy expires after 24 hours or at the original session expiry, whichever comes first.
+Use **Remove offline copy** in the lesson or offline reader to erase it earlier.
+Signing out also clears it. If course access changes while disconnected, the app
+cannot detect that change until it reconnects.
+
+### Read during a connection loss
+
+Keep the signed-in tab open. If the connection drops, choose **Read offline** in the banner,
+then select a lesson under **Recently opened**. The list holds up to five pages opened in
+this tab. Text and equations remain readable. Reconnect for links, images, interactive
+blocks and editing. Reloading, closing the tab, signing out or reconnecting clears the list.
+After reconnecting, successfully refreshed pages can appear again.
+
 ### Cite uploaded material
 
 Open **Source files** on a saved page. **Reference list** includes attached uploads (including
@@ -747,6 +775,15 @@ gives (to a page, a calculator or the orbit viewer) use the same address; set `N
 elsewhere. On Windows, write the path with forward slashes, e.g. `D:/coding/notecyclopedia/apps/mcp/dist/index.js`.
 
 ## Backup
+
+For offline reading, choose **Profile → Data backup → Download notes ZIP**. Extract the whole
+archive, then open **README.md** in a Markdown reader with LaTeX support. The index lists current
+pages by course. Keep the folders together so page links and embedded images continue to work.
+Section jumps depend on your reader supporting HTML anchors. Interactive blocks link to the app.
+
+The ZIP contains readable copies of pages you can access, including saved callouts and pages
+hidden from AI. Keep it private. It omits revision history, standalone uploads and personal
+calculator records. It cannot restore your workbook and does not reset the backup reminder.
 
 **Profile → Data backup** downloads a ZIP of the courses you can access: pages and their history, calculators, course
 constants, past exams (with your own calculator links) and uploaded files. It leaves out passwords, sessions, AI conversations and browser preferences.
