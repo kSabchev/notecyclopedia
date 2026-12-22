@@ -37,6 +37,19 @@ This keeps streaming and avoids a separate upload-token lifecycle. Existing clie
 fields to the query string. A second check before insertion costs extra queries but catches access
 changes during long uploads. Revisit if direct object storage or per-course reservations are introduced.
 
+## ADR-005 Keep mistake hints with the material they explain
+
+Proposed 22 December 2026. A calculator output has a numeric answer to compare against, while
+typed or photographed working requires interpretation. Store optional hints in the calculator
+spec and page document so existing ownership, revisions and exports apply. A separate hint
+library would need its own access checks and versioning.
+
+Use numeric checks in practice. For one explicitly selected page, let the existing tutor call
+signal a first-error match using a terminal tool. This avoids parsing translated prose and a
+second classification request. The tool description and mistake description add input tokens.
+Model classification can be wrong. Revisit this choice if real attempts reveal frequent false
+matches or authors need several hints per page.
+
 ## New decision template
 
 Use the next unused ADR number. Keep old numbers stable when a decision is superseded.

@@ -1,4 +1,28 @@
-import { type CalculatorInput, type CalculatorSpec, evaluateCalculator } from './calculator'
+import {
+  type CalculatorInput,
+  type CalculatorOutput,
+  type CalculatorSpec,
+  evaluateCalculator,
+} from './calculator'
+
+/** Match relative size only. The rounding allowance for grading could mistake zero for a tiny result. */
+export function mistakeHint(output: CalculatorOutput, given: number, exact: number): string | undefined {
+  if (
+    !Number.isFinite(exact) ||
+    !exact ||
+    !Number.isFinite(given) ||
+    answerMatches(given, exact, output.precision)
+  )
+    return
+  const ratio = given / exact
+  for (const [field, factor] of [
+    ['reversedSign', -1],
+    ['thousandHigh', 1000],
+    ['thousandLow', 0.001],
+  ] as const) {
+    if (Math.abs(ratio - factor) <= Math.abs(factor) * 0.01) return output[field]?.trim() || undefined
+  }
+}
 
 /**
  * Practice problems from a calculator, with no AI: random inputs within each input's range give "a problem like this

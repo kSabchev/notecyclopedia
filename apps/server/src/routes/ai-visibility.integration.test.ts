@@ -76,6 +76,32 @@ test('AI source visibility', { skip: !testDatabaseUrl }, async (t) => {
     assert.deepEqual([response.status, fake.requests.length - before], [403, 0])
   })
 
+  await t.test('only a visible page can supply a common mistake to a check', async () => {
+    const body = {
+      courseId,
+      title: 'Motion',
+      type: 'lecture',
+      content: {
+        type: 'doc',
+        content: [],
+        mistakeNote: { mistake: 'radius confusion', hint: 'private hint marker' },
+      },
+    }
+    const { id } = await api.ok<{ id: string }>(api.send(student, 'POST', '/pages', body), 201)
+    const check = () =>
+      api.send(student, 'POST', '/ai/chat', { mode: 'check', message: 'My attempt', pageIds: [id] })
+    const before = fake.requests.length
+    const response = await check()
+    assert.equal(response.status, 200)
+    assert.doesNotMatch(await response.text(), /private hint marker/)
+    const request = JSON.stringify(fake.requests.at(-1))
+    assert.match(request, /radius confusion/)
+    assert.doesNotMatch(request, /private hint marker/)
+    await db.update(schema.pages).set({ aiVisible: false }).where(orm.eq(schema.pages.id, id))
+    assert.equal((await check()).status, 403)
+    assert.equal(fake.requests.length - before, 1)
+  })
+
   await t.test('hub targets omit hidden lectures', async () => {
     const targets = await hubTargets(courseId, 'Inertia')
     assert.deepEqual(new Set(targets.map((target) => target.pageId)), new Set([visible.id]))

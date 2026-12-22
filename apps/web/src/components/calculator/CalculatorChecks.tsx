@@ -61,7 +61,16 @@ export function AutomaticChecks({
 }
 
 /** Changes to these fields are prose; the rest (formulas, units, values) are shown as code. */
-const PROSE_FIELDS = new Set(['name', 'description', 'theory', 'label', 'explanation'])
+const PROSE_FIELDS = new Set([
+  'name',
+  'description',
+  'theory',
+  'label',
+  'explanation',
+  'reversedSign',
+  'thousandHigh',
+  'thousandLow',
+])
 
 const SEVERITY_CLS = {
   error: 'bg-danger-soft text-danger',

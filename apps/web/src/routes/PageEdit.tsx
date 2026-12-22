@@ -37,6 +37,9 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
       parsedLectureNumber <= 2_147_483_647)
   const [tags, setTags] = useState(page?.tags.join(', ') ?? '')
   const [aiVisible, setAiVisible] = useState(page?.aiVisible ?? true)
+  const [mistake, setMistake] = useState(page?.content.mistakeNote?.mistake ?? '')
+  const [hint, setHint] = useState(page?.content.mistakeNote?.hint ?? '')
+  const incompleteNote = Boolean(mistake.trim()) !== Boolean(hint.trim())
   const [message, setMessage] = useState('')
   const [dirty, setDirty] = useState(false)
 
@@ -80,7 +83,10 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
           .map((s) => s.trim())
           .filter(Boolean),
         aiVisible,
-        content: (editor?.getJSON() ?? { type: 'doc' }) as DocJSON,
+        content: {
+          ...(editor?.getJSON() ?? { type: 'doc' }),
+          mistakeNote: mistake.trim() ? { mistake: mistake.trim(), hint: hint.trim() } : undefined,
+        } as DocJSON,
       }
       return page
         ? api.pages.update(page.id, { ...body, baseRevision: page.revision, message: message || undefined })
@@ -133,7 +139,7 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
           <button
             type="button"
             className={btn('primary')}
-            disabled={save.isPending || !courseId || !lectureNumberValid}
+            disabled={save.isPending || !courseId || !lectureNumberValid || incompleteNote}
             onClick={() => save.mutate()}
           >
             {save.isPending && <Spinner />}
@@ -312,6 +318,41 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
               />
               {t('editor.aiVisible')}
             </label>
+            <details>
+              <summary className="cursor-pointer py-3 text-sm font-semibold">
+                {t('editor.mistakeNote')}
+              </summary>
+              <p className="mt-0 text-sm text-muted">{t('editor.noteHelp')}</p>
+              <label className="flex flex-col gap-1 text-sm">
+                {t('editor.mistake')}
+                <textarea
+                  className="rounded-lg border border-line-strong bg-surface p-2"
+                  maxLength={160}
+                  value={mistake}
+                  onChange={(e) => {
+                    setMistake(e.target.value)
+                    setDirty(true)
+                  }}
+                />
+              </label>
+              <label className="mt-3 flex flex-col gap-1 text-sm">
+                {t('editor.retryHint')}
+                <textarea
+                  className="rounded-lg border border-line-strong bg-surface p-2"
+                  maxLength={300}
+                  value={hint}
+                  onChange={(e) => {
+                    setHint(e.target.value)
+                    setDirty(true)
+                  }}
+                />
+              </label>
+            </details>
+            {incompleteNote && (
+              <p role="status" className="m-0 text-sm text-danger">
+                {t('editor.incompleteNote')}
+              </p>
+            )}
           </section>
           {page && (
             <section

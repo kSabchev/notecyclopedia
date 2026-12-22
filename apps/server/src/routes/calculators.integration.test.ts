@@ -58,6 +58,21 @@ test(
       )
     })
 
+    await t.test('only the calculator owner can edit common-mistake hints', async () => {
+      const path = `/calculators/${calculator.id}`
+      const { spec } = await ok<{ spec: import('@nc/shared').CalculatorSpec }>(request(student, path))
+      const body = {
+        courseId: course.id,
+        spec: {
+          ...spec,
+          outputs: spec.outputs.map((o) => ({ ...o, thousandHigh: 'Check the speed unit.' })),
+        },
+      }
+      assert.equal((await send(owner, 'PUT', path, body)).status, 404)
+      const saved = await ok<{ spec: typeof spec }>(send(student, 'PUT', path, body))
+      assert.equal(saved.spec.outputs[0]?.thousandHigh, 'Check the speed unit.')
+    })
+
     await t.test('exports: theory and steps in HTML and Python, formulas in Excel', async () => {
       const exported = async (format: string) => {
         const response = await request(student, `/calculators/${calculator.id}/export?format=${format}`)
