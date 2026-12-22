@@ -1,3 +1,4 @@
+import { parsePageLink } from './doc'
 import type { Page } from './types'
 
 type Node = {
@@ -14,6 +15,10 @@ const literal = (text: string) =>
     .replace(/^(\s*)(#{1,6}|[-+])(?=\s)/gm, '$1\\$2')
     .replace(/^(\s*\d+)([.)])(?=\s)/gm, '$1\\$2')
 
+export function markdownLabel(text: string) {
+  return literal(text.replace(/\s+/g, ' ').trim())
+}
+
 function code(text: string, block = false, language = '') {
   let size = block ? 3 : 1
   for (const match of text.matchAll(/`+/g)) size = Math.max(size, match[0].length + 1)
@@ -28,13 +33,20 @@ export function pageMarkdown(
   page: Pick<Page, 'id' | 'title' | 'content'>,
   options: {
     origin: string
-    imagePath: (id: string) => string
+    imagePath: (id: string) => string | undefined
+    /** Generated ZIP paths, relative to this page. */
+    localPage?: (id: string) => string | undefined
     note: string
     interactive: string
   },
 ) {
   const pageUrl = new URL(`/pages/${encodeURIComponent(page.id)}`, options.origin)
   function link(label: string, href: unknown) {
+    const target = options.localPage && parsePageLink(href)
+    if (target) {
+      const local = options.localPage?.(target.pageId)
+      if (local) return `[${label}](<${local}${target.nodeId ? `#${target.nodeId}` : ''}>)`
+    }
     if (typeof href !== 'string' || !/^(?:https?:\/\/|mailto:|\/(?![\\/])|#)/i.test(href)) return label
     try {
       const url = new URL(href, pageUrl)
@@ -64,8 +76,13 @@ export function pageMarkdown(
       }
       case 'paragraph':
         return children.map(render).join('')
-      case 'heading':
-        return `${'#'.repeat(Math.min(6, Math.max(1, Number(a.level) || 2)))} ${children.map(render).join('')}`
+      case 'heading': {
+        const anchor =
+          options.localPage && typeof a.id === 'string' && /^[\w-]+$/.test(a.id)
+            ? `<a id="${a.id}"></a>\n\n`
+            : ''
+        return `${anchor}${'#'.repeat(Math.min(6, Math.max(1, Number(a.level) || 2)))} ${children.map(render).join('')}`
+      }
       case 'hardBreak':
         return '  \n'
       case 'horizontalRule':
@@ -96,7 +113,10 @@ export function pageMarkdown(
         const caption = literal(String(a.caption ?? ''))
         const alt = literal(String(a.alt || a.caption || ''))
         if (typeof a.fileId !== 'string' || !/^[\da-f-]{36}$/i.test(a.fileId)) return caption || alt
-        return `!${link(alt, options.imagePath(a.fileId))}${caption ? `\n\n${caption}` : ''}`
+        const path = options.imagePath(a.fileId)
+        if (!path) return caption || alt
+        const image = options.localPage ? `[${alt}](<${path}>)` : link(alt, path)
+        return `!${image}${caption ? `\n\n${caption}` : ''}`
       }
       case 'widget': {
         const name = (a.spec as { name?: unknown } | undefined)?.name

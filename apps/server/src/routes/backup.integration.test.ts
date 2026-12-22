@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import unzipper from 'unzipper'
 import { startTestApi } from '../testing/api'
 import { testDatabaseUrl } from '../testing/database'
 
@@ -85,6 +86,25 @@ test(
     const lastBackup = async (actor: typeof owner) =>
       (await ok<{ lastBackupAt: string | null }>(request(actor, '/backup/status'))).lastBackupAt
     assert.equal(await lastBackup(owner), null)
+
+    await t.test('readable notes preserve local section links without recording a backup', async () => {
+      const response = await request(viewer, '/backup/notes')
+      assert.equal(response.status, 200)
+      const zip = await unzipper.Open.buffer(Buffer.from(await response.arrayBuffer()))
+      assert.equal(zip.files.length, 3)
+      const first = zip.files.find((f) => f.path.endsWith('Orbital-transfers.md'))
+      const second = zip.files.find((f) => f.path.endsWith('Transfers-topic-hub.md'))
+      assert.ok(first && second)
+      const index = (await zip.files.find((f) => f.path === 'README.md')?.buffer())?.toString()
+      assert.ok(index)
+      assert.ok(index.includes('## Source course'))
+      assert.ok(index.includes(`[Transfers (topic hub)](<${second.path}>)`))
+      assert.ok((await first.buffer()).toString().includes(`<a id="${headingId}"></a>`))
+      assert.ok(
+        (await second.buffer()).toString().includes(`(<${first.path.split('/').pop()}#${headingId}>)`),
+      )
+      assert.equal(await lastBackup(viewer), null)
+    })
 
     const exported = await request(owner, '/backup/export')
     assert.equal(exported.status, 200)

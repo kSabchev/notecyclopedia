@@ -10,6 +10,10 @@ export const en = {
   backup: {
     title: 'Data backup',
     subtitle: 'Download a copy of your workbook or import a backup as a separate copy.',
+    notesTitle: 'Read your notes offline',
+    notesHelp:
+      'Download current pages from all your courses as Markdown with embedded images. Unzip and open README.md. Interactive blocks still need the app. Use the full backup above for restoring data.',
+    notesDownload: 'Download notes ZIP',
     exportTitle: 'Export your data',
     exportDescription:
       'The ZIP includes courses you can access, pages and revision history, calculators, and uploaded files. It does not include account credentials, AI chats, or browser-only preferences.',
@@ -1206,6 +1210,17 @@ export const en = {
     notFoundBody: 'Nothing lives at this address. It may have moved, or the link may be mistyped.',
   },
   connection: {
+    save: 'Save offline',
+    remove: 'Remove offline copy · expires {{time}}',
+    trust: 'Save on this trusted device?',
+    warning:
+      'Anyone using this browser profile can read this copy for up to 24 hours, even if course access changes. This replaces any previous copy with plain text and LaTeX. No images or interactive blocks.',
+    failed: 'Could not save this page. Check your connection and available browser storage.',
+    read: 'Read offline',
+    recent: 'Recently opened',
+    scope:
+      'Read-only copies of up to five pages in this tab. Reconnect for updates, links, images and interactive blocks.',
+    media: 'Reconnect to view this block.',
     offline: 'You are offline. Reconnect to save changes and load new data.',
     unreachable: 'Cannot reach the Notecyclopedia server. Retrying…',
     back: 'Back online',

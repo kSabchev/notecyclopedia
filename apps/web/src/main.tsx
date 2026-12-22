@@ -28,6 +28,13 @@ window.addEventListener('load', () => {
 })
 initializeTheme()
 
+// Keep Vite's development server and live reload outside service worker control.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/offline.js', { updateViaCache: 'none' }).catch(() => {
+    // Browsers that disable workers can still use the in-tab reader.
+  })
+}
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: false } },
 })

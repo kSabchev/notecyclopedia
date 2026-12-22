@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { reportReachable, useConnection } from '../lib/connection'
 import { useToast } from './FeedbackProvider'
+import { OfflineReader } from './OfflineReader'
 import { Spinner } from './feedback'
 
 /** How often to check whether an unreachable server is back. */
@@ -46,6 +47,7 @@ export function ConnectionBanner() {
     >
       {connection === 'unreachable' && <Spinner />}
       <span>{t(connection === 'offline' ? 'connection.offline' : 'connection.unreachable')}</span>
+      <OfflineReader />
     </div>
   )
 }

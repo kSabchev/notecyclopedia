@@ -37,7 +37,7 @@ function LastBackup({ waitingSince }: { waitingSince: number | null }) {
 }
 
 export function Backup() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   usePageTitle(t('backup.title'))
   const confirm = useConfirm()
   const queryClient = useQueryClient()
@@ -98,6 +98,16 @@ export function Backup() {
             onClick={() => setDownloadedAt(Date.now())}
           >
             {t('backup.download')}
+          </a>
+        </div>
+      </Card>
+
+      <Card className="flex flex-col gap-4 p-6">
+        <SectionHeader title={t('backup.notesTitle')} />
+        <p className="m-0 text-sm text-muted">{t('backup.notesHelp')}</p>
+        <div>
+          <a href={api.backup.notesUrl(i18n.language)} className={btn('secondary')}>
+            {t('backup.notesDownload')}
           </a>
         </div>
       </Card>

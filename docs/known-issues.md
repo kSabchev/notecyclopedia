@@ -15,7 +15,7 @@ Update the status and evidence together. A local pass alone does not establish a
 | UX-04 | Medium · ambiguous solutions | Merged in [#70](https://github.com/kSabchev/notecyclopedia/pull/70) | Distinguish practice and calculator results |
 | UX-05 | Medium · contradictory lecture card | Merged in [#70](https://github.com/kSabchev/notecyclopedia/pull/70) | Only truly empty lectures show the empty message |
 | UX-06 | Medium · floating shortcut | Merged in [#70](https://github.com/kSabchev/notecyclopedia/pull/70) | All pages is fully clickable on phones |
-| ENV-01 | Local lint · ignored editor settings | Open locally | Clean lint with the developer's settings preserved |
+| ENV-01 | Local lint · ignored editor settings | Fixed on `feat/offline-reading` | `pnpm lint` passed on 383 files after excluding only `.vscode/settings.json` in Biome. Personal settings were preserved. |
 | TEST-01 | Browser timing · timeouts under load | Intermittent | Repeatable default runs including the 51-upload case |
 
 See the [student audit](phase-0-student-ux.md) for reproduction steps, screenshots and acceptance checks.

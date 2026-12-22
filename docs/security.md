@@ -3,6 +3,28 @@
 This is the intended policy for development and review. The [authorization audit](phase-0-authorization-review.md)
 records the original findings. See [known issues](known-issues.md) for exceptions and verification status.
 
+## Temporary offline reading
+
+The reader keeps up to five page snapshots in memory in the signed-in tab, scoped to the
+session ID. It writes no notes to persistent browser storage. Only pages in the known
+course list are offered. A change of session or sign-out discards the reader state.
+Remote revocations cannot be observed while disconnected. Reconnecting clears the list
+and active queries refresh. A denied or missing page is removed from the reader.
+
+## Trusted device copy
+
+Explicit confirmation stores one unencrypted lesson in local storage, including title,
+plain text, user, course and page IDs and expiry. The save operation fetches the current
+session and page again. No credentials or raw HTML are stored in the copy. Offline
+launch uses textContent. The service worker handles failed Home and page navigations
+only. It never caches API responses or substitutes for an HTTP denial.
+
+Anyone with browser profile access can read the copy. The 24-hour limit uses the device
+clock and is capped at session expiry. Expired data is removed when checked. A closed
+browser cannot guarantee deletion at a specific time. Sign-out, a confirmed missing or
+different account, a refreshed course list without membership and a denied or missing
+page in the reader remove the copy. Revocation cannot take effect while disconnected.
+
 ## Course permissions
 
 For authenticated users acting through the app, roles refer to the target course. Check the current

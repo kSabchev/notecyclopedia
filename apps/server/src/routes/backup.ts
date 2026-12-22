@@ -15,6 +15,7 @@ import { readBackupArchive, validateBackupPayloads } from '../services/backup/ar
 import { collectBackup } from '../services/backup/export'
 import { MAX_ARCHIVE_SIZE } from '../services/backup/format'
 import { restoreBackup } from '../services/backup/import'
+import { collectNotes } from '../services/backup/notes'
 
 const upload = multer({
   dest: os.tmpdir(),
@@ -46,18 +47,32 @@ backup.get('/status', async (req, res) => {
   res.json({ lastBackupAt: row?.lastBackupAt ?? null })
 })
 
-/** Sends the archive: the manifest and the uploaded files. */
-async function sendArchive(
-  res: Response,
-  name: string,
-  { manifestJson, files }: Awaited<ReturnType<typeof collectBackup>>,
-) {
+function startZip(res: Response, name: string) {
   const archive = new ZipArchive({ zlib: { level: 6 } })
   archive.on('error', (error) => res.destroy(error))
   archive.on('warning', (error) => res.destroy(error))
   sendAs(res, name, { type: 'application/zip' })
   res.setHeader('x-content-type-options', 'nosniff')
   archive.pipe(res)
+  return archive
+}
+
+backup.get('/notes', async (req, res) => {
+  const locale = z.enum(['en', 'bg']).default('en').parse(req.query.locale)
+  const { documents, images } = await collectNotes(me(req).id, locale)
+  const archive = startZip(res, 'notecyclopedia-notes.zip')
+  for (const [name, text] of documents) archive.append(text, { name })
+  for (const file of images) archive.file(path.join(env.uploadDir, file.storageKey), { name: file.entry })
+  await archive.finalize()
+})
+
+/** Sends the archive: the manifest and the uploaded files. */
+async function sendArchive(
+  res: Response,
+  name: string,
+  { manifestJson, files }: Awaited<ReturnType<typeof collectBackup>>,
+) {
+  const archive = startZip(res, name)
   archive.append(manifestJson, { name: 'manifest.json' })
   for (const file of files)
     archive.file(path.join(env.uploadDir, file.storageKey), { name: `files/${file.id}` })
