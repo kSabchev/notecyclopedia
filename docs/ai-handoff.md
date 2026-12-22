@@ -224,6 +224,22 @@ On `feat/offline-reading`, `pnpm coverage` passed all thresholds with 191 shared
 test database. Workspace lint, typecheck, build, documentation links and diff checks
 passed. These results supersede the earlier partial checks and local ENV-01 failures.
 
+## PR #75 offline launch regression
+
+[CI run 291](https://github.com/kSabchev/notecyclopedia/actions/runs/51168644890)
+passed 68 browser tests. The offline launch case saw Home instead of the bookmarked
+page on both attempts. Locally it failed 4 of 8 runs and still failed 6 of 16 when
+waiting for the retry load alone. Five instrumented runs failed at either the URL
+or reconnect check. The trace showed an extra Home navigation after the deep link.
+
+The test now waits for the retry load, closes Home and opens the bookmark in a new
+tab in the same offline context. The independent launch passed 16 of 16 runs with
+two workers. The URL, fragment, translation, cache, reconnect and API checks remain.
+This tests a fresh launch. Rapid same-tab navigation during a retry remains unverified
+outside Playwright. No application or worker changes. All 69 browser tests passed
+with three workers. Lint, typecheck, documentation links and diff checks passed.
+Coverage and the production build were not rerun for this test-only change.
+
 ## Next task
 
 Verify installation and launch on Android and iOS over HTTPS. Review the archive
