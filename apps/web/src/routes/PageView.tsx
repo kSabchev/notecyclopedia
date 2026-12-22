@@ -37,6 +37,23 @@ export function PageView() {
   /** A question about the page: what it is about, the question asked at once (if any), and a fresh id. */
   const [help, setHelp] = useState<{ target: HelpTarget; kind: HelpKind | null; id: number } | null>(null)
   const reading = useRef<HTMLDivElement>(null)
+  const [printing, setPrinting] = useState(false)
+  const printHandout = async () => {
+    const root = reading.current
+    if (!root) return
+    setPrinting(true)
+    try {
+      // Include lazy figures below the fold. A broken image still has its caption.
+      const figures = Array.from(root.querySelectorAll('img'), (image) => {
+        image.loading = 'eager'
+        return image.decode()
+      })
+      await Promise.allSettled([document.fonts.ready, ...figures])
+      if (root.isConnected) window.print()
+    } finally {
+      setPrinting(false)
+    }
+  }
   const openHelp = (target: HelpTarget, kind: HelpKind | null) =>
     setHelp((h) => ({ target, kind, id: (h?.id ?? 0) + 1 }))
   const page = useQuery({ queryKey: ['page', pageId], queryFn: () => api.pages.get(pageId) })
@@ -100,9 +117,12 @@ export function PageView() {
 
   const tabs: Tab[] = ['read', 'source', 'history']
   return (
-    <div className="flex flex-wrap items-start gap-12 px-6 pb-18 pt-8 md:px-12">
+    <div
+      data-handout={tab === 'read' ? '' : undefined}
+      className="flex flex-wrap items-start gap-12 px-6 pb-18 pt-8 md:px-12"
+    >
       <article className="flex min-w-0 max-w-[760px] flex-[3_1_520px] flex-col gap-6">
-        <div className="text-sm text-muted">
+        <div data-handout-heading className="text-sm text-muted">
           {course && (
             <Link to="/courses/$courseId" params={{ courseId: course.id }} className="text-muted">
               {course.name}
@@ -110,17 +130,17 @@ export function PageView() {
           )}{' '}
           / {t(`editor.types.${p.type}`)}
         </div>
-        <div className="flex flex-col gap-3">
+        <div data-handout-heading className="flex flex-col gap-3">
           {p.lectureNumber !== null && (
             <span className="flex flex-wrap items-baseline gap-x-3 text-sm font-semibold text-muted">
               <LectureLabel courseId={p.courseId} n={p.lectureNumber} className="text-muted" />
-              {original && <OriginalLink file={original} />}
+              {original && <OriginalLink file={original} className="print:hidden" />}
             </span>
           )}
           <h1 className="m-0 font-serif text-[46px] font-semibold leading-[1.08] tracking-[-0.015em]">
             {p.title}
           </h1>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+          <div data-print-hide className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
             <span>{t('page.edited', { when: timeAgo(p.updatedAt) })}</span>
             <span>{t('page.revision', { n: p.revision })}</span>
             {p.tags.map((tag) => (
@@ -146,7 +166,7 @@ export function PageView() {
               </button>
             ))}
           </div>
-          <div className="flex gap-2 pb-2">
+          <div className="flex flex-wrap gap-2 pb-2">
             <Link
               {...aiLink('summarize', t('page.shortSummary'))}
               className={`${btn('ghost', 'sm')} bg-ai-soft text-ai-text`}
@@ -160,11 +180,22 @@ export function PageView() {
                 {t('page.edit')}
               </Link>
             )}
+            {tab === 'read' && (
+              <button
+                type="button"
+                className={btn('secondary', 'sm')}
+                disabled={printing}
+                onClick={printHandout}
+              >
+                {printing && <Spinner />}
+                {t('page.printHandout')}
+              </button>
+            )}
           </div>
         </div>
 
         {tab === 'read' && (
-          <div ref={reading}>
+          <div ref={reading} data-handout-body>
             <Prerequisites page={p} />
             <DocView
               doc={p.content}

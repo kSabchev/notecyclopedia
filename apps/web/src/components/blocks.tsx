@@ -41,7 +41,16 @@ function Equation({ latex }: { latex: string }) {
   useEffect(() => {
     const box = viewport.current
     if (!box) return
-    const observer = new ResizeObserver(() => setWide(box.scrollWidth > box.clientWidth + 1))
+    const observer = new ResizeObserver(() => {
+      setWide(box.scrollWidth > box.clientWidth + 1)
+      // A printed equation cannot scroll. Keep its intrinsic width in em for the paper column.
+      const math = box.firstElementChild
+      const width = math?.getBoundingClientRect().width
+      if (math && width && !window.matchMedia('print').matches) {
+        const em = width / Number.parseFloat(getComputedStyle(math).fontSize)
+        box.style.setProperty('--formula-em', String(em))
+      }
+    })
     observer.observe(box)
     if (box.firstElementChild) observer.observe(box.firstElementChild)
     return () => observer.disconnect()
@@ -55,9 +64,13 @@ function Equation({ latex }: { latex: string }) {
         tabIndex={wide ? 0 : undefined}
         className="block overflow-x-auto text-[1.15em] focus-visible:outline-accent"
       >
-        <Tex latex={latex} display className="block w-max min-w-full" />
+        <Tex latex={latex} display className="mx-auto block w-max" />
       </span>
-      {wide && <span className="block text-center text-xs text-muted">{t('editor.scrollFormula')}</span>}
+      {wide && (
+        <span data-print-hide className="block text-center text-xs text-muted">
+          {t('editor.scrollFormula')}
+        </span>
+      )}
     </div>
   )
 }

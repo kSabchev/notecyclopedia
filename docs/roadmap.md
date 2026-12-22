@@ -22,9 +22,8 @@ In order. Reviewed in December 2026 against the product direction above. Priorit
 learning loop first; add lecturer workflows that directly improve the quality and reuse of course material next;
 defer multi-user hosting until the personal application is dependable.
 
-1. **For students: [common-mistakes notes](#common-mistakes-notes)**.
-2. **For lecturers: [printable handouts](#practice-and-teaching)**, then the
-   [notation check](#practice-and-teaching).
+1. **[Printable handouts](#printable-handouts)** for offline study and seminars.
+2. **[Notation consistency check](#notation-consistency-check)** for course authors.
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
 parts (the editor, the Markdown renderer) load only on the screens that use them; check the route bundles with
@@ -66,11 +65,29 @@ The [calculator walkthrough](guide.md#calculators) merged in [#71](https://githu
 Students should understand why a specific step was incorrect and how to retry it.
 
 Calculator practice covers sign errors and factors of 1,000. Page editors can describe one error
-and supply a hint for an explicit Check my working request. Both implementations await integration.
+and supply a hint for an explicit Check my working request. Both merged in [#72](https://github.com/kSabchev/notecyclopedia/pull/72).
 
-- [ ] Associate a hand-written explanation with the relevant page or calculator and mistake.
-- [ ] Show the explanation for a matching mistake and suppress it for a correct or unrelated answer.
-- [ ] Respect existing edit permissions and avoid an additional model request.
+- [x] Associate a hand-written explanation with the relevant page or calculator and mistake.
+- [x] Show the explanation for a matching mistake and suppress it for a correct or unrelated answer.
+- [x] Respect existing edit permissions and avoid an additional model request.
+
+### Printable handouts
+
+Students need readable lecture pages offline. Lecturers need a copy they can distribute
+without exposing their current practice answers. Use the existing browser print workflow.
+
+- [ ] Print or save a PDF from the reader without navigation, revision controls or the AI sidebar.
+- [ ] Preserve the title, lecture context, code, figures, captions and equations in either theme.
+- [ ] Label interactive content and exclude live inputs. Keep existing print workflows intact.
+
+### Notation consistency check
+
+Students need to know when two lectures use a symbol differently before substituting numbers.
+Use the course overview's existing data and keep the comparison optional.
+
+- [ ] Compare labels and specified units for the same symbol across numbered lectures.
+- [ ] Show wording differences under repeated headings with links to the original passages.
+- [ ] Use only the reader's active course calculators. Keep suggestions off printed sheets.
 
 For later items record the learner's problem, expected outcome, dependencies, scope and observable
 acceptance checks. Track implementation state in the [handoff](ai-handoff.md).
@@ -131,7 +148,7 @@ four.
 
 - [x] **Step-through worked examples:** a calculator's step-by-step solution shown one step at a time, with each step's
       numbers filled in, so a newcomer can follow the method before trying it.
-- [ ] **Common-mistakes notes:** hand-written hints in calculator practice (no AI) and page-based
+- [x] **Common-mistakes notes:** hand-written hints in calculator practice (no AI) and page-based
       Check my working (no additional model request).
 - [ ] **Notation consistency check:** across a course's lectures, a symbol used with two meanings or two units, or a
       term defined in one lecture and used differently in another (no AI; built on the overview's notation).

@@ -64,6 +64,20 @@ test('course overview: concepts, formulas and notation by lecture, at three leve
     },
   })
 
+  const metric = await post<{ id: string }>('/api/calculators', {
+    courseId: course.id,
+    lectureNumber: 2,
+    spec: {
+      version: 1,
+      name: 'Orbit diameter',
+      inputs: [{ key: 'r', label: 'Orbit radius', unit: 'm', default: 7000000 }],
+      outputs: [{ key: 'd', label: 'Diameter', unit: 'm', expr: '2*r' }],
+    },
+  })
+  const geometry = await create('Transfer geometry', 2, [
+    h('h-second', 'Ellipse'),
+    { type: 'paragraph', content: [text('An ellipse has two foci.')] },
+  ])
   // From the course, the Overview button.
   await page.goto(`/courses/${course.id}`)
   await page.getByRole('link', { name: 'Overview' }).click()
@@ -71,6 +85,27 @@ test('course overview: concepts, formulas and notation by lecture, at three leve
   const start = page.getByRole('navigation', { name: 'Start here' })
   await expect(start.getByRole('link', { name: 'Lecture 1' })).toBeVisible()
   await expect(start.getByText('Kepler orbits · concepts: 2 · formulas: 2')).toBeVisible()
+
+  const compare = page.locator('details').filter({ hasText: 'Compare notation' })
+  await compare.locator('summary').click()
+  await expect(compare.getByText('r · Different units')).toBeVisible()
+  await expect(compare.getByText('Ellipse · Different wording')).toBeVisible()
+  await expect(compare.getByRole('link', { name: 'Orbit diameter' })).toHaveAttribute(
+    'href',
+    `/calculators/${metric.id}`,
+  )
+  await expect(compare.getByRole('link', { name: 'Transfer geometry' })).toHaveAttribute(
+    'href',
+    `/pages/${geometry.id}#h-second`,
+  )
+  await expect(compare.locator('.katex').first()).toBeVisible()
+  await compare.screenshot({ path: test.info().outputPath('notation-desktop.png') })
+  const desktop = page.viewportSize()
+  await page.setViewportSize({ width: 360, height: 800 })
+  expect(await compare.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await compare.screenshot({ path: test.info().outputPath('notation.png') })
+  if (desktop) await page.setViewportSize(desktop)
+  await compare.locator('summary').click()
 
   // Exam (the default): top-level concepts with their first sentence, labelled formulas, notation.
   const one = page.getByRole('region', { name: 'Lecture 1' })
@@ -114,6 +149,7 @@ test('course overview: concepts, formulas and notation by lecture, at three leve
   // In print, only the sheet: no controls, no prompts.
   await page.getByRole('radio', { name: 'Exam' }).click()
   await page.emulateMedia({ media: 'print' })
+  await expect(compare).toBeHidden()
   await expect(page.getByRole('radio', { name: 'Exam' })).toBeHidden()
   await expect(one.getByText('Formulas without a label: 1.')).toBeHidden()
   await expect(one.getByText('Orbit equation')).toBeVisible()
@@ -162,6 +198,8 @@ test('course overview: AI summaries on request, kept until the pages change', as
   })
 
   await page.goto(`/courses/${course.id}/overview`)
+  await expect(page.getByRole('navigation', { name: 'Start here' })).toBeVisible()
+  await expect(page.getByText(/Compare notation/)).toHaveCount(0)
   const one = page.getByRole('region', { name: 'Lecture 1' })
   await one.getByRole('button', { name: 'Summarise with AI' }).click()
   const summary = one.getByRole('region', { name: 'Summary' })

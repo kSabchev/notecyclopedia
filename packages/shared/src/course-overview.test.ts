@@ -4,6 +4,7 @@ import {
   SUMMARY_SOURCE_LIMIT,
   calculatorNotation,
   firstSentence,
+  notationDifferences,
   pageConcepts,
   summaryKey,
   summarySource,
@@ -100,6 +101,48 @@ describe('calculatorNotation', () => {
       { symbol: 'v', meaning: 'Speed', unit: 'km/s' },
       { symbol: 'T', meaning: 'Period', unit: 's' },
     ])
+  })
+})
+
+describe('cross-lecture notation', () => {
+  const calc = (lectureNumber: number | null, key: string, label: string, unit?: string) => ({
+    id: String(lectureNumber),
+    name: 'Motion',
+    lectureNumber,
+    spec: { version: 1 as const, name: 'Motion', inputs: [{ key, label, unit }], outputs: [] },
+  })
+  it('distinguishes symbol and unit case, ignores absent units, and sorts sources', () => {
+    const first = calc(1, 'r', 'Radius', 'm')
+    expect(
+      notationDifferences(
+        [],
+        [
+          first,
+          calc(2, 'R', 'Other', 's'),
+          calc(2, 'r', ' radius '),
+          calc(null, 'r', 'Length', 'km'),
+          calc(1, 't', 'Time', 's'),
+        ],
+      ),
+    ).toEqual([])
+    expect(notationDifferences([], [first, calc(1, 'r', 'Distance', 'km')])).toEqual([])
+    const [difference] = notationDifferences([], [calc(2, 'r', 'Radius', 'M'), first])
+    expect(difference?.reason).toBe('unit')
+    expect(difference?.uses.map((u) => u.lecture)).toEqual([1, 2])
+    expect(notationDifferences([], [first, calc(2, 'r', 'Distance', 'm')])[0]?.reason).toBe('meaning')
+    expect(notationDifferences([], [first, calc(2, 'r', 'Distance', 'km')])[0]?.reason).toBe('meaningAndUnit')
+  })
+  it('compares repeated headings only when both definitions exist', () => {
+    const page = (n: number, definition: string | null) => ({
+      id: String(n),
+      title: 'Notes',
+      type: 'lecture' as const,
+      lectureNumber: n,
+      concepts: [{ text: 'Period', nodeId: 'p', level: 2, definition, starred: false }],
+    })
+    const first = page(1, 'One orbit.')
+    expect(notationDifferences([first, page(2, null), page(3, 'One  orbit.')], [])).toEqual([])
+    expect(notationDifferences([first, page(2, 'One rotation.')], [])[0]?.reason).toBe('definition')
   })
 })
 

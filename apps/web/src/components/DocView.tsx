@@ -1,6 +1,7 @@
 import { type DocJSON, parsePageLink } from '@nc/shared'
 import { useNavigate } from '@tanstack/react-router'
 import { type MouseEvent, type ReactNode, createContext, memo, useContext } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FormulaPin } from './PinStar'
 import { Tex } from './Tex'
 import {
@@ -31,6 +32,25 @@ function safeHref(href: unknown): string | undefined {
 
 const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined)
 const noop = () => {}
+
+function PrintedWidget({ attrs }: { attrs: Record<string, unknown> }) {
+  const { t } = useTranslation()
+  const kind =
+    attrs.kind === 'orbit'
+      ? 'kindOrbit'
+      : attrs.kind === 'transfer'
+        ? 'kindTransfer'
+        : attrs.kind === 'plot'
+          ? 'kindPlot'
+          : 'kindCalculator'
+  const name = str((attrs.spec as { name?: unknown } | undefined)?.name)
+  return (
+    <p className="handout-widget hidden">
+      {t(`widget.${kind}`)}
+      {name && ` · ${name}`}
+    </p>
+  )
+}
 
 function renderText(node: DocNode, key: number): ReactNode {
   let out: ReactNode = node.text ?? ''
@@ -135,6 +155,7 @@ function renderNode(node: DocNode, key: number): ReactNode {
     case 'widget':
       return (
         <div key={key} className="my-5 whitespace-normal" data-type="widget">
+          <PrintedWidget attrs={a} />
           <WidgetSlot attrs={a} editable={false} onChange={noop} onDelete={noop} />
         </div>
       )

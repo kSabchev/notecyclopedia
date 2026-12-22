@@ -111,6 +111,13 @@ lists the lectures in order; then each lecture has its original, its **concepts*
 with the first sentence under it as a short definition), its **formulas**, and its **calculators** with their
 **notation** (each symbol with its meaning and unit, from the calculators' inputs, outputs and constants).
 
+Open **Compare notation** to see differences across numbered lectures. For instance, if one calculator
+uses km for radius and another uses m, follow the calculator links to check the conversion.
+The comparison uses your active calculators and the first sentence under repeated page headings.
+Symbols and units are case-sensitive. Missing units and missing definitions are skipped when comparing
+those fields. Different wording can express the same idea. Follow the links to read each passage
+before deciding whether to edit it. The panel stays hidden when no differences are found and on printouts.
+
 Three levels choose how much it shows:
 
 - **1 minute:** only what you marked as key: starred concepts and pinned formulas.
@@ -156,6 +163,17 @@ on what it is for. Add your own (name, address, note): they are saved to your pr
 accepted. Removing one takes effect at once, with **Undo** for a few seconds.
 
 ## Pages, math and references
+
+### Print a handout
+
+In **Read**, select **Print handout**. Choose a printer or **Save as PDF** in the browser dialog.
+Turn off browser headers and footers if you want to omit the page address and date.
+The handout includes the course, title, page text, formulas, figures and callouts, including
+**My note** blocks. Review these before sharing. Interactive calculators, plots and orbit diagrams
+print as labels. Open the original page to use them. Navigation, editing controls, live inputs,
+practice answers and the AI panel stay off the handout.
+
+### Reading equations
 
 For a wide formula, swipe sideways within the equation or focus it with Tab and use the arrow keys.
 Open **Math symbols** from the sidebar or the Σ button in the phone header. Escape closes the panel.

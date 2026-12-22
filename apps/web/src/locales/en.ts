@@ -491,6 +491,15 @@ export const en = {
       'Formulas without a label: {{count}}. A label makes a formula readable here and on a printed sheet, and the Exam view shows only labelled or pinned formulas.',
     addLabel: 'Add a label in “{{page}}”',
     calculators: 'Calculators',
+    compare: 'Compare notation',
+    compareHelp:
+      'These differences may be intentional. Compare your calculator labels and units, and the first sentence under repeated headings across numbered lectures.',
+    differences: {
+      definition: 'Different wording',
+      meaning: 'Different labels',
+      unit: 'Different units',
+      meaningAndUnit: 'Different labels and units',
+    },
     notation: 'Notation',
     star: 'Mark “{{concept}}” as a key concept',
     unstar: 'Remove the key-concept star from “{{concept}}”',
@@ -731,6 +740,7 @@ export const en = {
     aiReviewRevisionMessage: 'AI-reviewed and polished page',
     onThisPage: 'On this page',
     aiOnPage: 'AI on this page',
+    printHandout: 'Print handout',
     shortSummary: 'Short summary',
     explain: 'Explain the formulas',
     practice: 'Practice problems with AI',
