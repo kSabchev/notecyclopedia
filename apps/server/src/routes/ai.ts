@@ -18,6 +18,7 @@ import { reviewCalculator } from '../services/calculator-review'
 import { streamAnswer, threadTitle } from '../services/chat'
 import { UsageMeter, aiConfigured } from '../services/claude-client'
 import { assertAiBudget } from '../services/claude-usage'
+import { mistakeNoteSchema } from '../services/page-content'
 import { generatePageReview } from '../services/page-review'
 import { type RetrievedChunk, retrieve } from '../services/retrieval'
 import { generateQuickCheck } from '../services/study/quick-check'
@@ -211,10 +212,14 @@ ai.post('/chat', async (req, res) => {
 
   // Sources: explicit pages, otherwise retrieval over the user's notes.
   let sources: RetrievedChunk[] = []
+  let mistakeNote: z.infer<typeof mistakeNoteSchema> | undefined
   if (body.pageIds?.length) {
     for (const id of body.pageIds) {
       const p = await loadPage(id, user.id)
       if (!p.aiVisible) throw new HttpError(403, 'This page is unavailable to AI.')
+      if (body.mode === 'check' && body.pageIds.length === 1) {
+        mistakeNote = mistakeNoteSchema.safeParse(p.content.mistakeNote).data
+      }
       sources.push({
         sourceType: 'page',
         sourceId: p.id,
@@ -282,6 +287,7 @@ ai.post('/chat', async (req, res) => {
   const meter = new UsageMeter()
   try {
     for await (const ev of streamAnswer({
+      mistakeNote,
       mode: body.mode,
       history: [...previous, { role: 'user', content: body.message, attachments: body.attachments }],
       sources,

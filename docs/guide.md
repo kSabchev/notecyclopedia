@@ -264,6 +264,16 @@ to compare the full solution. **One step at a time** returns to the step you wer
 Changing a valid input updates the calculations in place. If an input is missing or invalid,
 correct it to restart the walkthrough. The results panel still shows all valid outputs.
 
+**Common mistakes** in the calculator editor lets you write an optional practice hint for each
+output and each of three patterns. The answer can have the opposite sign or be 1,000 times too
+large or too small. For example, if the output is in km/s, a hint for an answer 1,000 times too
+large could ask “Did you leave the speed in metres per second?” A match suggests a possible cause.
+Only the calculator owner can edit these hints. They travel with the calculator JSON.
+
+**Check my answers** shows a hint only after grading a wrong answer that matches the pattern
+within 1% of its expected value. Editing an answer clears feedback. No AI is called. The AI
+portal's **Check my working** is a separate workflow.
+
 **Practice problem**, under every calculator (on its page and where a page embeds it), makes a problem like this one
 with new numbers, without AI. Each input gets a random value within its min and max (half to double its default where
 those are missing), rounded to its step or to three significant figures. Type your answers and **Check my answers**
@@ -425,6 +435,16 @@ The portal answers from your notes and cites them as `[n]`. Its six modes:
 | **Summarize** | A short summary of the material. |
 | **Solve** | A worked solution, step by step. |
 | **Build calculator** | Explains the formulas and makes reusable calculators from them. |
+
+**Check work against a page.** Open an AI-visible page and select **Check my working**.
+Check the page title above the message box, then type your attempt or attach a photo and send it.
+Opening the portal alone runs no check. The tutor can quote a saved hint when it identifies the
+specified mistake as your first error. This uses the normal AI check and can misidentify a mistake.
+
+To write a hint, open **Edit → Page settings → Common mistake**. Describe one error, such as
+using altitude as orbital radius. Give a retry hint, such as “Draw the planet and mark its centre.”
+Save the revision. Clear both fields to remove the note. Anyone who can read the page can access
+these fields. A hint quoted in a saved conversation remains there after the note changes.
 
 - **Sources:** choose which courses to search, or all of them.
 - **Photos:** **Add photo**, or paste an image into the message box. Photos are downscaled in the browser and kept with

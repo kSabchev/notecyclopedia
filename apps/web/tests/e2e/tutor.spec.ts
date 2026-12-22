@@ -1,5 +1,55 @@
 import { expect, test } from '@playwright/test'
 
+test('a saved page mistake is scoped to an explicit check, never auto-sent', async ({ page }, testInfo) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Name').fill('Student')
+  await page.getByLabel('Email').fill(`page-check-${crypto.randomUUID()}@example.test`)
+  await page.getByLabel('Password').fill('browser-test-password')
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
+  await expect(page).toHaveURL('/')
+  const { id } = await (await page.request.post('/api/courses', { data: { name: 'Mechanics' } })).json()
+  await page.goto(`/pages/new?courseId=${id}`)
+  await page.locator('#page-title').fill('Circular motion')
+  await page.getByLabel('Page content').fill('Measure radius from the centre.')
+  await page.getByText('Common mistake', { exact: true }).click()
+  await page.getByLabel('Mistake to look for').fill('Using altitude as orbital radius')
+  const save = page.getByRole('button', { name: 'Save revision' })
+  await expect(save).toBeDisabled()
+  await page.getByLabel('Hint for retrying').fill('Draw the planet and mark its centre.')
+  await page
+    .locator('details[open]')
+    .filter({ hasText: 'Common mistake' })
+    .screenshot({ path: testInfo.outputPath('editor.png') })
+  await save.click()
+  await expect(page).toHaveURL(/\/pages\/[0-9a-f-]{36}$/)
+  const pageId = page.url().split('/').pop()
+  await page.reload()
+  await page.getByRole('link', { name: 'Edit', exact: true }).click()
+  await expect(page.getByLabel('Hint for retrying')).toHaveValue('Draw the planet and mark its centre.')
+  await page.goto(`/pages/${pageId}`)
+  const sent: unknown[] = []
+  await page.route('**/api/ai/status', (route) => route.fulfill({ json: { configured: true } }))
+  await page.route('**/api/ai/chat', (route) => {
+    sent.push(route.request().postDataJSON())
+    return route.fulfill({
+      headers: { 'content-type': 'text/event-stream' },
+      body: 'data: {"type":"text","text":"Measure from the centre."}\n\ndata: {"type":"done","messageId":"test"}\n\n',
+    })
+  })
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.getByRole('link', { name: 'Check my working' }).click()
+  const source = page.getByRole('link', { name: /Check my working.*Circular motion/ })
+  await expect(source).toBeVisible()
+  await source.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: testInfo.outputPath('portal.png') })
+  expect(sent).toHaveLength(0)
+  await page.getByLabel('Message', { exact: true }).fill('I used the altitude as the radius.')
+  await page.getByRole('button', { name: 'Check my working', exact: true }).click()
+  await expect(page.getByText('Measure from the centre.', { exact: true })).toBeVisible()
+  expect(sent).toEqual([expect.objectContaining({ mode: 'check', pageIds: [pageId] })])
+})
+
 // A 1×1 PNG, standing in for a photo of handwritten working.
 const PHOTO = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',

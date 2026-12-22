@@ -25,6 +25,8 @@ export const calculatorInputSchema = z.object({
   step: z.number().positive().optional(),
 })
 
+const mistakeNote = z.string().max(300).optional()
+
 export const calculatorOutputSchema = z.object({
   key,
   label: z.string().min(1).max(80),
@@ -33,6 +35,9 @@ export const calculatorOutputSchema = z.object({
   precision: z.number().int().min(0).max(12).optional(),
   /** Why this step is done, shown in the step-by-step solution. */
   explanation: z.string().max(1000).optional(),
+  reversedSign: mistakeNote,
+  thousandHigh: mistakeNote,
+  thousandLow: mistakeNote,
 })
 
 const calculatorConstantMetadataSchema = z.object({

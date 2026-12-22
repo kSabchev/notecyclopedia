@@ -22,8 +22,7 @@ In order. Reviewed in December 2026 against the product direction above. Priorit
 learning loop first; add lecturer workflows that directly improve the quality and reuse of course material next;
 defer multi-user hosting until the personal application is dependable.
 
-1. **For students: [prerequisites on a page](#lectures-and-exam-prep)**, then
-   [step-through worked examples](#practice-and-teaching) and [common-mistakes notes](#practice-and-teaching).
+1. **For students: [common-mistakes notes](#common-mistakes-notes)**.
 2. **For lecturers: [printable handouts](#practice-and-teaching)**, then the
    [notation check](#practice-and-teaching).
 
@@ -46,25 +45,28 @@ and [interface checklist](design-system.md#review-a-changed-screen) when reviewi
 
 Students should be able to revisit an unfamiliar concept without losing their reading position.
 
-The [Builds on implementation](guide.md#terms-and-references) is awaiting integration.
+The [Builds on implementation](guide.md#terms-and-references) merged in [#71](https://github.com/kSabchev/notecyclopedia/pull/71).
 
-- [ ] Use existing page references. Omit inaccessible targets, duplicates and self-links.
-- [ ] Open a prerequisite and return to the original passage on desktop and phone.
-- [ ] Keep the reading view uncluttered when no prerequisites exist. Require no model call.
+- [x] Use existing page references. Omit inaccessible targets, duplicates and self-links.
+- [x] Open a prerequisite and return to the original passage on desktop and phone.
+- [x] Keep the reading view uncluttered when no prerequisites exist. Require no model call.
 
 ### Step-through worked examples
 
 Students should be able to explain each intermediate calculation before revealing the next one.
 
-The [calculator walkthrough](guide.md#calculators) is awaiting integration.
+The [calculator walkthrough](guide.md#calculators) merged in [#71](https://github.com/kSabchev/notecyclopedia/pull/71).
 
-- [ ] Reuse calculator outputs in dependency order. Show each step's purpose, substituted values and units.
-- [ ] Allow back, next and reveal-all actions. Recompute affected steps when an input changes.
-- [ ] Match the engine's result, explain invalid inputs and work at 360 px without AI.
+- [x] Reuse calculator outputs in dependency order. Show each step's purpose, substituted values and units.
+- [x] Allow back, next and reveal-all actions. Recompute affected steps when an input changes.
+- [x] Match the engine's result, explain invalid inputs and work at 360 px without AI.
 
 ### Common-mistakes notes
 
 Students should understand why a specific step was incorrect and how to retry it.
+
+Calculator practice covers sign errors and factors of 1,000. Page editors can describe one error
+and supply a hint for an explicit Check my working request. Both implementations await integration.
 
 - [ ] Associate a hand-written explanation with the relevant page or calculator and mistake.
 - [ ] Show the explanation for a matching mistake and suppress it for a correct or unrelated answer.
@@ -122,15 +124,15 @@ four.
 - [x] **Past exams:** a past exam with its upload, each problem tagged with its lecture and an example problem, and
       your own calculator linked to it; Exam prep shows which lectures past exams drew on most (no AI), and plans
       count it.
-- [ ] **Prerequisites on a page:** "builds on…", from the page's existing references, so a newcomer knows what to read
+- [x] **Prerequisites on a page:** "builds on…", from the page's existing references, so a newcomer knows what to read
       first.
 
 ### Practice and teaching
 
-- [ ] **Step-through worked examples:** a calculator's step-by-step solution shown one step at a time, with each step's
+- [x] **Step-through worked examples:** a calculator's step-by-step solution shown one step at a time, with each step's
       numbers filled in, so a newcomer can follow the method before trying it.
-- [ ] **Common-mistakes notes:** a short note an assistant writes on a calculator or page ("forgot to convert to km"),
-      shown when Check my working finds that mistake. Written by hand, so it costs no AI.
+- [ ] **Common-mistakes notes:** hand-written hints in calculator practice (no AI) and page-based
+      Check my working (no additional model request).
 - [ ] **Notation consistency check:** across a course's lectures, a symbol used with two meanings or two units, or a
       term defined in one lecture and used differently in another (no AI; built on the overview's notation).
 - [ ] **Presentation mode:** a page in full screen with large type and live orbit diagrams, so notes double as slides.

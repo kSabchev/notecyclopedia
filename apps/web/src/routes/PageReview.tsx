@@ -220,7 +220,10 @@ function ReviewDraft({
         lectureNumber: page.lectureNumber,
         tags: page.tags,
         aiVisible: page.aiVisible,
-        content: (editor?.getJSON() ?? draft.content) as DocJSON,
+        content: {
+          ...(editor?.getJSON() ?? draft.content),
+          mistakeNote: page.content.mistakeNote,
+        } as DocJSON,
         baseRevision: page.revision,
         message: t('page.aiReviewRevisionMessage'),
       }),

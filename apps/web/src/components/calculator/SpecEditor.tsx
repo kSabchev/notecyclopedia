@@ -302,6 +302,30 @@ export function SpecEditor({
                 }
               />
             </label>
+            <details className="text-sm sm:col-span-2">
+              <summary className="cursor-pointer py-3 font-semibold">{t('calc.mistakeNotes')}</summary>
+              <p className="m-0 text-muted">{t('calc.mistakeHelp')}</p>
+              {(['reversedSign', 'thousandHigh', 'thousandLow'] as const).map((field) => (
+                <label key={field} className="mt-3 flex flex-col gap-1 text-xs font-semibold text-muted">
+                  {t(`calc.review.field.${field}`)}
+                  <textarea
+                    rows={2}
+                    maxLength={300}
+                    className="rounded-[10px] border border-line-strong bg-surface p-2.5 text-sm font-normal text-ink"
+                    value={output[field] ?? ''}
+                    onChange={(e) => {
+                      const note = e.target.value
+                      update((current) => ({
+                        ...current,
+                        outputs: current.outputs.map((item, i) =>
+                          i === index ? { ...item, [field]: note || undefined } : item,
+                        ),
+                      }))
+                    }}
+                  />
+                </label>
+              ))}
+            </details>
             <button
               type="button"
               className={`${btn('danger', 'sm')} sm:col-span-2 sm:justify-self-end`}

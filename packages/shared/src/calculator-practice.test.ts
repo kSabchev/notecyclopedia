@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { type CalculatorSpec, evaluateCalculator } from './calculator'
 import {
   answerMatches,
+  mistakeHint,
   newSetCode,
   parseAnswer,
   practiceProblem,
@@ -11,6 +12,25 @@ import {
   seededRandom,
   variantSeed,
 } from './calculator-practice'
+
+it('matches only configured sign and scale errors after grading', () => {
+  const output = {
+    key: 'v',
+    label: 'Velocity',
+    expr: 'x',
+    reversedSign: 'direction',
+    thousandHigh: 'divide',
+    thousandLow: 'multiply',
+  }
+  expect(mistakeHint(output, 5, -5)).toBe('direction')
+  expect(mistakeHint(output, -5002, -5)).toBe('divide')
+  expect(mistakeHint(output, 0.005, 5)).toBe('multiply')
+  expect(mistakeHint({ ...output, reversedSign: undefined }, -5, 5)).toBeUndefined()
+  for (const given of [0, 3, 5, 5.01, -5000, Number.NaN, Number.POSITIVE_INFINITY])
+    expect(mistakeHint(output, given, 5)).toBeUndefined()
+  expect(mistakeHint(output, -0.0001, 0.0001)).toBeUndefined()
+  expect(mistakeHint(output, 1, 0)).toBeUndefined()
+})
 import { HOHMANN_CALCULATOR } from './orbit'
 
 describe('practice ranges and values', () => {

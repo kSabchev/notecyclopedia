@@ -56,7 +56,7 @@ export function diffSpecs(before: CalculatorSpec, after: CalculatorSpec): SpecCh
     'output',
     before.outputs,
     after.outputs,
-    ['label', 'unit', 'expr', 'precision', 'explanation'],
+    ['label', 'unit', 'expr', 'precision', 'explanation', 'reversedSign', 'thousandHigh', 'thousandLow'],
     (o) => `${o.key} = ${o.expr}${o.unit ? ` [${o.unit}]` : ''}`,
   )
   const constantsBefore = before.constants ?? {}

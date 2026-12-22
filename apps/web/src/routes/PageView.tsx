@@ -308,6 +308,15 @@ export function PageView() {
               {t(key)}
             </Link>
           ))}
+          {p.aiVisible && (
+            <Link
+              to="/ai"
+              search={{ mode: 'check', pageId: p.id }}
+              className="flex min-h-10 items-center rounded-lg bg-inverse-2 px-3 text-sm text-inverse-ink no-underline hover:text-inverse-ink hover:brightness-125"
+            >
+              {t('modes.check')}
+            </Link>
+          )}
           {canEdit && (
             <Link
               to="/pages/$pageId/review"

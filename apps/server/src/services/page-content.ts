@@ -1,12 +1,19 @@
 import { type DocJSON, imageFileIds, invalidWidget, withBlockIds } from '@nc/shared'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { z } from 'zod'
 import { schema } from '../db'
 import { HttpError } from '../http'
 import { type Tx, syncFormulas } from './formula-index'
 import { syncReferences, syncTerms } from './term-index'
 
+export const mistakeNoteSchema = z.object({
+  mistake: z.string().trim().min(1).max(160),
+  hint: z.string().trim().min(1).max(300),
+})
+
 /** Check a page document before saving it and give its formula and heading blocks ids. Throws 400 for invalid widgets. */
 export function preparePageContent(doc: DocJSON): DocJSON {
+  if (doc.mistakeNote !== undefined) mistakeNoteSchema.parse(doc.mistakeNote)
   const problem = invalidWidget(doc)
   if (problem) throw new HttpError(400, problem)
   return withBlockIds(doc).doc

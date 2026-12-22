@@ -67,9 +67,29 @@ The walkthrough resets after invalid inputs. No spec changes, AI calls or depend
 - `pnpm --filter @nc/web exec playwright test --workers=3` passed all 60 browser tests
   on the first run, bringing the combined total to 448.
 
+## Common-mistakes notes
+
+[PR #71](https://github.com/kSabchev/notecyclopedia/pull/71) merged prerequisites and guided steps
+at `618f8b6`. Local work on `feat/common-mistake-notes` adds optional owner-authored hints per
+calculator output. The shared checker matches reversed signs and factors of 1,000 after grading.
+The existing spec carries the notes through save, reload and JSON export. No database migration.
+
+- Shared tests passed (185), as did the calculator integration suite (7, including denied writes
+  by a course owner) and Playwright practice, calculator and problem-set checks (5, two workers).
+  Inspected the desktop editor and 360 px feedback. Type checks, build and changed-file Biome
+  passed. Repository lint still reports ENV-01.
+- Page editors can save one common mistake and retry hint in the document. Explicit page checks
+  use the existing AI request and a terminal match signal. See [ADR-005](decisions.md).
+  Verified the desktop editor and 360 px portal. Local stand-ins exercise matching and ordinary
+  responses, access rejection and request counts. No live evaluation of model judgment was run.
+- Final package tests passed on the first run (185 shared, 197 server, 10 MCP and 61 Chromium
+  with `playwright test --workers=3`). Workspace typecheck and build, Biome on 22 code files,
+  documentation links and diff checks passed. Repository lint still reports only ENV-01.
+
 ## Next task
 
-Review both features before integration. The next roadmap item is **Common-mistakes notes**.
+Review both common-mistake workflows before integration. Keep paid evaluations opt-in.
+The next lecturer workflow in the roadmap is printable handouts.
 
 Replace stale status as work advances. Keep the durable priorities in the [roadmap](roadmap.md).
 

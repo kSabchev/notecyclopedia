@@ -9,7 +9,7 @@ import type {
 } from '@nc/shared'
 import { AI_MODES } from '@nc/shared'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SparkIcon } from '../components/Icons'
@@ -80,6 +80,12 @@ export function AiPortal() {
   const endRef = useRef<HTMLDivElement>(null)
 
   const status = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
+  const checkId = mode === 'check' && !search.q ? search.pageId : undefined
+  const checkPage = useQuery({
+    queryKey: ['page', checkId],
+    queryFn: () => api.pages.get(checkId ?? ''),
+    enabled: !!checkId,
+  })
 
   // Load an existing session.
   useEffect(() => {
@@ -303,13 +309,18 @@ export function AiPortal() {
         <ErrorNote error={error} />
         <div ref={endRef} />
 
+        {checkId && checkPage.data && (
+          <Link to="/pages/$pageId" params={{ pageId: checkId }} className="text-sm">
+            {t('modes.check')} · {checkPage.data.title}
+          </Link>
+        )}
         <Composer
           mode={mode}
           input={input}
           onInput={setInput}
           photos={photos}
           onPhotos={setPhotos}
-          onSend={() => send(input, { attachments: photos })}
+          onSend={() => send(input, { attachments: photos, pageIds: checkId ? [checkId] : undefined })}
           onStop={() => abort.current?.abort()}
           streaming={streaming}
           configured={!!status.data?.configured}

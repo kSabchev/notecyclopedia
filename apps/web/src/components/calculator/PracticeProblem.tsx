@@ -2,6 +2,7 @@ import {
   type CalculatorSpec,
   answerMatches,
   formatValue,
+  mistakeHint,
   newPracticeSeed,
   parseAnswer,
   practiceProblem,
@@ -76,6 +77,7 @@ export function PracticeProblem({ spec, onClose }: { spec: CalculatorSpec; onClo
                 const exact = problem.values[output.key] ?? Number.NaN
                 const given = parseAnswer(text)
                 const mark = checked && text.trim()
+                const hint = mark && mistakeHint(output, given, exact)
                 return (
                   <li key={output.key} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <label htmlFor={inputId} className="min-w-40 flex-1 text-sm font-semibold">
@@ -108,6 +110,14 @@ export function PracticeProblem({ spec, onClose }: { spec: CalculatorSpec; onClo
                           <span className="font-semibold text-danger">✗ {t('calc.practice.wrong')}</span>
                         ))}
                     </span>
+                    {hint && (
+                      <p
+                        role="status"
+                        className="m-0 basis-full rounded-lg bg-accent-soft p-3 text-sm [overflow-wrap:anywhere]"
+                      >
+                        <strong>{t('calc.tryAgain')}</strong> {hint}
+                      </p>
+                    )}
                     {revealed && (
                       <span className="basis-full font-mono text-[13px] text-muted">
                         {t('calc.practice.exact', {

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // No AI: the problem, the check and the solution all come from the calculator.
 test('a practice problem from a calculator: new numbers, answers checked, solution on request', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.goto('/login')
   await page.getByRole('button', { name: 'Create account' }).click()
   await page.getByLabel('Name').fill('Practiser')
@@ -28,6 +28,18 @@ test('a practice problem from a calculator: new numbers, answers checked, soluti
   ).json()) as { id: string }
 
   await page.goto(`/calculators/${id}`)
+  const hint = 'Check whether you used metres per second instead of kilometres per second.'
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await page.getByText('Common mistakes', { exact: true }).click()
+  await page.getByLabel('Magnitude 1,000 times too large').fill(hint)
+  await page
+    .locator('details[open]')
+    .filter({ hasText: 'Common mistakes' })
+    .screenshot({ path: testInfo.outputPath('notes.png') })
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible()
+  await page.reload()
+  await page.setViewportSize({ width: 360, height: 800 })
   await page.getByRole('button', { name: 'Practice problem' }).click()
   const panel = page.getByRole('region', { name: 'Practice problem' })
   await expect(panel.getByText('A problem like this one, with new numbers')).toBeVisible()
@@ -44,11 +56,22 @@ test('a practice problem from a calculator: new numbers, answers checked, soluti
   await panel.getByRole('button', { name: 'Check my answers' }).click()
   await expect(panel.getByText('✗ Not quite')).toBeVisible()
   await expect(panel.getByText(/Answer:/)).toHaveCount(0)
+  const note = panel.getByText(hint, { exact: false })
+  await expect(note).toHaveCount(0)
+  await answer.fill(String(exact * 1000))
+  await expect(note).toHaveCount(0)
+  await panel.getByRole('button', { name: 'Check my answers' }).click()
+  await expect(note).toBeVisible()
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await panel.screenshot({ path: testInfo.outputPath('hint.png') })
   // A rounded answer with a decimal comma counts.
   await answer.fill(exact.toFixed(2).replace('.', ','))
+  await expect(note).toHaveCount(0)
   await panel.getByRole('button', { name: 'Check my answers' }).click()
   await expect(panel.getByText('✓ Correct')).toBeVisible()
   await expect(panel.getByText('1 of 1 right')).toBeVisible()
+  await expect(note).toHaveCount(0)
+  await page.setViewportSize({ width: 1366, height: 800 })
 
   // The solution shows the exact answer and the steps with these numbers.
   await expect(panel.getByRole('heading', { name: 'Practice solution' })).toHaveCount(0)
