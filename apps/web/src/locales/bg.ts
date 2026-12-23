@@ -888,6 +888,7 @@ export const bg: Dict = {
     cancel: 'Отказ',
     title: 'Файлове',
     drop: 'Пусни файлове или избери',
+    uploadReceipt: 'Качени файлове: {{names}}',
     formats: 'PDF · PPTX · DOCX · MATLAB (.m, .mlx, .mat) · PNG/JPG · TXT/MD/CSV',
     status: { uploaded: 'В опашка', processing: 'Чете се…', indexed: 'Индексиран', failed: 'Грешка' },
     course: 'Качи в курс',

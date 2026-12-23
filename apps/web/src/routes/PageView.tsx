@@ -21,6 +21,7 @@ import { Prerequisites } from '../components/page/Prerequisites'
 import { ReferencedBy } from '../components/page/ReferencedBy'
 import { ErrorNote, Eyebrow, FileBadge, btn } from '../components/ui'
 import { ApiError, api } from '../lib/api'
+import { isNetworkFailure } from '../lib/connection'
 import { downloadText } from '../lib/download'
 import { timeAgo } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
@@ -118,12 +119,27 @@ export function PageView() {
     },
   })
   if (page.isPending) return <SkeletonPage />
-  if (page.error)
+  if (page.error) {
+    const retryable =
+      page.error instanceof ApiError
+        ? page.error.status >= 500 || page.error.status === 408 || page.error.status === 429
+        : isNetworkFailure(page.error)
     return (
-      <div className="p-10">
+      <div className="flex flex-col items-start gap-3 p-10">
         <ErrorNote error={page.error} />
+        {retryable && (
+          <button
+            type="button"
+            className={btn('secondary')}
+            disabled={page.isFetching}
+            onClick={() => page.refetch()}
+          >
+            {t('common.retry')}
+          </button>
+        )}
       </div>
     )
+  }
   const p = page.data
   const downloadMarkdown = () => {
     const markdown = pageMarkdown(p, {
