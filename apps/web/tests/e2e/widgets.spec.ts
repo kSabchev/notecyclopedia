@@ -36,7 +36,13 @@ test('insert a plot, a calculator and an image into a page, then read them', asy
           { key: 'mu', label: 'Gravitational parameter', unit: 'km³/s²', default: 398600 },
         ],
         outputs: [
-          { key: 'v', label: 'Orbital speed', unit: 'km/s', expr: 'sqrt(mu / r)' },
+          {
+            key: 'v',
+            label: 'Orbital speed',
+            unit: 'km/s',
+            expr: 'sqrt(mu / r)',
+            explanation: 'Gravity provides the centripetal force.',
+          },
           { key: 'T', label: 'Period', unit: 's', expr: '2 * pi * sqrt(r^3 / mu)' },
         ],
       },
@@ -46,7 +52,9 @@ test('insert a plot, a calculator and an image into a page, then read them', asy
 
   await page.getByRole('link', { name: 'New page' }).click()
   await page.locator('#page-title').fill('Circular orbits')
-  await page.locator('.ProseMirror').fill('Speed and period of a circular orbit.')
+  await page
+    .locator('.ProseMirror')
+    .fill('At an orbital radius of 8000 km the speed is about 7.059 km/s. Find the period.')
 
   await page.getByRole('button', { name: 'Calculator', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Insert calculator' })
@@ -87,6 +95,35 @@ test('insert a plot, a calculator and an image into a page, then read them', asy
   await expect(page.getByText('7.546')).toBeVisible()
 
   await page.screenshot({ path: testInfo.outputPath('widgets-light.png'), fullPage: true })
+  const radius = page.getByRole('spinbutton', { name: 'Orbit radius', exact: true })
+  await radius.fill('8000')
+  const steps = page.getByRole('region', { name: 'Step-by-step solution' })
+  await expect(steps).toBeHidden()
+  await page.getByRole('button', { name: 'Show steps', exact: true }).click()
+  await expect(steps).toContainText('Gravity provides the centripetal force.')
+  await expect(steps).toContainText('8000 km')
+  await expect(steps).toContainText(/7\.059\s*km\/s/)
+  await expect(steps).not.toContainText('Period')
+  await steps.screenshot({ path: testInfo.outputPath('lecture-steps.png') })
+  const desktop = page.viewportSize()
+  await page.setViewportSize({ width: 360, height: 800 })
+  await steps.getByRole('button', { name: 'Next step' }).click()
+  await expect(steps).toContainText(/7121\.086\s*s/)
+  expect(await steps.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await steps.screenshot({ path: testInfo.outputPath('lecture-mobile.png') })
+  await page.getByRole('button', { name: 'Practice problem', exact: true }).click()
+  await expect(steps).toBeHidden()
+  await page.getByRole('region', { name: 'Practice problem' }).getByRole('button', { name: /Close/ }).click()
+  await expect(radius).toHaveValue('8000')
+  await expect(steps).toContainText('Period')
+  await radius.fill('')
+  await expect(steps.getByRole('status')).toBeVisible()
+  await steps.screenshot({ path: testInfo.outputPath('lecture-invalid.png') })
+  await radius.fill('7000')
+  await expect(steps).toContainText('7.546')
+  await page.getByRole('button', { name: 'Hide steps' }).click()
+  await expect(steps).toBeHidden()
+  if (desktop) await page.setViewportSize(desktop)
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   await page.screenshot({ path: testInfo.outputPath('widgets-dark.png'), fullPage: true })
 })
@@ -106,6 +143,7 @@ test('insert an orbit diagram, explore it, and open the orbit viewer', async ({ 
 
   await page.getByRole('link', { name: 'New page' }).click()
   await page.locator('#page-title').fill('Molniya orbits')
+  await page.locator('.ProseMirror').fill('How does eccentricity change the orbit?')
   await page.getByRole('button', { name: 'Calculator', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Insert calculator' })
   await dialog.getByLabel('Orbit diagram').check()
@@ -122,8 +160,25 @@ test('insert an orbit diagram, explore it, and open the orbit viewer', async ({ 
   await page.screenshot({ path: testInfo.outputPath('orbit-light.png'), fullPage: true })
 
   // Readers can change the elements; a circular orbit has equal periapsis and apoapsis altitude.
+  const present = page.getByRole('button', { name: 'Present', exact: true })
+  const exit = page.getByRole('button', { name: 'Exit presentation' })
+  await present.click()
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
+  await expect(exit).toBeFocused()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link').first().focus()
+  await expect(exit).toBeFocused()
+  expect(
+    await page
+      .getByText('How does eccentricity change the orbit?')
+      .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize)),
+  ).toBeGreaterThan(19)
+  await page.screenshot({ path: testInfo.outputPath('presentation.png') })
   await page.getByLabel('Eccentricity', { exact: true }).fill('0')
   await expect(page.locator('dd').filter({ hasText: '20221.9 km' })).toHaveCount(2)
+  await exit.click()
+  await expect(present).toBeFocused()
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
+  await expect(page.getByLabel('Eccentricity', { exact: true })).toHaveValue('0')
   // A page shows the key values; the rest are one click away.
   await expect(page.getByText('Escape speed at r')).toHaveCount(0)
   await page.getByRole('button', { name: 'More values' }).click()
@@ -131,6 +186,27 @@ test('insert an orbit diagram, explore it, and open the orbit viewer', async ({ 
   await page.getByRole('button', { name: 'Fewer values' }).click()
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   await page.screenshot({ path: testInfo.outputPath('orbit-dark.png'), fullPage: true })
+  await page.evaluate(() => {
+    Element.prototype.requestFullscreen = async () => {
+      throw new Error('Fullscreen unavailable')
+    }
+  })
+  for (const width of [768, 360]) {
+    await page.setViewportSize({ width, height: 800 })
+    await present.click()
+    await expect(exit).toBeFocused()
+    await page.keyboard.press('Control+k')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    const view = page.locator('.presentation')
+    expect(await view.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await page.screenshot({ path: testInfo.outputPath(`presentation-${width}.png`) })
+    await page.keyboard.press('Escape')
+    await expect(present).toBeFocused()
+    await page.keyboard.press('Control+k')
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+  }
+  await page.setViewportSize({ width: 1280, height: 720 })
 
   await page.goto('/orbit?a=42164&e=0&i=0')
   await expect(page.getByRole('heading', { name: 'Orbit viewer' })).toBeVisible()

@@ -65,6 +65,7 @@ export function CalculationSteps({
           </li>
         ))}
       </ol>
+      {steps.length > 1 && <p className="m-0 text-sm text-muted">{t('calc.rounding')}</p>}
     </>
   )
 }

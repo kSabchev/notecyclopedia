@@ -71,7 +71,7 @@ export function calculationSteps(spec: CalculatorSpec, inputs: Record<string, nu
   const precisions = new Map<string, number>()
   for (const inp of spec.inputs) {
     const v = inputs[inp.key] ?? inp.default
-    if (v !== undefined && !Number.isNaN(v)) values.set(inp.key, v)
+    if (v !== undefined && Number.isFinite(v)) values.set(inp.key, v)
     units.set(inp.key, inp.unit)
   }
   for (const [key, meta] of Object.entries(spec.constantMetadata ?? {})) units.set(key, meta.unit)

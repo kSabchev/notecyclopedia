@@ -28,6 +28,22 @@ test('a practice problem from a calculator: new numbers, answers checked, soluti
   ).json()) as { id: string }
 
   await page.goto(`/calculators/${id}`)
+  await page.setViewportSize({ width: 360, height: 800 })
+  const radiusField = page.getByLabel('Radius', { exact: true })
+  await radiusField.fill('400')
+  await expect(radiusField).toHaveAccessibleDescription('Below the configured minimum of 6500 km.')
+  await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'Speed' })).toContainText('31.567 km/s')
+  await radiusField.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await page.screenshot({ path: testInfo.outputPath('radius-warning.png') })
+  await radiusField.fill('9501')
+  await expect(radiusField).toHaveAccessibleDescription('Above the configured maximum of 9500 km.')
+  await page.setViewportSize({ width: 1366, height: 800 })
+  await radiusField.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await page.screenshot({ path: testInfo.outputPath('radius-desktop.png') })
+  for (const value of ['6500', '9500', '', '7000']) {
+    await radiusField.fill(value)
+    await expect(radiusField).toHaveAccessibleDescription('')
+  }
   const hint = 'Check whether you used metres per second instead of kilometres per second.'
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await page.getByText('Common mistakes', { exact: true }).click()

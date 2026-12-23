@@ -8,6 +8,8 @@ import { btn } from '../ui'
 /** One automatic-check finding as a sentence. */
 function IssueText({ issue }: { issue: CalculatorIssue }) {
   const { t } = useTranslation()
+  if (issue.type === 'scale')
+    return <>{t('calc.check.scale', { label: issue.label, unit: issue.unit, factor: issue.factor })}</>
   if (issue.type === 'evaluation') return <>{t('calc.check.evaluation', { message: issue.message })}</>
   if (issue.type === 'unused') return <>{t('calc.check.unused', { label: issue.label, key: issue.key })}</>
   if (issue.type === 'constant-input')

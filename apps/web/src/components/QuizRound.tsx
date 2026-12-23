@@ -1,9 +1,11 @@
 import type { LectureQuiz, QuizRating } from '@nc/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { QuickCheckView } from './QuickCheck'
+import { Spinner } from './feedback'
 import { ErrorNote, btn } from './ui'
 
 /**
@@ -27,7 +29,7 @@ export function QuizRound({
   const rate = useMutation({
     mutationFn: ({ id, rating }: { id: string; rating: QuizRating | null }) =>
       api.lectures.rateQuestion(id, rating),
-    onMutate: ({ id, rating }) => setRatings((r) => ({ ...r, [id]: rating })),
+    onSuccess: (_, { id, rating }) => setRatings((r) => ({ ...r, [id]: rating })),
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['quiz-stats'] })
       qc.invalidateQueries({ queryKey: ['quiz-questions'] })
@@ -38,6 +40,7 @@ export function QuizRound({
       type="button"
       className={btn(ratings[id] === rating ? 'primary' : 'secondary', 'sm')}
       aria-pressed={ratings[id] === rating}
+      disabled={rate.isPending}
       onClick={() => rate.mutate({ id, rating: ratings[id] === rating ? null : rating })}
     >
       {label}
@@ -51,12 +54,21 @@ export function QuizRound({
         note={quiz.fromBank ? t('lectures.quizFromBank') : undefined}
         aboutQuestion={(i) => quiz.questions[i]?.notesChanged && <NotesChanged />}
         afterAnswer={(i) => {
-          const id = quiz.questions[i]?.id
+          const question = quiz.questions[i]
           return (
-            id && (
-              <div className="flex gap-2">
-                {rateButton(id, 'got', t('lectures.gotIt'))}
-                {rateButton(id, 'missed', t('lectures.notYet'))}
+            question && (
+              <div className="flex flex-wrap items-center gap-2">
+                {rateButton(question.id, 'got', t('lectures.gotIt'))}
+                {rateButton(question.id, 'missed', t('lectures.notYet'))}
+                {rate.isPending && rate.variables.id === question.id && <Spinner />}
+                <Link
+                  to="/pages/$pageId"
+                  params={{ pageId: question.pageId }}
+                  hash={question.nodeId ?? undefined}
+                  className="text-sm font-semibold [overflow-wrap:anywhere]"
+                >
+                  {question.pageTitle}
+                </Link>
               </div>
             )
           )

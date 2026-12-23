@@ -220,6 +220,16 @@ Images and internal references point to the original server and still require ac
 Interactive blocks link back to the page. The download includes neither a copy of the
 uploads nor your current calculator inputs. Use the backup feature to restore a workbook.
 
+### Present a page
+
+In **Read**, select **Present** to enlarge the lecture and hide navigation. If the
+browser blocks fullscreen, the lecture fills the available tab. Scroll through the
+page and try changing an orbit or a calculator input. Select **Exit presentation**
+or press Escape to return to the reader with the live values intact.
+
+Review the page before sharing your screen. The audience can see the page content,
+including personal notes, current inputs and revealed solutions.
+
 ### Print a handout
 
 In **Read**, select **Print handout**. Choose a printer or **Save as PDF** in the browser dialog.
@@ -332,6 +342,19 @@ adding one copies its value and unit into the calculator (units are descriptive,
 A calculator's page shows the theory and a **step-by-step solution**: each result's formula, the same formula with the
 current values and units filled in, and the result.
 
+When a lecture includes a calculator, check its defaults against the example.
+Enter any different values in the units shown and select **Show steps**.
+You can open **Practice problem** to try new numbers. Select **Close** to return
+to your original inputs and step. Reloading the lecture restores the defaults.
+
+The app warns when an input is below its configured minimum or above its maximum.
+You can still explore values outside that range. Check whether the formula applies
+before using the result. For example, orbital radius is measured from the centre
+of the body. If you have altitude, add the body's radius first.
+
+Check the scale of each unit too. A formula that computes km/s needs a factor of
+1000 to produce m/s. Changing the output label alone leaves the number unchanged.
+
 For calculators with several outputs, start with the first step. Try explaining why the formula
 applies before selecting **Next step**. Use **Back** to revisit a calculation or **Reveal all steps**
 to compare the full solution. **One step at a time** returns to the step you were viewing.
@@ -382,6 +405,15 @@ example `sin(theta deg)`.
 - each formula's units give its result's unit (compared as SI dimensions, so `sqrt(mu / r)` with μ in km³/s² and r in
   km gives km/s). Inputs without a unit count as plain numbers, angles as numbers, and units the app does not know
   (`AU`, `%`) are not checked rather than guessed.
+
+For simple products, quotients and square roots, **Automatic checks** also compares
+the unit scales. For example, if the inputs give km/s and the label says m/s, the
+warning suggests multiplying by 1000. Check the intended unit before editing.
+The app leaves the formula unchanged. A numerical factor may already convert the
+result, so these checks skip such expressions. Verify conversions with a known case.
+
+In multi-step solutions the app rounds displayed substitutions. Later formulas use
+the original values. Keep the extra digits when checking the final answer by hand.
 
 **Physical constants are constants, not inputs.** A gravitational parameter given as an input (key `mu`, `μ`, `GM` or
 `mu_…`, or labelled "gravitational parameter") is flagged, and **Make it a constant** turns it into one with the same key,
@@ -665,7 +697,9 @@ one place, with no AI:
 
 - **Practise** gives a round of up to five, mixed from the whole course or from one lecture, in the same order as on a
   lecture card (*Not yet* first; *Got it* rests for 3 days, longer each time you know it again). Mark them *Got it* or *Not yet* under each answer;
-  **Next round** gives the next ones.
+  **Next round** gives the next ones. The selected rating changes once saved. If saving
+  fails, your previous selection stays visible and you can retry. Select the page title
+  beside the rating buttons to review the lecture.
 - **Saved questions** lists them by lecture with their page and section, filtered (*To revisit*, *Not rated*, *Got
   it*, *All*) and searched. Answers stay hidden until shown; **Delete** removes a bad one, after asking.
 - A plan task whose lecture has saved questions shows **Practise**, which opens Practise for that lecture, as does

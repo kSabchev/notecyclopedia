@@ -35,8 +35,23 @@ test('Practise: saved questions in rounds without AI, listed by lecture, filtere
     await page.request.post('/api/courses', { data: { name: 'Astrodynamics' } })
   ).json()) as { id: string }
 
+  const notes = await page.request.post('/api/pages', {
+    data: {
+      courseId: course.id,
+      title: 'Lecture 1 notes',
+      type: 'note',
+      lectureNumber: 1,
+      content: { type: 'doc', content: [] },
+    },
+  })
+  expect(notes.ok()).toBe(true)
+  let failSave = true
+  let releaseSave!: () => void
+  const pendingSave = new Promise<void>((resolve) => {
+    releaseSave = resolve
+  })
   let bank = [
-    question('q1', 1, 'Why is the orbit an ellipse?', 'missed'),
+    { ...question('q1', 1, 'Why is the orbit an ellipse?', 'missed'), pageId: (await notes.json()).id },
     question('q2', 1, 'What does the second law say about speed?', 'got'),
     question('q3', 2, 'Why do transfers use two burns?', null, true),
   ]
@@ -53,14 +68,24 @@ test('Practise: saved questions in rounds without AI, listed by lecture, filtere
     }),
   )
   const lists: URLSearchParams[] = []
-  await page.route(/\/api\/lectures\/quiz\/questions(\?|\/)/, (route) => {
+  await page.route(/\/api\/lectures\/quiz\/questions(\?|\/)/, async (route) => {
     const url = new URL(route.request().url())
     if (route.request().method() === 'DELETE') {
       const id = url.pathname.split('/').pop()
       bank = bank.filter((q) => q.id !== id)
       return route.fulfill({ status: 204 })
     }
-    if (route.request().method() === 'PATCH') return route.fulfill({ status: 204 })
+    if (route.request().method() === 'PATCH') {
+      if (failSave) {
+        failSave = false
+        await pendingSave
+        return route.fulfill({ status: 503, json: { error: 'Try again' } })
+      }
+      const item = bank.find((q) => q.id === url.pathname.split('/').pop())
+      if (!item) return route.fulfill({ status: 404 })
+      item.rating = route.request().postDataJSON().rating
+      return route.fulfill({ status: 204 })
+    }
     lists.push(url.searchParams)
     const filter = url.searchParams.get('filter')
     const lecture = Number(url.searchParams.get('lectureNumber')) || null
@@ -125,7 +150,19 @@ test('Practise: saved questions in rounds without AI, listed by lecture, filtere
   expect(rounds).toEqual([null])
   await round.getByRole('button', { name: 'Show answer' }).first().click()
   await round.getByRole('button', { name: 'Got it' }).click()
+  await expect(round.getByRole('button', { name: 'Got it' })).toBeDisabled()
+  await round.screenshot({ path: test.info().outputPath('round-pending.png') })
+  releaseSave()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await round.locator('..').screenshot({ path: test.info().outputPath('round-desktop.png') })
+  await expect(round.getByRole('button', { name: 'Not yet' })).toHaveAttribute('aria-pressed', 'true')
+  await round.getByRole('button', { name: 'Got it' }).click()
   await expect(round.getByRole('button', { name: 'Got it' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(ellipse.getByText('Got it')).toBeVisible()
+  await expect(page.getByText('Saved: 3 · to revisit: 0')).toBeVisible()
+  await round.getByRole('button', { name: 'Not yet' }).click()
+  await expect(ellipse.getByText('Not yet')).toBeVisible()
+  await expect(round.getByRole('link', { name: 'Lecture 1 notes' })).toBeVisible()
 
   // One lecture only, as a plan task or a lecture card links to it.
   await page.getByRole('combobox', { name: /^Lecture/ }).selectOption({ label: 'Lecture 2' })
@@ -149,4 +186,11 @@ test('Practise: saved questions in rounds without AI, listed by lecture, filtere
     clientWidth: document.documentElement.clientWidth,
   }))
   expect(scrollWidth).toBeLessThanOrEqual(clientWidth)
+  await page.getByRole('button', { name: 'Practise', exact: true }).click()
+  await round.getByRole('button', { name: 'Show answer' }).first().click()
+  const source = round.getByRole('link', { name: 'Lecture 1 notes' })
+  await source.scrollIntoViewIfNeeded()
+  await round.screenshot({ path: test.info().outputPath('round-mobile.png') })
+  await source.click()
+  await expect(page.getByRole('heading', { name: 'Lecture 1 notes' })).toBeVisible()
 })

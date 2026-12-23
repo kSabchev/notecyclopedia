@@ -90,6 +90,39 @@ describe('checkCalculator', () => {
     })
   })
 
+  it('distinguishes a mislabeled speed from a converted speed without cascading into later steps', () => {
+    const speed = { key: 'v', label: 'Speed', unit: 'm/s', expr: 'sqrt(mu / r)' }
+    const distance = { key: 'd', label: 'Distance', unit: 'm', expr: 'v * t' }
+    const spec = {
+      ...orbit,
+      inputs: [...orbit.inputs, { key: 't', label: 'Time', unit: 's', default: 10 }],
+      outputs: [speed, distance],
+    }
+    expect(checkCalculator(spec)).toEqual([
+      { type: 'scale', key: 'v', label: 'Speed', unit: 'm/s', factor: 1000 },
+    ])
+    for (const expr of ['1000 * sqrt(mu / r)', 'sqrt(mu / r) / 0.001', 'sqrt(1000000 * mu / r)']) {
+      expect(checkCalculator({ ...spec, outputs: [{ ...speed, expr }, distance] })).toEqual([])
+    }
+  })
+
+  it('checks scale independently of the input value and skips ambiguous conversions', () => {
+    const spec: CalculatorSpec = {
+      version: 1,
+      name: 'Distance',
+      inputs: [{ key: 'd', label: 'Distance', default: 0, unit: 'm' }],
+      outputs: [{ key: 'x', label: 'Length', unit: 'km', expr: 'd' }],
+    }
+    expect(checkCalculator(spec)).toMatchObject([{ type: 'scale', factor: 0.001 }])
+    expect(
+      checkCalculator({
+        ...spec,
+        inputs: [...spec.inputs, { key: 'conversion', label: 'Scale', default: 0.001 }],
+        outputs: [{ ...spec.outputs[0]!, expr: 'd * conversion' }],
+      }),
+    ).toEqual([])
+  })
+
   it('accepts unit conversions written as numbers and angles in degrees', () => {
     const spec: CalculatorSpec = {
       version: 1,

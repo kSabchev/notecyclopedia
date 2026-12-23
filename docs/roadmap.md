@@ -23,22 +23,32 @@ below cover the eight follow-up features delivered in PRs #71–75.
 
 ### Phase 1 — Learning experience and scientific quality
 
+The six items below are implemented or reviewed locally. Only the first item has
+merged so far. See the [verification record](ai-handoff.md#phase-1-verification-and-presentation-local).
+
 1. **[Student journey audit](phase-1-student-ux.md).** The desktop and 360 px journeys
-   reached export. Local fixes cover quiz visibility, lecture retries and upload confirmation.
-   Track integration in [known issues](known-issues.md).
+   reached export. [PR #76](https://github.com/kSabchev/notecyclopedia/pull/76) merged
+   quiz visibility, lecture retries and upload confirmation.
 2. **Check scientific correctness** against [scientific standards](scientific-standards.md).
    Verify representative results independently, including units, assumptions, rounding
-   and invalid inputs. Record discrepancies as reproducible test cases.
+   and invalid inputs. The [scientific audit](phase-1-scientific-audit.md) covers circular
+   speed, unit scale and chained projectile calculations. Native Excel recalculation
+   passed for all six reference cases.
 3. **Connect calculators and worked examples.** Use audit findings to prioritise gaps in
    carrying values, units and explanations between a lecture and a worked solution.
+   The local lecture calculator now shows guided steps for the student's current inputs.
+   Values mentioned in lecture text still require manual entry.
 4. **Review exam preparation end to end.** Check whether a student can identify a weak
    topic, practise it, see progress and return to the relevant lecture.
+   Local walkthrough covered **To revisit**, rating recovery and lecture links from saved answers.
 5. **Address measured reliability and performance issues.** Start with reproducible
-   failures and compare timings before and after each change.
-6. **Presentation mode** follows the student work. Hosting and package extraction remain deferred.
+   failures and compare timings before and after each change. Batching the 51-file
+   browser fixture reduced median test duration from 41.1 s to 9.3 s locally.
+6. **[Presentation mode](guide.md#present-a-page)** is implemented locally with larger
+   text, live diagrams and a fallback when fullscreen is unavailable.
 
 In parallel, finish [physical phone verification](#writing-and-keeping-your-notes) when
-Android and iOS devices are available. See the [handoff](ai-handoff.md#next-task) for the next fix.
+Android and iOS devices are available. See the [handoff](ai-handoff.md#next-task) for the next task.
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
 parts (the editor, the Markdown renderer) load only on the screens that use them; check the route bundles with
@@ -192,7 +202,7 @@ These workflows guide the review of existing features and future work.
       Check my working (no additional model request).
 - [x] **Notation consistency check:** across a course's lectures, a symbol used with two meanings or two units, or a
       term defined in one lecture and used differently in another (no AI; built on the overview's notation).
-- [ ] **Presentation mode:** a page in full screen with large type and live orbit diagrams, so notes double as slides.
+- [x] **Presentation mode:** a page in full screen with large type and live orbit diagrams, so notes double as slides.
 - [x] **Printable handouts:** a page as clean print or PDF output, like the problem sets and the overview.
 - [x] **Course packs:** a course exported without personal data, for students to import as their own copy (built on
       backup): lecture originals and the images pages show, optionally the uploads articles were drafted from.
