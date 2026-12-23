@@ -4,6 +4,12 @@ Last updated 23 December 2026. Check the working tree and GitHub before resuming
 
 ## Current state
 
+Phase 1 merged into `main` at `03b9115` in
+[PR #77](https://github.com/kSabchev/notecyclopedia/pull/77).
+[CI run 299](https://github.com/kSabchev/notecyclopedia/actions/runs/51330531873)
+passed on the PR head `cc2bcda`. The [Phase 2 plan](roadmap.md#next-up) starts with
+personal learning progress. Implementation has not started.
+
 [PR #75](https://github.com/kSabchev/notecyclopedia/pull/75) merged into `main` at
 `eca82ac`. It delivered readable notes ZIPs, offline reading, installation support and
 the ENV-01 fix. [CI run 293](https://github.com/kSabchev/notecyclopedia/actions/runs/51176303575)
@@ -340,7 +346,11 @@ lint, type checking, build, documentation links and diff checks passed.
 
 ## Next task
 
-Review the local Phase 1 changes together before integration. Monitor TEST-01 under CI load.
+Audit the data available for [learning progress](roadmap.md#21-learning-progress-and-weak-topics).
+Trace one saved question from `apps/server/src/services/study/lecture-quiz.ts` through
+`QuizRound.tsx` to `Practice.tsx`. Check what survives a second rating and whether
+calculator practice stores comparable evidence. Record gaps before proposing schema changes.
+Use two synthetic students and repeat after course access is removed. Monitor TEST-01 in CI.
 
 Track [physical phone verification](roadmap.md#writing-and-keeping-your-notes) separately.
 Record device, OS, browser and installed app behaviour on each platform.
