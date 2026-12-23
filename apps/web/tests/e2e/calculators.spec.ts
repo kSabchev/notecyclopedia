@@ -53,6 +53,7 @@ test('a calculator shows its theory and steps, and exports to HTML and Excel', a
   await expect(steps.getByText('Step 2 of 2')).toBeVisible()
   await expect(next).toBeDisabled()
   await expect(steps.getByText('= 35.312 m')).toBeVisible()
+  await expect(steps.getByText(/Later steps use the unrounded results/)).toBeVisible()
   // Steps follow the inputs.
   await page.getByLabel('Initial speed').fill('10')
   await expect(steps.getByText('= 8.828 m')).toBeVisible()
@@ -95,6 +96,7 @@ test('a calculator shows its theory and steps, and exports to HTML and Excel', a
   await page.getByRole('link', { name: '.html' }).click()
   const page2 = await readFile(await (await html).path(), 'utf8')
   expect(page2).toContain('<h2>Step-by-step solution</h2>')
+  expect(page2).toContain('Later steps use the unrounded results.')
   expect(page2).toContain('Air drag is ignored.')
 })
 
@@ -119,6 +121,26 @@ test('a calculator is checked automatically, and an AI correction is edited and 
     ],
     outputs: [{ key: 'v', label: 'Speed', unit: 'km/s', expr: 'mu / r^2' }],
   }
+  const scaled = await page.request.post('/api/calculators', {
+    data: {
+      spec: {
+        ...spec,
+        name: 'Speed in metres per second',
+        outputs: [{ key: 'v', label: 'Speed', unit: 'm/s', expr: 'sqrt(mu / r)' }],
+      },
+    },
+  })
+  expect(scaled.ok()).toBe(true)
+  await page.goto(`/calculators/${(await scaled.json()).id}`)
+  const scaleNote = page.getByText(
+    'Check the unit for Speed. To express this formula’s result in m/s, multiply by 1000.',
+  )
+  await expect(scaleNote).toBeVisible()
+  await page.setViewportSize({ width: 360, height: 800 })
+  await scaleNote.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await page.screenshot({ path: test.info().outputPath('scale.png') })
+  await page.setViewportSize({ width: 1366, height: 800 })
+
   const created = await page.request.post('/api/calculators', { data: { spec } })
   const { id } = (await created.json()) as { id: string }
 

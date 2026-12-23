@@ -19,6 +19,7 @@ import { MoveToCourse } from '../components/page/MoveToCourse'
 import { PageHistory } from '../components/page/PageHistory'
 import { Prerequisites } from '../components/page/Prerequisites'
 import { ReferencedBy } from '../components/page/ReferencedBy'
+import { usePresentation } from '../components/page/usePresentation'
 import { ErrorNote, Eyebrow, FileBadge, btn } from '../components/ui'
 import { ApiError, api } from '../lib/api'
 import { isNetworkFailure } from '../lib/connection'
@@ -65,6 +66,7 @@ export function PageView() {
     setHelp((h) => ({ target, kind, id: (h?.id ?? 0) + 1 }))
   const remember = useRememberPage()
   const page = useQuery({ queryKey: ['page', pageId], queryFn: () => api.pages.get(pageId), staleTime: 0 })
+  const presentation = usePresentation(reading, page.isSuccess && tab === 'read' ? page.data.id : undefined)
   useEffect(() => {
     if (!page.isFetchedAfterMount || page.isFetching) return
     if (page.isSuccess && page.data.id === pageId) {
@@ -240,19 +242,38 @@ export function PageView() {
                 {t('page.downloadMarkdown')}
               </button>
             )}
+            {tab === 'read' && (
+              <button type="button" className={btn('secondary', 'sm')} onClick={presentation.start}>
+                {t('page.present')}
+              </button>
+            )}
             {tab === 'read' && <SaveOffline key={p.id} id={p.id} />}
           </div>
         </div>
 
         {tab === 'read' && (
-          <div ref={reading} data-handout-body>
-            <Prerequisites page={p} />
+          <div ref={reading} data-handout-body className={presentation.active ? 'presentation' : undefined}>
+            {presentation.active ? (
+              <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-surface py-3">
+                <h1 className="m-0 truncate font-serif text-2xl md:text-4xl">{p.title}</h1>
+                <button
+                  ref={presentation.exitButton}
+                  type="button"
+                  className={btn('secondary', 'sm')}
+                  onClick={presentation.stop}
+                >
+                  {t('page.exitPresentation')}
+                </button>
+              </div>
+            ) : (
+              <Prerequisites page={p} />
+            )}
             <DocView
               doc={p.content}
               pageId={p.id}
-              onFormula={(f) => openHelp({ type: 'formula', ...f }, null)}
+              onFormula={presentation.active ? undefined : (f) => openHelp({ type: 'formula', ...f }, null)}
             />
-            <SelectionHelp container={reading} onAsk={openHelp} />
+            {!presentation.active && <SelectionHelp container={reading} onAsk={openHelp} />}
           </div>
         )}
         {help && (

@@ -15,11 +15,18 @@ Update the status and evidence together. A local pass alone does not establish a
 | UX-04 | Medium · ambiguous solutions | Merged in [#70](https://github.com/kSabchev/notecyclopedia/pull/70) | Distinguish practice and calculator results |
 | UX-05 | Medium · contradictory lecture card | Merged in [#70](https://github.com/kSabchev/notecyclopedia/pull/70) | Only truly empty lectures show the empty message |
 | UX-06 | Medium · floating shortcut | Merged in [#70](https://github.com/kSabchev/notecyclopedia/pull/70) | All pages is fully clickable on phones |
-| UX-07 | Medium · first exam question below screen | Fixed locally | [Plan test](../apps/web/tests/e2e/plan-study.spec.ts) checks the first short question and Show answer at 360 px and unchanged desktop scroll. |
-| UX-08 | Medium · no retry on temporary lecture failure | Fixed locally | [Reader test](../apps/web/tests/e2e/first-course.spec.ts) recovers from a 503 at the linked section and withholds Retry and content on a 403. |
-| UX-09 | Low · unclear upload confirmation | Fixed locally | [Upload test](../apps/web/tests/e2e/first-course.spec.ts) checks a visible filename receipt on phones and no stale success after rejection. |
+| UX-07 | Medium · first exam question below screen | Merged in [#76](https://github.com/kSabchev/notecyclopedia/pull/76) | [Plan test](../apps/web/tests/e2e/plan-study.spec.ts) checks the first short question and Show answer at 360 px and unchanged desktop scroll. |
+| UX-08 | Medium · no retry on temporary lecture failure | Merged in [#76](https://github.com/kSabchev/notecyclopedia/pull/76) | [Reader test](../apps/web/tests/e2e/first-course.spec.ts) recovers from a 503 at the linked section and withholds Retry and content on a 403. |
+| UX-09 | Low · unclear upload confirmation | Merged in [#76](https://github.com/kSabchev/notecyclopedia/pull/76) | [Upload test](../apps/web/tests/e2e/first-course.spec.ts) checks a visible filename receipt on phones and no stale success after rejection. |
+| SCI-01 | Medium · out-of-range values look ordinary | Fixed locally in the app | [Browser test](../apps/web/tests/e2e/practice.spec.ts) checks both limits, inclusive bounds and clearing the field. |
+| SCI-02 | Medium · infinite radius returns zero | Fixed locally | [Engine tests](../packages/shared/src/calculator.test.ts) reject either infinity and omit the substitution. |
+| SCI-03 | Medium · scale mismatch can pass a dimension check | Fixed locally for simple formulas | [Scale checks](phase-1-scientific-audit.md#unit-scale) flag the mislabeled speed and leave explicit conversions alone. Ambiguous expressions still need review. |
 | ENV-01 | Local lint · ignored editor settings | Merged in [#75](https://github.com/kSabchev/notecyclopedia/pull/75) | `pnpm lint` passed on 383 files after excluding only `.vscode/settings.json` in Biome. Personal settings were preserved. |
-| TEST-01 | Browser timing · timeouts under load | Intermittent | Monitor repeat default runs including the 51-upload case. The separate offline bookmark race was addressed in [#75](https://github.com/kSabchev/notecyclopedia/pull/75) and [CI passed](https://github.com/kSabchev/notecyclopedia/actions/runs/51176303575). |
+| TEST-01 | Browser timing · timeouts under load | Monitor CI | The [51-file fixture](../apps/web/tests/e2e/small-fixes.spec.ts) now uses four requests. Median local test duration fell from 41.1 s to 9.3 s. The separate offline bookmark race was addressed in [#75](https://github.com/kSabchev/notecyclopedia/pull/75). |
+
+TEST-01 also affected the exam scope step once during a concurrent build.
+The [isolated and full retries](ai-handoff.md#phase-1-verification-and-presentation-local)
+passed. The cause remains unconfirmed.
 
 See the [Phase 1 audit](phase-1-student-ux.md) for UX-07 through UX-09 and
 the [Phase 0 audit](phase-0-student-ux.md) for UX-01 through UX-06.

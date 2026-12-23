@@ -747,6 +747,8 @@ export const en = {
     downloadMarkdown: 'Download Markdown',
     openInteractive: 'Open interactive block in Notecyclopedia',
     printHandout: 'Print handout',
+    present: 'Present',
+    exitPresentation: 'Exit presentation',
     shortSummary: 'Short summary',
     explain: 'Explain the formulas',
     practice: 'Practice problems with AI',
@@ -929,6 +931,8 @@ export const en = {
     acceptArticle: 'Accept and create article',
   },
   calc: {
+    belowMinimum: 'Below the configured minimum of {{limit}}.',
+    aboveMaximum: 'Above the configured maximum of {{limit}}.',
     noneShown: 'No calculators match. Try another filter, or look under Archived.',
     confirmDelete: 'Delete “{{name}}”?',
     confirmDeleteBody:
@@ -949,6 +953,8 @@ export const en = {
     stepProgress: 'Step {{position}} of {{total}}',
     previousStep: 'Back',
     nextStep: 'Next step',
+    showSteps: 'Show steps',
+    hideSteps: 'Hide steps',
     allSteps: 'Reveal all steps',
     oneStep: 'One step at a time',
     invalidSteps: 'Check the inputs to see the solution.',
@@ -956,6 +962,7 @@ export const en = {
     practiceSteps: 'Practice solution',
     calculatorSteps: 'Solution for your calculator inputs',
     stepUnavailable: 'Fill in the inputs to see this step.',
+    rounding: 'Displayed values are rounded. Later steps use the unrounded results.',
     practice: {
       button: 'Practice problem',
       title: 'Practice problem',
@@ -977,6 +984,8 @@ export const en = {
     },
     check: {
       title: 'Automatic checks',
+      scale:
+        'Check the unit for {{label}}. To express this formula’s result in {{unit}}, multiply by {{factor}}.',
       evaluation: 'A formula fails with the default values: {{message}}',
       unused: '{{label}} ({{key}}) is not used in any formula.',
       constantInput:

@@ -10,8 +10,9 @@ the ENV-01 fix. [CI run 293](https://github.com/kSabchev/notecyclopedia/actions/
 passed on `9c3f9bc`. The branch verification covered 470 tests. Earlier local failures
 below are historical. Physical Android and iOS checks remain open.
 
-The [Phase 1 audit](phase-1-student-ux.md) completed locally at both widths. See
-[next task](#next-task) for the first fix. The following sections preserve the
+[PR #76](https://github.com/kSabchev/notecyclopedia/pull/76) merged the
+[Phase 1 student audit](phase-1-student-ux.md) and UX-07 through UX-09 at `616dfb2`. See
+[next task](#next-task) for the next student walkthrough. The following sections preserve the
 implementation and verification history.
 
 - [PR #65](https://github.com/kSabchev/notecyclopedia/pull/65) merged the authorization review.
@@ -253,7 +254,7 @@ Both temporary audit journeys passed after the script corrections recorded in th
 The follow-up Playwright run passed eight tests with two workers across plan-study,
 practice, course-questions, references, connected and doc-render.
 
-Local fixes for UX-07 through UX-09 are documented in the
+The fixes for UX-07 through UX-09 are documented in the
 [audit follow-up](phase-1-student-ux.md#local-follow-up). Before the fixes, the
 plan-study and first-course specs had three failures and two passes. All five passed
 after the fixes. Inspected phone (360 × 800) and desktop (1366 × 800) quiz screenshots
@@ -262,12 +263,84 @@ and phone retry and receipt states. After scoping receipts to the current upload
 isolated local test database. Workspace lint, typecheck, build, documentation links and
 diff checks passed. Server, shared and MCP coverage were not rerun for these web changes.
 
+## Scientific correctness audit
+
+The [scientific audit](phase-1-scientific-audit.md) used the synthetic lecture from
+the student journey. Local fixes warn on configured range violations and reject infinite
+inputs before substitution. SCI-03 now warns about unit scale in simple formulas
+without changing the calculation. The projectile example confirmed full precision
+across chained steps. The app and HTML export now explain displayed rounding.
+No saved calculator or storage format changed.
+
+The two new scale tests failed before the fix. Final `pnpm coverage` passed with
+202 shared, 200 server and 10 MCP tests. All 70 browser tests passed with three workers.
+Lint, typecheck, build, documentation links and diff checks passed. Inspected phone
+and desktop steps and the phone scale warning. Native Excel recalculation, physical
+phones and ambiguous conversion factors remain outside these checks.
+
+## Lecture calculator walkthrough (local)
+
+The focused Playwright case in `widgets.spec.ts` failed at the missing **Show steps**
+button after replacing 7000 km with 8000 km. The embedded calculator now reuses
+the guided solution and its authored explanations. The student enters values from
+the text manually. The widget keeps the current step while practice is open and
+restores it on close. No extra storage, AI calls or changes to saved defaults.
+
+The focused rerun passed with 7.059 km/s and 7121.086 s. Inspected desktop and
+360 px screenshots including an empty radius. The test verified recovery.
+The calculation is synchronous. Workspace lint, type checking and build passed.
+All 70 Playwright tests passed with three workers against the local test database.
+The shared, server and MCP suites were unchanged and were not rerun for this UI change.
+
+## Exam preparation walkthrough (local)
+
+From Exam prep, filter saved questions by **To revisit**, practise a missed question,
+rate it and reopen the lecture from the revealed answer. The first simulated 503
+left **Got it** selected despite the failed save. QuizRound now waits for success,
+disables rating buttons during the request and links to the source page and optional
+heading. The retry reduced the revisit count from one to zero.
+
+Playwright used quiz stand-ins and a real local test page. Page navigation was
+verified at 360 px. Scrolling to a specific heading was not verified. Inspected
+desktop pending and error states. An initial missing async declaration in the
+slow-save fixture blocked lint and Playwright. After correction, lint and all eight
+tests across quiz-practice, practise-hub, plan-study, revisit-and-cards and study
+passed. Workspace typecheck, build and diff checks passed. The full suite was
+not rerun for this UI change.
+
+## Phase 1 verification and presentation (local)
+
+Desktop Excel recalculated all six [science references](phase-1-scientific-audit.md)
+within tolerance. Ambiguous unit conversions still require human review.
+
+Timed the complete uploads case in `small-fixes.spec.ts` with `-g "uploads can"
+--workers=1 --repeat-each=3`. The 51 sequential requests took 41.1, 40.9 and 42.1 s
+per test. The same files in batches of 20, 20, 10 and 1 took 9.5, 9.2 and 9.3 s.
+All six runs passed. The test now checks each response and retains its previous
+timeout and pagination assertions. This measures fixture setup and UI checks together.
+Production upload handling is unchanged.
+
+[Present](guide.md#present-a-page) reuses the live reader. Tested enlarged text,
+orbit changes, focus, exit, denied fullscreen and Escape. Inspected light desktop
+and dark 768 and 360 px layouts. The first test counted background navigation in
+the DOM. It now tries to focus a background link. A second failure exposed focus
+restoration before fullscreen exit completed. Waiting for exit fixed it. Biome
+also caught a shadowed name during development.
+
+The default workspace test run passed 202 shared, 200 server, 10 MCP and 70 browser
+cases with local test data. A subsequent regression reproduced global search opening
+over a presentation. The reader now blocks that shortcut only while presenting.
+
+After the shortcut fix, the presentation test passed. A concurrent build and browser
+run saw one 30 s timeout in the exam scope step of `study.spec.ts`. The cause is
+unconfirmed. The immediate `--last-failed --workers=1` retry passed. With no build
+running, all 70 browser cases passed at the default ten workers in 1.6 minutes
+(exam plan 8.9 s, uploads 20.3 s). No timeout or assertion was relaxed. Workspace
+lint, type checking, build, documentation links and diff checks passed.
+
 ## Next task
 
-Review the local audit and fixes together before integration. Begin the scientific
-correctness audit with the circular speed example. Independently check the reference
-value, units, rounding and invalid radius handling across the lecture, calculator and
-practice solution. Record expected and actual results before making changes.
+Review the local Phase 1 changes together before integration. Monitor TEST-01 under CI load.
 
 Track [physical phone verification](roadmap.md#writing-and-keeping-your-notes) separately.
 Record device, OS, browser and installed app behaviour on each platform.

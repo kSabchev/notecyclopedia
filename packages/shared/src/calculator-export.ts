@@ -123,7 +123,7 @@ ${outputsHtml}
 ${spec.theory?.trim() ? `<section><h2>Theory</h2>\n${paragraphsHTML(spec.theory)}\n</section>` : ''}
 <section><h2>Step-by-step solution</h2><ol>
 ${stepsHtml}
-</ol></section>
+</ol>${spec.outputs.length > 1 ? '<p>Displayed values are rounded. Later steps use the unrounded results.</p>' : ''}</section>
 </main><script>
 function calc(${spec.inputs.map((i) => i.key).join(', ')}) {
   ${body.join('\n  ')}

@@ -112,6 +112,7 @@ export function evaluateCalculator(spec: CalculatorSpec, inputs: Record<string, 
     const v = inputs[inp.key] ?? inp.default
     if (v === undefined || Number.isNaN(v))
       return { ok: false, error: `Missing value for ${inp.label}`, key: inp.key }
+    if (!Number.isFinite(v)) return { ok: false, error: `${inp.label} is not finite`, key: inp.key }
     scope.set(inp.key, v)
   }
   const values: Record<string, number> = {}

@@ -1,5 +1,5 @@
 import { type CalculatorSpec, defaultInputs, evaluateCalculator, formatValue } from '@nc/shared'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalculationSteps } from './calculator/CalculationSteps'
 import { GivenValues } from './calculator/GivenValues'
@@ -12,6 +12,8 @@ import { Button, Eyebrow } from './ui'
  */
 export function CalculatorRunner({ spec, compact = false }: { spec: CalculatorSpec; compact?: boolean }) {
   const { t } = useTranslation()
+  const runnerId = useId()
+  const [showSteps, setShowSteps] = useState(false)
   const [practicing, setPracticing] = useState(false)
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(Object.entries(defaultInputs(spec)).map(([k, v]) => [k, String(v)])),
@@ -37,7 +39,15 @@ export function CalculatorRunner({ spec, compact = false }: { spec: CalculatorSp
       >
         {!compact && <Eyebrow>{t('calc.inputs')}</Eyebrow>}
         {spec.inputs.map((inp) => {
-          const id = `in-${inp.key}`
+          const id = `${runnerId}-${inp.key}`
+          const value = numbers[inp.key] ?? Number.NaN
+          const unit = inp.unit ? `\u00a0${inp.unit}` : ''
+          // Practice limits need not be hard limits on an exploratory calculation.
+          let warning = ''
+          if (inp.min !== undefined && value < inp.min)
+            warning = t('calc.belowMinimum', { limit: inp.min + unit })
+          else if (inp.max !== undefined && value > inp.max)
+            warning = t('calc.aboveMaximum', { limit: inp.max + unit })
           return (
             <div key={inp.key} className={`flex flex-col gap-1.5 ${compact ? 'min-w-40 flex-1' : ''}`}>
               <label htmlFor={id} className="text-sm font-semibold">
@@ -46,6 +56,7 @@ export function CalculatorRunner({ spec, compact = false }: { spec: CalculatorSp
               <div className="flex items-center overflow-hidden rounded-[10px] border border-line-strong bg-surface focus-within:outline-2 focus-within:outline-accent">
                 <input
                   id={id}
+                  aria-describedby={warning ? `${id}-range` : undefined}
                   type="number"
                   step={inp.step ?? 'any'}
                   min={inp.min}
@@ -56,6 +67,15 @@ export function CalculatorRunner({ spec, compact = false }: { spec: CalculatorSp
                 />
                 {inp.unit && <span className="px-3 font-mono text-[13px] text-muted">{inp.unit}</span>}
               </div>
+              {warning && (
+                <p
+                  id={`${id}-range`}
+                  role="status"
+                  className="m-0 max-w-xs text-sm text-danger [overflow-wrap:anywhere]"
+                >
+                  {warning}
+                </p>
+              )}
             </div>
           )
         })}
@@ -84,10 +104,28 @@ export function CalculatorRunner({ spec, compact = false }: { spec: CalculatorSp
       </div>
     </div>
   )
+  const solution = result.ok ? (
+    <CalculationSteps guided spec={spec} inputs={numbers} />
+  ) : (
+    <p role="status" className="m-0 text-sm text-danger">
+      {t('calc.invalidSteps')} {result.error}
+    </p>
+  )
   const practice = practicing ? (
     <PracticeProblem spec={spec} onClose={() => setPracticing(false)} />
   ) : (
-    <div>
+    <div className="flex flex-wrap gap-2">
+      {compact && (
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-expanded={showSteps}
+          aria-controls={`${runnerId}-steps`}
+          onClick={() => setShowSteps(!showSteps)}
+        >
+          {t(showSteps ? 'calc.hideSteps' : 'calc.showSteps')}
+        </Button>
+      )}
       <Button size="sm" variant="ghost" onClick={() => setPracticing(true)}>
         {t('calc.practice.button')}
       </Button>
@@ -98,6 +136,14 @@ export function CalculatorRunner({ spec, compact = false }: { spec: CalculatorSp
       <div className="flex flex-col gap-4">
         {runner}
         {practice}
+        <section
+          id={`${runnerId}-steps`}
+          aria-label={t('calc.steps')}
+          hidden={!showSteps || practicing}
+          className="min-w-0 [overflow-wrap:anywhere]"
+        >
+          {showSteps && solution}
+        </section>
       </div>
     )
 
@@ -131,13 +177,7 @@ export function CalculatorRunner({ spec, compact = false }: { spec: CalculatorSp
           {t(practicing ? 'calc.calculatorSteps' : 'calc.steps')}
         </h3>
         {practicing && <GivenValues spec={spec} inputs={numbers} label={t('calc.inputs')} />}
-        {result.ok ? (
-          <CalculationSteps guided spec={spec} inputs={numbers} />
-        ) : (
-          <p role="status" className="m-0 text-sm text-danger">
-            {t('calc.invalidSteps')} {result.error}
-          </p>
-        )}
+        {solution}
       </section>
     </div>
   )

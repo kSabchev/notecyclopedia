@@ -1,4 +1,4 @@
-import type { MathNode } from 'mathjs'
+import type { FunctionNode, MathNode, OperatorNode, ParenthesisNode, SymbolNode } from 'mathjs'
 import { type CalculatorSpec, defaultInputs, evaluateCalculator } from './calculator'
 import { limitedEvaluate, limitedParse, math } from './calculator-math'
 
@@ -41,6 +41,7 @@ export function inputToConstant(spec: CalculatorSpec, key: string): CalculatorSp
 
 /** A problem found without AI: a formula that fails, an unused value, or units that do not add up. */
 export type CalculatorIssue =
+  | { type: 'scale'; key: string; label: string; unit: string; factor: number }
   | { type: 'evaluation'; key?: string; message: string }
   | { type: 'unused'; key: string; label: string }
   /** An input that is a physical constant (such as μ): nobody changes it per problem, so it belongs in constants. */
@@ -96,9 +97,42 @@ const sameDimensions = (a: number[], b: number[]) =>
   a.every((d, i) => i === ANGLE || Math.abs(d - (b[i] ?? 0)) < 1e-9)
 const NO_DIMENSIONS = Array<number>(9).fill(0)
 
+// parseUnit builds one unit, whose normalized value is the multiplier to SI.
+// Angles, unitless factors and offset units do not give a reliable scale here.
+function unitScale(unit: math.Unit | null | undefined): number | undefined {
+  if (!unit || dimensionless(unit) || unit.dimensions[ANGLE] || unit.units.some((part) => part.unit.offset))
+    return
+  return unit.value
+}
+
+// Infer only simple multiplicative expressions. A numeric literal or an unlabelled
+// symbol could already convert units, so never guess its purpose or carry it forward.
+function formulaScale(node: MathNode, scales: Map<string, number>): number | undefined {
+  switch (node.type) {
+    case 'SymbolNode':
+      return scales.get((node as SymbolNode).name)
+    case 'ParenthesisNode':
+      return formulaScale((node as ParenthesisNode).content, scales)
+    case 'FunctionNode': {
+      const { fn, args } = node as FunctionNode
+      if (fn.name !== 'sqrt' || !args[0]) return
+      const scale = formulaScale(args[0], scales)
+      return scale === undefined ? undefined : Math.sqrt(scale)
+    }
+    case 'OperatorNode': {
+      const { op, args } = node as OperatorNode
+      if ((op !== '*' && op !== '/') || !args[0] || !args[1]) return
+      const a = formulaScale(args[0], scales)
+      const b = formulaScale(args[1], scales)
+      if (a === undefined || b === undefined) return
+      return op === '*' ? a * b : a / b
+    }
+  }
+}
+
 /** The symbols a formula uses. */
-function symbolsOf(expr: string): string[] {
-  return limitedParse(expr)
+function symbolsOf(node: MathNode): string[] {
+  return node
     .filter((n: MathNode) => n.type === 'SymbolNode')
     .map((n: MathNode) => (n as MathNode & { name: string }).name)
 }
@@ -114,7 +148,11 @@ export function checkCalculator(spec: CalculatorSpec): CalculatorIssue[] {
   const run = evaluateCalculator(spec, defaultInputs(spec))
   if (!run.ok) issues.push({ type: 'evaluation', key: run.key, message: run.error })
 
-  const used = new Set(spec.outputs.flatMap((o) => symbolsOf(o.expr)))
+  const formulas = spec.outputs.map((out) => {
+    const node = limitedParse(out.expr)
+    return { out, node, symbols: symbolsOf(node) }
+  })
+  const used = new Set(formulas.flatMap(({ symbols }) => symbols))
   for (const input of spec.inputs)
     if (!used.has(input.key)) issues.push({ type: 'unused', key: input.key, label: input.label })
   for (const input of spec.inputs)
@@ -125,9 +163,12 @@ export function checkCalculator(spec: CalculatorSpec): CalculatorIssue[] {
   // Units: evaluate again with every value carrying its unit. Values with an unknown unit, and everything
   // computed from them, are skipped rather than guessed.
   const scope = new Map<string, unknown>()
+  const scales = new Map<string, number>()
   const unknown = new Set<string>()
   const withUnit = (key: string, value: number, unitText: string | undefined) => {
     const unit = parseUnit(unitText)
+    const scale = unitScale(unit)
+    if (scale !== undefined) scales.set(key, scale)
     if (unit === null) unknown.add(key)
     else scope.set(key, unit === undefined || dimensionless(unit) ? value : math.multiply(value, unit))
   }
@@ -140,9 +181,9 @@ export function checkCalculator(spec: CalculatorSpec): CalculatorIssue[] {
   const defaults = defaultInputs(spec)
   for (const input of spec.inputs) withUnit(input.key, defaults[input.key] ?? 1, input.unit)
 
-  for (const out of spec.outputs) {
+  for (const { out, node, symbols } of formulas) {
     const declared = parseUnit(out.unit)
-    if (declared === null || symbolsOf(out.expr).some((s) => unknown.has(s))) {
+    if (declared === null || symbols.some((s) => unknown.has(s))) {
       unknown.add(out.key)
       continue
     }
@@ -169,7 +210,7 @@ export function checkCalculator(spec: CalculatorSpec): CalculatorIssue[] {
     }
     const actual = isUnit ? (value as math.Unit).dimensions : NO_DIMENSIONS
     const expected = declared === undefined ? NO_DIMENSIONS : declared.dimensions
-    if (!sameDimensions(actual, expected))
+    if (!sameDimensions(actual, expected)) {
       issues.push({
         type: 'units',
         key: out.key,
@@ -178,6 +219,22 @@ export function checkCalculator(spec: CalculatorSpec): CalculatorIssue[] {
         actual:
           isUnit && !dimensionless(value as math.Unit) ? (value as math.Unit).toSI().formatUnits() : '1',
       })
+    } else if (out.unit) {
+      const target = unitScale(declared)
+      const source = target === undefined ? undefined : formulaScale(node, scales)
+      if (source !== undefined && target !== undefined) {
+        const factor = source / target
+        if (Math.abs(factor - 1) < 1e-9) scales.set(out.key, target)
+        else if (Number.isFinite(factor) && factor > 0)
+          issues.push({
+            type: 'scale',
+            key: out.key,
+            label: out.label,
+            unit: out.unit,
+            factor: Number(factor.toPrecision(10)),
+          })
+      }
+    }
     scope.set(out.key, value)
   }
   return issues

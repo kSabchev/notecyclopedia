@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('uploads can be searched, filtered and paged; the backup page says when the last backup was', async ({
   page,
 }) => {
-  // 51 uploads, one after another, before anything is checked: tight in 30 s while the other specs run alongside.
+  // Keep the existing allowance for indexing 51 files under parallel CI load.
   test.slow()
   await page.goto('/login')
   await page.getByRole('button', { name: 'Create account' }).click()
@@ -16,16 +16,20 @@ test('uploads can be searched, filtered and paged; the backup page says when the
     ((await (await page.request.post('/api/courses', { data: { name } })).json()) as { id: string }).id
   const astro = await course('Astrodynamics')
   const mission = await course('Mission design')
-  const upload = (courseId: string, name: string) =>
-    page.request.post('/api/files', {
-      params: { courseId },
-      multipart: {
-        files: { name, mimeType: 'text/plain', buffer: Buffer.from(`Notes: ${name}`) },
-      },
-    })
-  // More than one page of uploads (50 a page).
-  for (let i = 1; i <= 50; i++) await upload(astro, `week-${String(i).padStart(2, '0')}.txt`)
-  const [launch] = (await (await upload(mission, 'launch-windows.txt')).json()) as { id: string }[]
+  const upload = async (courseId: string, names: string[]) => {
+    const multipart = new FormData()
+    for (const name of names)
+      multipart.append('files', new File([`Notes: ${name}`], name, { type: 'text/plain' }))
+    const response = await page.request.post('/api/files', { params: { courseId }, multipart })
+    expect(response.ok()).toBe(true)
+    const files = (await response.json()) as { id: string }[]
+    expect(files).toHaveLength(names.length)
+    return files
+  }
+  // A full page of uploads, respecting the endpoint's 20-file limit.
+  const weeks = Array.from({ length: 50 }, (_, i) => `week-${String(i + 1).padStart(2, '0')}.txt`)
+  for (let i = 0; i < weeks.length; i += 20) await upload(astro, weeks.slice(i, i + 20))
+  const [launch] = await upload(mission, ['launch-windows.txt'])
   // An article drafted from it: the upload says so and links to it.
   const article = (await (
     await page.request.post('/api/pages', {

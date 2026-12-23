@@ -757,6 +757,8 @@ export const bg: Dict = {
     downloadMarkdown: 'Изтегли Markdown',
     openInteractive: 'Отвори интерактивния блок в Notecyclopedia',
     printHandout: 'Отпечатай материал',
+    present: 'Презентирай',
+    exitPresentation: 'Край на презентацията',
     shortSummary: 'Кратко резюме',
     explain: 'Обясни формулите',
     practice: 'Задачи за упражнение с AI',
@@ -939,6 +941,8 @@ export const bg: Dict = {
     more: 'Покажи още',
   },
   calc: {
+    belowMinimum: 'Под зададения минимум от {{limit}}.',
+    aboveMaximum: 'Над зададения максимум от {{limit}}.',
     noneShown: 'Няма калкулатори, които да съвпадат. Опитайте друг филтър или вижте в Архивирани.',
     confirmDelete: 'Да се изтрие ли „{{name}}“?',
     confirmDeleteBody:
@@ -959,6 +963,8 @@ export const bg: Dict = {
     stepProgress: 'Стъпка {{position}} от {{total}}',
     previousStep: 'Назад',
     nextStep: 'Напред',
+    showSteps: 'Покажи стъпките',
+    hideSteps: 'Скрий стъпките',
     allSteps: 'Покажи всички стъпки',
     oneStep: 'Стъпка по стъпка',
     invalidSteps: 'Провери входните данни, за да видиш решението.',
@@ -966,6 +972,7 @@ export const bg: Dict = {
     practiceSteps: 'Решение на задачата за упражнение',
     calculatorSteps: 'Решение с твоите данни в калкулатора',
     stepUnavailable: 'Попълни входните данни, за да видиш тази стъпка.',
+    rounding: 'Показаните стойности са закръглени. Следващите стъпки използват незакръглените резултати.',
     practice: {
       button: 'Задача за упражнение',
       title: 'Задача за упражнение',
@@ -995,6 +1002,8 @@ export const bg: Dict = {
       unitsNone: '{{label}}: формулата дава {{actual}}, но няма мерна единица.',
       unitsPlain: '{{label}}: формулата дава безразмерно число, а мерната единица е {{expected}}.',
       unitsMixed: '{{label}}: формулата събира или сравнява величини с различни мерни единици.',
+      scale:
+        'Проверете мерната единица за {{label}}. За резултат в {{unit}} умножете стойността от формулата по {{factor}}.',
       hint: 'Мерните единици се сравняват като SI размерности. Входните данни без единица са безразмерни; константи без единица не се проверяват.',
     },
     review: {

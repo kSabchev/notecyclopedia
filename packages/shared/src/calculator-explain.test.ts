@@ -54,6 +54,8 @@ describe('step-by-step solution', () => {
     expect(time?.value).toBeCloseTo(2.0387, 4)
     // Earlier results are substituted with their own unit and precision.
     expect(range?.substituted).toBe('(20 m/s) * cos(30°) * (2.039 s)')
+    // At 30 degrees on level ground the range is v²√3/(2g). Reusing 2.039 s gives 35.317 m.
+    expect(range?.value).toBeCloseTo(35.31194306970188, 12)
   })
 
   it('puts negative values in parentheses', () => {

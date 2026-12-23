@@ -248,6 +248,27 @@
   position: relative;
 }
 
+@media screen {
+  .presentation {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--color-surface);
+    padding: 0 max(4vw, (100vw - 72rem) / 2) 12vh;
+    scroll-padding-top: 6rem;
+  }
+  .presentation .prose-nc {
+    font-size: clamp(22px, 2.3vw, 34px);
+    line-height: 1.5;
+    margin-top: 1em;
+  }
+  .presentation .doc-reader > :is(h1, h2, h3) {
+    font-size: 1.35em;
+  }
+}
+
 /* The page-change progress bar (RouteProgress): a segment sliding across, still for reduced motion. */
 @keyframes nc-progress {
   from {

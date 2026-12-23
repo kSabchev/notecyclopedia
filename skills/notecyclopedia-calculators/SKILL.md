@@ -92,7 +92,9 @@ meant to be in degrees converts explicitly: `acos(x) * 180 / pi`, with the unit 
 ## Units
 
 The app checks each formula's units: it multiplies out the units of the inputs and constants and compares the result
-with the output's unit as SI dimensions. So:
+with the output's unit as SI dimensions. It also checks scale for simple products, quotients
+and square roots of known, dimensional quantities. Numeric factors and ambiguous expressions
+skip that check. Always verify an explicit conversion with a reference case.
 
 - write units the app knows: `km`, `m`, `s`, `min`, `h`, `kg`, `N`, `J`, `W`, `km/s`, `m/s^2`, `km^3/s^2`, `deg`,
   `rad`. `km³/s²` and `m·s⁻¹` are accepted too;
