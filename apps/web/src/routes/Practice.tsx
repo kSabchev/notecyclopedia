@@ -66,6 +66,11 @@ export function Practice() {
       )
     },
   })
+  // Practice problems of the chosen lecture, once its list has re-rendered.
+  const showProblems = () =>
+    requestAnimationFrame(() =>
+      document.getElementById('practice-problems')?.scrollIntoView({ block: 'start' }),
+    )
   const remove = useMutation({
     mutationFn: api.lectures.deleteQuestion,
     onSuccess: () => {
@@ -90,9 +95,10 @@ export function Practice() {
       </header>
 
       <StudyPicks
-        onPractise={(pickCourse, pickLecture) => {
+        onPractise={(pickCourse, pickLecture, problems) => {
           setScope({ courseId: pickCourse, lecture: pickLecture })
-          practise.mutate({ courseId: pickCourse, lecture: pickLecture })
+          if (problems) showProblems()
+          else practise.mutate({ courseId: pickCourse, lecture: pickLecture })
         }}
       />
 
@@ -188,10 +194,11 @@ export function Practice() {
       {courseId && (
         <CourseProgressView
           courseId={courseId}
-          onPractise={(n) => {
+          onPractise={(n, problems) => {
             setRound(null)
             setScope({ lecture: n })
-            practise.mutate({ courseId, lecture: n })
+            if (problems) showProblems()
+            else practise.mutate({ courseId, lecture: n })
           }}
         />
       )}

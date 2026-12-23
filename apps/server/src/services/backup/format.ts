@@ -192,6 +192,22 @@ const backupObjectSchema = z.object({
     )
     .max(100_000)
     .default([]),
+  /**
+   * Your checked calculator practice problems (personal: never in a course pack); older backups have none.
+   * `calculatorId` is a calculator in this backup, or null when it was deleted.
+   */
+  practiceResults: z
+    .array(
+      z.object({
+        courseId: z.string().uuid(),
+        calculatorId: z.string().uuid().nullable(),
+        lectureNumber: lectureNumberSchema.nullable(),
+        correct: z.boolean(),
+        createdAt: timestampSchema,
+      }),
+    )
+    .max(200_000)
+    .default([]),
 })
 export const backupSchema = backupObjectSchema.superRefine((backup, ctx) => {
   const courseIds = new Set(backup.courses.map((course) => course.id))
@@ -238,6 +254,27 @@ export const backupSchema = backupObjectSchema.superRefine((backup, ctx) => {
         path: ['savedQuestions', index, 'courseQuestion'],
       })
   })
+  const calculatorIds = new Set(backup.calculators.map((calculator) => calculator.id))
+  backup.practiceResults.forEach((result, index) => {
+    if (!courseIds.has(result.courseId))
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Practice result references a course not included in the backup',
+        path: ['practiceResults', index, 'courseId'],
+      })
+    if (result.calculatorId !== null && !calculatorIds.has(result.calculatorId))
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Practice result references a calculator not included in the backup',
+        path: ['practiceResults', index, 'calculatorId'],
+      })
+  })
+  if (backup.kind === 'course-pack' && backup.practiceResults.length)
+    ctx.addIssue({
+      code: 'custom',
+      message: 'A course pack cannot hold personal practice results',
+      path: ['practiceResults'],
+    })
   if (backup.kind === 'course-pack' && backup.savedQuestions.length)
     ctx.addIssue({
       code: 'custom',

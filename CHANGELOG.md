@@ -12,7 +12,7 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 ### Upgrade steps
 
 - Run `pnpm db:migrate` for `0034_course_questions` ([#63](https://github.com/kSabchev/notecyclopedia/pull/63))
-  and `0035_quiz_attempts` (daily suggestions).
+  `0035_quiz_attempts` (daily suggestions) and `0036_practice_results` (practice problem results).
 - Uploads send `courseId` and `pageId` in the URL, not the form body
   ([#69](https://github.com/kSabchev/notecyclopedia/pull/69)). Reload open tabs; direct clients must
   [update](docs/development.md#file-upload-requests).
@@ -24,6 +24,9 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
   Home count of questions to revisit is replaced by these suggestions (Home shows the first three).
 - *Your progress in this course* on Practise: each lecture's counts and trend, questions missed more than once,
   and lectures not practised yet.
+- Practice problem results: the first check of each calculator practice problem is kept for your own course
+  calculators. Suggestions point to lectures whose problems you keep getting wrong, and progress shows how many
+  you got right in the last two weeks. Personal backups include them; course packs do not.
 - Personal backups now include your saved questions with their ratings and attempts; restoring relinks copies of
   course questions. Course packs still carry none.
 - Course questions that editors share or write, practised by every member with personal ratings, and

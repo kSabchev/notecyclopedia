@@ -17,7 +17,8 @@ export function CourseProgressView({
   onPractise,
 }: {
   courseId: string
-  onPractise: (lecture: number | undefined) => void
+  /** `problems` when the lecture has no saved questions, only practice problems. */
+  onPractise: (lecture: number | undefined, problems: boolean) => void
 }) {
   const { t } = useTranslation()
   const progress = useQuery({
@@ -52,7 +53,9 @@ export function CourseProgressView({
                 type="button"
                 aria-label={`${t('practise.goPractise')}: ${lectureName(l.lectureNumber)}`}
                 className={btn('secondary', 'sm')}
-                onClick={() => onPractise(l.lectureNumber ?? undefined)}
+                onClick={() =>
+                  onPractise(l.lectureNumber ?? undefined, l.notYet + l.gotIt + l.notRated === 0)
+                }
               >
                 {t('practise.goPractise')}
               </button>
@@ -98,12 +101,19 @@ export function CourseProgressView({
 }
 
 function counts(t: (key: string, o?: Record<string, unknown>) => string, l: LectureProgress) {
-  return [
-    t('progress.notYet', { count: l.notYet }),
-    t('progress.gotIt', { count: l.gotIt }),
-    t('progress.notRated', { count: l.notRated }),
+  const questions = l.notYet + l.gotIt + l.notRated > 0
+  const parts = [
+    ...(questions
+      ? [
+          t('progress.notYet', { count: l.notYet }),
+          t('progress.gotIt', { count: l.gotIt }),
+          t('progress.notRated', { count: l.notRated }),
+        ]
+      : []),
     ...(l.recurring ? [t('progress.recurringCount', { count: l.recurring })] : []),
-  ].join(' · ')
+    ...(l.practiceTried ? [t('progress.practice', { right: l.practiceRight, count: l.practiceTried })] : []),
+  ]
+  return parts.length ? parts.join(' · ') : t('progress.practiceEarlier')
 }
 
 function Trend({ trend }: { trend: 'up' | 'down' | 'steady' }) {

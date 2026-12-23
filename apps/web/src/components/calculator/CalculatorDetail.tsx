@@ -282,7 +282,7 @@ export function CalculatorDetail({
       </div>
 
       {spec ? (
-        <CalculatorRunner spec={spec} />
+        <CalculatorRunner spec={spec} calculatorId={calc?.id} />
       ) : (
         <div className="p-6">
           <ErrorNote error={parsed.error} />

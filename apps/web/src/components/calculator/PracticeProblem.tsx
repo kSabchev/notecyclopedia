@@ -7,17 +7,26 @@ import {
   parseAnswer,
   practiceProblem,
 } from '@nc/shared'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { api } from '../../lib/api'
+import { invalidatePractice } from '../../lib/queryKeys'
 import { Button } from '../ui'
 import { CalculationSteps } from './CalculationSteps'
 import { GivenValues } from './GivenValues'
 
 /**
  * A problem like the calculator's, with new numbers (no AI): the given values, a box for each answer, a check that
- * marks answers right or wrong without giving them away, and the full solution on request.
+ * marks answers right or wrong without giving them away, and the full solution on request. With the id of one of your
+ * calculators tagged with a course, the first check of each problem is kept for your progress (not after the
+ * solution was shown).
  */
-export function PracticeProblem({ spec, onClose }: { spec: CalculatorSpec; onClose: () => void }) {
+export function PracticeProblem({
+  spec,
+  calculatorId,
+  onClose,
+}: { spec: CalculatorSpec; calculatorId?: string | null; onClose: () => void }) {
   const { t } = useTranslation()
   const id = useId()
   const [seed, setSeed] = useState(newPracticeSeed)
@@ -25,12 +34,23 @@ export function PracticeProblem({ spec, onClose }: { spec: CalculatorSpec; onClo
   const [checked, setChecked] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const problem = useMemo(() => practiceProblem(spec, seed), [spec, seed])
+  const qc = useQueryClient()
+  // Only the first check of a problem counts, and none once the solution was shown.
+  const [counted, setCounted] = useState(false)
+  const record = useMutation({
+    mutationFn: (correct: boolean) => api.study.practiceResult(calculatorId as string, correct),
+    onSuccess: (r) => r.recorded && invalidatePractice(qc),
+    // Not kept (someone else's calculator on a shared page, or offline): practising goes on as before.
+    onError: () => {},
+  })
 
   const next = () => {
     setSeed(newPracticeSeed())
     setAnswers({})
     setChecked(false)
     setRevealed(false)
+    setCounted(false)
+    record.reset()
   }
   const answered = spec.outputs.filter((o) => answers[o.key]?.trim())
   const right = answered.filter((o) =>
@@ -132,16 +152,36 @@ export function PracticeProblem({ spec, onClose }: { spec: CalculatorSpec; onClo
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button size="sm" variant="primary" disabled={!answered.length} onClick={() => setChecked(true)}>
+            <Button
+              size="sm"
+              variant="primary"
+              disabled={!answered.length}
+              onClick={() => {
+                setChecked(true)
+                if (calculatorId && problem && !counted && !revealed)
+                  record.mutate(right.length === answered.length)
+                setCounted(true)
+              }}
+            >
               {t('calc.practice.check')}
             </Button>
-            <Button size="sm" variant="secondary" onClick={() => setRevealed((r) => !r)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setRevealed((r) => !r)
+                setCounted(true)
+              }}
+            >
               {revealed ? t('calc.practice.hide') : t('calc.practice.reveal')}
             </Button>
             {checked && answered.length > 0 && (
               <span className="text-sm text-muted" aria-live="polite">
                 {t('calc.practice.score', { right: right.length, total: answered.length })}
               </span>
+            )}
+            {record.data?.recorded && (
+              <span className="text-sm text-muted">{t('calc.practice.counted')}</span>
             )}
           </div>
 

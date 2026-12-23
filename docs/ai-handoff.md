@@ -6,20 +6,17 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 ## Snapshot
 
 **Last updated:** 23 December 2026.
-**Objective:** finish [Phase 2.1, learning progress](roadmap.md#21-learning-progress-and-weak-topics).
+**Objective:** finish [Phase 2.1](roadmap.md#21-learning-progress-and-weak-topics) with practice problem results.
 
-**Branch and PRs.** `main` is at `744a073`. [#79](https://github.com/kSabchev/notecyclopedia/pull/79)
-(docs reorganisation and Phase 2 decisions) is open with CI passing. `feat/daily-recommendations` is based
-on `docs/cleanup`; it is not committed or pushed yet.
+**Branch and PRs.** `main` is at `6e88d7b`; #79 and #80 are merged. `feat/practice-results` is based on
+`main` and not committed or pushed yet.
 
-**Uncommitted work to preserve:** all of `feat/daily-recommendations`: rating attempts (migration
-`0035_quiz_attempts`, applied to the local development database), *Suggested for today* on Home (three)
-and Practise, *Your progress in this course* on Practise, saved questions and attempts in personal
-backups, same-round attempts by the student's time zone, and `apps/web/src/lib/queryKeys.ts`.
+**Uncommitted work to preserve:** all of `feat/practice-results`, including migration
+`0036_practice_results` (applied to the local development database).
 
-**Last full checks** (local): lint, typecheck and docs check passed; 225 server tests (coverage 95.87 /
-85.55 / 87.86) and 71 browser tests passed. The mock-exam grading eval ran twice (paid, approved): 7 of 8, then
-8 of 8 checks after the rubric change; see the [verification log](verification-log.md#mock-exam-grading-eval).
+**Last full checks** (local): lint, typecheck and docs check passed; 232 server tests (coverage 95.84 /
+85.94 / 87.60), 202 shared (Windows), 10 MCP and 72 browser tests passed. See the
+[verification log](verification-log.md#practice-problem-results).
 
 ## Known failures and assumptions
 
@@ -32,21 +29,18 @@ backups, same-round attempts by the student's time zone, and `apps/web/src/lib/q
 
 ## Decisions needed from the user
 
-1. **Merge order.** #79, then #80 retargeted to `main`.
-
-Decided on 23 December 2026: *Where was I* comes before the suggestions on phones (built); *partly* covers
-a right method with a slip, such as a unit error (mock-exam grading eval passed on its second paid run).
+1. **Commit and PR** for `feat/practice-results`.
+2. **Trends from self-ratings only** (assumed, as recommended; not confirmed): practice results show as
+   right of tried and in suggestions, but do not move the *Improving* / *Slipping* trend.
+3. **First check only** (chosen while building): a problem counts once, and not after the solution is shown.
 
 ## Next task
 
-Practice problem results, the remaining item of
-[2.1](roadmap.md#21-learning-progress-and-weak-topics): keep each checked answer to a calculator practice
-problem (calculator, course, lecture, right or wrong, time), personal like attempts, and count a
-lecture's wrong answers in suggestions and progress.
+[2.3 guided intermediate answers](roadmap.md#23-advanced-worked-examples): progressive hints, checking
+intermediate values with the existing engines, and keeping a wrong intermediate answer as a practice result
+(`apps/server/src/services/study/practice-results.ts`).
 
-**Done when:** the roadmap row's check passes; an ADR-007 addendum and migration are reviewed; a server test
-with two synthetic students covers isolation and removed access; backups include the results; desktop and
-360 px screens are checked.
+**Done when:** the roadmap row's check passes; no AI; desktop and 360 px screens are checked.
 
 ## Deferred
 

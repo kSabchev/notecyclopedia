@@ -147,6 +147,22 @@ export async function collectBackup(userId: string, pack?: PackOptions) {
       { rating: a.rating, createdAt: a.createdAt },
     ])
 
+  // Your practice problem results are personal too.
+  const practiceResults =
+    !pack && courseIds.length
+      ? await db
+          .select()
+          .from(schema.practiceResults)
+          .where(
+            and(
+              eq(schema.practiceResults.userId, userId),
+              inArray(schema.practiceResults.courseId, courseIds),
+            ),
+          )
+          .orderBy(asc(schema.practiceResults.createdAt), asc(schema.practiceResults.id))
+      : []
+  const exportedCalculators = new Set(calculators.map((c) => c.id))
+
   const revisionsByPage = new Map<string, typeof revisions>()
   for (const revision of revisions) {
     const list = revisionsByPage.get(revision.pageId) ?? []
@@ -282,6 +298,13 @@ export async function collectBackup(userId: string, pack?: PackOptions) {
       courseQuestion: q.courseQuestionId ? (courseQuestionIndex.get(q.courseQuestionId) ?? null) : null,
       createdAt: q.createdAt,
       attempts: attemptsOf.get(q.id) ?? [],
+    })),
+    practiceResults: practiceResults.map((r) => ({
+      courseId: r.courseId,
+      calculatorId: r.calculatorId && exportedCalculators.has(r.calculatorId) ? r.calculatorId : null,
+      lectureNumber: r.lectureNumber,
+      correct: r.correct,
+      createdAt: r.createdAt,
     })),
     pastExams: pastExams.map((exam) => ({
       courseId: exam.courseId,

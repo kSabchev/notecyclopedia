@@ -420,3 +420,27 @@ the suggestions first. The DOM order changes, not CSS `order`, so keyboard and s
 match the screen. `revisit-and-cards.spec.ts` checks both orders.
 - Final for both entries: lint, typecheck and docs check passed; 225 server tests (coverage 95.87 / 85.55 /
   87.86) and all 71 browser tests with three workers passed on the first run.
+
+## Practice problem results
+
+23 December 2026, `feat/practice-results`, local. ADR-007 addendum, `practice_results` (migration
+`0036_practice_results`), `POST /api/study/practice-results`, a `practice` suggestion reason, practice counts in
+progress, results in personal backups, and recording from Practise, calculator pages and lecture pages.
+
+- New server test `practice-results.integration.test.ts` (6 subtests): the route (own course calculator
+  recorded, untagged not recorded, another person's calculator 404, bad body 400), suggestions (one wrong in 14
+  days is not enough, two are, a right answer clears it, a *Not yet* in the same lecture ranks lower), progress
+  (right of tried, a practice-only lecture listed and not *never practised*), a deleted calculator keeps its
+  results, a removed member records nothing and sees none, and a backup round trip with remapped course and
+  calculator while a pack carries none. Two failures were test setup: an empty calculator spec (not a valid
+  backup) and a page lookup by title that matched another course's page.
+- New browser test in `study-picks.spec.ts`: a wrong check counts once, a second wrong problem makes a
+  suggestion, *Practise* on it scrolls to the problems without starting a round, a check after *Show solution*
+  is not counted, no sideways scroll at 360 px. One failure was my assertion: the *Practice round* region
+  always exists (it holds the pickers), so the test now checks that no *Show answer* appears.
+- A shell command waited for about an hour on a stray `cat >> /dev/null` reading stdin; it was stopped and
+  the skipped steps rerun. Later commands redirect stdin from `/dev/null` and use `timeout`.
+- Final: lint, typecheck and docs check passed; 232 server tests (coverage 95.84 / 85.94 / 87.60); 202 shared
+  tests on Windows; 10 MCP; all 72 browser tests with three workers.
+- Screens inspected at desktop and 360 px: the suggestion with its reason, the progress row for a lecture with
+  only practice problems, and the practice problem panel.

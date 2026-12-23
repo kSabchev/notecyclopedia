@@ -66,3 +66,81 @@ test('suggestions on Home and Practise start practice and follow the ratings', a
   await expect(picks.getByRole('button', { name: 'Practise: Lecture 2, Orbits' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
+
+// No AI: a calculator's practice problems are checked in the browser; the first check of each counts.
+test('practice problem results count in progress and suggestions', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Name').fill('Problem solver')
+  await page.getByLabel('Email').fill(`practice-${crypto.randomUUID()}@example.test`)
+  await page.getByLabel('Password').fill('browser-test-password')
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
+  await expect(page).toHaveURL('/')
+
+  const course = (await (await page.request.post('/api/courses', { data: { name: 'Orbits' } })).json()) as {
+    id: string
+  }
+  await page.request.post('/api/pages', {
+    data: {
+      courseId: course.id,
+      title: 'Circular orbits',
+      type: 'lecture',
+      lectureNumber: 3,
+      content: { type: 'doc', content: [] },
+    },
+  })
+  const made = await page.request.post('/api/calculators', {
+    data: {
+      courseId: course.id,
+      lectureNumber: 3,
+      spec: {
+        version: 1,
+        name: 'Circular speed',
+        inputs: [{ key: 'r', label: 'Radius', unit: 'km', default: 7000, min: 6600, max: 42000 }],
+        constants: { mu: 398600 },
+        outputs: [{ key: 'v', label: 'Speed', unit: 'km/s', expr: 'sqrt(mu / r)' }],
+      },
+    },
+  })
+  expect(made.status()).toBe(201)
+
+  await page.goto(`/practise?courseId=${course.id}&lecture=3`)
+  await page.getByRole('button', { name: 'Practice problem: Circular speed' }).click()
+  const problem = page.getByRole('region', { name: 'Practice problem' })
+  const progress = page.getByRole('region', { name: 'Your progress in this course' })
+  const picks = page.getByRole('region', { name: 'Suggested for today' })
+
+  // A wrong answer is counted once: checking it again does not add a second result.
+  await problem.getByLabel('Speed').fill('1')
+  await problem.getByRole('button', { name: 'Check my answers' }).click()
+  await expect(problem.getByText('Counted in your progress.')).toBeVisible()
+  await expect(progress.getByText('Practice problems: 0 of 1 right in 2 weeks')).toBeVisible()
+  await problem.getByLabel('Speed').fill('2')
+  await problem.getByRole('button', { name: 'Check my answers' }).click()
+  await expect(progress.getByText('Practice problems: 0 of 1 right in 2 weeks')).toBeVisible()
+
+  // A second wrong problem makes a suggestion.
+  await problem.getByRole('button', { name: 'New problem' }).click()
+  await problem.getByLabel('Speed').fill('1')
+  await problem.getByRole('button', { name: 'Check my answers' }).click()
+  await expect(picks.getByText('2 wrong practice answers recently.')).toBeVisible()
+  await expect(progress.getByText('Practice problems: 0 of 2 right in 2 weeks')).toBeVisible()
+  // With no saved questions, Practise goes to the lecture's problems rather than starting an empty round.
+  await picks.getByRole('button', { name: 'Practise: Lecture 3, Orbits' }).click()
+  await expect(page.getByRole('heading', { name: 'Practice problems' })).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Show answer' })).toHaveCount(0)
+
+  // After the solution is shown, a check is not counted.
+  await problem.getByRole('button', { name: 'New problem' }).click()
+  await problem.getByRole('button', { name: 'Show solution' }).click()
+  await problem.getByLabel('Speed').fill('1')
+  await problem.getByRole('button', { name: 'Check my answers' }).click()
+  await expect(problem.getByText('1 of 1 right').or(problem.getByText('0 of 1 right'))).toBeVisible()
+  await expect(problem.getByText('Counted in your progress.')).toHaveCount(0)
+  await expect(progress.getByText('Practice problems: 0 of 2 right in 2 weeks')).toBeVisible()
+
+  // At phone width nothing scrolls sideways.
+  await page.setViewportSize({ width: 360, height: 800 })
+  await expect(progress.getByText('Practice problems: 0 of 2 right in 2 weeks')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})

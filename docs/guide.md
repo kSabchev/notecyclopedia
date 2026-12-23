@@ -694,17 +694,23 @@ one place, with no AI:
 
 - **Suggested for today:** up to five lectures to work on, each saying why, most pressing first:
   1. questions you marked *Not yet* on two or more rounds;
-  2. questions marked *Not yet*;
-  3. questions you knew whose rest has ended;
-  4. saved questions you have not tried;
-  5. with an active exam plan, lectures that have no saved questions yet (the exam date is shown).
+  2. practice problems answered wrong at least twice in the last two weeks, when the latest was wrong too;
+  3. questions marked *Not yet*;
+  4. questions you knew whose rest has ended;
+  5. saved questions you have not tried;
+  6. with an active exam plan, lectures with no saved questions and no practice problems yet (the exam date is
+     shown).
 
-  With nothing saved or rated, it offers a place to start. **Practise** starts a round of that lecture;
+  With nothing saved, rated or practised, it offers a place to start. **Practise** starts a round of that lecture,
+  or for practice problems scrolls to that lecture's problems;
   **Open lecture** opens its card, or its first page when no original is uploaded. The suggestions are worked out
   from your own ratings and plans when you open the page, without AI, and change as you rate.
 - **Today's question**, or a way to get it, and a link to all daily questions.
 - **Practice problems** from the course's calculators (of the chosen lecture, if one is chosen): new numbers each time,
-  checked without AI. See [Practice problems](#calculators).
+  checked without AI. See [Practice problems](#calculators). The first **Check my answers** of each problem is kept
+  for your progress (*Counted in your progress* appears): right if every answer you filled in is right. Checking
+  again, or checking after **Show solution**, is not counted. This works for your own calculators tagged with a
+  course, here, on calculator pages and in lecture pages; problems in AI answers are not kept.
 
 - **Practise** gives a round of up to five, mixed from the whole course or from one lecture, in the same order as on a
   lecture card (*Not yet* first; *Got it* rests for 3 days, longer each time you know it again). Mark them *Got it* or *Not yet* under each answer;
@@ -724,14 +730,16 @@ one place, with no AI:
   Practise, and **Practise** opens Practise for that lecture. Nothing is sent to you: there are no reminders or
   notifications.
 - **Your progress in this course** (on Practise, for the chosen course): each lecture's *Not yet*, *Got it* and not
-  rated counts, how many you missed more than once, and a trend (*Improving*, *Slipping* or *Steady*) when you have
+  rated counts, how many you missed more than once, the practice problems you checked in the last two weeks and
+  how many were right, and a trend of your ratings (*Improving*, *Slipping* or *Steady*) when you have
   rated at least three questions in each of the last two fortnights. Below it, the questions you missed more than
-  once, each with its page, and the lectures you have no saved questions for yet. **Practise** on a lecture starts a
-  round. Only you see it.
+  once, each with its page, and the lectures you have not practised yet (no saved questions, no practice problems).
+  **Practise** on a lecture starts a round, or goes to its practice problems when it has no saved questions. Only you
+  see it.
 - **What counts as an attempt:** each *Got it* or *Not yet* is kept, with its course, so a question missed again is
   known. Changing your mind in the same round replaces it, and clearing the rating removes it. Only you see your
-  attempts; after you leave a course they stop counting there. Your saved questions, ratings and attempts are in
-  your personal backup, never in a course pack.
+  attempts; after you leave a course they stop counting there. Your saved questions, ratings, attempts and practice
+  problem results are in your personal backup, never in a course pack.
 
 ## Uploads and articles
 
