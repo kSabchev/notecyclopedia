@@ -19,12 +19,11 @@ The [authorization findings](phase-0-authorization-review.md) F-01 through F-04 
 Phase 0 is complete. The [student feature checks](#student-feature-acceptance-checks)
 below cover the eight follow-up features delivered in PRs #71–75.
 
-## Next up
+## Phase 1 — Learning experience and scientific quality
 
-### Phase 1 — Learning experience and scientific quality
-
-The six items below are implemented or reviewed locally. Only the first item has
-merged so far. See the [verification record](ai-handoff.md#phase-1-verification-and-presentation-local).
+Phase 1 merged in [PR #76](https://github.com/kSabchev/notecyclopedia/pull/76) and
+[PR #77](https://github.com/kSabchev/notecyclopedia/pull/77). See the
+[verification record](ai-handoff.md#phase-1-verification-and-presentation-local).
 
 1. **[Student journey audit](phase-1-student-ux.md).** The desktop and 360 px journeys
    reached export. [PR #76](https://github.com/kSabchev/notecyclopedia/pull/76) merged
@@ -36,7 +35,7 @@ merged so far. See the [verification record](ai-handoff.md#phase-1-verification-
    passed for all six reference cases.
 3. **Connect calculators and worked examples.** Use audit findings to prioritise gaps in
    carrying values, units and explanations between a lecture and a worked solution.
-   The local lecture calculator now shows guided steps for the student's current inputs.
+   The embedded lecture calculator shows guided steps for the student's current inputs.
    Values mentioned in lecture text still require manual entry.
 4. **Review exam preparation end to end.** Check whether a student can identify a weak
    topic, practise it, see progress and return to the relevant lecture.
@@ -44,8 +43,61 @@ merged so far. See the [verification record](ai-handoff.md#phase-1-verification-
 5. **Address measured reliability and performance issues.** Start with reproducible
    failures and compare timings before and after each change. Batching the 51-file
    browser fixture reduced median test duration from 41.1 s to 9.3 s locally.
-6. **[Presentation mode](guide.md#present-a-page)** is implemented locally with larger
+6. **[Presentation mode](guide.md#present-a-page)** supports larger
    text, live diagrams and a fallback when fullscreen is unavailable.
+
+## Next up
+
+### Phase 2 — Adaptive and interactive learning
+
+Students should be able to see what they have practised, identify a difficult concept,
+choose what to study today and judge how much of an exam they have covered.
+The following work is planned. Each row is a proposed independently testable PR.
+
+#### 2.1 Learning progress and weak topics
+
+Start by auditing saved quiz ratings, practice attempts, lecture links and exam scope.
+Document which records persist, who can see them and what they can establish.
+Prefer existing data and routes. A current self-rating alone cannot establish a history
+of recurring mistakes or predict an exam grade.
+
+| Deliverable | Acceptance check |
+| --- | --- |
+| Personal progress by course, lecture and topic | A student can find questions marked **Not yet**, follow one to its source and see the count change after a confirmed rating. Distinguish unattempted material from mistakes. Show recurring mistakes only where repeated attempts are recorded. |
+| Daily study recommendations | A student sees why an overdue or difficult topic was selected, starts practice and returns to the lecture. With no history, offer a first activity. Identical inputs give the same recommendation without an AI call. |
+
+Use synthetic accounts to verify that classmates cannot see each other's progress
+and that removing course access also removes its recommendations and metadata.
+
+#### 2.2 Interactive scientific lectures
+
+| Deliverable | Acceptance check |
+| --- | --- |
+| Linked formulas, plots and examples | Ask the student to predict a change, then let them vary one parameter and compare the computed result with the plot and explanation. An explicitly linked example opens with its own values and units. Reset restores the example and leaves saved calculator defaults intact. |
+
+#### 2.3 Advanced worked examples
+
+| Deliverable | Acceptance check |
+| --- | --- |
+| Guided intermediate answers | Students can request progressive hints or reveal the solution at any time. Check intermediate values, units and rounding with the existing engines. Explain a known mistake and offer another valid exercise with different inputs. |
+
+#### 2.4 Personalised exam preparation
+
+| Deliverable | Acceptance check |
+| --- | --- |
+| Adaptive revision plans | Show coverage of the selected exam scope, including gaps. Preview changes based on overdue work and demonstrated difficulty. Applying a suggestion respects available study time and preserves completed tasks. |
+| Timed mock exams and review | A student can finish a timed attempt, review missed questions by topic, open the relevant lecture section and practise a similar problem. Keep the attempt result separate from self-ratings. |
+
+#### 2.5 Engineering quality
+
+Run these checks alongside the student work. Keep each improvement small and measurable.
+
+- Investigate [TEST-01](known-issues.md) with repeat runs and explicit screen readiness checks.
+- Centralise query keys as progress screens are touched. Verify rating updates refresh all affected views.
+- Compare representative formulas across the app, Python, HTML and Excel using independent references.
+- Add structured error logging for failing workflows without recording notes, answers or credentials.
+- Keep hosting, major refactors, standalone packages, advanced lecturer management and
+  additional AI integrations outside this phase.
 
 In parallel, finish [physical phone verification](#writing-and-keeping-your-notes) when
 Android and iOS devices are available. See the [handoff](ai-handoff.md#next-task) for the next task.
