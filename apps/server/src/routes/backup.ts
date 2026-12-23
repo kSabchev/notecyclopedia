@@ -134,6 +134,7 @@ backup.post('/preview', receiveArchive, async (req, res) => {
       files: data.files.length,
       pastExams: data.pastExams.length,
       courseQuestions: data.courseQuestions.length,
+      savedQuestions: data.savedQuestions.length,
       createdAt: data.createdAt,
     })
   })

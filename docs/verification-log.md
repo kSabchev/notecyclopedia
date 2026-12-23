@@ -346,3 +346,46 @@ history out of the handoff; the roadmap keeps future work and *Done*; known issu
 `scripts/check-docs.mjs` now reads `docs/` recursively, so the moved reports are still checked.
 `pnpm docs:check` passed (24 files) and `git diff --check` was clean. Statuses were checked against merged
 PRs on GitHub and the security table against the role checks in the server routes.
+
+## Daily suggestions and rating attempts
+
+23 December 2026, `feat/daily-recommendations`, local. Added `quiz_attempts` (migration
+`0035_quiz_attempts`), attempts recorded in `rateQuestion`, `GET /api/study/picks` and *Suggested for
+today* on Home (replacing the revisit count) and Practise.
+
+- The new server test (`study-picks.integration.test.ts`, 8 cases) passed on the first run: same-round
+  replacement and removal, recurring mistakes, rests ending, exam plans, a first activity, a classmate,
+  a removed member and the route. The rests test still passed.
+- The Home phone-width check in `revisit-and-cards.spec.ts` failed once: the taller suggestions pushed
+  *All pages* below the first 360 px screen. The check is about the floating symbols button covering the
+  link, so it now scrolls to the link first; the coverage assertion is unchanged.
+- Lint failed once on formatting in `lecture-quiz.ts`; Biome fixed it.
+- Final: lint, typecheck, build and `pnpm docs:check` passed; 209 server tests with coverage 95.79 /
+  85.25 / 87.03; 202 shared tests (vitest ran on Windows this time); 10 MCP; all 71 browser tests with
+  three workers on the first full run.
+- Screens inspected: Home and Practise at desktop and 360 px with long course names, the empty and the
+  error state. The error state relies on the query's own retries and a reload; it has no retry button.
+
+
+## Progress view, backups of saved questions and query keys
+
+23 December 2026, `feat/daily-recommendations`, local, on top of the entry above. Added *Your progress
+in this course* on Practise (`GET /api/study/progress`), saved questions and their attempts in personal
+backups, the student's time zone for same-round attempts, a shared query key module
+(`apps/web/src/lib/queryKeys.ts`), and a limit of three suggestions on Home.
+
+- New server tests passed: the time-zone case in `study-picks.integration.test.ts` (23:30 and 00:30 in
+  Sofia are two days, one day in UTC), `progress.integration.test.ts` (counts, recurring mistakes, trend,
+  another course not counted, a classmate, an outsider, a bad id and a removed member) and
+  `backup-saved-questions.integration.test.ts` (preview, restore, relinking to the restored course
+  question, attempts moved to the new course, none in a pack).
+- Typecheck failed once: `apps/mcp` compiles server files and the `trend()` result widened to `string`
+  inside a `Map`. Fixed with an explicit return type. `pnpm -s typecheck` printed nothing on failure, so
+  rerun without `-s` to see the error.
+- Lint failed twice on formatting (`lecture-quiz.ts`, `progress.integration.test.ts`, `progress.ts`);
+  `biome format --write` fixed it where `biome check --write` did not.
+- The Home phone check needed a scroll to *All pages* again; the assertion is unchanged.
+- Final: lint, typecheck, build and `pnpm docs:check` passed; 219 server tests with coverage 95.81 /
+  85.22 / 87.63; 202 shared tests, run twice on Windows; 10 MCP; all 71 browser tests with three workers.
+- Screens inspected: suggestions and progress at desktop and 360 px, with the empty and error states.
+  At 360 px Home's *Where was I* starts about 1,200 px down; the order is left to the user.

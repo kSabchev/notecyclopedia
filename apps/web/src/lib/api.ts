@@ -12,6 +12,7 @@ import type {
   Course,
   CourseConstant,
   CourseOverviewData,
+  CourseProgress,
   CourseRole,
   DailyExpansionKind,
   DailyQuestion,
@@ -36,6 +37,7 @@ import type {
   QuizRating,
   QuizStats,
   SearchHit,
+  StudyPick,
   SummaryScope,
   TodaysRevision,
   TokenScope,
@@ -120,6 +122,7 @@ export interface BackupSummary {
   /** Older servers do not count them. */
   pastExams?: number
   courseQuestions?: number
+  savedQuestions?: number
   createdAt: string
 }
 
@@ -132,6 +135,7 @@ export interface BackupImportResult {
   /** Older servers do not count them. */
   pastExams?: number
   courseQuestions?: number
+  savedQuestions?: number
   warnings: string[]
 }
 
@@ -494,6 +498,11 @@ export const api = {
       request<ExamPlan>('PATCH', `/study/plans/${planId}/items/${itemId}`, { done }),
     /** Today's tasks of the plans whose exam is ahead. */
     today: () => get<{ today: string; plans: TodaysRevision[] }>('/study/today'),
+    /** Today's suggestions: lectures to work on, each with its reason (no AI). */
+    picks: () => get<StudyPick[]>('/study/picks'),
+    /** Your progress in one course (no AI). */
+    progress: (courseId: string) =>
+      get<CourseProgress>(`/study/progress?courseId=${encodeURIComponent(courseId)}`),
   },
   daily: {
     today: () => get<{ day: string; question: DailyQuestion | null }>('/daily/today'),

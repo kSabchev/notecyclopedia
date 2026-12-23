@@ -104,25 +104,3 @@ export function PracticeProblems({ courseId, lecture }: { courseId: string; lect
     </section>
   )
 }
-
-/**
- * Home's quiet count of saved questions marked *Not yet*, linking to Practise (for their course, when they are all in
- * one). A count, not a reminder: nothing shows when there are none.
- */
-export function RevisitCount() {
-  const { t } = useTranslation()
-  const stats = useQuery({ queryKey: ['quiz-stats'], queryFn: api.lectures.quizStats })
-  const due = (stats.data ?? []).filter((s) => s.toRevisit > 0)
-  const count = due.reduce((n, s) => n + s.toRevisit, 0)
-  if (!count) return null
-  const courses = new Set(due.map((s) => s.courseId))
-  const courseId = courses.size === 1 ? due[0]?.courseId : undefined
-  return (
-    <p className="m-0 -mt-6 text-sm text-muted">
-      {t('practise.toRevisit', { count })}{' '}
-      <Link to="/practise" search={{ courseId }} className="font-semibold">
-        {t('practise.goPractise')}
-      </Link>
-    </p>
-  )
-}

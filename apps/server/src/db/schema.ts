@@ -662,6 +662,33 @@ export const quizQuestions = pgTable(
 )
 
 /**
+ * Each confirmed "Got it" or "Not yet" on a saved question, so progress can show what keeps being missed (ADR-007).
+ * Personal; kept per course: `courseId` is the question's course when it was rated. Changing your mind in the same
+ * round (the same day, since the question was last shown) replaces the row; clearing the rating removes it.
+ */
+export const quizAttempts = pgTable(
+  'quiz_attempts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    questionId: uuid('question_id')
+      .notNull()
+      .references(() => quizQuestions.id, { onDelete: 'cascade' }),
+    rating: text('rating', { enum: ['got', 'missed'] }).notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    index('quiz_attempts_user_course_idx').on(t.userId, t.courseId),
+    index('quiz_attempts_question_idx').on(t.questionId, t.createdAt),
+  ],
+)
+
+/**
  * A question of the course, kept by its editors (shared from their own bank, or written), that every member
  * practises at no AI cost. Each member practises their own copy in `quiz_questions`. It belongs to a section of a
  * page, so it follows the page to another course and goes when the page is deleted.

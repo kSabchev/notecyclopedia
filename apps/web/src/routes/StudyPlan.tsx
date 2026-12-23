@@ -21,6 +21,7 @@ import { api } from '../lib/api'
 import { formatCost, todayLocal, useDayLabel } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
 import { overviewAnchor, taskLecture } from '../lib/links'
+import { invalidatePlans } from '../lib/queryKeys'
 
 // The title and tasks are edited in text areas, so they wrap on a phone, but each stays one line of text.
 const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
@@ -57,13 +58,13 @@ export function StudyPlan() {
     onSuccess: (saved) => {
       // The edits shown stay the ones on screen; a slower earlier save must not undo a later change.
       qc.setQueryData(['study', 'plan', planId], saved)
-      qc.invalidateQueries({ queryKey: ['study', 'plans'] })
+      invalidatePlans(qc)
     },
   })
   const remove = useMutation({
     mutationFn: () => api.study.deletePlan(planId),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['study', 'plans'] })
+      invalidatePlans(qc)
       toast(t('toast.deleted'))
       navigate({ to: '/study' })
     },

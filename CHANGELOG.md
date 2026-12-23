@@ -11,13 +11,21 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 ### Upgrade steps
 
-- Run `pnpm db:migrate` for `0034_course_questions` ([#63](https://github.com/kSabchev/notecyclopedia/pull/63)).
+- Run `pnpm db:migrate` for `0034_course_questions` ([#63](https://github.com/kSabchev/notecyclopedia/pull/63))
+  and `0035_quiz_attempts` (daily suggestions).
 - Uploads send `courseId` and `pageId` in the URL, not the form body
   ([#69](https://github.com/kSabchev/notecyclopedia/pull/69)). Reload open tabs; direct clients must
   [update](docs/development.md#file-upload-requests).
 
 ### Added
 
+- *Suggested for today* on Home and Practise: lectures to work on, each with its reason (missed more than once,
+  *Not yet*, due again, not tried, an exam ahead), without AI. Each rating is kept as an attempt per course. The
+  Home count of questions to revisit is replaced by these suggestions (Home shows the first three).
+- *Your progress in this course* on Practise: each lecture's counts and trend, questions missed more than once,
+  and lectures not practised yet.
+- Personal backups now include your saved questions with their ratings and attempts; restoring relinks copies of
+  course questions. Course packs still carry none.
 - Course questions that editors share or write, practised by every member with personal ratings, and
   carried in course packs ([#63](https://github.com/kSabchev/notecyclopedia/pull/63)).
 - *Builds on* prerequisites on a page and step-through calculator solutions

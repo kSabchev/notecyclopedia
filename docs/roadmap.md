@@ -22,55 +22,78 @@ that were run are in the [verification log](verification-log.md).
 
 Students should be able to see what they have practised, identify a difficult concept,
 choose what to study today and judge how much of an exam they have covered.
-The following work is planned. Each row is a proposed independently testable PR.
+Each row is an independently testable PR.
+
+**Order.** Status as of 23 December 2026; *built* means local on `feat/daily-recommendations`, not merged.
+
+1. 2.1 progress, suggestions and backups of saved questions: built.
+2. 2.1 practice problem results: next. Small, and makes calculator practice count in suggestions.
+3. 2.3 guided intermediate answers, before 2.2: it joins pieces already merged (guided steps,
+   common-mistake hints, practice problems).
+4. 2.2 linked formulas, plots and examples.
+5. 2.4 mock exams, in four steps, starting with one paid measurement of grading.
+6. 2.4 adaptive revision plans, last: they use the difficulty that 2.1 and the mock exams record.
+
+2.5 runs alongside. Decisions waiting on the user are in the [handoff](ai-handoff.md#decisions-needed-from-the-user).
 
 #### 2.1 Learning progress and weak topics
 
-Built on saved questions, their *Got it* rests, lecture links, plan tasks and exam scope, plus a new
-record of each rating ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course)), kept per course.
-Progress can then show trends and recurring mistakes within a course. It does not predict a grade.
+Built on saved questions, their *Got it* rests, lecture links, plan tasks and exam scope, plus a record of
+each rating ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course)), kept per course.
+Progress shows trends and recurring mistakes within a course. It does not predict a grade.
 
-| Deliverable | Acceptance check |
-| --- | --- |
-| Rating attempts | Each confirmed *Got it* or *Not yet* adds an attempt with its course; clearing a rating adds none. A classmate, a former member's course view and a course pack never show them; a personal backup restores them. Migration only; no backfill. |
-| Personal progress by course, lecture and topic | A student can find questions marked **Not yet**, follow one to its source and see the count change after a confirmed rating. Each lecture shows *Not yet*, *Got it*, not rated and never practised separately. Within a course, questions missed on two or more attempts are listed as recurring mistakes, and each lecture shows its trend over time. |
-| Daily study recommendations | Shown when the student opens Home or Practise; never a notification, reminder or background job (see [Dropped](#dropped)). Picks from *Not yet* questions (recurring mistakes first), *Got it* questions whose rest has ended, today's plan tasks and in-scope lectures never practised, closer exams first. Each pick says why it was chosen, starts practice and links to the lecture. With no ratings, offer a first activity. Identical inputs give the same picks without an AI call. |
+| Deliverable | Status | Acceptance check |
+| --- | --- | --- |
+| Rating attempts | Built | Each confirmed *Got it* or *Not yet* adds an attempt with its course; changing it in the same round (since last shown, the same day in the student's time zone) replaces it and clearing it removes it. A classmate, a former member and a course pack never see them. No backfill. |
+| Saved questions in backups | Built | A personal backup carries your saved questions with ratings and attempts; a restore keeps ratings, remaps attempts to the restored course and relinks copies of course questions without duplicates. A course pack carries none. |
+| Daily study recommendations | Built | Shown when the student opens Home (top three) or Practise (up to five); never a notification, reminder or background job (see [Dropped](#dropped)). Picks from recurring mistakes, *Not yet*, *Got it* due again, not tried and, with an exam plan, lectures with no questions, closer exams first. Today's plan tasks stay in *Today's revision*. Each pick says why, starts practice and links to the lecture. With nothing rated, a first activity. Same data, same picks, no AI. |
+| Personal progress by course and lecture | Built | On Practise for the chosen course: *Not yet*, *Got it*, not rated and recurring per lecture; recurring mistakes listed with their page; lectures never practised; a trend when both 14-day windows have 3 or more attempts. Only the student sees it; removing course access hides it. |
+| Practice problem results | Planned | Each checked answer to a calculator practice problem is kept (calculator, course, lecture, right or wrong, time), personal like attempts. Suggestions and progress count a lecture's wrong answers. Needs a table and an ADR addendum; the numbers stay checked in the browser by the engine. |
 
-Use synthetic accounts to verify that classmates cannot see each other's progress
-and that removing course access also removes its recommendations and metadata.
+Topic-level progress (by section heading rather than lecture) waits until students ask for it.
 
 #### 2.2 Interactive scientific lectures
 
-| Deliverable | Acceptance check |
-| --- | --- |
-| Linked formulas, plots and examples | Ask the student to predict a change, then let them vary one parameter and compare the computed result with the plot and explanation. An explicitly linked example opens with its own values and units. Reset restores the example and leaves saved calculator defaults intact. |
+| Deliverable | Status | Acceptance check |
+| --- | --- | --- |
+| Linked formulas, plots and examples | Planned | Ask the student to predict a change, then let them vary one parameter and compare the computed result with the plot and explanation. An explicitly linked example opens with its own values and units. Reset restores the example and leaves saved calculator defaults intact. |
 
 #### 2.3 Advanced worked examples
 
-| Deliverable | Acceptance check |
-| --- | --- |
-| Guided intermediate answers | Students can request progressive hints or reveal the solution at any time. Check intermediate values, units and rounding with the existing engines. Explain a known mistake and offer another valid exercise with different inputs. |
+| Deliverable | Status | Acceptance check |
+| --- | --- | --- |
+| Guided intermediate answers | Planned | Students can request progressive hints or reveal the solution at any time. Check intermediate values, units and rounding with the existing engines. Explain a known mistake and offer another valid exercise with different inputs. A wrong intermediate answer is kept as a practice problem result. |
 
 #### 2.4 Personalised exam preparation
 
-| Deliverable | Acceptance check |
-| --- | --- |
-| Adaptive revision plans | Show coverage of the selected exam scope, including gaps. Preview changes based on overdue work and demonstrated difficulty. Applying a suggestion respects available study time and preserves completed tasks. |
-| Timed mock exams and review | A student picks a course, exam scope and length; questions come from saved and course questions and past exam problems in scope. A timer runs; answers are typed. A student can finish a timed attempt, review missed questions by topic, open the relevant lecture section and practise a similar problem. |
-| AI grading of mock exams | Graded with Claude only when the student submits ([ADR-008](decisions.md#adr-008-grade-mock-exams-with-ai-on-submit)), one request per attempt, with the estimated cost shown before starting and counted in the daily AI budget. The grader gets each question, its saved answer, the source passage (AI-visible pages only) and, for calculator problems, the engine's computed values; it does not compute numbers itself. Each answer gets *correct*, *partly* or *incorrect* with one line of feedback, labelled as AI-graded; the student can override a verdict. The result is kept as a personal attempt (in personal backups, never in course packs, hidden from classmates) and never changes quiz self-ratings. A failed request keeps the answers and can be retried. Stand-in tests cover the request contents; a grading case joins `pnpm evals`, run on request. |
+Mock exams follow [ADR-008](decisions.md#adr-008-grade-mock-exams-with-ai-on-submit) and are built in this order:
+
+| Step | Status | Acceptance check |
+| --- | --- | --- |
+| 1. Grading prompt and eval | Planned | A grading call with stand-in tests for its request contents, and a grading case in `pnpm evals` with a correct, a partly correct, a wrong and an off-topic answer. One real run, **only with the user's approval**, records the cost per question. Rough estimate, to be measured: about 2,000 input tokens per question with its source passage, so a 10-question attempt is roughly $0.05–0.12 depending on the model. |
+| 2. Timed attempts | Planned | A student picks a course, exam scope and length; questions come from saved and course questions and past exam problems in scope. A timer runs; answers are typed and kept if the tab closes. The estimated cost (from step 1) shows before starting. A new personal table for attempts, in personal backups, never in packs. |
+| 3. Grading on submit | Planned | One request per attempt, counted in the daily AI budget. The grader gets each question, its saved answer, the source passage (AI-visible pages only) and, for calculator problems, the engine's values; it does not compute numbers. *Correct*, *partly* or *incorrect* with one line of feedback, labelled AI-graded; the student can override. Never changes quiz self-ratings. A failed request keeps the answers and can be retried. |
+| 4. Review | Planned | Missed questions by lecture, each opening its lecture section and offering practice; the attempt appears in progress, separately from self-ratings. |
+| Adaptive revision plans | Planned, last | Show coverage of the selected exam scope, including gaps. Preview changes based on overdue work, recurring mistakes and mock exam results. Applying a suggestion respects available study time and preserves completed tasks. |
 
 #### 2.5 Engineering quality
 
 Run these alongside the student work, small and measurable. Details are in
 [Engineering health](#engineering-health) and [Speed and upkeep](#speed-and-upkeep).
 
+- **Query keys in one place:** started. The study screens use `apps/web/src/lib/queryKeys.ts`, so a rating
+  refreshes stats, lists, suggestions and progress, and a plan change refreshes suggestions. Move other screens
+  as they are touched.
 - **Screens that say when they are ready**, starting with [TEST-01](known-issues.md): repeat runs, then
   explicit readiness checks.
-- **Query keys in one place**, as the progress screens are touched. Check that a rating refreshes every
-  view that shows it.
+- **Tests on every machine:** the shared tests ran on Windows on 23 December 2026 (202 passed, twice).
+  Confirm on a second run under Application Control, then close the item or document WSL.
 - **Formulas compiled once:** first compare representative formulas across the app, Python, HTML and
   Excel against independent references.
 - **Structured logs** for failing workflows, without notes, answers or credentials.
+- **Home order on phones:** at 360 px *Where was I* starts about 1,200 px down, below today's question and
+  the suggestions. Home now shows three suggestions; whether to move *Where was I* up is a product decision
+  (see the handoff).
 
 Outside this phase: hosting, major refactors, workspace packages and subject packs, advanced lecturer
 management and additional AI integrations.
@@ -95,7 +118,7 @@ From an architecture review in December 2026: what keeps a growing app safe to c
 
 - [ ] **Tests that run on every machine:** on Windows with Application Control, vitest's native rollup module is
       blocked, so `@nc/shared` tests run only in CI. Document running them in WSL or Docker, or move them to the Node
-      test runner the server uses.
+      test runner the server uses. On 23 December 2026 they ran locally (202 passed); recheck before closing.
 - [ ] **One API contract for the web app and the server:** `apps/web/src/lib/api.ts` (about 500 lines) is written by
       hand and typed by assumption, so a changed route fails only at runtime. Use the zod schemas in `@nc/shared` for
       responses too, or generate the client from the routes (ts-rest, or OpenAPI from zod).

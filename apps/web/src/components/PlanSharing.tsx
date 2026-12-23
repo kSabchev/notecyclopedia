@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { useSession } from '../lib/auth'
+import { invalidatePlans } from '../lib/queryKeys'
 import { Spinner } from './feedback'
 import { ErrorNote, btn, inputCls } from './ui'
 
@@ -86,7 +87,7 @@ export function ImportPlan({ courses }: { courses: { id: string; name: string }[
       }
       return api.study.importPlan(chosen, plan, keepProgress)
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['study', 'plans'] }),
+    onSuccess: () => invalidatePlans(qc),
     onError: setError,
   })
   return (

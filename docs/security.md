@@ -43,7 +43,7 @@ membership on the server for each request. The matrix describes permission to co
 | Practise and rate course questions (personal copy) | Yes | Yes | Yes | No |
 | Delete your copy of a course question | No | No | No | No |
 | Export a course pack | Yes | Yes | No | No |
-| Read another person's ratings, plans or chats | No | No | No | No |
+| Read another person's ratings, attempts, suggestions, plans or chats | No | No | No | No |
 | Read another person's private calculator or metadata | No | No | No | No |
 | Use an AI-hidden page as a chat source | No | No | No | No |
 

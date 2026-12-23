@@ -1,0 +1,119 @@
+import type { CourseProgress, LectureProgress } from '@nc/shared'
+import { and, asc, desc, eq, gte, isNotNull, sql } from 'drizzle-orm'
+import { db, schema } from '../../db'
+import { syncCourseQuestions } from './course-questions'
+import { RECURRING_MISSES, missedRepeatedly } from './study-picks'
+
+/**
+ * Your progress in one course, from your saved questions and their attempts (ADR-007): how each lecture stands, which
+ * questions you keep missing, and which lectures you have not practised. Personal, and per course: attempts made in
+ * another course do not count here. The caller checks course access.
+ */
+
+/** Days in each window the trend compares. */
+export const TREND_DAYS = 14
+/** Attempts each window needs before a trend is shown. */
+export const TREND_MIN_ATTEMPTS = 3
+/** How far the share of "Got it" must move, in points, to count as up or down. */
+export const TREND_POINTS = 15
+/** How many recurring mistakes are listed. */
+export const RECURRING_LIST = 20
+
+export async function courseProgress(
+  userId: string,
+  courseId: string,
+  now = new Date(),
+): Promise<CourseProgress> {
+  await syncCourseQuestions(userId, [courseId])
+  const q = schema.quizQuestions
+  const p = schema.pages
+  const a = schema.quizAttempts
+  const mine = and(eq(q.userId, userId), eq(p.courseId, courseId))
+  const day = 86_400_000
+  const recentFrom = new Date(now.getTime() - TREND_DAYS * day)
+  const earlierFrom = new Date(now.getTime() - 2 * TREND_DAYS * day)
+  const recurring = sql`${q.rating} = 'missed' AND ${missedRepeatedly()}`
+  const misses = sql<number>`(SELECT count(*) FROM ${a} WHERE ${a.questionId} = ${q.id} AND ${a.rating} = 'missed' AND ${a.courseId} = ${p.courseId})::int`
+
+  const [counts, windows, mistakes, lectures] = await Promise.all([
+    db
+      .select({
+        lectureNumber: p.lectureNumber,
+        notYet: sql<number>`(count(*) FILTER (WHERE ${q.rating} = 'missed'))::int`,
+        gotIt: sql<number>`(count(*) FILTER (WHERE ${q.rating} = 'got'))::int`,
+        notRated: sql<number>`(count(*) FILTER (WHERE ${q.rating} IS NULL))::int`,
+        recurring: sql<number>`(count(*) FILTER (WHERE ${recurring}))::int`,
+      })
+      .from(q)
+      .innerJoin(p, eq(p.id, q.pageId))
+      .where(mine)
+      .groupBy(p.lectureNumber),
+    db
+      .select({
+        lectureNumber: p.lectureNumber,
+        recentGot: sql<number>`(count(*) FILTER (WHERE ${a.createdAt} >= ${recentFrom.toISOString()}::timestamp AND ${a.rating} = 'got'))::int`,
+        recentAll: sql<number>`(count(*) FILTER (WHERE ${a.createdAt} >= ${recentFrom.toISOString()}::timestamp))::int`,
+        earlierGot: sql<number>`(count(*) FILTER (WHERE ${a.createdAt} < ${recentFrom.toISOString()}::timestamp AND ${a.rating} = 'got'))::int`,
+        earlierAll: sql<number>`(count(*) FILTER (WHERE ${a.createdAt} < ${recentFrom.toISOString()}::timestamp))::int`,
+      })
+      .from(a)
+      .innerJoin(q, eq(q.id, a.questionId))
+      .innerJoin(p, eq(p.id, q.pageId))
+      .where(
+        and(
+          eq(a.userId, userId),
+          eq(a.courseId, courseId),
+          eq(p.courseId, courseId),
+          gte(a.createdAt, earlierFrom),
+          sql`${a.createdAt} <= ${now.toISOString()}::timestamp`,
+        ),
+      )
+      .groupBy(p.lectureNumber),
+    db
+      .select({
+        id: q.id,
+        question: q.question,
+        pageId: q.pageId,
+        pageTitle: p.title,
+        nodeId: q.nodeId,
+        lectureNumber: p.lectureNumber,
+        misses,
+      })
+      .from(q)
+      .innerJoin(p, eq(p.id, q.pageId))
+      .where(and(mine, recurring))
+      .orderBy(desc(misses), sql`${p.lectureNumber} ASC NULLS LAST`, asc(q.createdAt))
+      .limit(RECURRING_LIST),
+    db
+      .selectDistinct({ lectureNumber: p.lectureNumber })
+      .from(p)
+      .where(and(eq(p.courseId, courseId), isNotNull(p.lectureNumber))),
+  ])
+
+  const trendOf = new Map(windows.map((w) => [w.lectureNumber, trend(w)]))
+  const practised = new Set(counts.map((c) => c.lectureNumber))
+  const byLecture = (x: { lectureNumber: number | null }, y: { lectureNumber: number | null }) =>
+    (x.lectureNumber ?? Number.MAX_SAFE_INTEGER) - (y.lectureNumber ?? Number.MAX_SAFE_INTEGER)
+  return {
+    lectures: counts
+      .map((c): LectureProgress => ({ ...c, trend: trendOf.get(c.lectureNumber) ?? null }))
+      .sort(byLecture),
+    recurring: mistakes.filter((m) => m.misses >= RECURRING_MISSES),
+    neverPractised: lectures
+      .map((l) => l.lectureNumber as number)
+      .filter((n) => !practised.has(n))
+      .sort((x, y) => x - y),
+  }
+}
+
+/** Up, down or steady by the share of "Got it" in each window; null when either has too few attempts. */
+export function trend(w: {
+  recentGot: number
+  recentAll: number
+  earlierGot: number
+  earlierAll: number
+}): LectureProgress['trend'] {
+  if (w.recentAll < TREND_MIN_ATTEMPTS || w.earlierAll < TREND_MIN_ATTEMPTS) return null
+  const change = (100 * w.recentGot) / w.recentAll - (100 * w.earlierGot) / w.earlierAll
+  return change >= TREND_POINTS ? 'up' : change <= -TREND_POINTS ? 'down' : 'steady'
+}

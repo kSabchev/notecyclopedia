@@ -383,6 +383,64 @@ export interface LectureQuiz {
 export const QUIZ_FILTERS = ['missed', 'unrated', 'got', 'all'] as const
 export type QuizFilter = (typeof QUIZ_FILTERS)[number]
 
+/**
+ * Why a lecture is suggested today, in order of priority: questions missed on two or more attempts, marked
+ * *Not yet*, known but due again, saved and never tried, a lecture with an exam ahead and no questions yet, or (with
+ * nothing rated at all) a place to start.
+ */
+export type StudyPickKind = 'recurring' | 'missed' | 'due' | 'unrated' | 'unpractised' | 'start'
+
+/** One of today's suggestions: a lecture to work on and why. Chosen without AI, the same for the same data. */
+export interface StudyPick {
+  kind: StudyPickKind
+  courseId: string
+  courseName: string
+  /** Null for pages without a lecture number. */
+  lectureNumber: number | null
+  /** The lecture's first page, to open when its original is not uploaded. */
+  pageId: string | null
+  /** The questions the reason counts (0 for `unpractised` and `start`). */
+  count: number
+  /** The nearest exam of an active plan for the course, YYYY-MM-DD. */
+  examDate: string | null
+}
+
+/** How a lecture stands in your practice, within one course (ADR-007). */
+export interface LectureProgress {
+  /** Null for pages without a lecture number. */
+  lectureNumber: number | null
+  notYet: number
+  gotIt: number
+  notRated: number
+  /** Marked *Not yet* now and on two or more attempts. */
+  recurring: number
+  /**
+   * The share of *Got it* among attempts in the last 14 days against the 14 days before: `up` or `down` by 15 points
+   * or more, else `steady`; null with fewer than 3 attempts in either window.
+   */
+  trend: 'up' | 'down' | 'steady' | null
+}
+
+/** A question you keep missing, to go back to. */
+export interface RecurringMistake {
+  id: string
+  question: string
+  pageId: string
+  pageTitle: string
+  nodeId: string | null
+  lectureNumber: number | null
+  /** *Not yet* attempts in this course. */
+  misses: number
+}
+
+/** Your progress in one course: by lecture, the questions you keep missing, and lectures not practised yet. */
+export interface CourseProgress {
+  lectures: LectureProgress[]
+  recurring: RecurringMistake[]
+  /** Lectures with pages but no saved questions. */
+  neverPractised: number[]
+}
+
 /** A lecture's saved quiz questions, for its card. */
 export interface QuizStats {
   courseId: string

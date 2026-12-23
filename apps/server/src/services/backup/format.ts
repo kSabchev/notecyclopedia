@@ -163,6 +163,35 @@ const backupObjectSchema = z.object({
     )
     .max(50_000)
     .default([]),
+  /**
+   * Your saved quiz questions on the backed-up pages, with your ratings and each rating attempt (personal: never in a
+   * course pack); older backups have none. `courseQuestion` is the position in `courseQuestions` of the course
+   * question it is your copy of.
+   */
+  savedQuestions: z
+    .array(
+      z.object({
+        pageId: z.string().uuid(),
+        nodeId: z.string().max(100).nullable(),
+        section: z.string().min(1).max(300),
+        sectionHash: z.string().max(100).nullable(),
+        question: z.string().min(1).max(5000),
+        answer: z.string().min(1).max(10_000),
+        rating: z.enum(['got', 'missed']).nullable(),
+        ratedAt: timestampSchema.nullable(),
+        gotCount: z.number().int().nonnegative().max(10_000),
+        confirmedAt: timestampSchema.nullable(),
+        servedAt: timestampSchema.nullable(),
+        courseQuestion: z.number().int().nonnegative().nullable(),
+        createdAt: timestampSchema,
+        attempts: z
+          .array(z.object({ rating: z.enum(['got', 'missed']), createdAt: timestampSchema }))
+          .max(5000)
+          .default([]),
+      }),
+    )
+    .max(100_000)
+    .default([]),
 })
 export const backupSchema = backupObjectSchema.superRefine((backup, ctx) => {
   const courseIds = new Set(backup.courses.map((course) => course.id))
@@ -195,6 +224,26 @@ export const backupSchema = backupObjectSchema.superRefine((backup, ctx) => {
         path: ['courseQuestions', index, 'pageId'],
       })
   })
+  backup.savedQuestions.forEach((question, index) => {
+    if (!pageIds.has(question.pageId))
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Saved question references a page not included in the backup',
+        path: ['savedQuestions', index, 'pageId'],
+      })
+    if (question.courseQuestion !== null && question.courseQuestion >= backup.courseQuestions.length)
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Saved question references a course question not included in the backup',
+        path: ['savedQuestions', index, 'courseQuestion'],
+      })
+  })
+  if (backup.kind === 'course-pack' && backup.savedQuestions.length)
+    ctx.addIssue({
+      code: 'custom',
+      message: 'A course pack cannot hold personal saved questions',
+      path: ['savedQuestions'],
+    })
   const keysByCourse = new Set<string>()
   const builtInKeys = new Set(BUILT_IN_CONSTANTS.map((constant) => constant.key))
   backup.constants.forEach((constant, index) => {

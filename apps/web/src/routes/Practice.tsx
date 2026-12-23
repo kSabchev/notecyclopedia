@@ -3,14 +3,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CourseProgressView } from '../components/CourseProgress'
 import { CourseQuestionControls, WriteCourseQuestion } from '../components/CourseQuestions'
 import { useConfirm } from '../components/FeedbackProvider'
 import { Markdown } from '../components/Markdown'
 import { PracticeProblems, TodaysQuestion } from '../components/PractiseParts'
 import { NotesChanged, QuizRound } from '../components/QuizRound'
+import { StudyPicks } from '../components/StudyPicks'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, SectionHeader, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
+import { invalidateQuiz, studyKeys } from '../lib/queryKeys'
 
 export interface PracticeSearch {
   courseId?: string
@@ -31,7 +34,7 @@ export function Practice() {
   const qc = useQueryClient()
   const confirm = useConfirm()
   const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
-  const stats = useQuery({ queryKey: ['quiz-stats'], queryFn: api.lectures.quizStats })
+  const stats = useQuery({ queryKey: studyKeys.quizStats, queryFn: api.lectures.quizStats })
   const courseId = search.courseId ?? courses.data?.[0]?.id ?? ''
   const canEdit = !!courseId && courses.data?.find((c) => c.id === courseId)?.role !== 'viewer'
   const lecture = search.lecture
@@ -45,21 +48,28 @@ export function Practice() {
   const [query, setQuery] = useState('')
   const deferredQuery = useDeferredValue(query)
   const questions = useQuery({
-    queryKey: ['quiz-questions', courseId, lecture ?? null, filter, deferredQuery.trim()],
+    queryKey: studyKeys.quizQuestionList(courseId, lecture ?? null, filter, deferredQuery.trim()),
     queryFn: () => api.lectures.questions(courseId, { lectureNumber: lecture, filter, q: deferredQuery }),
     enabled: !!courseId,
   })
 
   const [round, setRound] = useState<{ quiz: LectureQuiz; n: number } | null>(null)
+  // A round of the chosen course and lecture, or of a suggestion's (which also becomes the chosen one).
   const practise = useMutation({
-    mutationFn: () => api.lectures.practice(courseId, lecture ?? null),
-    onSuccess: (quiz) => setRound((r) => ({ quiz, n: (r?.n ?? 0) + 1 })),
+    mutationFn: (scope?: { courseId: string; lecture: number | undefined }) =>
+      api.lectures.practice(scope?.courseId ?? courseId, (scope ? scope.lecture : lecture) ?? null),
+    onSuccess: (quiz) => {
+      setRound((r) => ({ quiz, n: (r?.n ?? 0) + 1 }))
+      // Started from further down (progress) or a suggestion: bring the round into view.
+      requestAnimationFrame(() =>
+        document.getElementById('practice-round')?.scrollIntoView({ block: 'start' }),
+      )
+    },
   })
   const remove = useMutation({
     mutationFn: api.lectures.deleteQuestion,
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['quiz-questions'] })
-      qc.invalidateQueries({ queryKey: ['quiz-stats'] })
+      invalidateQuiz(qc)
     },
   })
 
@@ -79,7 +89,18 @@ export function Practice() {
         <p className="m-0 max-w-[640px] text-muted">{t('practice.intro')}</p>
       </header>
 
-      <section aria-label={t('practice.round')} className="flex flex-col gap-4">
+      <StudyPicks
+        onPractise={(pickCourse, pickLecture) => {
+          setScope({ courseId: pickCourse, lecture: pickLecture })
+          practise.mutate({ courseId: pickCourse, lecture: pickLecture })
+        }}
+      />
+
+      <section
+        id="practice-round"
+        aria-label={t('practice.round')}
+        className="flex scroll-mt-20 flex-col gap-4"
+      >
         <div className="flex flex-wrap items-end gap-4">
           <label className="flex min-w-48 flex-col gap-1 text-[13px] font-semibold text-muted">
             {t('study.course')}
@@ -163,6 +184,17 @@ export function Practice() {
         <TodaysQuestion />
         {courseId && <PracticeProblems courseId={courseId} lecture={lecture} />}
       </div>
+
+      {courseId && (
+        <CourseProgressView
+          courseId={courseId}
+          onPractise={(n) => {
+            setRound(null)
+            setScope({ lecture: n })
+            practise.mutate({ courseId, lecture: n })
+          }}
+        />
+      )}
 
       <section aria-labelledby="practice-bank" className="flex flex-col gap-4">
         <SectionHeader id="practice-bank" title={t('practice.bank')} />

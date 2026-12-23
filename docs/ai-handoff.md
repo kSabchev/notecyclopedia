@@ -6,19 +6,21 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 ## Snapshot
 
 **Last updated:** 23 December 2026.
-**Objective:** start [Phase 2.1, learning progress](roadmap.md#21-learning-progress-and-weak-topics).
+**Objective:** finish [Phase 2.1, learning progress](roadmap.md#21-learning-progress-and-weak-topics).
 
-**Branch and PRs.** `main` is at `744a073`, after [#78](https://github.com/kSabchev/notecyclopedia/pull/78)
-(Phase 2 plan). Phase 1 merged in [#77](https://github.com/kSabchev/notecyclopedia/pull/77);
-[CI run 299](https://github.com/kSabchev/notecyclopedia/actions/runs/51330531873) passed on its head `cc2bcda`.
-`docs/cleanup` reorganises the docs: future-only roadmap, open-only known issues, audits in `docs/audits/`,
-this snapshot and the [verification log](verification-log.md), a rewritten `AGENTS.md`. Check its PR status.
+**Branch and PRs.** `main` is at `744a073`. [#79](https://github.com/kSabchev/notecyclopedia/pull/79)
+(docs reorganisation and Phase 2 decisions) is open with CI passing. `feat/daily-recommendations` is based
+on `docs/cleanup`; it is not committed or pushed yet.
 
-**Uncommitted work to preserve:** none on `main`.
+**Uncommitted work to preserve:** all of `feat/daily-recommendations`: rating attempts (migration
+`0035_quiz_attempts`, applied to the local development database), *Suggested for today* on Home (three)
+and Practise, *Your progress in this course* on Practise, saved questions and attempts in personal
+backups, same-round attempts by the student's time zone, and `apps/web/src/lib/queryKeys.ts`.
 
-**Last full checks** (local, Phase 1): 202 shared, 200 server, 10 MCP and 70 browser tests passed;
-lint, typecheck, build, documentation links and diff checks passed. Details are in the
-[verification log](verification-log.md#phase-1-verification-and-presentation).
+**Last full checks** (local): lint, typecheck, build and docs check passed; 219 server tests (coverage
+95.81 / 85.22 / 87.63), 202 shared (Windows, twice), 10 MCP and 71 browser tests passed. Typecheck and
+lint each failed before passing; see the
+[verification log](verification-log.md#progress-view-backups-of-saved-questions-and-query-keys).
 
 ## Known failures and assumptions
 
@@ -26,35 +28,28 @@ lint, typecheck, build, documentation links and diff checks passed. Details are 
 - Physical Android and iOS installation and offline launch are untested ([PHONE-01](known-issues.md)).
 - Ambiguous unit conversions in formulas still need human review ([SCI-03](known-issues.md)).
 - Per-user throttling and storage quotas are deferred until before shared hosting.
+- Attempts are read one course at a time ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course));
+  the progress view follows that.
 
 ## Decisions needed from the user
 
-None open. Decided on 23 December 2026:
-
-1. **Record rating attempts, per course**
-   ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course)). Read as: each attempt stores
-   its course and history is shown one course at a time; cross-course views come later.
-2. **Daily recommendations appear on Home and Practise** when the student opens them, never as a
-   reminder ([Dropped](roadmap.md#dropped)).
-3. **Timed mock exams are graded by AI on submit** (2.4), planned in the
-   [roadmap](roadmap.md#24-personalised-exam-preparation) and
-   [ADR-008](decisions.md#adr-008-grade-mock-exams-with-ai-on-submit) (proposed).
+1. **Home order on phones.** At 360 px *Where was I* starts about 1,200 px down, below today's question
+   and three suggestions. Keep it, or move *Where was I* above the suggestions on phones?
+2. **One paid grading eval run** for mock exams (step 1 of
+   [2.4](roadmap.md#24-personalised-exam-preparation)), roughly $0.05–0.12 per 10-question attempt.
+   Not run until approved.
+3. **Commit and PR** for `feat/daily-recommendations`, stacked on #79.
 
 ## Next task
 
-Rating attempts, the first deliverable of [2.1](roadmap.md#21-learning-progress-and-weak-topics).
+Practice problem results, the remaining item of
+[2.1](roadmap.md#21-learning-progress-and-weak-topics): keep each checked answer to a calculator practice
+problem (calculator, course, lecture, right or wrong, time), personal like attempts, and count a
+lecture's wrong answers in suggestions and progress.
 
-1. Add `quiz_attempts` (user, course, saved question with cascade delete, rating, time) with
-   `pnpm db:generate`, and an index on user and course.
-2. Write a row wherever a rating is confirmed in `apps/server/src/services/study/lecture-quiz.ts`,
-   in the same transaction; none when a rating is cleared.
-3. Include attempts in personal backups (export, import, preview count); exclude them from course packs.
-4. Filter them by current membership in every read.
-
-**Done when:** a server test with two synthetic students shows each rating adds one attempt with the
-right course, clearing adds none, a classmate and a removed member see none, a pack has none and a
-backup round trip keeps them; typecheck, coverage floors and `pnpm docs:check` pass. Then build
-progress and recommendations on top.
+**Done when:** the roadmap row's check passes; an ADR-007 addendum and migration are reviewed; a server test
+with two synthetic students covers isolation and removed access; backups include the results; desktop and
+360 px screens are checked.
 
 ## Deferred
 
