@@ -216,13 +216,41 @@ export async function restoreBackup(userId: string, archivePath: string) {
         )
       }
 
+      // New ids up front, so your copies below can point at the restored course questions.
+      const courseQuestionIds = data.courseQuestions.map(() => randomUUID())
       await insertBatches(
-        data.courseQuestions.map((question) => ({
+        data.courseQuestions.map((question, i) => ({
           ...question,
+          id: courseQuestionIds[i] as string,
           pageId: pageMap.get(question.pageId) as string,
           createdBy: userId,
         })),
         (batch) => tx.insert(schema.courseQuestions).values(batch),
+      )
+
+      const pageCourse = new Map(data.pages.map((p) => [p.id, courseMap.get(p.courseId) as string]))
+      const savedIds = data.savedQuestions.map(() => randomUUID())
+      await insertBatches(
+        data.savedQuestions.map(({ attempts: _, courseQuestion, pageId, ...question }, i) => ({
+          ...question,
+          id: savedIds[i] as string,
+          userId,
+          pageId: pageMap.get(pageId) as string,
+          courseQuestionId: courseQuestion === null ? null : (courseQuestionIds[courseQuestion] ?? null),
+        })),
+        (batch) => tx.insert(schema.quizQuestions).values(batch),
+      )
+      await insertBatches(
+        data.savedQuestions.flatMap((question, i) =>
+          question.attempts.map((attempt) => ({
+            userId,
+            courseId: pageCourse.get(question.pageId) as string,
+            questionId: savedIds[i] as string,
+            rating: attempt.rating,
+            createdAt: attempt.createdAt,
+          })),
+        ),
+        (batch) => tx.insert(schema.quizAttempts).values(batch),
       )
 
       for (const exam of data.pastExams) {
@@ -294,6 +322,7 @@ export async function restoreBackup(userId: string, archivePath: string) {
       files: data.files.length,
       pastExams: data.pastExams.length,
       courseQuestions: data.courseQuestions.length,
+      savedQuestions: data.savedQuestions.length,
       warnings: [...new Set(warnings)],
     }
   } finally {

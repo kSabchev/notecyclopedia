@@ -193,7 +193,9 @@ lectures.get('/quiz/stats', async (req, res) => {
 /** "Got it" or "Not yet" for a saved question (null clears it). */
 lectures.patch('/quiz/questions/:id', async (req, res) => {
   const { rating } = z.object({ rating: z.enum(['got', 'missed']).nullable() }).parse(req.body)
-  await rateQuestion(z.string().uuid().parse(param(req, 'id')), me(req).id, rating)
+  const user = me(req)
+  const timeZone = (user as { timezone?: string | null }).timezone
+  await rateQuestion(z.string().uuid().parse(param(req, 'id')), user.id, rating, new Date(), timeZone)
   res.status(204).end()
 })
 

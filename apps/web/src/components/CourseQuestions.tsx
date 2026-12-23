@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { invalidateQuiz } from '../lib/queryKeys'
 import { useConfirm } from './FeedbackProvider'
 import { ErrorNote, btn, inputCls } from './ui'
 
@@ -11,8 +12,7 @@ import { ErrorNote, btn, inputCls } from './ui'
 function useRefresh() {
   const qc = useQueryClient()
   return () => {
-    qc.invalidateQueries({ queryKey: ['quiz-questions'] })
-    qc.invalidateQueries({ queryKey: ['quiz-stats'] })
+    invalidateQuiz(qc)
   }
 }
 

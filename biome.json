@@ -4,6 +4,7 @@
     "ignore": [
       ".vscode/settings.json",
       "**/dist",
+      "apps/server/evals/.last-run.json",
       "**/node_modules",
       "**/test-results",
       "**/coverage",

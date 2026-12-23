@@ -24,6 +24,8 @@ import {
   setTaskDone,
   todaysTasks,
 } from '../services/study/plans'
+import { courseProgress } from '../services/study/progress'
+import { studyPicks } from '../services/study/study-picks'
 import { coursePageMinutes } from '../services/study/task-minutes'
 import { whereWasI } from '../services/study/where-was-i'
 
@@ -40,6 +42,20 @@ study.get('/today', async (req, res) => {
   const user = me(req)
   const day = today(timeZoneOf(user))
   res.json({ today: day, plans: await todaysTasks(user.id, day) })
+})
+
+/** Your progress in one course: by lecture, the questions you keep missing, lectures not practised. No AI. */
+study.get('/progress', async (req, res) => {
+  const user = me(req)
+  const courseId = z.string().uuid().parse(req.query.courseId)
+  await assertCourse(courseId, user.id)
+  res.json(await courseProgress(user.id, courseId))
+})
+
+/** Today's suggestions for Home and Practise: lectures to work on, each with its reason. No AI. */
+study.get('/picks', async (req, res) => {
+  const user = me(req)
+  res.json(await studyPicks(user.id, today(timeZoneOf(user))))
 })
 
 study.get('/plans', async (req, res) => {

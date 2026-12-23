@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { formatCost } from '../lib/format'
+import { invalidateQuiz } from '../lib/queryKeys'
 import { Markdown } from './Markdown'
 import { Spinner } from './feedback'
 import { ErrorNote, btn, inputCls } from './ui'
@@ -48,8 +49,7 @@ export function DailyQuestionView({ question: q }: { question: DailyQuestion }) 
     onMutate: (rating) => update({ ...q, rating }),
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['daily'] })
-      qc.invalidateQueries({ queryKey: ['quiz-stats'] })
-      qc.invalidateQueries({ queryKey: ['quiz-questions'] })
+      invalidateQuiz(qc)
     },
   })
   const rateButton = (rating: QuizRating, label: string) => (

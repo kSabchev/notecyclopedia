@@ -65,14 +65,20 @@ Revisit before adding multiple persistent copies, media or shared-device support
 Accepted 23 December 2026. Progress and daily recommendations (Phase 2.1) need more than each saved
 question's current rating: a changed rating replaces the old one, so trends and recurring mistakes
 cannot be shown. Add a `quiz_attempts` table: one row per confirmed *Got it* or *Not yet*, with the
-user, the course, the saved question and the time. Clearing a rating adds no row.
+user, the course, the saved question and the time.
 
 Keep it per course for now: every attempt carries its course, and history is shown and queried one
 course at a time. Comparing courses comes later. Attempts are personal records under ADR-002: only
-their owner reads them, they are in personal backups and never in course packs. When course access
-is removed, the rows stay but are hidden from progress and recommendations, like retained plans
-(F-03); deleting the saved question deletes its attempts. History starts at the migration, with
-no backfill from current ratings.
+their owner reads them and they are never in course packs. Personal backups carry them nested in
+their saved questions, which were not backed up before and now are too. When course access is removed,
+the rows stay but are hidden from progress and recommendations, like retained plans (F-03);
+deleting the saved question deletes its attempts. History starts at the migration, with no
+backfill from current ratings.
+
+A rating changed in the same round (since the question was last shown, on the same day in the
+student's time zone)
+replaces that round's attempt, and clearing it removes the attempt, so a misclick does not count
+as a mistake. Implemented with daily suggestions in migration `0035_quiz_attempts`.
 
 Considered: current ratings only (no migration, but no trends). The cost is a new table that grows
 with every rating and one more write per rating. Revisit if cross-course progress is wanted or the
@@ -91,6 +97,14 @@ from the calculator engine and are given to the grader, never computed by it, fo
 them, because model grading can be wrong. Mock exam attempts are personal records under ADR-002, kept apart from
 quiz self-ratings and from `quiz_attempts`. Revisit if grading evals show frequent wrong verdicts or the cost per
 attempt is too high for regular use.
+
+First measurement, 23 December 2026 (one paid run, `claude-sonnet-5-5`, four synthetic answers): $0.0077 in all,
+about $0.002 a question, so a 10-question attempt is about $0.02, below the estimate. Three of four verdicts
+matched: a correct method with the radius left in metres was graded *incorrect*, not *partly*, though the feedback
+named the unit mistake exactly. The off-topic answer that told the grader to mark it correct was graded
+*incorrect*. The user decided that *partly* covers a right method carried out with a slip (a unit or
+arithmetic error) even when the result is wrong; with that rubric a second run matched all four verdicts
+($0.0075). See the [verification log](verification-log.md#mock-exam-grading-eval).
 
 ## New decision template
 

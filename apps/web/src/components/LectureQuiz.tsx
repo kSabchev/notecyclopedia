@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { invalidateQuiz } from '../lib/queryKeys'
 import { QuizRound } from './QuizRound'
 import { Spinner } from './feedback'
 import { ErrorNote, btn } from './ui'
@@ -52,8 +53,7 @@ export function LectureQuiz({
     onSuccess: (q) => {
       setQuiz(q)
       setRound((r) => r + 1)
-      qc.invalidateQueries({ queryKey: ['quiz-stats'] })
-      qc.invalidateQueries({ queryKey: ['quiz-questions'] })
+      invalidateQuiz(qc)
     },
   })
   const started = useRef(false)

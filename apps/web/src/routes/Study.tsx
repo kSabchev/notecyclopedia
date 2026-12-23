@@ -10,6 +10,7 @@ import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, SectionHeader, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 import { todayLocal } from '../lib/format'
+import { invalidatePlans } from '../lib/queryKeys'
 
 /** A course's pages by lecture, in lecture order; the pages without a lecture last. */
 function lectureGroups<T extends { lectureNumber: number | null }>(pages: T[]) {
@@ -84,7 +85,7 @@ export function Study() {
       }),
     onSuccess: (plan) => {
       qc.setQueryData(['study', 'plan', plan.id], plan)
-      qc.invalidateQueries({ queryKey: ['study', 'plans'] })
+      invalidatePlans(qc)
       navigate({ to: '/study/$planId', params: { planId: plan.id } })
     },
   })

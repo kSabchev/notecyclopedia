@@ -114,6 +114,38 @@ export async function collectBackup(userId: string, pack?: PackOptions) {
         .where(inArray(schema.courseQuestions.pageId, pageIds))
         .orderBy(asc(schema.courseQuestions.createdAt), asc(schema.courseQuestions.id))
     : []
+  const courseQuestionIndex = new Map(courseQuestions.map((q, i) => [q.id, i]))
+  // Your saved questions and their attempts are personal: in your backup only, never in a pack.
+  const saved =
+    !pack && pageIds.length
+      ? await db
+          .select()
+          .from(schema.quizQuestions)
+          .where(and(eq(schema.quizQuestions.userId, userId), inArray(schema.quizQuestions.pageId, pageIds)))
+          .orderBy(asc(schema.quizQuestions.createdAt), asc(schema.quizQuestions.id))
+      : []
+  const attempts = saved.length
+    ? await db
+        .select()
+        .from(schema.quizAttempts)
+        .where(
+          and(
+            eq(schema.quizAttempts.userId, userId),
+            inArray(schema.quizAttempts.courseId, courseIds),
+            inArray(
+              schema.quizAttempts.questionId,
+              saved.map((q) => q.id),
+            ),
+          ),
+        )
+        .orderBy(asc(schema.quizAttempts.createdAt))
+    : []
+  const attemptsOf = new Map<string, { rating: 'got' | 'missed'; createdAt: Date }[]>()
+  for (const a of attempts)
+    attemptsOf.set(a.questionId, [
+      ...(attemptsOf.get(a.questionId) ?? []),
+      { rating: a.rating, createdAt: a.createdAt },
+    ])
 
   const revisionsByPage = new Map<string, typeof revisions>()
   for (const revision of revisions) {
@@ -235,6 +267,22 @@ export async function collectBackup(userId: string, pack?: PackOptions) {
         createdAt,
       }),
     ),
+    savedQuestions: saved.map((q) => ({
+      pageId: q.pageId,
+      nodeId: q.nodeId,
+      section: q.section,
+      sectionHash: q.sectionHash,
+      question: q.question,
+      answer: q.answer,
+      rating: q.rating,
+      ratedAt: q.ratedAt,
+      gotCount: q.gotCount,
+      confirmedAt: q.confirmedAt,
+      servedAt: q.servedAt,
+      courseQuestion: q.courseQuestionId ? (courseQuestionIndex.get(q.courseQuestionId) ?? null) : null,
+      createdAt: q.createdAt,
+      attempts: attemptsOf.get(q.id) ?? [],
+    })),
     pastExams: pastExams.map((exam) => ({
       courseId: exam.courseId,
       title: exam.title,

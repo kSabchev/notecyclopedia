@@ -11,10 +11,11 @@ import {
   type QuizStats,
   docToText,
   extractTerms,
+  localDate,
   notesLanguage,
   sectionOf,
 } from '@nc/shared'
-import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, ilike, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { memberCourseIds } from '../../access'
 import { db, schema } from '../../db'
@@ -103,6 +104,16 @@ export const PRACTICE_SIZE = 5
 export const GOT_IT_RESTS_DAYS = [3, 7, 14, 30] as const
 export const gotItRestDays = (gotCount: number) =>
   GOT_IT_RESTS_DAYS[Math.min(Math.max(gotCount, 1), GOT_IT_RESTS_DAYS.length) - 1] as number
+/** SQL: a question marked "Got it" whose rest, by how often it was known, has ended by `now`. */
+export function restEnded(now: Date) {
+  const q = schema.quizQuestions
+  const restDays = sql.raw(
+    `CASE ${GOT_IT_RESTS_DAYS.slice(0, -1)
+      .map((days, i) => `WHEN got_count <= ${i + 1} THEN ${days}`)
+      .join(' ')} ELSE ${GOT_IT_RESTS_DAYS.at(-1)} END`,
+  )
+  return sql`${q.ratedAt} < ${now.toISOString()}::timestamp - make_interval(days => ${restDays})`
+}
 /** Earlier questions on the chosen sections that Claude is shown. */
 const EARLIER_SHOWN = 15
 
@@ -213,12 +224,7 @@ export async function practiceQuestions(
 ): Promise<QuizQuestion[]> {
   await syncCourseQuestions(userId, [courseId])
   const q = schema.quizQuestions
-  const restDays = sql.raw(
-    `CASE ${GOT_IT_RESTS_DAYS.slice(0, -1)
-      .map((days, i) => `WHEN got_count <= ${i + 1} THEN ${days}`)
-      .join(' ')} ELSE ${GOT_IT_RESTS_DAYS.at(-1)} END`,
-  )
-  const rested = sql`${q.ratedAt} < ${now.toISOString()}::timestamp - make_interval(days => ${restDays})`
+  const rested = restEnded(now)
   const rows = await db
     .select(questionColumns)
     .from(q)
@@ -372,25 +378,85 @@ export async function writeQuizQuestions(o: {
   }
 }
 
-/** Mark how a saved question went (or clear it). */
-export async function rateQuestion(id: string, userId: string, rating: QuizRating | null, now = new Date()) {
+/** Mark how a saved question went (or clear it), and keep it as an attempt (see {@link recordAttempt}). */
+export async function rateQuestion(
+  id: string,
+  userId: string,
+  rating: QuizRating | null,
+  now = new Date(),
+  timeZone?: string | null,
+) {
   const q = schema.quizQuestions
   // Known again since it was last shown: it rests longer. Marked again in the same round: no change.
   const again = sql`(${q.confirmedAt} IS NULL OR ${q.servedAt} > ${q.confirmedAt})`
-  const [row] = await db
-    .update(q)
-    .set({
-      rating,
-      ratedAt: rating ? now : null,
-      ...(rating === 'missed' && { gotCount: 0, confirmedAt: null }),
-      ...(rating === 'got' && {
-        gotCount: sql`CASE WHEN ${again} THEN ${q.gotCount} + 1 ELSE GREATEST(${q.gotCount}, 1) END`,
-        confirmedAt: sql`CASE WHEN ${again} THEN ${now.toISOString()}::timestamp ELSE ${q.confirmedAt} END`,
-      }),
-    })
-    .where(and(eq(schema.quizQuestions.id, id), eq(schema.quizQuestions.userId, userId)))
-    .returning({ id: schema.quizQuestions.id })
-  if (!row) throw notFound('Question not found')
+  await db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(q)
+      .set({
+        rating,
+        ratedAt: rating ? now : null,
+        ...(rating === 'missed' && { gotCount: 0, confirmedAt: null }),
+        ...(rating === 'got' && {
+          gotCount: sql`CASE WHEN ${again} THEN ${q.gotCount} + 1 ELSE GREATEST(${q.gotCount}, 1) END`,
+          confirmedAt: sql`CASE WHEN ${again} THEN ${now.toISOString()}::timestamp ELSE ${q.confirmedAt} END`,
+        }),
+      })
+      .where(and(eq(q.id, id), eq(q.userId, userId)))
+      .returning({ id: q.id, pageId: q.pageId, servedAt: q.servedAt })
+    if (!row) throw notFound('Question not found')
+    await recordAttempt(tx, { ...row, userId }, rating, now, timeZone ?? undefined)
+  })
+}
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
+/**
+ * One attempt per round: a rating since the question was last shown, on the same day in the student's time zone, is
+ * the same attempt, so changing your mind replaces it and clearing the rating removes it. Otherwise a new attempt,
+ * kept with the question's course.
+ */
+async function recordAttempt(
+  tx: Tx,
+  question: { id: string; pageId: string; servedAt: Date | null; userId: string },
+  rating: QuizRating | null,
+  now: Date,
+  timeZone?: string,
+) {
+  const a = schema.quizAttempts
+  const [latest] = await tx
+    .select({ id: a.id, createdAt: a.createdAt })
+    .from(a)
+    .where(
+      and(
+        eq(a.questionId, question.id),
+        eq(a.userId, question.userId),
+        question.servedAt ? gte(a.createdAt, question.servedAt) : undefined,
+      ),
+    )
+    .orderBy(desc(a.createdAt))
+    .limit(1)
+  const same =
+    latest && localDate(latest.createdAt, timeZone) === localDate(now, timeZone) ? latest : undefined
+  if (!rating) {
+    if (same) await tx.delete(a).where(eq(a.id, same.id))
+    return
+  }
+  if (same) {
+    await tx.update(a).set({ rating }).where(eq(a.id, same.id))
+    return
+  }
+  const [page] = await tx
+    .select({ courseId: schema.pages.courseId })
+    .from(schema.pages)
+    .where(eq(schema.pages.id, question.pageId))
+  if (!page) return
+  await tx.insert(a).values({
+    userId: question.userId,
+    courseId: page.courseId,
+    questionId: question.id,
+    rating,
+    createdAt: now,
+  })
 }
 
 /** How many questions the user has saved per lecture of their courses, and how many to revisit. */

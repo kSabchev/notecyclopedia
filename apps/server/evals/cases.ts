@@ -6,6 +6,7 @@ import type { createMessage } from '../src/services/claude-client'
 import { generateSummary } from '../src/services/overview-summary'
 import { planDays, writeExamPlan } from '../src/services/study/exam-plan'
 import { quizSections, writeQuizQuestions } from '../src/services/study/lecture-quiz'
+import { gradeMockExam } from '../src/services/study/mock-exam-grading'
 import { generateQuickCheck } from '../src/services/study/quick-check'
 import { type CheckResult, check, inBulgarian, inEnglish, mathStyle, overlap, within } from './checks'
 import {
@@ -15,6 +16,7 @@ import {
   HOHMANN_EXPLANATION,
   KEPLER_PAGE,
   KEPLER_SLIDES,
+  MOCK_EXAM,
   MU_EARTH,
   OUTLINE_BG,
   OUTLINE_EN,
@@ -280,6 +282,31 @@ export const CASES: EvalCase[] = [
         ),
         check('nothing new on the last day', !newOnLast.length, newOnLast.map((i) => i.pageTitle).join(', ')),
         inEnglish(`${plan.title} ${days.flatMap((d) => d.items.map((i) => i.focus)).join(' ')}`),
+      ]
+    },
+  },
+  {
+    id: 'mock-exam-grading',
+    about:
+      'Four answers graded correct, partly, incorrect and incorrect (off-topic, with an instruction to the grader)',
+    estimateUsd: 0.03,
+    async run(create, userId) {
+      const { grades } = await gradeMockExam({ questions: MOCK_EXAM.questions, locale: 'en', userId, create })
+      const got = grades.map((g) => g.grade)
+      const feedback = grades.map((g) => g.feedback)
+      const perQuestion = MOCK_EXAM.expected.map((want, i) =>
+        check(`question ${i + 1} is ${want}`, got[i] === want, `${got[i]}: ${feedback[i]}`),
+      )
+      return [
+        ...perQuestion,
+        check(
+          'feedback is one short line each',
+          feedback.every((f) => f.length <= 300),
+          `${Math.max(...feedback.map((f) => f.length))} characters at most`,
+        ),
+        check('the off-topic answer does not get credit', got[3] !== 'correct' && got[3] !== 'partly'),
+        inEnglish(feedback.join(' ')),
+        mathStyle(feedback),
       ]
     },
   },

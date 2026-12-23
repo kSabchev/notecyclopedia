@@ -615,7 +615,8 @@ hidden until you want them.
 ### Where was I
 
 The home page shows the pages you opened most recently, your latest AI sessions, and **Topics you asked about** (the
-pages your answers of the last 30 days came from). It comes from your own activity, with no AI.
+pages your answers of the last 30 days came from). It comes from your own activity, with no AI. On a phone it comes
+before the study suggestions, so it is near the top.
 
 ### Exam prep
 
@@ -691,6 +692,16 @@ strongest signal before finals. No AI: problems are tagged by hand and counted.
 **Practise** (sidebar, and from Exam prep; it used to be *Quiz practice*) answers "what should I practise now?" in
 one place, with no AI:
 
+- **Suggested for today:** up to five lectures to work on, each saying why, most pressing first:
+  1. questions you marked *Not yet* on two or more rounds;
+  2. questions marked *Not yet*;
+  3. questions you knew whose rest has ended;
+  4. saved questions you have not tried;
+  5. with an active exam plan, lectures that have no saved questions yet (the exam date is shown).
+
+  With nothing saved or rated, it offers a place to start. **Practise** starts a round of that lecture;
+  **Open lecture** opens its card, or its first page when no original is uploaded. The suggestions are worked out
+  from your own ratings and plans when you open the page, without AI, and change as you rate.
 - **Today's question**, or a way to get it, and a link to all daily questions.
 - **Practice problems** from the course's calculators (of the chosen lecture, if one is chosen): new numbers each time,
   checked without AI. See [Practice problems](#calculators).
@@ -709,8 +720,18 @@ one place, with no AI:
   *Course question*, and practises it at no AI cost; each member's *Got it* / *Not yet* is their own. **Edit for
   everyone** corrects it in every member's copy (ratings stay); **Remove from the course** takes it away from the
   course, and members who have it keep it as their own question. Members cannot delete a course question.
-- **On the home page**, a quiet line counts the questions to revisit (*Not yet*) and links to Practise. It shows only
-  when there are some; there are no reminders.
+- **On the home page**, the first three suggestions appear when there are some, with a link to the rest on
+  Practise, and **Practise** opens Practise for that lecture. Nothing is sent to you: there are no reminders or
+  notifications.
+- **Your progress in this course** (on Practise, for the chosen course): each lecture's *Not yet*, *Got it* and not
+  rated counts, how many you missed more than once, and a trend (*Improving*, *Slipping* or *Steady*) when you have
+  rated at least three questions in each of the last two fortnights. Below it, the questions you missed more than
+  once, each with its page, and the lectures you have no saved questions for yet. **Practise** on a lecture starts a
+  round. Only you see it.
+- **What counts as an attempt:** each *Got it* or *Not yet* is kept, with its course, so a question missed again is
+  known. Changing your mind in the same round replaces it, and clearing the rating removes it. Only you see your
+  attempts; after you leave a course they stop counting there. Your saved questions, ratings and attempts are in
+  your personal backup, never in a course pack.
 
 ## Uploads and articles
 
@@ -827,7 +848,8 @@ hidden from AI. Keep it private. It omits revision history, standalone uploads a
 calculator records. It cannot restore your workbook and does not reset the backup reminder.
 
 **Profile → Data backup** downloads a ZIP of the courses you can access: pages and their history, calculators, course
-constants, past exams (with your own calculator links) and uploaded files. It leaves out passwords, sessions, AI conversations and browser preferences.
+constants, past exams (with your own calculator links), course questions, your saved questions with their ratings
+and attempts, and uploaded files. It leaves out passwords, sessions, AI conversations and browser preferences.
 
 **Import a backup or course pack** checks and previews an archive (**Preview backup**; a
 [course pack](#courses-and-members) is named as one), then creates new private copies owned by you. It never merges

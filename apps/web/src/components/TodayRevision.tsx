@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { invalidatePlans } from '../lib/queryKeys'
 import { CalendarIcon } from './Icons'
 import { ErrorNote } from './ui'
 
@@ -27,7 +28,7 @@ export function TodayRevision() {
       .setTaskDone(planId, itemId, done)
       .then((plan) => {
         qc.setQueryData(['study', 'plan', planId], plan)
-        qc.invalidateQueries({ queryKey: ['study', 'plans'] })
+        invalidatePlans(qc)
       })
       .catch((e) => {
         setTicked((x) => ({ ...x, [itemId]: !done }))

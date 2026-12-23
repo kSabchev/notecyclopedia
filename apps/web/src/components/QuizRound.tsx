@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { invalidateQuiz } from '../lib/queryKeys'
 import { QuickCheckView } from './QuickCheck'
 import { Spinner } from './feedback'
 import { ErrorNote, btn } from './ui'
@@ -31,8 +32,7 @@ export function QuizRound({
       api.lectures.rateQuestion(id, rating),
     onSuccess: (_, { id, rating }) => setRatings((r) => ({ ...r, [id]: rating })),
     onSettled: () => {
-      qc.invalidateQueries({ queryKey: ['quiz-stats'] })
-      qc.invalidateQueries({ queryKey: ['quiz-questions'] })
+      invalidateQuiz(qc)
     },
   })
   const rateButton = (id: string, rating: QuizRating, label: string) => (

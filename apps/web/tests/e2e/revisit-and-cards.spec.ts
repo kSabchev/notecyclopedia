@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-// No AI: quiz counts are answered here; the lecture card and its lists are real.
-test('Home counts questions to revisit, quietly; lecture cards keep long lists folded', async ({ page }) => {
+// No AI: today's suggestions are answered here; the lecture card and its lists are real.
+test('Home suggests what to study, quietly; lecture cards keep long lists folded', async ({ page }) => {
   await page.goto('/login')
   await page.getByRole('button', { name: 'Create account' }).click()
   await page.getByLabel('Name').fill('Card reader')
@@ -33,20 +33,36 @@ test('Home counts questions to revisit, quietly; lecture cards keep long lists f
     },
   })
 
-  // Nothing to revisit: Home says nothing about it.
-  let stats = [{ courseId, lectureNumber: 1, saved: 3, toRevisit: 0 }]
-  await page.route('**/api/lectures/quiz/stats', (route) => route.fulfill({ json: stats }))
+  // Nothing to suggest: Home says nothing about it.
+  const pick = { courseId, courseName: 'Astrodynamics', lectureNumber: 1, pageId: null, examDate: null }
+  let picks: object[] = []
+  await page.route('**/api/study/picks', (route) => route.fulfill({ json: picks }))
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Where was I' })).toBeVisible()
-  await expect(page.getByText(/to revisit\./)).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Suggested for today' })).toHaveCount(0)
 
-  // Two marked Not yet: a count, and a link to practise them in their course.
-  stats = [{ courseId, lectureNumber: 1, saved: 3, toRevisit: 2 }]
+  // Two marked Not yet: the lecture, why, and a link to practise it.
+  picks = [
+    { ...pick, kind: 'missed', count: 2 },
+    ...[2, 3, 4].map((n) => ({ ...pick, lectureNumber: n, kind: 'unrated', count: 1 })),
+  ]
   await page.reload()
-  await expect(page.getByText('2 saved questions to revisit.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Suggested for today' })).toBeVisible()
+  await expect(page.getByText('2 questions marked “Not yet”.')).toBeVisible()
+  // Home keeps to three; the rest are on Practise.
+  await expect(page.getByText('1 saved question not tried yet.')).toHaveCount(2)
+  await expect(page.getByRole('link', { name: '1 more in Practise' })).toBeVisible()
+  // Suggestions come before where you left off on a wide screen, after it on a phone.
+  const suggested = page.getByRole('heading', { name: 'Suggested for today' })
+  const where = page.getByRole('heading', { name: 'Where was I' })
+  const top = async (l: typeof where) => (await l.boundingBox())?.y ?? Number.NaN
+  expect(await top(suggested)).toBeLessThan(await top(where))
   const desktop = page.viewportSize()
   await page.setViewportSize({ width: 360, height: 800 })
+  await expect(async () => expect(await top(where)).toBeLessThan(await top(suggested))).toPass()
   const allPages = page.getByRole('link', { name: 'All pages', exact: true })
+  // Below the suggestions on a phone; once scrolled to, the floating symbols button must not cover it.
+  await allPages.scrollIntoViewIfNeeded()
   await expect(allPages).toBeInViewport()
   expect(
     await allPages.evaluate((link) => {
@@ -61,8 +77,8 @@ test('Home counts questions to revisit, quietly; lecture cards keep long lists f
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Math symbols' })).toBeFocused()
   if (desktop) await page.setViewportSize(desktop)
-  await page.getByRole('link', { name: 'Practise', exact: true }).last().click()
-  await expect(page).toHaveURL(new RegExp(`/practise\\?courseId=${courseId}`))
+  await page.getByRole('link', { name: 'Practise: Lecture 1, Astrodynamics' }).click()
+  await expect(page).toHaveURL(new RegExp(`/practise\\?courseId=${courseId}&lecture=1`))
 
   // The lecture card shows four parts and folds the rest.
   await page.goto('/lectures')
