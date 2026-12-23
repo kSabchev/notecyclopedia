@@ -1,6 +1,6 @@
 # Access and data protection
 
-This is the intended policy for development and review. The [authorization audit](phase-0-authorization-review.md)
+This is the intended policy for development and review. The [authorization audit](audits/phase-0-authorization-review.md)
 records the original findings. See [known issues](known-issues.md) for exceptions and verification status.
 
 ## Temporary offline reading
@@ -35,8 +35,21 @@ membership on the server for each request. The matrix describes permission to co
 | Read a course page | Yes | Yes | Yes | No |
 | Create or edit course pages | Yes | Yes | No | No |
 | Upload course files | Yes | Yes | No | No |
+| Rename or delete the course, add or remove members | Yes | No | No | No |
+| Add, change or remove course constants | Yes | Yes | No | No |
+| Add, edit or delete a past exam | Yes | Yes | No | No |
+| Link your own calculator to a past exam problem | Yes | Yes | Yes | No |
+| Share, write, edit or remove a course question | Yes | Yes | No | No |
+| Practise and rate course questions (personal copy) | Yes | Yes | Yes | No |
+| Delete your copy of a course question | No | No | No | No |
+| Export a course pack | Yes | Yes | No | No |
+| Read another person's ratings, plans or chats | No | No | No | No |
 | Read another person's private calculator or metadata | No | No | No | No |
 | Use an AI-hidden page as a chat source | No | No | No | No |
+
+Course question copies keep each member's ratings personal. Removing a course question leaves
+existing copies as personal questions. A personal backup holds only the actor's own data and the
+courses they can read. A course pack holds course material without ratings, plans or chats.
 
 Use [access.ts](../apps/server/src/access.ts) for role checks. Compare [pages](../apps/server/src/routes/pages.ts)
 and [files](../apps/server/src/routes/files.ts) for route handling. The [upload target](development.md#file-upload-requests)

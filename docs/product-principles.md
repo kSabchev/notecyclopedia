@@ -34,5 +34,8 @@ call. Specify how to check the outcome using a small sample course.
 For example, a student who confuses altitude with orbital radius should be able to identify the reference
 point in the worked example, then choose the correct radius for a new altitude without a hint.
 
+**Depth before breadth.** Before adding a new area, make the daily path (open a page, revise, practise)
+excellent and keep existing features cheap to maintain.
+
 Institutional administration, attendance tracking and social feeds are outside the current scope.
 Use the [roadmap](roadmap.md) for sequencing.

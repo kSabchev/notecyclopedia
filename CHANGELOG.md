@@ -6,5 +6,43 @@ Track local work in the [handoff](docs/ai-handoff.md).
 
 ## Unreleased
 
-No integrated changes recorded since this log was started. Earlier milestones are in the
+Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 [roadmap](docs/roadmap.md#done).
+
+### Upgrade steps
+
+- Run `pnpm db:migrate` for `0034_course_questions` ([#63](https://github.com/kSabchev/notecyclopedia/pull/63)).
+- Uploads send `courseId` and `pageId` in the URL, not the form body
+  ([#69](https://github.com/kSabchev/notecyclopedia/pull/69)). Reload open tabs; direct clients must
+  [update](docs/development.md#file-upload-requests).
+
+### Added
+
+- Course questions that editors share or write, practised by every member with personal ratings, and
+  carried in course packs ([#63](https://github.com/kSabchev/notecyclopedia/pull/63)).
+- *Builds on* prerequisites on a page and step-through calculator solutions
+  ([#71](https://github.com/kSabchev/notecyclopedia/pull/71)).
+- Common-mistake hints in calculator practice and page-based Check my working
+  ([#72](https://github.com/kSabchev/notecyclopedia/pull/72)).
+- Printable handouts and *Compare notation* in the course overview
+  ([#73](https://github.com/kSabchev/notecyclopedia/pull/73)).
+- Markdown download of a page and reference lists with BibTeX
+  ([#74](https://github.com/kSabchev/notecyclopedia/pull/74)).
+- A readable notes ZIP, offline reading of recent pages, one trusted-device copy and phone installation
+  ([#75](https://github.com/kSabchev/notecyclopedia/pull/75)).
+- Guided steps in lecture calculators, range and unit-scale warnings, and presentation mode
+  ([#77](https://github.com/kSabchev/notecyclopedia/pull/77)).
+
+### Fixed
+
+- Hidden pages no longer reach AI prompts through stale indexes (F-01, [#66](https://github.com/kSabchev/notecyclopedia/pull/66)).
+- Search no longer shows classmates' calculator names (F-02, [#67](https://github.com/kSabchev/notecyclopedia/pull/67)).
+- Shared plans recheck course membership (F-03, [#68](https://github.com/kSabchev/notecyclopedia/pull/68)).
+- Uploads are authorised before anything is written to disk (F-04, [#69](https://github.com/kSabchev/notecyclopedia/pull/69)).
+- First-course setup, phone navigation and four other student issues (UX-01 to UX-06,
+  [#70](https://github.com/kSabchev/notecyclopedia/pull/70)).
+- Quiz visibility on phones, retrying a failed lecture and upload confirmation (UX-07 to UX-09,
+  [#76](https://github.com/kSabchev/notecyclopedia/pull/76)).
+- Out-of-range inputs are flagged, infinite inputs rejected and unit-scale mismatches in simple formulas
+  warned about (SCI-01 to SCI-03, [#77](https://github.com/kSabchev/notecyclopedia/pull/77)).
+- `pnpm lint` ignores a personal `.vscode/settings.json` (ENV-01, [#75](https://github.com/kSabchev/notecyclopedia/pull/75)).

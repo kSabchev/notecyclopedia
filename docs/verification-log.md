@@ -1,0 +1,348 @@
+# Verification log
+
+Evidence from finished work: what was run, what failed and what was retried. Moved from the
+[handoff](ai-handoff.md) on 23 December 2026, oldest first. Add a section when work merges,
+then keep the handoff to the current snapshot. Statuses here are as of each entry; check
+[known issues](known-issues.md) and GitHub for the current state.
+
+## Phase 0 fixes and offline reading
+
+[PR #75](https://github.com/kSabchev/notecyclopedia/pull/75) merged into `main` at
+`eca82ac`. It delivered readable notes ZIPs, offline reading, installation support and
+the ENV-01 fix. [CI run 293](https://github.com/kSabchev/notecyclopedia/actions/runs/51176303575)
+passed on `9c3f9bc`. The branch verification covered 470 tests. Earlier local failures
+below are historical. Physical Android and iOS checks remain open.
+
+[PR #76](https://github.com/kSabchev/notecyclopedia/pull/76) merged the
+[Phase 1 student audit](audits/phase-1-student-ux.md) and UX-07 through UX-09 at `616dfb2`.
+
+- [PR #65](https://github.com/kSabchev/notecyclopedia/pull/65) merged the authorization review.
+  [PR #66](https://github.com/kSabchev/notecyclopedia/pull/66) merged F-01 and project standards.
+- [PR #67](https://github.com/kSabchev/notecyclopedia/pull/67) merged F-02 at `d0d141d`.
+- [PR #68](https://github.com/kSabchev/notecyclopedia/pull/68) merged F-03 at `3b23635`.
+- [PR #69](https://github.com/kSabchev/notecyclopedia/pull/69) merged F-04 at `48884eb` with both Verify checks passing.
+  The server checks the course and optional
+  page before invoking Multer and again before inserting records. Updated the web client and test
+  callers to use [URL parameters](development.md#file-upload-requests). Older clients must update.
+- The local Compose database was stopped. After starting it, the pre-fix test observed disk writes
+  for viewers, non-members and mismatched pages. All seven [upload cases](../apps/server/src/routes/upload-access.integration.test.ts)
+  now pass. Server tests passed (193, zero skipped), as did workspace type checking.
+  Repository lint still reports only the ignored editor settings file (ENV-01).
+- Shared (184), MCP (10), build, changed-file Biome and documentation checks passed.
+  The combined test command exited 1 despite reporting 57 passing browser cases. A standalone
+  `pnpm --filter @nc/web exec playwright test --workers=3` confirmed 57 passes and exit 0.
+- Per-user throttling and storage quotas remain deferred until before shared hosting.
+- [PR #69 CI](https://github.com/kSabchev/notecyclopedia/actions/runs/50919059176) failed the calculator
+  library date assertion when UTC and Sofia fell on different days. The test now formats each saved
+  timestamp in the browser. The focused Playwright run passed with a UTC runner and Sofia browser.
+
+- [PR #70](https://github.com/kSabchev/notecyclopedia/pull/70) merged the
+  [student audit](audits/phase-0-student-ux.md) and UX-01 through UX-06 fixes at `cbe958f`.
+  The original first-course tests reproduced the blocked upload and viewer draft flows before the fix.
+  Six visual checks passed again after moving the desktop symbols shortcut clear of the editor.
+- With local test data, `pnpm --filter @nc/{shared,server,mcp} test` (one package at a time)
+  passed 184, 193 and 10 tests respectively. `pnpm --filter @nc/web exec playwright test --workers=3`
+  passed all 60 in one run. Default concurrency remains unverified for this change (TEST-01).
+  Used Corepack and ran the test servers outside the sandbox due to the tsx startup error.
+- `pnpm build`, `pnpm typecheck`, Biome on 19 changed web files, `node scripts/check-docs.mjs`
+  and `git diff --check` passed. The first lint run included temporary screenshot scripts.
+  After moving those outside the repository, `pnpm lint` reports only ENV-01.
+
+## Page prerequisites
+
+On `feat/page-prerequisites`, the reader uses the existing reference index and current course
+membership to list linked titles in first-mention order. Opening a separate tab keeps the source
+passage in place. All outgoing page references are treated as suggested background reading.
+No migration, AI call or dependency was needed.
+
+- The focused server test (`tsx --test src/routes/prerequisites.integration.test.ts` in apps/server)
+  passed after correcting the expected source denial from 403 to the course guard's 404.
+- `playwright test references.spec.ts phone-width.spec.ts --workers=1` in apps/web passed all three
+  cases. Checked desktop and phone layouts, empty, pending and failed lookups, and return position.
+
+## Step-through worked examples
+
+The full calculator uses the existing engine to show
+one output at a time with its formula, substitutions, units and any author explanation.
+The results panel stays visible. Practice solutions and printable answer keys show all steps.
+The walkthrough resets after invalid inputs. No spec changes, AI calls or dependencies.
+
+- `playwright test calculators.spec.ts practice.spec.ts problem-sets.spec.ts --workers=2`
+  passed five cases including quiz practice. Checked the desktop and 360 px layouts, missing input,
+  recovery and dependent output recalculation. Steps are synchronous with no separate loading state.
+
+## Combined verification
+
+- Workspace type checking, build, changed-file Biome (11 files), documentation links and
+  diff checks passed. Repository lint still reports only ENV-01.
+- Package tests passed for shared (184), server (194) and MCP (10) using local test services.
+- `pnpm --filter @nc/web exec playwright test --workers=3` passed all 60 browser tests
+  on the first run, bringing the combined total to 448.
+
+## Common-mistakes notes
+
+[PR #71](https://github.com/kSabchev/notecyclopedia/pull/71) merged prerequisites and guided steps
+at `618f8b6`. [PR #72](https://github.com/kSabchev/notecyclopedia/pull/72) merged at `2504ecc` with optional owner-authored hints per
+calculator output. The shared checker matches reversed signs and factors of 1,000 after grading.
+The existing spec carries the notes through save, reload and JSON export. No database migration.
+
+- Shared tests passed (185), as did the calculator integration suite (7, including denied writes
+  by a course owner) and Playwright practice, calculator and problem-set checks (5, two workers).
+  Inspected the desktop editor and 360 px feedback. Type checks, build and changed-file Biome
+  passed. Repository lint still reports ENV-01.
+- Page editors can save one common mistake and retry hint in the document. Explicit page checks
+  use the existing AI request and a terminal match signal. See [ADR-005](decisions.md).
+  Verified the desktop editor and 360 px portal. Local stand-ins exercise matching and ordinary
+  responses, access rejection and request counts. No live evaluation of model judgment was run.
+- Final package tests passed on the first run (185 shared, 197 server, 10 MCP and 61 Chromium
+  with `playwright test --workers=3`). Workspace typecheck and build, Biome on 22 code files,
+  documentation links and diff checks passed. Repository lint still reports only ENV-01.
+
+## Printable handouts
+
+[PR #73](https://github.com/kSabchev/notecyclopedia/pull/73) merged handouts and notation at `ae1d171`. The reader uses browser print
+and PDF output with a scoped print stylesheet. It waits for fonts and figures, fits display
+equations to the column and substitutes labels for live widgets. Saved callouts remain visible.
+See [the handout guide](guide.md#print-a-handout).
+
+- Focused doc-render, phone-width and problem-sets tests passed. Inspected the 360 px reader,
+  dark-theme print layout and extracted text from a synthetic one-page A4 PDF, including a
+  missing-image caption. A physical printer and other browser engines were not tested.
+- `pnpm --filter @nc/web exec playwright test --workers=3` passed all 61 browser tests.
+  Workspace typecheck, build, changed-file Biome, documentation links and diff checks passed.
+  Fixed an initial optional-chain lint finding. Root lint still reports only ENV-01.
+
+## Course notation
+
+On the same branch as printable handouts, **Compare notation** in the course overview checks
+numbered lectures using the current reader's active calculators and visible page concepts. No new
+requests, models, storage or dependencies. It compares labels, explicit units and the overview's
+first-sentence excerpts. It cannot infer semantic equivalence or detect changes beyond those excerpts.
+
+- `pnpm --filter @nc/shared test` passed 187 tests. Playwright passed both overview tests,
+  then all four overview, doc-render and phone-width cases with two workers. Inspected desktop
+  and 360 px layouts. The comparison stays hidden with no differences and in print.
+- Fixed two template-literal lint findings. Changed-file Biome, workspace typecheck, build,
+  documentation links and diff checks passed. Root lint still reports only ENV-01.
+- Final combined regression run passed all 455 tests on the first attempt. Package tests passed
+  for shared (187), server (197) and MCP (10). Chromium passed all 61 cases with three workers.
+
+## Single-page Markdown export
+
+On `feat/page-markdown-export` from `ae1d171`. Chose this student workflow after the
+previous priorities merged. [Download Markdown](guide.md#download-markdown) exports the saved
+page locally, including math and callouts. Images and widgets link back to the app. No new
+dependencies, server routes or AI calls. This does not package image files for offline use.
+
+- Shared tests passed (190). Playwright passed doc-render, phone-width and references
+  (4 cases, two workers), including reading the downloaded file. Repeated both runs after
+  resolving template-literal lint findings and refining escaping. Checked desktop and 360 px.
+- Workspace typecheck, build, changed-file Biome, documentation links and diff checks passed.
+  Root lint still reports only ENV-01.
+
+## Reference lists from uploads
+
+The Source files tab requests names and IDs for
+same-course attachments, the article source and the lecture original in one query after checking
+page access. The ordinary uploads list is paginated. The separate bibliography query avoids
+truncation and duplicate rows. [Citation guide](guide.md#cite-uploaded-material).
+
+The list includes figures and may include files the student did not cite. BibTeX uses provisional
+filenames and course context, with no inferred publication metadata. No migrations or dependencies.
+
+- Shared tests passed (191). The initial bibliography test missed a previously attached image
+  and used the original lecture number. After correcting that fixture, all nine page integration
+  tests passed, including viewer access, outsider denial and cross-course exclusion.
+- Playwright passed lecture-article, doc-render and phone-width with two workers. Checked downloads,
+  simulated clipboard success and denial, empty, loading and failure states. Inspected desktop and
+  360 px layouts. Workspace typecheck, build, changed-file Biome, documentation links and diff
+  checks passed. ENV-01 remains.
+
+## Combined regression results
+
+All 460 tests passed on the first full run using local test services. Package tests passed
+for shared (191), server (198) and MCP (10). The web suite passed all 61 Chromium tests
+with `pnpm --filter @nc/web exec playwright test --workers=3`.
+
+## Readable notes ZIP
+
+[PR #74](https://github.com/kSabchev/notecyclopedia/pull/74) merged Markdown and BibTeX exports
+at `fdc24b6`. [Download notes ZIP](guide.md#backup) merged in #75 and
+uses the Markdown renderer and existing ZIP tools. Includes current pages for course members
+and referenced PNG, JPEG, GIF and WebP files in the same course. No new dependencies or migration.
+Widgets still require the app. Offline section jumps depend on the Markdown reader.
+
+- Shared tests passed (191). Backup and readable archive integration tests passed (6, no skips),
+  including revocation, duplicate names, original image bytes, local links and backup status.
+  Repeated after improving the index and fixing a TypeScript assertion for a missing README.
+- Six Playwright tests passed with two workers (small-fixes, course-pack, doc-render).
+  Inspected desktop and 360 px layouts. Workspace typecheck, build and changed-file Biome passed
+  after addressing a template literal lint finding. Root lint still reports only ENV-01.
+  Full server, browser and MCP suites were not run.
+
+## Temporary offline reading
+
+Merged in #75 alongside the ZIP work. See the
+[reader guide](guide.md#read-during-a-connection-loss) and [session limits](security.md#temporary-offline-reading).
+The focused Playwright test passed, then all eight tests across offline-reading, doc-render,
+references and small-fixes passed after adding an explicit reconnect denial check.
+Inspected 360 px and desktop layouts. The browser test simulates connection events and a
+404 response.
+Workspace typecheck, build and changed-file Biome passed after fixing template literals.
+Root lint still reports ENV-01. Full regression suites were not rerun for this step.
+
+Follow-up privacy checks in `offline-reading.spec.ts` block browser API requests while
+reading. One owner removes a viewer through the local API and the test checks denial
+and removal on reconnect. Another test restores API traffic for sign-out while keeping
+the browser offline indicator active, then registers a different account in the same tab.
+All three reader cases initially failed at registration with Docker Desktop stopped.
+After starting Docker Desktop and checking local database readiness, all three and
+`core-journey.spec.ts` passed with two workers. Workspace typecheck and focused Biome
+passed. No application changes were needed. Physical outages, sign-out without server
+access and cross-tab account changes remain untested.
+
+## Home screen installation
+
+PR #75 added a static web app manifest, launcher icons and
+[phone instructions](guide.md#install-on-your-phone). The app opens at the site root.
+The initial installation step added no dependencies. On the local Vite preview
+of the production build, Chromium reported no manifest or installability errors.
+The installation test and three offline reading tests passed with two workers.
+Workspace build, typecheck and focused Biome passed. The full suite and physical
+phone installation were not run.
+
+## Offline launch on a trusted device
+
+PR #75 added a production service worker and one opt-in plain text
+copy with [24-hour limits](security.md#trusted-device-copy). The worker is registered
+explicitly in browser tests so Vite development remains unaffected.
+Ten Playwright tests passed with two workers across install, offline-reading, core-journey
+and doc-render. Checked 360 px English and Bulgarian screens, a fresh offline tab,
+expiry, quota errors, cross-window removal, revocation and sign-out. Local production
+preview confirmed automatic registration, Chromium installability and offline API bypass
+after correcting the preview harness to use a shared context and a visible heading.
+Workspace build, typecheck and changed-file Biome passed. Root lint still reports ENV-01.
+A separate temporary Chromium profile reopened a seeded synthetic lesson after a full
+browser restart with the preview server stopped. Full suites and physical phones remain untested.
+
+## Full branch verification
+
+On `feat/offline-reading`, `pnpm coverage` passed all thresholds with 191 shared,
+200 server and 10 MCP tests. All 69 Playwright tests passed on the first run with
+`pnpm --filter @nc/web exec playwright test --workers=3` against the dedicated local
+test database. Workspace lint, typecheck, build, documentation links and diff checks
+passed. These results supersede the earlier partial checks and local ENV-01 failures.
+
+## PR #75 offline launch regression
+
+[CI run 291](https://github.com/kSabchev/notecyclopedia/actions/runs/51168644890)
+passed 68 browser tests. The offline launch case saw Home instead of the bookmarked
+page on both attempts. Locally it failed 4 of 8 runs and still failed 6 of 16 when
+waiting for the retry load alone. Five instrumented runs failed at either the URL
+or reconnect check. The trace showed an extra Home navigation after the deep link.
+
+The test now waits for the retry load, closes Home and opens the bookmark in a new
+tab in the same offline context. The independent launch passed 16 of 16 runs with
+two workers. The URL, fragment, translation, cache, reconnect and API checks remain.
+This tests a fresh launch. Rapid same-tab navigation during a retry remains unverified
+outside Playwright. No application or worker changes. All 69 browser tests passed
+with three workers. Lint, typecheck, documentation links and diff checks passed.
+Coverage and the production build were not rerun for this test-only change.
+
+## Phase 1 student experience
+
+Both temporary audit journeys passed after the script corrections recorded in the report.
+The follow-up Playwright run passed eight tests with two workers across plan-study,
+practice, course-questions, references, connected and doc-render.
+
+The fixes for UX-07 through UX-09 are documented in the
+[audit follow-up](audits/phase-1-student-ux.md#local-follow-up). Before the fixes, the
+plan-study and first-course specs had three failures and two passes. All five passed
+after the fixes. Inspected phone (360 × 800) and desktop (1366 × 800) quiz screenshots
+and phone retry and receipt states. After scoping receipts to the current upload target,
+`pnpm --filter @nc/web exec playwright test --workers=3` passed all 70 tests on the
+isolated local test database. Workspace lint, typecheck, build, documentation links and
+diff checks passed. Server, shared and MCP coverage were not rerun for these web changes.
+
+## Scientific correctness audit
+
+The [scientific audit](audits/phase-1-scientific-audit.md) used the synthetic lecture from
+the student journey. Local fixes warn on configured range violations and reject infinite
+inputs before substitution. SCI-03 now warns about unit scale in simple formulas
+without changing the calculation. The projectile example confirmed full precision
+across chained steps. The app and HTML export now explain displayed rounding.
+No saved calculator or storage format changed.
+
+The two new scale tests failed before the fix. Final `pnpm coverage` passed with
+202 shared, 200 server and 10 MCP tests. All 70 browser tests passed with three workers.
+Lint, typecheck, build, documentation links and diff checks passed. Inspected phone
+and desktop steps and the phone scale warning. Native Excel recalculation, physical
+phones and ambiguous conversion factors remain outside these checks.
+
+## Lecture calculator walkthrough
+
+The focused Playwright case in `widgets.spec.ts` failed at the missing **Show steps**
+button after replacing 7000 km with 8000 km. The embedded calculator now reuses
+the guided solution and its authored explanations. The student enters values from
+the text manually. The widget keeps the current step while practice is open and
+restores it on close. No extra storage, AI calls or changes to saved defaults.
+
+The focused rerun passed with 7.059 km/s and 7121.086 s. Inspected desktop and
+360 px screenshots including an empty radius. The test verified recovery.
+The calculation is synchronous. Workspace lint, type checking and build passed.
+All 70 Playwright tests passed with three workers against the local test database.
+The shared, server and MCP suites were unchanged and were not rerun for this UI change.
+
+## Exam preparation walkthrough
+
+From Exam prep, filter saved questions by **To revisit**, practise a missed question,
+rate it and reopen the lecture from the revealed answer. The first simulated 503
+left **Got it** selected despite the failed save. QuizRound now waits for success,
+disables rating buttons during the request and links to the source page and optional
+heading. The retry reduced the revisit count from one to zero.
+
+Playwright used quiz stand-ins and a real local test page. Page navigation was
+verified at 360 px. Scrolling to a specific heading was not verified. Inspected
+desktop pending and error states. An initial missing async declaration in the
+slow-save fixture blocked lint and Playwright. After correction, lint and all eight
+tests across quiz-practice, practise-hub, plan-study, revisit-and-cards and study
+passed. Workspace typecheck, build and diff checks passed. The full suite was
+not rerun for this UI change.
+
+## Phase 1 verification and presentation
+
+Desktop Excel recalculated all six [science references](audits/phase-1-scientific-audit.md)
+within tolerance. Ambiguous unit conversions still require human review.
+
+Timed the complete uploads case in `small-fixes.spec.ts` with `-g "uploads can"
+--workers=1 --repeat-each=3`. The 51 sequential requests took 41.1, 40.9 and 42.1 s
+per test. The same files in batches of 20, 20, 10 and 1 took 9.5, 9.2 and 9.3 s.
+All six runs passed. The test now checks each response and retains its previous
+timeout and pagination assertions. This measures fixture setup and UI checks together.
+Production upload handling is unchanged.
+
+[Present](guide.md#present-a-page) reuses the live reader. Tested enlarged text,
+orbit changes, focus, exit, denied fullscreen and Escape. Inspected light desktop
+and dark 768 and 360 px layouts. The first test counted background navigation in
+the DOM. It now tries to focus a background link. A second failure exposed focus
+restoration before fullscreen exit completed. Waiting for exit fixed it. Biome
+also caught a shadowed name during development.
+
+The default workspace test run passed 202 shared, 200 server, 10 MCP and 70 browser
+cases with local test data. A subsequent regression reproduced global search opening
+over a presentation. The reader now blocks that shortcut only while presenting.
+
+After the shortcut fix, the presentation test passed. A concurrent build and browser
+run saw one 30 s timeout in the exam scope step of `study.spec.ts`. The cause is
+unconfirmed. The immediate `--last-failed --workers=1` retry passed. With no build
+running, all 70 browser cases passed at the default ten workers in 1.6 minutes
+(exam plan 8.9 s, uploads 20.3 s). No timeout or assertion was relaxed. Workspace
+lint, type checking, build, documentation links and diff checks passed.
+
+## Documentation reorganisation
+
+23 December 2026, `docs/cleanup`. Documentation only. Moved the audit reports to `docs/audits/` and this
+history out of the handoff; the roadmap keeps future work and *Done*; known issues keep open rows.
+`scripts/check-docs.mjs` now reads `docs/` recursively, so the moved reports are still checked.
+`pnpm docs:check` passed (24 files) and `git diff --check` was clean. Statuses were checked against merged
+PRs on GitHub and the security table against the role checks in the server routes.

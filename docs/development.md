@@ -144,7 +144,7 @@ Do each of these in one place, and reuse it:
 Use the Node version from the [quick start](../README.md#quick-start) and pnpm pinned in
 [package.json](../package.json). In PowerShell compare `Get-Command pnpm -All` with
 `corepack.cmd pnpm --version`. Nested scripts resolve pnpm from PATH. If they disagree, correct
-the current session's PATH before changing project settings. See the [Windows run](phase-0-local-baseline.md)
+the current session's PATH before changing project settings. See the [Windows run](audits/phase-0-local-baseline.md)
 for the observed profile restriction and browser timeouts.
 
 Start with `pnpm install --frozen-lockfile`. For intentional dependency changes use the narrowest
@@ -237,7 +237,7 @@ The web app has no unit tests of its own: its logic lives in `@nc/shared`, and t
 For code changes, follow focused checks with `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`.
 Use [coverage](#coverage) for the CI thresholds. Record failures before retrying. To investigate browser
 timeouts, run `pnpm --filter @nc/web exec playwright test --last-failed --workers=1` immediately after the
-failure. Report any changed timeouts or worker counts. See the [Windows baseline](phase-0-local-baseline.md)
+failure. Report any changed timeouts or worker counts. See the [Windows baseline](audits/phase-0-local-baseline.md)
 for local tooling issues observed in December 2026.
 
 ### Prompt evals
@@ -292,6 +292,8 @@ What keeps it fast:
 - Search reads a stored, indexed `search_vector`.
 - A chat answer nobody reads any more (tab closed, or another question asked) stops Claude too.
 - Built files are cached for good (their names change with each build); a page open across an update reloads once.
+- Before adding a large dependency, check the route bundles with `vite build --manifest`: heavy parts should load only
+  on the screens that use them.
 
 ## Security
 
