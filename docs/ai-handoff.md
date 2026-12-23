@@ -31,29 +31,30 @@ lint, typecheck, build, documentation links and diff checks passed. Details are 
 
 None open. Decided on 23 December 2026:
 
-1. **No attempts table for now.** Progress uses current ratings only
-   ([ADR-007](decisions.md#adr-007-derive-progress-from-current-ratings)).
-2. **Daily recommendations go ahead** as part of 2.1. Assumed: shown when the student opens Home or
-   Practise, never as a reminder, so they stay consistent with [Dropped](roadmap.md#dropped).
-   Confirm if a different place is wanted.
+1. **Record rating attempts, per course**
+   ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course)). Read as: each attempt stores
+   its course and history is shown one course at a time; cross-course views come later.
+2. **Daily recommendations appear on Home and Practise** when the student opens them, never as a
+   reminder ([Dropped](roadmap.md#dropped)).
 3. **Timed mock exams are graded by AI on submit** (2.4), planned in the
    [roadmap](roadmap.md#24-personalised-exam-preparation) and
    [ADR-008](decisions.md#adr-008-grade-mock-exams-with-ai-on-submit) (proposed).
 
 ## Next task
 
-Daily study recommendations and personal progress
-([2.1](roadmap.md#21-learning-progress-and-weak-topics)), with no schema change.
+Rating attempts, the first deliverable of [2.1](roadmap.md#21-learning-progress-and-weak-topics).
 
-1. Confirm the inputs: in `apps/server/src/services/study/lecture-quiz.ts`, how `rating`, `got_count`
-   and `confirmed_at` give *Not yet*, *Got it* in rest, *Got it* due again and not rated; plan tasks
-   for today; exam scope and date.
-2. Add a deterministic selection in the server (no AI) that returns each pick with its reason.
-3. Show it on Home and Practise, with a first activity when nothing is rated.
+1. Add `quiz_attempts` (user, course, saved question with cascade delete, rating, time) with
+   `pnpm db:generate`, and an index on user and course.
+2. Write a row wherever a rating is confirmed in `apps/server/src/services/study/lecture-quiz.ts`,
+   in the same transaction; none when a rating is cleared.
+3. Include attempts in personal backups (export, import, preview count); exclude them from course packs.
+4. Filter them by current membership in every read.
 
-**Done when:** the acceptance checks in the roadmap pass; a server test with two synthetic students shows
-each sees only their own picks, and none after their course access is removed; the same inputs give the
-same picks; desktop and 360 px screens are checked, including empty and error states.
+**Done when:** a server test with two synthetic students shows each rating adds one attempt with the
+right course, clearing adds none, a classmate and a removed member see none, a pack has none and a
+backup round trip keeps them; typecheck, coverage floors and `pnpm docs:check` pass. Then build
+progress and recommendations on top.
 
 ## Deferred
 

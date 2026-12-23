@@ -60,14 +60,23 @@ or adding dependencies. Anyone with profile access can read the saved copy, and 
 revocation requires connectivity. See [storage limits](security.md#trusted-device-copy).
 Revisit before adding multiple persistent copies, media or shared-device support.
 
-## ADR-007 Derive progress from current ratings
+## ADR-007 Record rating attempts per course
 
-Accepted 23 December 2026. Progress and daily recommendations (Phase 2.1) use what is stored today:
-each saved question's current rating, `got_count` and `confirmed_at`, plan tasks and exam scope.
-No table of rating attempts is added for now. This needs no migration and stores no new personal
-data, but progress cannot show trends or recurring mistakes, and a changed rating replaces the old
-one. Revisit if students need to see how a topic improved over time, or before adaptive plans
-(2.4) rely on demonstrated difficulty.
+Accepted 23 December 2026. Progress and daily recommendations (Phase 2.1) need more than each saved
+question's current rating: a changed rating replaces the old one, so trends and recurring mistakes
+cannot be shown. Add a `quiz_attempts` table: one row per confirmed *Got it* or *Not yet*, with the
+user, the course, the saved question and the time. Clearing a rating adds no row.
+
+Keep it per course for now: every attempt carries its course, and history is shown and queried one
+course at a time. Comparing courses comes later. Attempts are personal records under ADR-002: only
+their owner reads them, they are in personal backups and never in course packs. When course access
+is removed, the rows stay but are hidden from progress and recommendations, like retained plans
+(F-03); deleting the saved question deletes its attempts. History starts at the migration, with
+no backfill from current ratings.
+
+Considered: current ratings only (no migration, but no trends). The cost is a new table that grows
+with every rating and one more write per rating. Revisit if cross-course progress is wanted or the
+table needs pruning.
 
 ## ADR-008 Grade mock exams with AI on submit
 
@@ -79,8 +88,8 @@ calculator problems only (too narrow for most courses) and self-marking (no outs
 The cost is shown before the attempt starts and counts against the daily AI budget. Numbers come
 from the calculator engine and are given to the grader, never computed by it, following
 [AI behaviour](ai-behaviour.md). Verdicts are labelled as AI-graded and the student can override
-them, because model grading can be wrong. Attempts are personal records under ADR-002, separate
-from quiz self-ratings. Revisit if grading evals show frequent wrong verdicts or the cost per
+them, because model grading can be wrong. Mock exam attempts are personal records under ADR-002, kept apart from
+quiz self-ratings and from `quiz_attempts`. Revisit if grading evals show frequent wrong verdicts or the cost per
 attempt is too high for regular use.
 
 ## New decision template

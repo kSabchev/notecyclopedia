@@ -26,15 +26,15 @@ The following work is planned. Each row is a proposed independently testable PR.
 
 #### 2.1 Learning progress and weak topics
 
-Built from data that already exists: each saved question's current rating, its *Got it* rest,
-lecture links, plan tasks and exam scope. There is no attempt history
-([ADR-007](decisions.md#adr-007-derive-progress-from-current-ratings)), so progress shows where things
-stand now, not trends or recurring mistakes, and it does not predict a grade.
+Built on saved questions, their *Got it* rests, lecture links, plan tasks and exam scope, plus a new
+record of each rating ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course)), kept per course.
+Progress can then show trends and recurring mistakes within a course. It does not predict a grade.
 
 | Deliverable | Acceptance check |
 | --- | --- |
-| Personal progress by course, lecture and topic | A student can find questions marked **Not yet**, follow one to its source and see the count change after a confirmed rating. Each lecture shows *Not yet*, *Got it*, not rated and never practised separately. No history or trend is shown. |
-| Daily study recommendations | Shown when the student opens Home or Practise; never a notification, reminder or background job (see [Dropped](#dropped)). Picks from *Not yet* questions, *Got it* questions whose rest has ended, today's plan tasks and in-scope lectures never practised, closer exams first. Each pick says why it was chosen, starts practice and links to the lecture. With no ratings, offer a first activity. Identical inputs give the same picks without an AI call. |
+| Rating attempts | Each confirmed *Got it* or *Not yet* adds an attempt with its course; clearing a rating adds none. A classmate, a former member's course view and a course pack never show them; a personal backup restores them. Migration only; no backfill. |
+| Personal progress by course, lecture and topic | A student can find questions marked **Not yet**, follow one to its source and see the count change after a confirmed rating. Each lecture shows *Not yet*, *Got it*, not rated and never practised separately. Within a course, questions missed on two or more attempts are listed as recurring mistakes, and each lecture shows its trend over time. |
+| Daily study recommendations | Shown when the student opens Home or Practise; never a notification, reminder or background job (see [Dropped](#dropped)). Picks from *Not yet* questions (recurring mistakes first), *Got it* questions whose rest has ended, today's plan tasks and in-scope lectures never practised, closer exams first. Each pick says why it was chosen, starts practice and links to the lecture. With no ratings, offer a first activity. Identical inputs give the same picks without an AI call. |
 
 Use synthetic accounts to verify that classmates cannot see each other's progress
 and that removing course access also removes its recommendations and metadata.
