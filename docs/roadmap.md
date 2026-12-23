@@ -70,7 +70,7 @@ Mock exams follow [ADR-008](decisions.md#adr-008-grade-mock-exams-with-ai-on-sub
 
 | Step | Status | Acceptance check |
 | --- | --- | --- |
-| 1. Grading prompt and eval | Planned | A grading call with stand-in tests for its request contents, and a grading case in `pnpm evals` with a correct, a partly correct, a wrong and an off-topic answer. One real run, **only with the user's approval**, records the cost per question. Rough estimate, to be measured: about 2,000 input tokens per question with its source passage, so a 10-question attempt is roughly $0.05–0.12 depending on the model. |
+| 1. Grading prompt and eval | Built and measured | A grading call with stand-in tests for its request contents, and a grading case in `pnpm evals` with a correct, a partly correct, a wrong and an off-topic answer. One real run, **only with the user's approval**, records the cost per question. Measured on 23 December 2026: about $0.002 a question on `claude-sonnet-5-5`, so about $0.02 per 10-question attempt. After *partly* was widened to a right method with a slip, all 4 verdicts matched on the second run. |
 | 2. Timed attempts | Planned | A student picks a course, exam scope and length; questions come from saved and course questions and past exam problems in scope. A timer runs; answers are typed and kept if the tab closes. The estimated cost (from step 1) shows before starting. A new personal table for attempts, in personal backups, never in packs. |
 | 3. Grading on submit | Planned | One request per attempt, counted in the daily AI budget. The grader gets each question, its saved answer, the source passage (AI-visible pages only) and, for calculator problems, the engine's values; it does not compute numbers. *Correct*, *partly* or *incorrect* with one line of feedback, labelled AI-graded; the student can override. Never changes quiz self-ratings. A failed request keeps the answers and can be retried. |
 | 4. Review | Planned | Missed questions by lecture, each opening its lecture section and offering practice; the attempt appears in progress, separately from self-ratings. |
@@ -91,9 +91,8 @@ Run these alongside the student work, small and measurable. Details are in
 - **Formulas compiled once:** first compare representative formulas across the app, Python, HTML and
   Excel against independent references.
 - **Structured logs** for failing workflows, without notes, answers or credentials.
-- **Home order on phones:** at 360 px *Where was I* starts about 1,200 px down, below today's question and
-  the suggestions. Home now shows three suggestions; whether to move *Where was I* up is a product decision
-  (see the handoff).
+- **Home order on phones:** done. Below 768 px *Where was I* comes before the suggestions; wide screens keep
+  the suggestions first.
 
 Outside this phase: hosting, major refactors, workspace packages and subject packs, advanced lecturer
 management and additional AI integrations.

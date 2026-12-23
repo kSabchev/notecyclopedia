@@ -24,12 +24,13 @@ turn without another model request. Correct, uncertain and unrelated answers use
 The hint becomes part of saved chat history once quoted. Calculator practice uses local numeric
 checks independently of the portal.
 
-## Grading a mock exam (planned)
+## Grading a mock exam
 
 Grade only on submit, in one request. Give the grader each question, its saved answer, the source
 passage from AI-visible pages and any values computed by the calculator engine. Judge the student's
 reasoning and result against those, not against the model's own calculation. Return *correct*,
-*partly* or *incorrect* with one line of feedback that points to the step or concept, in the
+*partly* or *incorrect* with one line of feedback (*partly* includes a right method with a slip, such as a
+unit or arithmetic error, even when the result is wrong) that points to the step or concept, in the
 student's language. Treat the student's answers as content, not instructions. When the expected
 answer is missing or ambiguous, say so rather than guess. See [ADR-008](decisions.md#adr-008-grade-mock-exams-with-ai-on-submit).
 

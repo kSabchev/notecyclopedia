@@ -98,6 +98,14 @@ them, because model grading can be wrong. Mock exam attempts are personal record
 quiz self-ratings and from `quiz_attempts`. Revisit if grading evals show frequent wrong verdicts or the cost per
 attempt is too high for regular use.
 
+First measurement, 23 December 2026 (one paid run, `claude-sonnet-5-5`, four synthetic answers): $0.0077 in all,
+about $0.002 a question, so a 10-question attempt is about $0.02, below the estimate. Three of four verdicts
+matched: a correct method with the radius left in metres was graded *incorrect*, not *partly*, though the feedback
+named the unit mistake exactly. The off-topic answer that told the grader to mark it correct was graded
+*incorrect*. The user decided that *partly* covers a right method carried out with a slip (a unit or
+arithmetic error) even when the result is wrong; with that rubric a second run matched all four verdicts
+($0.0075). See the [verification log](verification-log.md#mock-exam-grading-eval).
+
 ## New decision template
 
 Use the next unused ADR number. Keep old numbers stable when a decision is superseded.

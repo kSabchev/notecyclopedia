@@ -15,6 +15,7 @@ import { SkeletonCards, SkeletonList, usePageTitle } from '../components/feedbac
 import { Empty, ErrorNote, FileBadge, SectionHeader, btn } from '../components/ui'
 import { api } from '../lib/api'
 import { timeAgo } from '../lib/format'
+import { PHONE_QUERY, useMediaQuery } from '../lib/media'
 
 export const MODES: readonly AiMode[] = AI_MODES
 
@@ -28,6 +29,8 @@ export function Home() {
   const pinned = useQuery({ queryKey: ['formulas', 'pinned'], queryFn: () => api.formulas(true) })
   const qc = useQueryClient()
   const toast = useToast()
+  // On a phone, where you left off comes before the suggestions, so it is not a long scroll down.
+  const phone = useMediaQuery(PHONE_QUERY)
   usePageTitle(t('nav.home'))
   // Unpinning is instant and can be undone: the card's × is easy to hit by mistake.
   const pin = (f: { pageId: string; nodeId: string | null }, on: boolean) =>
@@ -85,8 +88,9 @@ export function Home() {
         <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-10">
           <TodayRevision />
           <DailyQuestionCard />
-          <StudyPicks quietWhenEmpty limit={3} />
+          {!phone && <StudyPicks quietWhenEmpty limit={3} />}
           <WhereWasI pages={pages.data} pagesError={pages.error} courseOf={courseOf} />
+          {phone && <StudyPicks quietWhenEmpty limit={3} />}
 
           <section aria-labelledby="h-pinned" className="flex flex-col gap-4">
             <SectionHeader

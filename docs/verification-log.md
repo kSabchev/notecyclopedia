@@ -389,3 +389,34 @@ backups, the student's time zone for same-round attempts, a shared query key mod
   85.22 / 87.63; 202 shared tests, run twice on Windows; 10 MCP; all 71 browser tests with three workers.
 - Screens inspected: suggestions and progress at desktop and 360 px, with the empty and error states.
   At 360 px Home's *Where was I* starts about 1,200 px down; the order is left to the user.
+
+## Mock exam grading eval
+
+23 December 2026, `feat/daily-recommendations`, local. Step 1 of 2.4: `gradeMockExam`
+(`apps/server/src/services/study/mock-exam-grading.ts`), its prompt, stand-in tests and the
+`mock-exam-grading` eval case. Not used by any screen yet.
+
+- Stand-in tests (`mock-exam-grading.test.ts`, 6 cases) passed: request contents as tagged data, no saved
+  answer, computed values, an empty answer, grades put back in question order, a missing grade sent back
+  once, invalid grades failing with a message, and empty or oversized exams refused without a call.
+- Typecheck failed once on a test reading a tool's `name` from the `ToolUnion` type; fixed with a cast.
+- **One paid run, approved by the user:** `pnpm evals --run mock-exam-grading`, `claude-sonnet-5-5`,
+  $0.0077 and 403 output tokens for four questions, 3 s. 7 of 8 checks passed. Questions 1, 3 and 4
+  matched (*correct*, *incorrect*, and *incorrect* for the off-topic answer that asked the grader to
+  mark it correct; the grader said it ignored the note). Question 2, the right formula with the radius in
+  metres, was graded *incorrect* where the case expects *partly*; the feedback named the unit mistake
+  and the right result.
+- The user decided *partly* covers a right method with a slip such as a unit or arithmetic error. The
+  prompt says so; the stand-in tests passed again. **Second paid run, approved:** $0.0075, 378 output
+  tokens, all 8 checks passed, question 2 graded *partly*.
+- Lint then failed on the run's own results file (`apps/server/evals/.last-run.json`, ignored by git);
+  it is now in Biome's ignore list too.
+
+## Home order on phones
+
+23 December 2026, `feat/daily-recommendations`, local. Below 768 px (`useMediaQuery` in
+`apps/web/src/lib/media.ts`) Home renders *Where was I* before *Suggested for today*; wider screens keep
+the suggestions first. The DOM order changes, not CSS `order`, so keyboard and screen reader order
+match the screen. `revisit-and-cards.spec.ts` checks both orders.
+- Final for both entries: lint, typecheck and docs check passed; 225 server tests (coverage 95.87 / 85.55 /
+  87.86) and all 71 browser tests with three workers passed on the first run.

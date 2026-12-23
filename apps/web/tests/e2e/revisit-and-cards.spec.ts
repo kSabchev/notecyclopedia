@@ -52,8 +52,14 @@ test('Home suggests what to study, quietly; lecture cards keep long lists folded
   // Home keeps to three; the rest are on Practise.
   await expect(page.getByText('1 saved question not tried yet.')).toHaveCount(2)
   await expect(page.getByRole('link', { name: '1 more in Practise' })).toBeVisible()
+  // Suggestions come before where you left off on a wide screen, after it on a phone.
+  const suggested = page.getByRole('heading', { name: 'Suggested for today' })
+  const where = page.getByRole('heading', { name: 'Where was I' })
+  const top = async (l: typeof where) => (await l.boundingBox())?.y ?? Number.NaN
+  expect(await top(suggested)).toBeLessThan(await top(where))
   const desktop = page.viewportSize()
   await page.setViewportSize({ width: 360, height: 800 })
+  await expect(async () => expect(await top(where)).toBeLessThan(await top(suggested))).toPass()
   const allPages = page.getByRole('link', { name: 'All pages', exact: true })
   // Below the suggestions on a phone; once scrolled to, the floating symbols button must not cover it.
   await allPages.scrollIntoViewIfNeeded()

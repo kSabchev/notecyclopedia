@@ -17,10 +17,9 @@ on `docs/cleanup`; it is not committed or pushed yet.
 and Practise, *Your progress in this course* on Practise, saved questions and attempts in personal
 backups, same-round attempts by the student's time zone, and `apps/web/src/lib/queryKeys.ts`.
 
-**Last full checks** (local): lint, typecheck, build and docs check passed; 219 server tests (coverage
-95.81 / 85.22 / 87.63), 202 shared (Windows, twice), 10 MCP and 71 browser tests passed. Typecheck and
-lint each failed before passing; see the
-[verification log](verification-log.md#progress-view-backups-of-saved-questions-and-query-keys).
+**Last full checks** (local): lint, typecheck and docs check passed; 225 server tests (coverage 95.87 /
+85.55 / 87.86) and 71 browser tests passed. The mock-exam grading eval ran twice (paid, approved): 7 of 8, then
+8 of 8 checks after the rubric change; see the [verification log](verification-log.md#mock-exam-grading-eval).
 
 ## Known failures and assumptions
 
@@ -33,12 +32,10 @@ lint each failed before passing; see the
 
 ## Decisions needed from the user
 
-1. **Home order on phones.** At 360 px *Where was I* starts about 1,200 px down, below today's question
-   and three suggestions. Keep it, or move *Where was I* above the suggestions on phones?
-2. **One paid grading eval run** for mock exams (step 1 of
-   [2.4](roadmap.md#24-personalised-exam-preparation)), roughly $0.05–0.12 per 10-question attempt.
-   Not run until approved.
-3. **Commit and PR** for `feat/daily-recommendations`, stacked on #79.
+1. **Merge order.** #79, then #80 retargeted to `main`.
+
+Decided on 23 December 2026: *Where was I* comes before the suggestions on phones (built); *partly* covers
+a right method with a slip, such as a unit error (mock-exam grading eval passed on its second paid run).
 
 ## Next task
 

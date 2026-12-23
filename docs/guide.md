@@ -615,7 +615,8 @@ hidden until you want them.
 ### Where was I
 
 The home page shows the pages you opened most recently, your latest AI sessions, and **Topics you asked about** (the
-pages your answers of the last 30 days came from). It comes from your own activity, with no AI.
+pages your answers of the last 30 days came from). It comes from your own activity, with no AI. On a phone it comes
+before the study suggestions, so it is near the top.
 
 ### Exam prep
 
