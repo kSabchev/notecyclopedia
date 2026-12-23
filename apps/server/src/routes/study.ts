@@ -24,6 +24,7 @@ import {
   setTaskDone,
   todaysTasks,
 } from '../services/study/plans'
+import { recordPracticeResult } from '../services/study/practice-results'
 import { courseProgress } from '../services/study/progress'
 import { studyPicks } from '../services/study/study-picks'
 import { coursePageMinutes } from '../services/study/task-minutes'
@@ -50,6 +51,12 @@ study.get('/progress', async (req, res) => {
   const courseId = z.string().uuid().parse(req.query.courseId)
   await assertCourse(courseId, user.id)
   res.json(await courseProgress(user.id, courseId))
+})
+
+/** A checked calculator practice problem: right or wrong, checked in the browser (ADR-007 addendum). */
+study.post('/practice-results', async (req, res) => {
+  const body = z.object({ calculatorId: z.string().uuid(), correct: z.boolean() }).parse(req.body)
+  res.json(await recordPracticeResult(me(req).id, body.calculatorId, body.correct))
 })
 
 /** Today's suggestions for Home and Practise: lectures to work on, each with its reason. No AI. */

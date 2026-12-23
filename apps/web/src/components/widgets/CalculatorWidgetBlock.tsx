@@ -191,7 +191,7 @@ export default function CalculatorWidgetBlock({
       )}
       {widget?.kind === 'calculator' && (
         <div className="p-5">
-          <CalculatorRunner spec={widget.spec} compact />
+          <CalculatorRunner spec={widget.spec} calculatorId={sourceCalculatorId} compact />
         </div>
       )}
       {widget?.kind === 'plot' && <PlotWidget spec={widget.spec} plot={widget.plot} />}

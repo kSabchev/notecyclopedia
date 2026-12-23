@@ -84,6 +84,18 @@ Considered: current ratings only (no migration, but no trends). The cost is a ne
 with every rating and one more write per rating. Revisit if cross-course progress is wanted or the
 table needs pruning.
 
+**Addendum, practice problem results** (23 December 2026, migration `0036_practice_results`). Each checked
+calculator practice problem adds a `practice_results` row: the user, the course and lecture the calculator
+was tagged with at the time, the calculator (cleared if it is deleted, so the result stays), right or wrong,
+and the time. Only the first *Check* of a problem counts, and nothing is recorded once the solution was
+shown, so trying again after a hint does not turn a mistake into a success. Results are recorded only for
+your own calculators tagged with a course you are a member of, in lecture pages, calculator pages and
+Practise. Calculators in AI answers have no saved calculator and are not recorded. The browser
+checks the numbers with the calculator engine and sends only right or wrong; the server checks
+ownership and membership, not the answer, since a student gains nothing by recording false results. The
+same rules as attempts apply: personal, hidden after leaving the course, in personal backups and never in
+packs. Suggestions and progress count them; trends stay based on self-ratings only.
+
 ## ADR-008 Grade mock exams with AI on submit
 
 Proposed 23 December 2026. Saved questions are self-rated and past exam problems store no answers,

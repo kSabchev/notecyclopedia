@@ -167,6 +167,9 @@ export function Backup() {
               {!!preview.savedQuestions && (
                 <li>{t('backup.savedQuestions', { count: preview.savedQuestions })}</li>
               )}
+              {!!preview.practiceResults && (
+                <li>{t('backup.practiceResults', { count: preview.practiceResults })}</li>
+              )}
               <li>{t('backup.files', { count: preview.files })}</li>
             </ul>
             <p className="m-0 text-sm font-semibold text-accent">{t('backup.copyNotice')}</p>
@@ -201,6 +204,9 @@ export function Backup() {
               )}
               {!!result.savedQuestions && (
                 <li>{t('backup.savedQuestions', { count: result.savedQuestions })}</li>
+              )}
+              {!!result.practiceResults && (
+                <li>{t('backup.practiceResults', { count: result.practiceResults })}</li>
               )}
               <li>{t('backup.files', { count: result.files })}</li>
             </ul>

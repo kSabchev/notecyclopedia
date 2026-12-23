@@ -10,7 +10,16 @@ import { Button, Eyebrow } from './ui'
  * Live calculator UI for any spec. The full view also shows the theory and a step-by-step solution. Both offer a
  * practice problem: the same calculation with new numbers.
  */
-export function CalculatorRunner({ spec, compact = false }: { spec: CalculatorSpec; compact?: boolean }) {
+export function CalculatorRunner({
+  spec,
+  compact = false,
+  calculatorId,
+}: {
+  spec: CalculatorSpec
+  compact?: boolean
+  /** Your saved calculator this runs, so practice problems count in your progress. */
+  calculatorId?: string | null
+}) {
   const { t } = useTranslation()
   const runnerId = useId()
   const [showSteps, setShowSteps] = useState(false)
@@ -112,7 +121,7 @@ export function CalculatorRunner({ spec, compact = false }: { spec: CalculatorSp
     </p>
   )
   const practice = practicing ? (
-    <PracticeProblem spec={spec} onClose={() => setPracticing(false)} />
+    <PracticeProblem spec={spec} calculatorId={calculatorId} onClose={() => setPracticing(false)} />
   ) : (
     <div className="flex flex-wrap gap-2">
       {compact && (

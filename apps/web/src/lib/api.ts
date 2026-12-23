@@ -31,6 +31,7 @@ import type {
   PastExam,
   PastExamInput,
   PlanShare,
+  PracticeResultRecorded,
   QuickCheck,
   QuizFilter,
   QuizQuestion,
@@ -123,6 +124,7 @@ export interface BackupSummary {
   pastExams?: number
   courseQuestions?: number
   savedQuestions?: number
+  practiceResults?: number
   createdAt: string
 }
 
@@ -136,6 +138,7 @@ export interface BackupImportResult {
   pastExams?: number
   courseQuestions?: number
   savedQuestions?: number
+  practiceResults?: number
   warnings: string[]
 }
 
@@ -455,6 +458,9 @@ export const api = {
   },
   study: {
     where: () => get<WhereWasI>('/study/where'),
+    /** A checked practice problem of your calculator, right or wrong (checked here, by the engine). */
+    practiceResult: (calculatorId: string, correct: boolean) =>
+      request<PracticeResultRecorded>('POST', '/study/practice-results', { calculatorId, correct }),
     plans: () => get<ExamPlan[]>('/study/plans'),
     plan: (id: string) => get<ExamPlan>(`/study/plans/${id}`),
     /** Proposes a revision plan in one Claude call and saves it. */

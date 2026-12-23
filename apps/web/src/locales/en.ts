@@ -38,6 +38,7 @@ export const en = {
     pastExams: 'Past exams: {{count}}',
     courseQuestions: 'Course questions: {{count}}',
     savedQuestions: 'Your saved questions, with ratings: {{count}}',
+    practiceResults: 'Your checked practice problems: {{count}}',
     files: 'Uploaded files: {{count}}',
     copyNotice: 'Import creates new private copies owned by you. Existing data is not changed.',
     confirmImport: 'Import {{name}} as new copies? Existing data will not be changed.',
@@ -214,7 +215,7 @@ export const en = {
   },
   picks: {
     title: 'Suggested for today',
-    why: 'From your own ratings and exam plans, worked out when you open this page. No AI.',
+    why: 'From your own ratings, practice problems and exam plans, worked out when you open this page. No AI.',
     none: 'Nothing to suggest right now: no saved question is marked “Not yet” or due again.',
     noLecture: 'Pages without a lecture',
     openLecture: 'Open lecture',
@@ -224,6 +225,8 @@ export const en = {
     reason: {
       recurring_one: '{{count}} question missed more than once.',
       recurring_other: '{{count}} questions missed more than once.',
+      practice_one: '{{count}} wrong practice answer recently.',
+      practice_other: '{{count}} wrong practice answers recently.',
       missed_one: '{{count}} question marked “Not yet”.',
       missed_other: '{{count}} questions marked “Not yet”.',
       due_one: '{{count}} known question due again.',
@@ -236,8 +239,8 @@ export const en = {
   },
   progress: {
     title: 'Your progress in this course',
-    why: 'From your own ratings: only you see it. Trends compare the last two weeks with the two before. No AI.',
-    none: 'No saved questions in this course yet.',
+    why: 'From your own ratings and practice problems: only you see it. Trends compare your ratings in the last two weeks with the two before. No AI.',
+    none: 'No saved questions or practice problems in this course yet.',
     notYet: '{{count}} Not yet',
     gotIt: '{{count}} Got it',
     notRated: '{{count}} not rated',
@@ -246,7 +249,10 @@ export const en = {
     recurring: 'Missed more than once',
     misses_one: 'Missed {{count}} time',
     misses_other: 'Missed {{count}} times',
-    neverPractised: 'No saved questions yet: {{lectures}}.',
+    neverPractised: 'Not practised yet: {{lectures}}.',
+    practice_one: 'Practice problems: {{right}} of {{count}} right in 2 weeks',
+    practice_other: 'Practice problems: {{right}} of {{count}} right in 2 weeks',
+    practiceEarlier: 'Practice problems, none in the last 2 weeks',
     trend: { up: 'Improving', down: 'Slipping', steady: 'Steady' },
   },
   practise: {
@@ -1016,6 +1022,7 @@ export const en = {
       unreadable: 'Not a number',
       exact: 'Answer: {{value}}',
       score: '{{right}} of {{total}} right',
+      counted: 'Counted in your progress.',
       none: 'No problem could be made: the calculator fails for the numbers in its input ranges. Check the inputs’ min and max.',
     },
     check: {

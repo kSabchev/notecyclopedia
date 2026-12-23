@@ -252,6 +252,17 @@ export async function restoreBackup(userId: string, archivePath: string) {
         ),
         (batch) => tx.insert(schema.quizAttempts).values(batch),
       )
+      await insertBatches(
+        data.practiceResults.map((result) => ({
+          userId,
+          courseId: courseMap.get(result.courseId) as string,
+          calculatorId: result.calculatorId ? (calculatorMap.get(result.calculatorId) ?? null) : null,
+          lectureNumber: result.lectureNumber,
+          correct: result.correct,
+          createdAt: result.createdAt,
+        })),
+        (batch) => tx.insert(schema.practiceResults).values(batch),
+      )
 
       for (const exam of data.pastExams) {
         const [made] = await tx
@@ -323,6 +334,7 @@ export async function restoreBackup(userId: string, archivePath: string) {
       pastExams: data.pastExams.length,
       courseQuestions: data.courseQuestions.length,
       savedQuestions: data.savedQuestions.length,
+      practiceResults: data.practiceResults.length,
       warnings: [...new Set(warnings)],
     }
   } finally {

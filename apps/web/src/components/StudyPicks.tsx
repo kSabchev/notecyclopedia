@@ -21,7 +21,8 @@ export function StudyPicks({
   limit,
 }: {
   /** On Practise: start a round of the lecture here, instead of linking to Practise. */
-  onPractise?: (courseId: string, lecture: number | undefined) => void
+  /** On Practise: start practising here; `problems` for a lecture to practise with its calculator problems. */
+  onPractise?: (courseId: string, lecture: number | undefined, problems: boolean) => void
   /** On Home: show nothing at all when there is nothing to suggest. */
   quietWhenEmpty?: boolean
   /** On Home: show only the first few, with a link to the rest on Practise. */
@@ -57,7 +58,10 @@ export function StudyPicks({
 function PickRow({
   pick,
   onPractise,
-}: { pick: StudyPick; onPractise?: (courseId: string, lecture: number | undefined) => void }) {
+}: {
+  pick: StudyPick
+  onPractise?: (courseId: string, lecture: number | undefined, problems: boolean) => void
+}) {
   const { t } = useTranslation()
   const dayLabel = useDayLabel('short')
   const lecture = pick.lectureNumber ?? undefined
@@ -96,7 +100,7 @@ function PickRow({
               type="button"
               aria-label={label}
               className={btn('secondary', 'sm')}
-              onClick={() => onPractise(pick.courseId, lecture)}
+              onClick={() => onPractise(pick.courseId, lecture, pick.kind === 'practice')}
             >
               {t('practise.goPractise')}
             </button>

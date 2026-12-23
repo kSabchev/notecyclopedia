@@ -68,7 +68,11 @@ export function PracticeProblems({ courseId, lecture }: { courseId: string; lect
     .filter(usable)
     .sort((a, b) => (a.lectureNumber ?? 1e9) - (b.lectureNumber ?? 1e9) || a.name.localeCompare(b.name))
   return (
-    <section aria-labelledby="practise-problems" className="flex flex-col gap-3">
+    <section
+      id="practice-problems"
+      aria-labelledby="practise-problems"
+      className="flex scroll-mt-20 flex-col gap-3"
+    >
       <SectionHeader id="practise-problems" title={t('practise.problems')} />
       {!list.length ? (
         <Empty>{t('practise.noProblems')}</Empty>
@@ -96,7 +100,9 @@ export function PracticeProblems({ courseId, lecture }: { courseId: string; lect
                   </button>
                 )}
               </div>
-              {open === c.id && <PracticeProblem spec={c.spec} onClose={() => setOpen(null)} />}
+              {open === c.id && (
+                <PracticeProblem spec={c.spec} calculatorId={c.id} onClose={() => setOpen(null)} />
+              )}
             </li>
           ))}
         </ul>

@@ -27,6 +27,12 @@ export function invalidateQuiz(qc: QueryClient) {
   qc.invalidateQueries({ queryKey: ['study', 'progress'] })
 }
 
+/** After a practice problem result is recorded: suggestions and progress count it. */
+export function invalidatePractice(qc: QueryClient) {
+  qc.invalidateQueries({ queryKey: studyKeys.picks })
+  qc.invalidateQueries({ queryKey: ['study', 'progress'] })
+}
+
 /** After a plan is made, changed, paused, accepted or deleted. */
 export function invalidatePlans(qc: QueryClient) {
   qc.invalidateQueries({ queryKey: studyKeys.plans })

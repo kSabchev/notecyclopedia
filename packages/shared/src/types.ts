@@ -388,7 +388,7 @@ export type QuizFilter = (typeof QUIZ_FILTERS)[number]
  * *Not yet*, known but due again, saved and never tried, a lecture with an exam ahead and no questions yet, or (with
  * nothing rated at all) a place to start.
  */
-export type StudyPickKind = 'recurring' | 'missed' | 'due' | 'unrated' | 'unpractised' | 'start'
+export type StudyPickKind = 'recurring' | 'practice' | 'missed' | 'due' | 'unrated' | 'unpractised' | 'start'
 
 /** One of today's suggestions: a lecture to work on and why. Chosen without AI, the same for the same data. */
 export interface StudyPick {
@@ -399,7 +399,7 @@ export interface StudyPick {
   lectureNumber: number | null
   /** The lecture's first page, to open when its original is not uploaded. */
   pageId: string | null
-  /** The questions the reason counts (0 for `unpractised` and `start`). */
+  /** The questions the reason counts, or for `practice` the wrong practice answers (0 for `unpractised` and `start`). */
   count: number
   /** The nearest exam of an active plan for the course, YYYY-MM-DD. */
   examDate: string | null
@@ -419,6 +419,9 @@ export interface LectureProgress {
    * or more, else `steady`; null with fewer than 3 attempts in either window.
    */
   trend: 'up' | 'down' | 'steady' | null
+  /** Calculator practice problems checked in the last 14 days, and how many of them were right. */
+  practiceTried: number
+  practiceRight: number
 }
 
 /** A question you keep missing, to go back to. */
@@ -437,8 +440,13 @@ export interface RecurringMistake {
 export interface CourseProgress {
   lectures: LectureProgress[]
   recurring: RecurringMistake[]
-  /** Lectures with pages but no saved questions. */
+  /** Lectures with pages but no saved questions and no checked practice problems. */
   neverPractised: number[]
+}
+
+/** Whether a checked practice problem was kept: not for an untagged calculator or a course you have left. */
+export interface PracticeResultRecorded {
+  recorded: boolean
 }
 
 /** A lecture's saved quiz questions, for its card. */

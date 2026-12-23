@@ -689,6 +689,28 @@ export const quizAttempts = pgTable(
 )
 
 /**
+ * One checked calculator practice problem (ADR-007 addendum): right or wrong, with the course and lecture the
+ * calculator was tagged with then. Personal, like attempts; kept when the calculator is deleted.
+ */
+export const practiceResults = pgTable(
+  'practice_results',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    calculatorId: uuid('calculator_id').references(() => calculators.id, { onDelete: 'set null' }),
+    lectureNumber: integer('lecture_number'),
+    correct: boolean('correct').notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('practice_results_user_course_idx').on(t.userId, t.courseId, t.createdAt)],
+)
+
+/**
  * A question of the course, kept by its editors (shared from their own bank, or written), that every member
  * practises at no AI cost. Each member practises their own copy in `quiz_questions`. It belongs to a section of a
  * page, so it follows the page to another course and goes when the page is deleted.
