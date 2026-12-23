@@ -16,14 +16,29 @@ How each finished feature works is in the [user guide](guide.md).
 The [authorization findings](phase-0-authorization-review.md) F-01 through F-04 have merged fixes.
 [PR #70](https://github.com/kSabchev/notecyclopedia/pull/70) fixed all six [student audit findings](phase-0-student-ux.md).
 
+Phase 0 is complete. The [student feature checks](#student-feature-acceptance-checks)
+below cover the eight follow-up features delivered in PRs #71–75.
+
 ## Next up
 
-In order. Reviewed in December 2026 against the product direction above. Prioritise the student's self-paced
-learning loop first; add lecturer workflows that directly improve the quality and reuse of course material next;
-defer multi-user hosting until the personal application is dependable.
+### Phase 1 — Learning experience and scientific quality
 
-1. **[Readable export of all notes](#readable-export-of-all-notes)** for offline study.
-2. **[Offline reading on a phone](#writing-and-keeping-your-notes)** for recently opened pages.
+1. **[Student journey audit](phase-1-student-ux.md).** The desktop and 360 px journeys
+   reached export. Local fixes cover quiz visibility, lecture retries and upload confirmation.
+   Track integration in [known issues](known-issues.md).
+2. **Check scientific correctness** against [scientific standards](scientific-standards.md).
+   Verify representative results independently, including units, assumptions, rounding
+   and invalid inputs. Record discrepancies as reproducible test cases.
+3. **Connect calculators and worked examples.** Use audit findings to prioritise gaps in
+   carrying values, units and explanations between a lecture and a worked solution.
+4. **Review exam preparation end to end.** Check whether a student can identify a weak
+   topic, practise it, see progress and return to the relevant lecture.
+5. **Address measured reliability and performance issues.** Start with reproducible
+   failures and compare timings before and after each change.
+6. **Presentation mode** follows the student work. Hosting and package extraction remain deferred.
+
+In parallel, finish [physical phone verification](#writing-and-keeping-your-notes) when
+Android and iOS devices are available. See the [handoff](ai-handoff.md#next-task) for the next fix.
 
 New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
 parts (the editor, the Markdown renderer) load only on the screens that use them; check the route bundles with
@@ -35,9 +50,9 @@ Workspace packages and subject packs wait until something outside the app needs 
 practise) should be excellent, and the [engineering health](#engineering-health) items below keep the existing
 features cheap to maintain.
 
-## Acceptance criteria for upcoming student features
+## Student feature acceptance checks
 
-These are planned checks following Phase 0. Use the [student journey](product-principles.md#student-journey)
+Use the [student journey](product-principles.md#student-journey)
 and [interface checklist](design-system.md#review-a-changed-screen) when reviewing them.
 
 ### Prerequisites on a page
@@ -109,17 +124,18 @@ Students preparing reports need a starting list of the lecture files they consul
 
 Students should be able to keep reading their course materials outside the application.
 
-- [ ] Group current pages by course with a Markdown index, local links and embedded images.
-- [ ] Respect current membership and exclude unrelated files and historical revisions.
-- [ ] Preserve the restore archive format and backup reminder.
+The [readable ZIP](guide.md#backup) merged in [#75](https://github.com/kSabchev/notecyclopedia/pull/75).
+
+- [x] Group current pages by course with a Markdown index, local links and embedded images.
+- [x] Respect current membership and exclude unrelated files and historical revisions.
+- [x] Preserve the restore archive format and backup reminder.
 
 For later items record the learner's problem, expected outcome, dependencies, scope and observable
 acceptance checks. Track implementation state in the [handoff](ai-handoff.md).
 
 ## Who it helps
 
-The open items, by the people they are for. Practice problems and problem sets from calculators (done) serve all
-four.
+These workflows guide the review of existing features and future work.
 
 - **A new student** meeting the subject: the course overview (done), prerequisites on a page, step-through worked
   examples and course packs.
@@ -133,7 +149,7 @@ four.
 - **A professor** (course owner): course packs with shared question sets, printable handouts, presentation mode, the
   notation consistency check, and (once hosted) which pages students ask about most.
 
-## Open
+## Feature checklist
 
 ### Lectures and exam prep
 
@@ -201,13 +217,13 @@ From the same review: the study features grew one at a time, and now meet in sev
 - [x] **Page export to LaTeX or Markdown,** formulas intact, as the start of a thesis chapter or a report.
 - [x] **Reference list from uploads:** the sources a page cites (its uploads and originals), as a list to paste into a
       thesis, and as BibTeX.
-- [ ] **Offline reading on a phone:** the app installable as a PWA, with recently opened pages readable without a
-      connection. The [installation manifest](../apps/web/public/app.webmanifest) supports
-      launching from Home. Up to five pages remain readable in an open tab during a connection
-      loss. One [trusted-device copy](guide.md#save-one-lesson-on-a-trusted-device) can
-      reopen offline for up to 24 hours. Physical phone installation remains to be verified.
-- [ ] **Readable export of all notes:** every course as Markdown with images, so the notes outlive the course and the
-      app (backup already keeps everything, but only for restoring into the app).
+- [x] **Offline reader and installation support.** Up to five recent pages remain readable in
+      an open tab. One [trusted-device copy](guide.md#save-one-lesson-on-a-trusted-device)
+      can reopen offline for up to 24 hours. Chromium launch and restart checks passed.
+- [ ] **Physical phone verification.** Install over HTTPS on Android and iOS. Check offline
+      launch, browser and installed app storage, expiry after suspension, restart and removal.
+- [x] **[Readable export of all notes](#readable-export-of-all-notes).** Download Markdown
+      and referenced images separately from the restore archive.
 
 ### Claude outside the app
 

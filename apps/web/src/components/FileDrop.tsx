@@ -69,6 +69,12 @@ export function FileDrop({
           e.target.value = ''
         }}
       />
+      <div role="status" className="empty:sr-only text-sm font-medium text-ok [overflow-wrap:anywhere]">
+        {upload.isSuccess &&
+          upload.data[0]?.courseId === courseId &&
+          upload.data[0]?.pageId === (pageId ?? null) &&
+          t('files.uploadReceipt', { names: upload.data.map((file) => file.name).join(', ') })}
+      </div>
       <ErrorNote error={upload.error} />
     </div>
   )

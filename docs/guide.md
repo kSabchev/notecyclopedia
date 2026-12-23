@@ -60,6 +60,9 @@ plans for it.
 
 ### Original lectures
 
+After an upload succeeds, the filenames appear below the upload control. Check the
+file list for indexing progress. A new upload clears the previous confirmation.
+
 An upload (slides or a PDF) can be the **original** of a lecture:
 
 1. In **Uploads**, give a lecture number while uploading (one file at a time), or use **Mark as original lecture** on
@@ -163,6 +166,9 @@ on what it is for. Add your own (name, address, note): they are saved to your pr
 accepted. Removing one takes effect at once, with **Undo** for a few seconds.
 
 ## Pages, math and references
+
+If a temporary error prevents a page from opening, choose **Retry**. The reader keeps
+the current link, including the section you were trying to reach.
 
 ### Install on your phone
 
@@ -606,7 +612,8 @@ first read early; each day is filled to about your minutes a day.
   can change at the top; a day well over it is marked, so you can move a task to a lighter day.
 - **One-click actions** on a task: **Practise** when its lecture has saved quiz questions; **Quiz me on this** when it
   has none yet (AI writes the first ones, only when clicked); **Ask the tutor**, which asks the tutor about the task's
-  page with that page as the source.
+  page with that page as the source. When the first quiz question opens below the
+  screen, the plan scrolls to the quiz.
 
 Keeping the plan current needs no AI:
 

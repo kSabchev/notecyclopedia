@@ -132,11 +132,23 @@ test('a plan day shows its lectures, its minutes against the minutes a day, and 
   await expect(page.getByLabel('Minutes a day')).toHaveValue('90')
 
   // One click: a quiz on a lecture without saved questions, and the tutor about the task's page.
-  await day.getByRole('button', { name: 'Quiz me on this: Lecture 2' }).click()
-  await expect(day.getByText('Why two burns?')).toBeVisible()
-  expect(quizzes).toEqual([2])
-  await day.getByRole('button', { name: 'Close' }).click()
-  await expect(day.getByText('Why two burns?')).toHaveCount(0)
+  const start = day.getByRole('button', { name: 'Quiz me on this: Lecture 2' })
+  for (const width of [1366, 360]) {
+    await page.setViewportSize({ width, height: 800 })
+    // On the phone the student has just scrolled far enough to tap the action.
+    await start.evaluate((el, phone) => el.scrollIntoView({ block: phone ? 'end' : 'center' }), width === 360)
+    const before = await page.evaluate(() => window.scrollY)
+    await start.click()
+    const question = day.getByText('Why two burns?')
+    await expect(question).toBeVisible()
+    await expect(question).toBeInViewport({ ratio: 1 })
+    await expect(day.getByRole('button', { name: 'Show answer' })).toBeInViewport({ ratio: 1 })
+    if (width === 1366) expect(await page.evaluate(() => window.scrollY)).toBe(before)
+    expect(quizzes).toEqual(width === 1366 ? [2] : [2, 2])
+    await page.screenshot({ path: test.info().outputPath(`quiz-${width}.png`), animations: 'disabled' })
+    await day.getByRole('button', { name: 'Close' }).click()
+    await expect(question).toHaveCount(0)
+  }
   const tutor = day.getByRole('link', { name: 'Ask the tutor: Hohmann transfers' })
   await expect(tutor).toHaveAttribute('href', new RegExp(`mode=tutor.*pageId=${hohmann.id}`))
   await expect(tutor).toHaveAttribute('href', /Hohmann/)

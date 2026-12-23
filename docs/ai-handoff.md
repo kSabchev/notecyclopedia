@@ -1,11 +1,18 @@
 # Development handoff
 
-Last updated 22 December 2026. Check the working tree and GitHub before resuming.
+Last updated 23 December 2026. Check the working tree and GitHub before resuming.
 
 ## Current state
 
-ENV-01 is fixed locally on `feat/offline-reading`. Biome excludes the Git-ignored
-`.vscode/settings.json` file. Earlier lint results below describe the pre-fix state.
+[PR #75](https://github.com/kSabchev/notecyclopedia/pull/75) merged into `main` at
+`eca82ac`. It delivered readable notes ZIPs, offline reading, installation support and
+the ENV-01 fix. [CI run 293](https://github.com/kSabchev/notecyclopedia/actions/runs/51176303575)
+passed on `9c3f9bc`. The branch verification covered 470 tests. Earlier local failures
+below are historical. Physical Android and iOS checks remain open.
+
+The [Phase 1 audit](phase-1-student-ux.md) completed locally at both widths. See
+[next task](#next-task) for the first fix. The following sections preserve the
+implementation and verification history.
 
 - [PR #65](https://github.com/kSabchev/notecyclopedia/pull/65) merged the authorization review.
   [PR #66](https://github.com/kSabchev/notecyclopedia/pull/66) merged F-01 and project standards.
@@ -158,7 +165,7 @@ with `pnpm --filter @nc/web exec playwright test --workers=3`.
 ## Readable notes ZIP
 
 [PR #74](https://github.com/kSabchev/notecyclopedia/pull/74) merged Markdown and BibTeX exports
-at `fdc24b6`. Carried into `feat/offline-reading`, [Download notes ZIP](guide.md#backup)
+at `fdc24b6`. [Download notes ZIP](guide.md#backup) merged in #75 and
 uses the Markdown renderer and existing ZIP tools. Includes current pages for course members
 and referenced PNG, JPEG, GIF and WebP files in the same course. No new dependencies or migration.
 Widgets still require the app. Offline section jumps depend on the Markdown reader.
@@ -173,7 +180,7 @@ Widgets still require the app. Offline section jumps depend on the Markdown read
 
 ## Temporary offline reading
 
-Local and uncommitted on `feat/offline-reading` alongside the ZIP work. See the
+Merged in #75 alongside the ZIP work. See the
 [reader guide](guide.md#read-during-a-connection-loss) and [session limits](security.md#temporary-offline-reading).
 The focused Playwright test passed, then all eight tests across offline-reading, doc-render,
 references and small-fixes passed after adding an explicit reconnect denial check.
@@ -194,7 +201,7 @@ access and cross-tab account changes remain untested.
 
 ## Home screen installation
 
-Local on `feat/offline-reading`. Added a static web app manifest, launcher icons and
+PR #75 added a static web app manifest, launcher icons and
 [phone instructions](guide.md#install-on-your-phone). The app opens at the site root.
 The initial installation step added no dependencies. On the local Vite preview
 of the production build, Chromium reported no manifest or installability errors.
@@ -204,7 +211,7 @@ phone installation were not run.
 
 ## Offline launch on a trusted device
 
-Local on the same branch. Added a production service worker and one opt-in plain text
+PR #75 added a production service worker and one opt-in plain text
 copy with [24-hour limits](security.md#trusted-device-copy). The worker is registered
 explicitly in browser tests so Vite development remains unaffected.
 Ten Playwright tests passed with two workers across install, offline-reading, core-journey
@@ -240,11 +247,30 @@ outside Playwright. No application or worker changes. All 69 browser tests passe
 with three workers. Lint, typecheck, documentation links and diff checks passed.
 Coverage and the production build were not rerun for this test-only change.
 
+## Phase 1 student experience
+
+Both temporary audit journeys passed after the script corrections recorded in the report.
+The follow-up Playwright run passed eight tests with two workers across plan-study,
+practice, course-questions, references, connected and doc-render.
+
+Local fixes for UX-07 through UX-09 are documented in the
+[audit follow-up](phase-1-student-ux.md#local-follow-up). Before the fixes, the
+plan-study and first-course specs had three failures and two passes. All five passed
+after the fixes. Inspected phone (360 × 800) and desktop (1366 × 800) quiz screenshots
+and phone retry and receipt states. After scoping receipts to the current upload target,
+`pnpm --filter @nc/web exec playwright test --workers=3` passed all 70 tests on the
+isolated local test database. Workspace lint, typecheck, build, documentation links and
+diff checks passed. Server, shared and MCP coverage were not rerun for these web changes.
+
 ## Next task
 
-Verify installation and launch on Android and iOS over HTTPS. Review the archive
-and offline reader separately before integration. Check storage isolation between
-browser and installed app, expiry after suspension and restart on both phone platforms.
+Review the local audit and fixes together before integration. Begin the scientific
+correctness audit with the circular speed example. Independently check the reference
+value, units, rounding and invalid radius handling across the lecture, calculator and
+practice solution. Record expected and actual results before making changes.
+
+Track [physical phone verification](roadmap.md#writing-and-keeping-your-notes) separately.
+Record device, OS, browser and installed app behaviour on each platform.
 
 Replace stale status as work advances. Keep the durable priorities in the [roadmap](roadmap.md).
 

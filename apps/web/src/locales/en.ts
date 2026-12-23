@@ -878,6 +878,7 @@ export const en = {
     cancel: 'Cancel',
     title: 'Uploads',
     drop: 'Drop files or browse',
+    uploadReceipt: 'Uploaded {{names}}',
     formats: 'PDF · PPTX · DOCX · MATLAB (.m, .mlx, .mat) · PNG/JPG · TXT/MD/CSV',
     status: { uploaded: 'Queued', processing: 'Reading…', indexed: 'Indexed', failed: 'Failed' },
     course: 'Upload to course',

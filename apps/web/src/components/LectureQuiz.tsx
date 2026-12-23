@@ -38,6 +38,15 @@ export function LectureQuiz({
   const [quiz, setQuiz] = useState<Quiz | null>(null)
   // Bumped for each round, so its answers start hidden.
   const [round, setRound] = useState(0)
+  const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // Only the first quiz opened from an exam task should move the reader.
+    if (!autoStart || round !== 1) return
+    const first = panel.current?.querySelector('ol > li')
+    if (first && first.getBoundingClientRect().bottom > window.innerHeight) {
+      panel.current?.scrollIntoView({ block: 'start' })
+    }
+  }, [autoStart, round])
   const make = useMutation({
     mutationFn: (fresh: boolean) => api.lectures.quiz(courseId, lectureNumber, fresh),
     onSuccess: (q) => {
@@ -88,7 +97,7 @@ export function LectureQuiz({
       </div>
     )
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div ref={panel} className="flex w-full scroll-mt-20 flex-col gap-2">
       <QuizRound
         key={round}
         quiz={quiz}

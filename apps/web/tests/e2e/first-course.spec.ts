@@ -31,6 +31,65 @@ test('first upload waits for an editable course', async ({ page }) => {
     .locator('input[type=file]')
     .setInputFiles({ name: 'motion.md', mimeType: 'text/markdown', buffer: Buffer.from('Motion') })
   await expect(page.getByRole('row').filter({ hasText: 'motion.md' })).toBeVisible()
+  const receipt = page.getByRole('status').filter({ hasText: 'Uploaded motion.md' })
+  await expect(receipt).toBeInViewport({ ratio: 1 })
+  await page.screenshot({ path: test.info().outputPath('upload-receipt.png') })
+  await page.route('**/api/files?*', (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ status: 400, json: { error: 'Upload rejected' } })
+      : route.continue(),
+  )
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'second.md', mimeType: 'text/markdown', buffer: Buffer.from('Second') })
+  await expect(page.getByRole('alert').filter({ hasText: 'Upload rejected' })).toBeVisible()
+  await expect(receipt).toHaveCount(0)
+})
+
+test('a lecture can retry a temporary failure at the linked section but not denied access', async ({
+  page,
+}) => {
+  await signup(page)
+  const course = await (await page.request.post('/api/courses', { data: { name: 'Mechanics' } })).json()
+  const lesson = await (
+    await page.request.post('/api/pages', {
+      data: {
+        courseId: course.id,
+        title: 'Motion',
+        type: 'lecture',
+        lectureNumber: 1,
+        content: {
+          type: 'doc',
+          content: [
+            ...Array.from({ length: 30 }, () => ({
+              type: 'paragraph',
+              content: [{ type: 'text', text: 'Background' }],
+            })),
+            { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Acceleration' }] },
+          ],
+        },
+      },
+    })
+  ).json()
+  const url = `/pages/${lesson.id}#${lesson.content.content[30].attrs.id}`
+  const api = `**/api/pages/${lesson.id}`
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.route(api, (r) => r.fulfill({ status: 503, json: { error: 'Lecture temporarily unavailable' } }))
+  await page.goto(url)
+  await expect(page.getByRole('alert').filter({ hasText: 'Lecture temporarily unavailable' })).toBeVisible()
+  const retry = page.getByRole('button', { name: 'Retry', exact: true })
+  await expect(retry).toBeInViewport()
+  await page.screenshot({ path: test.info().outputPath('lecture-retry.png') })
+  await page.unroute(api)
+  await retry.click()
+  const heading = page.getByRole('heading', { name: 'Acceleration' })
+  await expect(heading).toBeInViewport()
+  await expect(page).toHaveURL(url)
+  await page.route(api, (r) => r.fulfill({ status: 403, json: { error: 'Access denied' } }))
+  await page.reload()
+  await expect(page.getByRole('alert').filter({ hasText: 'Access denied' })).toBeVisible()
+  await expect(retry).toHaveCount(0)
+  await expect(heading).toHaveCount(0)
 })
 
 test('Home keeps the course name after a failed request and allows retry', async ({ page }) => {
