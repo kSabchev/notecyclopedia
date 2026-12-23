@@ -15,12 +15,12 @@ consumer needs an independent package. See the [roadmap](roadmap.md#reuse-and-mo
 Existing design, recorded 21 December 2026. Course membership permits collaboration on course material.
 It does not grant access to classmates' personal calculators, AI conversations or plans. Check ownership
 even when returning only a name or ID. Explicit sharing needs its own permission checks. This adds query
-conditions but keeps personal study activity private. The [authorization review](phase-0-authorization-review.md)
+conditions but keeps personal study activity private. The [authorization review](audits/phase-0-authorization-review.md)
 identifies gaps in enforcement.
 
 ## ADR-003 Check AI visibility when choosing sources
 
-Implemented locally on 21 December 2026 for F-01. Background indexing can lag behind visibility changes.
+Accepted 21 December 2026 for F-01, merged in [#66](https://github.com/kSabchev/notecyclopedia/pull/66). Background indexing can lag behind visibility changes.
 Both retrieval queries check current source records before ranking limits. Unattached course files remain
 eligible. Attached files follow the linked page. Topic hubs and exam plans filter their page selections too.
 
@@ -31,7 +31,7 @@ See the [regression cases](../apps/server/src/routes/ai-visibility.integration.t
 
 ## ADR-004 Authorise upload targets before disk storage
 
-22 December 2026 · F-04. Multipart fields can arrive after file bytes. Send the course and optional
+Accepted 22 December 2026 for F-04, merged in [#69](https://github.com/kSabchev/notecyclopedia/pull/69). Multipart fields can arrive after file bytes. Send the course and optional
 page IDs in the URL so the existing editor checks can run before disk storage in one request.
 This keeps streaming and avoids a separate upload-token lifecycle. Existing clients must move those
 fields to the query string. A second check before insertion costs extra queries but catches access
@@ -39,7 +39,7 @@ changes during long uploads. Revisit if direct object storage or per-course rese
 
 ## ADR-005 Keep mistake hints with the material they explain
 
-Proposed 22 December 2026. A calculator output has a numeric answer to compare against, while
+Accepted 22 December 2026, merged in [#72](https://github.com/kSabchev/notecyclopedia/pull/72). A calculator output has a numeric answer to compare against, while
 typed or photographed working requires interpretation. Store optional hints in the calculator
 spec and page document so existing ownership, revisions and exports apply. A separate hint
 library would need its own access checks and versioning.
@@ -52,13 +52,45 @@ matches or authors need several hints per page.
 
 ## ADR-006 Make offline restarts opt-in
 
-Accepted 22 December 2026. Students can explicitly keep one lesson for up to 24 hours
+Accepted 22 December 2026, merged in [#75](https://github.com/kSabchev/notecyclopedia/pull/75). Students can explicitly keep one lesson for up to 24 hours
 on a trusted device. A fresh authorised page request supplies the text. A small production
 service worker provides a network failure screen without caching authenticated responses.
 This keeps the five automatic recent pages in memory and avoids persisting the whole app
 or adding dependencies. Anyone with profile access can read the saved copy, and remote
 revocation requires connectivity. See [storage limits](security.md#trusted-device-copy).
 Revisit before adding multiple persistent copies, media or shared-device support.
+
+## ADR-007 Record rating attempts per course
+
+Accepted 23 December 2026. Progress and daily recommendations (Phase 2.1) need more than each saved
+question's current rating: a changed rating replaces the old one, so trends and recurring mistakes
+cannot be shown. Add a `quiz_attempts` table: one row per confirmed *Got it* or *Not yet*, with the
+user, the course, the saved question and the time. Clearing a rating adds no row.
+
+Keep it per course for now: every attempt carries its course, and history is shown and queried one
+course at a time. Comparing courses comes later. Attempts are personal records under ADR-002: only
+their owner reads them, they are in personal backups and never in course packs. When course access
+is removed, the rows stay but are hidden from progress and recommendations, like retained plans
+(F-03); deleting the saved question deletes its attempts. History starts at the migration, with
+no backfill from current ratings.
+
+Considered: current ratings only (no migration, but no trends). The cost is a new table that grows
+with every rating and one more write per rating. Revisit if cross-course progress is wanted or the
+table needs pruning.
+
+## ADR-008 Grade mock exams with AI on submit
+
+Proposed 23 December 2026. Saved questions are self-rated and past exam problems store no answers,
+so only calculator problems could be graded without AI. A timed mock exam needs a verdict for typed
+answers, so Claude grades the whole attempt in one request when the student submits. Considered:
+calculator problems only (too narrow for most courses) and self-marking (no outside check).
+
+The cost is shown before the attempt starts and counts against the daily AI budget. Numbers come
+from the calculator engine and are given to the grader, never computed by it, following
+[AI behaviour](ai-behaviour.md). Verdicts are labelled as AI-graded and the student can override
+them, because model grading can be wrong. Mock exam attempts are personal records under ADR-002, kept apart from
+quiz self-ratings and from `quiz_attempts`. Revisit if grading evals show frequent wrong verdicts or the cost per
+attempt is too high for regular use.
 
 ## New decision template
 

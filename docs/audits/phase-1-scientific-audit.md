@@ -1,7 +1,7 @@
 # Phase 1 scientific audit — circular speed
 
-23 December 2026 · baseline `616dfb2` · synthetic [lecture](images/phase-1-ux/1366-lesson.png)
-and [practice fixture](../apps/web/tests/e2e/practice.spec.ts).
+23 December 2026 · baseline `616dfb2` · synthetic [lecture](../images/phase-1-ux/1366-lesson.png)
+and [practice fixture](../../apps/web/tests/e2e/practice.spec.ts).
 
 ## Assumptions and reference
 
@@ -29,7 +29,7 @@ for r in (6500, 7000, 9500):
 
 The three values decrease with radius. Relative error is below 1e-12. For display,
 allow 0.0005 km/s absolute error at three decimals. The 7000 km result agrees with
-the lecture and [worked substitution](images/phase-1-ux/360-steps.png). The SI variant
+the lecture and [worked substitution](../images/phase-1-ux/360-steps.png). The SI variant
 gave 7546.053290107542 m/s at 7000000 m. The generated workbook contained
 `SQRT(($B$7/$B$4))` with cached value 7.546053290107541. Native Excel recalculation
 also passed for all three radii.
@@ -46,7 +46,7 @@ allowance, separate from the numerical reference tolerance.
 
 - **SCI-01 — Outside the configured range.** The range is 6500–9500 km. Chromium
   marked 6499, 9501 and 400 invalid, but the live results looked ordinary. Entering
-  400 as radius instead of altitude showed [31.567 km/s](images/phase-1-science/radius-400.png).
+  400 as radius instead of altitude showed [31.567 km/s](../images/phase-1-science/radius-400.png).
   Expect a visible range warning. Preserve extrapolation since bounds also guide practice
   sampling and do not universally define a physical domain.
 - **SCI-02 — Non-finite input.** Calling the shared evaluator with positive infinity
@@ -68,8 +68,8 @@ Python locally. Only the default workbook formula and cached value were inspecte
 
 ## Local changes and verification
 
-The [phone](images/phase-1-science/radius-warning.png) and
-[desktop](images/phase-1-science/radius-desktop.png) runners now show the configured
+The [phone](../images/phase-1-science/radius-warning.png) and
+[desktop](../images/phase-1-science/radius-desktop.png) runners now show the configured
 limit beside the field and associate it with the input for screen readers. A value
 at either endpoint is allowed. Standalone exports have no new range warnings.
 The evaluator rejects infinite inputs and the worked steps omit their substitution.
@@ -88,7 +88,7 @@ The original check accepted a km/s formula labeled m/s. A second test used a zer
 distance in metres labeled km. Both tests failed before the change. Comparing the
 scale of **one unit** with the label works even when the supplied value is zero.
 
-The [automatic check](images/phase-1-science/scale.png) now suggests multiplying by
+The [automatic check](../images/phase-1-science/scale.png) now suggests multiplying by
 1000 for the speed case and 0.001 for the distance case. It never rewrites expressions.
 If the original unit is intended, fixing the label is sufficient.
 
@@ -101,7 +101,7 @@ A wrong explicit factor can still pass. Check conversions independently.
 
 ## Projectile motion
 
-The [two-step fixture](../packages/shared/src/calculator-explain.test.ts) assumes
+The [two-step fixture](../../packages/shared/src/calculator-explain.test.ts) assumes
 equal launch and landing heights, no drag, constant gravity of 9.81 m/s² and a
 30° launch above horizontal. The calculator first computes flight time, then
 multiplies it by horizontal velocity. For this angle the independent reference
@@ -125,6 +125,6 @@ called worksheet Calculate and compared B10 with the independent circular speed
 and projectile range formulas. All six relative errors were below 1e-12.
 
 At 20 m/s, substituting the displayed 2.039 s by hand gives 35.317 m instead of
-35.312 m. This is a display effect. The [guided steps](images/phase-1-science/guided.png)
+35.312 m. This is a display effect. The [guided steps](../images/phase-1-science/guided.png)
 and HTML export now explain that subsequent steps use unrounded results.
 The regression checks the final range against the independent reference.

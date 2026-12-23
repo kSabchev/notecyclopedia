@@ -9,7 +9,7 @@ const files = [
   'CHANGELOG.md',
   'README.md',
   'design/README.md',
-  ...readdirSync(path.join(root, 'docs')).map((f) => `docs/${f}`),
+  ...readdirSync(path.join(root, 'docs'), { recursive: true }).map((f) => `docs/${f.replaceAll('\\', '/')}`),
 ].filter((f) => f.endsWith('.md'))
 
 /** GitHub's heading anchor: lower case, punctuation dropped, spaces as hyphens. */

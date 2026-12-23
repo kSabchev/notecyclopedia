@@ -6,45 +6,15 @@ Lecturer tools (especially test and exam-question creation) support that learnin
 into a learning-management system. Use it personally first; prepare for a small group of colleagues later.
 
 Every item follows the four rules in the [README](../README.md): help on request, tutor before solver, compute, don't
-guess, and keep what you paid for. The [Phase 0 baseline audit](phase-0-baseline-audit.md) records the current
-repository state and the risks to address.
+guess, and keep what you paid for. This file lists future work only; finished work is a line in [Done](#done)
+and the [changelog](../CHANGELOG.md).
 
 How each finished feature works is in the [user guide](guide.md).
+## Recently finished
 
-## Phase 0 priorities
-
-The [authorization findings](phase-0-authorization-review.md) F-01 through F-04 have merged fixes.
-[PR #70](https://github.com/kSabchev/notecyclopedia/pull/70) fixed all six [student audit findings](phase-0-student-ux.md).
-
-Phase 0 is complete. The [student feature checks](#student-feature-acceptance-checks)
-below cover the eight follow-up features delivered in PRs #71–75.
-
-## Phase 1 — Learning experience and scientific quality
-
-Phase 1 merged in [PR #76](https://github.com/kSabchev/notecyclopedia/pull/76) and
-[PR #77](https://github.com/kSabchev/notecyclopedia/pull/77). See the
-[verification record](ai-handoff.md#phase-1-verification-and-presentation-local).
-
-1. **[Student journey audit](phase-1-student-ux.md).** The desktop and 360 px journeys
-   reached export. [PR #76](https://github.com/kSabchev/notecyclopedia/pull/76) merged
-   quiz visibility, lecture retries and upload confirmation.
-2. **Check scientific correctness** against [scientific standards](scientific-standards.md).
-   Verify representative results independently, including units, assumptions, rounding
-   and invalid inputs. The [scientific audit](phase-1-scientific-audit.md) covers circular
-   speed, unit scale and chained projectile calculations. Native Excel recalculation
-   passed for all six reference cases.
-3. **Connect calculators and worked examples.** Use audit findings to prioritise gaps in
-   carrying values, units and explanations between a lecture and a worked solution.
-   The embedded lecture calculator shows guided steps for the student's current inputs.
-   Values mentioned in lecture text still require manual entry.
-4. **Review exam preparation end to end.** Check whether a student can identify a weak
-   topic, practise it, see progress and return to the relevant lecture.
-   Local walkthrough covered **To revisit**, rating recovery and lecture links from saved answers.
-5. **Address measured reliability and performance issues.** Start with reproducible
-   failures and compare timings before and after each change. Batching the 51-file
-   browser fixture reduced median test duration from 41.1 s to 9.3 s locally.
-6. **[Presentation mode](guide.md#present-a-page)** supports larger
-   text, live diagrams and a fallback when fullscreen is unavailable.
+Phase 0 (audits and fixes, #64–#70), eight student features (#71–#75) and Phase 1, learning experience and
+scientific quality (#76, #77), are in [Done](#done). The audit reports are in [audits](audits/); the checks
+that were run are in the [verification log](verification-log.md).
 
 ## Next up
 
@@ -56,15 +26,15 @@ The following work is planned. Each row is a proposed independently testable PR.
 
 #### 2.1 Learning progress and weak topics
 
-Start by auditing saved quiz ratings, practice attempts, lecture links and exam scope.
-Document which records persist, who can see them and what they can establish.
-Prefer existing data and routes. A current self-rating alone cannot establish a history
-of recurring mistakes or predict an exam grade.
+Built on saved questions, their *Got it* rests, lecture links, plan tasks and exam scope, plus a new
+record of each rating ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course)), kept per course.
+Progress can then show trends and recurring mistakes within a course. It does not predict a grade.
 
 | Deliverable | Acceptance check |
 | --- | --- |
-| Personal progress by course, lecture and topic | A student can find questions marked **Not yet**, follow one to its source and see the count change after a confirmed rating. Distinguish unattempted material from mistakes. Show recurring mistakes only where repeated attempts are recorded. |
-| Daily study recommendations | A student sees why an overdue or difficult topic was selected, starts practice and returns to the lecture. With no history, offer a first activity. Identical inputs give the same recommendation without an AI call. |
+| Rating attempts | Each confirmed *Got it* or *Not yet* adds an attempt with its course; clearing a rating adds none. A classmate, a former member's course view and a course pack never show them; a personal backup restores them. Migration only; no backfill. |
+| Personal progress by course, lecture and topic | A student can find questions marked **Not yet**, follow one to its source and see the count change after a confirmed rating. Each lecture shows *Not yet*, *Got it*, not rated and never practised separately. Within a course, questions missed on two or more attempts are listed as recurring mistakes, and each lecture shows its trend over time. |
+| Daily study recommendations | Shown when the student opens Home or Practise; never a notification, reminder or background job (see [Dropped](#dropped)). Picks from *Not yet* questions (recurring mistakes first), *Got it* questions whose rest has ended, today's plan tasks and in-scope lectures never practised, closer exams first. Each pick says why it was chosen, starts practice and links to the lecture. With no ratings, offer a first activity. Identical inputs give the same picks without an AI call. |
 
 Use synthetic accounts to verify that classmates cannot see each other's progress
 and that removing course access also removes its recommendations and metadata.
@@ -86,235 +56,43 @@ and that removing course access also removes its recommendations and metadata.
 | Deliverable | Acceptance check |
 | --- | --- |
 | Adaptive revision plans | Show coverage of the selected exam scope, including gaps. Preview changes based on overdue work and demonstrated difficulty. Applying a suggestion respects available study time and preserves completed tasks. |
-| Timed mock exams and review | A student can finish a timed attempt, review missed questions by topic, open the relevant lecture section and practise a similar problem. Keep the attempt result separate from self-ratings. |
+| Timed mock exams and review | A student picks a course, exam scope and length; questions come from saved and course questions and past exam problems in scope. A timer runs; answers are typed. A student can finish a timed attempt, review missed questions by topic, open the relevant lecture section and practise a similar problem. |
+| AI grading of mock exams | Graded with Claude only when the student submits ([ADR-008](decisions.md#adr-008-grade-mock-exams-with-ai-on-submit)), one request per attempt, with the estimated cost shown before starting and counted in the daily AI budget. The grader gets each question, its saved answer, the source passage (AI-visible pages only) and, for calculator problems, the engine's computed values; it does not compute numbers itself. Each answer gets *correct*, *partly* or *incorrect* with one line of feedback, labelled as AI-graded; the student can override a verdict. The result is kept as a personal attempt (in personal backups, never in course packs, hidden from classmates) and never changes quiz self-ratings. A failed request keeps the answers and can be retried. Stand-in tests cover the request contents; a grading case joins `pnpm evals`, run on request. |
 
 #### 2.5 Engineering quality
 
-Run these checks alongside the student work. Keep each improvement small and measurable.
+Run these alongside the student work, small and measurable. Details are in
+[Engineering health](#engineering-health) and [Speed and upkeep](#speed-and-upkeep).
 
-- Investigate [TEST-01](known-issues.md) with repeat runs and explicit screen readiness checks.
-- Centralise query keys as progress screens are touched. Verify rating updates refresh all affected views.
-- Compare representative formulas across the app, Python, HTML and Excel using independent references.
-- Add structured error logging for failing workflows without recording notes, answers or credentials.
-- Keep hosting, major refactors, standalone packages, advanced lecturer management and
-  additional AI integrations outside this phase.
+- **Screens that say when they are ready**, starting with [TEST-01](known-issues.md): repeat runs, then
+  explicit readiness checks.
+- **Query keys in one place**, as the progress screens are touched. Check that a rating refreshes every
+  view that shows it.
+- **Formulas compiled once:** first compare representative formulas across the app, Python, HTML and
+  Excel against independent references.
+- **Structured logs** for failing workflows, without notes, answers or credentials.
+
+Outside this phase: hosting, major refactors, workspace packages and subject packs, advanced lecturer
+management and additional AI integrations.
 
 In parallel, finish [physical phone verification](#writing-and-keeping-your-notes) when
 Android and iOS devices are available. See the [handoff](ai-handoff.md#next-task) for the next task.
 
-New screens are checked at phone width (360 px) as they are added: `tests/e2e/phone-width.spec.ts` shows how. Heavy
-parts (the editor, the Markdown renderer) load only on the screens that use them; check the route bundles with
-`vite build --manifest` when adding a large dependency.
+Write each new item with the learner's problem, the expected outcome, dependencies, scope and observable
+acceptance checks, using the [student journey](product-principles.md#student-journey) and the
+[interface checklist](design-system.md#review-a-changed-screen). Track progress in the [handoff](ai-handoff.md).
 
-Workspace packages and subject packs wait until something outside the app needs them; hosting comes later.
-
-**Depth before breadth.** The app already covers a lot. Before adding new areas, the daily path (open a page, revise,
-practise) should be excellent, and the [engineering health](#engineering-health) items below keep the existing
-features cheap to maintain.
-
-## Student feature acceptance checks
-
-Use the [student journey](product-principles.md#student-journey)
-and [interface checklist](design-system.md#review-a-changed-screen) when reviewing them.
-
-### Prerequisites on a page
-
-Students should be able to revisit an unfamiliar concept without losing their reading position.
-
-The [Builds on implementation](guide.md#terms-and-references) merged in [#71](https://github.com/kSabchev/notecyclopedia/pull/71).
-
-- [x] Use existing page references. Omit inaccessible targets, duplicates and self-links.
-- [x] Open a prerequisite and return to the original passage on desktop and phone.
-- [x] Keep the reading view uncluttered when no prerequisites exist. Require no model call.
-
-### Step-through worked examples
-
-Students should be able to explain each intermediate calculation before revealing the next one.
-
-The [calculator walkthrough](guide.md#calculators) merged in [#71](https://github.com/kSabchev/notecyclopedia/pull/71).
-
-- [x] Reuse calculator outputs in dependency order. Show each step's purpose, substituted values and units.
-- [x] Allow back, next and reveal-all actions. Recompute affected steps when an input changes.
-- [x] Match the engine's result, explain invalid inputs and work at 360 px without AI.
-
-### Common-mistakes notes
-
-Students should understand why a specific step was incorrect and how to retry it.
-
-Calculator practice covers sign errors and factors of 1,000. Page editors can describe one error
-and supply a hint for an explicit Check my working request. Both merged in [#72](https://github.com/kSabchev/notecyclopedia/pull/72).
-
-- [x] Associate a hand-written explanation with the relevant page or calculator and mistake.
-- [x] Show the explanation for a matching mistake and suppress it for a correct or unrelated answer.
-- [x] Respect existing edit permissions and avoid an additional model request.
-
-### Printable handouts
-
-Students need readable lecture pages offline. Lecturers need a copy they can distribute
-without exposing their current practice answers. Use the existing browser print workflow.
-
-- [x] Print or save a PDF from the reader without navigation, revision controls or the AI sidebar.
-- [x] Preserve the title, lecture context, code, figures, captions and equations in either theme.
-- [x] Label interactive content and exclude live inputs. Keep existing print workflows intact.
-
-### Notation consistency check
-
-Students need to know when two lectures use a symbol differently before substituting numbers.
-Use the course overview's existing data and keep the comparison optional.
-
-- [x] Compare labels and specified units for the same symbol across numbered lectures.
-- [x] Show wording differences under repeated headings with links to the original passages.
-- [x] Use only the reader's active course calculators. Keep suggestions off printed sheets.
-
-### Single-page Markdown export
-
-Students should be able to reuse a saved lecture in a report without retyping the equations.
-
-- [x] Download editable Markdown with inline and display LaTeX from the reader.
-- [x] Keep headings, lists, callouts, code, captions and links to the original sources.
-- [x] Exclude editor-only metadata and live widget state. Keep existing access checks on links.
-
-### Reference lists from uploads
-
-Students preparing reports need a starting list of the lecture files they consulted.
-
-- [x] Include attachments, article sources and lecture originals once each within the page's course.
-- [x] Offer copyable text and BibTeX without inferring authorship or publication dates.
-- [x] Check current page access and omit storage paths and unrelated course files.
-
-### Readable export of all notes
-
-Students should be able to keep reading their course materials outside the application.
-
-The [readable ZIP](guide.md#backup) merged in [#75](https://github.com/kSabchev/notecyclopedia/pull/75).
-
-- [x] Group current pages by course with a Markdown index, local links and embedded images.
-- [x] Respect current membership and exclude unrelated files and historical revisions.
-- [x] Preserve the restore archive format and backup reminder.
-
-For later items record the learner's problem, expected outcome, dependencies, scope and observable
-acceptance checks. Track implementation state in the [handoff](ai-handoff.md).
-
-## Who it helps
-
-These workflows guide the review of existing features and future work.
-
-- **A new student** meeting the subject: the course overview (done), prerequisites on a page, step-through worked
-  examples and course packs.
-- **A student revising for exams:** plans to study from (each day's lecture, one-click actions, time per task),
-  plans that use your quiz results, one place to practise, past exams, and offline reading on a phone.
-- **A graduating student** (finals, thesis): AI summaries, lecture-aware plans, time per task, past exams,
-  page export to LaTeX or Markdown, a reference list from uploads, and a readable export of
-  all notes.
-- **A teaching assistant** (seminars, grading): printable handouts, common-mistakes notes, and (once hosted) checks of
-  submitted answers.
-- **A professor** (course owner): course packs with shared question sets, printable handouts, presentation mode, the
-  notation consistency check, and (once hosted) which pages students ask about most.
-
-## Feature checklist
-
-### Lectures and exam prep
-
-- [x] **Article from the original:** on a lecture card whose original has no article yet. Long lectures failed because
-      drafts stopped at 8,192 output tokens; they now have 32,000 (streamed), a forced tool call and room for 400
-      blocks, and ask for an article rather than a transcript.
-- [x] **Articles from very long files:** sources over 60,000 characters are drafted in up to 8 parts, one request
-      each, after the user accepts the number of parts and the estimated cost; each part continues after the earlier
-      parts' headings, and the parts are joined into one draft. A PDF's pages can be chosen ("20-35, 37-42", "20-").
-- [x] ***Quiz me on this lecture*** on a lecture card: three to five questions over the lecture's pages shared with AI,
-      only when clicked, with answers hidden until shown.
-- [x] **Question bank for lecture quizzes:** questions are saved; saved ones are practised first at no cost; new ones go
-      to the least-asked sections, with the earlier questions shown to Claude; *Got it* / *Not yet* under each answer.
-- [x] **Quiz practice in Exam prep:** the question bank by course and lecture (to revisit, not rated, got it, all) with
-      search, practice rounds without AI (mixed or one lecture), deleting a bad question, and *Practise* on plan tasks
-      and lecture cards.
-- [x] **Quiz questions whose notes changed:** each question keeps a fingerprint of its section's text; when the
-      section is edited, the question says *Notes changed since* in rounds and in the list.
-- [x] **Longer rests for questions you know:** *Got it* rests 3, then 7, 14 and 30 days as it is confirmed again,
-      instead of always 14. Still only when you practise: no schedule and no reminders (see [Dropped](#dropped)).
-- [x] **Each day's lecture in a plan:** show it with its original, pages and example problems (plans already go
-      lecture by lecture, [#41](https://github.com/kSabchev/notecyclopedia/pull/41)).
-- [x] **Use what the app knows** when proposing a plan: your *Not yet* quiz questions by lecture, pages you asked about
-      most and pages you barely opened go into the same call, at no extra cost.
-- [x] **Time per task:** estimate minutes from a page's length and formulas, and show each day's load against the
-      minutes a day.
-- [x] **One-click task actions:** tasks open their page; *Practise* when the lecture has saved questions, *Quiz me on
-      this* when it has none yet, and *Ask the tutor* with the page as the source; AI only when clicked.
-- [x] **Past exams:** a past exam with its upload, each problem tagged with its lecture and an example problem, and
-      your own calculator linked to it; Exam prep shows which lectures past exams drew on most (no AI), and plans
-      count it.
-- [x] **Prerequisites on a page:** "builds on…", from the page's existing references, so a newcomer knows what to read
-      first.
-
-### Practice and teaching
-
-- [x] **Step-through worked examples:** a calculator's step-by-step solution shown one step at a time, with each step's
-      numbers filled in, so a newcomer can follow the method before trying it.
-- [x] **Common-mistakes notes:** hand-written hints in calculator practice (no AI) and page-based
-      Check my working (no additional model request).
-- [x] **Notation consistency check:** across a course's lectures, a symbol used with two meanings or two units, or a
-      term defined in one lecture and used differently in another (no AI; built on the overview's notation).
-- [x] **Presentation mode:** a page in full screen with large type and live orbit diagrams, so notes double as slides.
-- [x] **Printable handouts:** a page as clean print or PDF output, like the problem sets and the overview.
-- [x] **Course packs:** a course exported without personal data, for students to import as their own copy (built on
-      backup): lecture originals and the images pages show, optionally the uploads articles were drafted from.
-- [x] **Shared question sets:** an editor picks good questions from their quiz bank (or writes them) and adds them to
-      the course, so every student practises checked questions at no AI cost; they travel in course packs. Personal
-      ratings stay personal.
-
-### Design and navigation
-
-From the same review: the study features grew one at a time, and now meet in several places.
-
-- [x] **One place to practise:** *Practise* in the sidebar holds today's question, the course's practice problems and
-      the question bank (rounds, filters, search); daily questions join the bank with the same *Got it* / *Not yet*,
-      so plans and rounds count them.
-- [x] **Lean lecture cards:** a card now holds the original, its article, the quiz, pages, problems, calculators and
-      tasks. Keep the actions in one row and fold the lists after a few items, checked at phone width.
-- [x] **A quiet "to revisit" count on Home:** how many saved questions are marked *Not yet*, linking to practice. A
-      count, not a reminder.
+## Open work
 
 ### Writing and keeping your notes
 
-- [x] **Page export to LaTeX or Markdown,** formulas intact, as the start of a thesis chapter or a report.
-- [x] **Reference list from uploads:** the sources a page cites (its uploads and originals), as a list to paste into a
-      thesis, and as BibTeX.
-- [x] **Offline reader and installation support.** Up to five recent pages remain readable in
-      an open tab. One [trusted-device copy](guide.md#save-one-lesson-on-a-trusted-device)
-      can reopen offline for up to 24 hours. Chromium launch and restart checks passed.
 - [ ] **Physical phone verification.** Install over HTTPS on Android and iOS. Check offline
       launch, browser and installed app storage, expiry after suspension, restart and removal.
-- [x] **[Readable export of all notes](#readable-export-of-all-notes).** Download Markdown
-      and referenced images separately from the restore archive.
-
-### Claude outside the app
-
-Still on request, with numbers still from your calculators. Work done in Claude Desktop or Claude Code uses your Claude
-plan, not the app's API credits, so everyday questions about your notes cost the app nothing.
-
-- [x] **An MCP server for your own data, step 1:** read-only access tokens, note search, pages, the course overview,
-      formulas, today's revision, `find_calculators`, `run_calculator` and practice problems
-      ([guide](guide.md#claude-desktop-and-claude-code-mcp)).
-- [x] **Step 2:** tokens that may save (**Read and save**): add to a page as a new revision, create a page, save a
-      calculator, tick off a task; `show_orbit` with the orbit's key numbers and a link to the orbit viewer. A remote
-      endpoint (for claude.ai) comes with hosting.
-- [x] **Step 3:** change, rename, retag and archive calculators in place (never delete), with created and modified
-      dates ([#45](https://github.com/kSabchev/notecyclopedia/pull/45)).
-- [x] **Claude skills** for the calculator JSON, the math style and the exam-plan file, so calculators and plans
-      written outside the app import cleanly ([MCP guide](mcp.md#optional-add-the-claude-skills)).
 
 ### Engineering health
 
 From an architecture review in December 2026: what keeps a growing app safe to change.
 
-- [x] **Pending-migration check:** the server does not apply migrations, so after pulling a branch with one its new
-      routes failed with server errors until `pnpm db:migrate` ran. At start it now names the missing migrations;
-      applying them stays a separate step.
-- [x] **One real run after an AI change:** the long-PDF article fix was tested only against a stand-in for Claude.
-      The real run found that forcing the tool call (`tool_choice` "tool") is a 400 on current models, so every
-      article draft failed; it now asks for the tool by name. Run again, the gravity-assist PDF that stopped at 8,192
-      output tokens gave a 76-block article in 7,855 (about $0.10). Do one real run after every change to how a
-      feature calls Claude.
 - [ ] **Tests that run on every machine:** on Windows with Application Control, vitest's native rollup module is
       blocked, so `@nc/shared` tests run only in CI. Document running them in WSL or Docker, or move them to the Node
       test runner the server uses.
@@ -324,9 +102,6 @@ From an architecture review in December 2026: what keeps a growing app safe to c
 - [ ] **Structured logs and error tracking:** the server logs with about 17 `console` calls. Use structured logs (pino)
       with a request id, and error tracking (Sentry or similar) for the web app and the server, so failures are seen
       without someone reporting them.
-- [x] **Prompt evals:** `pnpm evals --run` sends fixed inputs through the real prompts to the real API and checks the
-      answers (formulas, the right number from a calculator, the notes' language, the math style, no repeated quiz
-      question); about $0.07 a run, on request ([development guide](development.md#prompt-evals)).
 - [ ] **Evals for the features that need the database:** daily questions, topic hubs and chat (citing
       its sources, calling the calculator), with a seeded course in the test database.
 - [ ] **Widget data as one attribute:** every widget kind's attributes must be declared on the one TipTap `Widget`
@@ -342,8 +117,6 @@ From an architecture review in December 2026: what keeps a growing app safe to c
 
 ### Speed and upkeep
 
-- [x] **A smaller calculator engine:** math.js is built from only what calculators use instead of `create(all)`: the
-      calculator bundle went from 642 kB (181 kB gzipped) to 339 kB (94 kB), and the MCP server from 1.4 MB to 0.8 MB.
 - [ ] **Formulas compiled once:** a formula runs in math.js but is exported to Python, HTML and Excel, which could
       differ (`-x^2`, rounding); tests keep them equal. Compiling each formula once and running the compiled version
       would give one meaning and shrink the engine further, with math.js kept for the unit check.
@@ -418,16 +191,16 @@ Then, for teaching with it:
 | Phase | What it brought |
 |---|---|
 | Groundwork ([#1](https://github.com/kSabchev/notecyclopedia/pull/1)–[#6](https://github.com/kSabchev/notecyclopedia/pull/6)) | CI, PDF articles, Claude usage admin, the visual calculator editor, course constants, portable formulas, Review & polish |
-| 0 Foundations ([#7](https://github.com/kSabchev/notecyclopedia/pull/7)) | Retrieval by any word, stable formula ids, background indexing, the daily AI budget, prompt caching, revision history |
-| 1 Widget blocks ([#8](https://github.com/kSabchev/notecyclopedia/pull/8), [#10](https://github.com/kSabchev/notecyclopedia/pull/10)) | Calculator, plot and image blocks; calculator theory, step-by-step solutions and Excel export |
-| 2 Orbit diagram ([#9](https://github.com/kSabchev/notecyclopedia/pull/9)) | Kepler orbits in the plane and in 3D, presets, GMAT and FreeFlyer previews, `show_orbit` |
-| 3 Tutor ([#12](https://github.com/kSabchev/notecyclopedia/pull/12)) | Tutor and Check my working, calculator tools in chat, a model per feature, cost per answer |
+| Milestone 0: foundations ([#7](https://github.com/kSabchev/notecyclopedia/pull/7)) | Retrieval by any word, stable formula ids, background indexing, the daily AI budget, prompt caching, revision history |
+| Milestone 1: widget blocks ([#8](https://github.com/kSabchev/notecyclopedia/pull/8), [#10](https://github.com/kSabchev/notecyclopedia/pull/10)) | Calculator, plot and image blocks; calculator theory, step-by-step solutions and Excel export |
+| Milestone 2: orbit diagram ([#9](https://github.com/kSabchev/notecyclopedia/pull/9)) | Kepler orbits in the plane and in 3D, presets, GMAT and FreeFlyer previews, `show_orbit` |
+| Milestone 3: tutor ([#12](https://github.com/kSabchev/notecyclopedia/pull/12)) | Tutor and Check my working, calculator tools in chat, a model per feature, cost per answer |
 | Course structure ([#13](https://github.com/kSabchev/notecyclopedia/pull/13)) | Course sections, formulas by course, headings as terms, references, topic hubs |
-| 4 Daily questions ([#14](https://github.com/kSabchev/notecyclopedia/pull/14)) | Today's question, expansions, questions on demand and by day |
-| 5 Orbit speeds and physics ([#15](https://github.com/kSabchev/notecyclopedia/pull/15)) | Speeds to scale, a simulated clock, J2 drift, ground tracks with coastlines |
-| 6 Help where you read ([#16](https://github.com/kSabchev/notecyclopedia/pull/16)) | Explain from a selection, Save to page, formula cards, backlinks |
-| 7 Performance ([#17](https://github.com/kSabchev/notecyclopedia/pull/17)) | A reader without the editor, indexed search, stopping unread answers, caching across updates |
-| 8 Study companion ([#18](https://github.com/kSabchev/notecyclopedia/pull/18)) | Where was I, exam prep plans, Check my understanding |
+| Milestone 4: daily questions ([#14](https://github.com/kSabchev/notecyclopedia/pull/14)) | Today's question, expansions, questions on demand and by day |
+| Milestone 5: orbit speeds and physics ([#15](https://github.com/kSabchev/notecyclopedia/pull/15)) | Speeds to scale, a simulated clock, J2 drift, ground tracks with coastlines |
+| Milestone 6: help where you read ([#16](https://github.com/kSabchev/notecyclopedia/pull/16)) | Explain from a selection, Save to page, formula cards, backlinks |
+| Milestone 7: performance ([#17](https://github.com/kSabchev/notecyclopedia/pull/17)) | A reader without the editor, indexed search, stopping unread answers, caching across updates |
+| Milestone 8: study companion ([#18](https://github.com/kSabchev/notecyclopedia/pull/18)) | Where was I, exam prep plans, Check my understanding |
 | Lectures and links ([#19](https://github.com/kSabchev/notecyclopedia/pull/19)) | Original lectures, the Lectures tab, views by lecture, useful links |
 | Small fixes ([#20](https://github.com/kSabchev/notecyclopedia/pull/20)) | Upload search and paging, the backup reminder, μ as a calculator constant |
 | Calculator library ([#21](https://github.com/kSabchev/notecyclopedia/pull/21)) | Personal calculators with a course tag, archive, duplicate, Rework with AI |
@@ -461,3 +234,9 @@ Then, for teaching with it:
 | Past exams ([#60](https://github.com/kSabchev/notecyclopedia/pull/60)) | A past exam with its upload and problems tagged by lecture and example problem, each student linking their own calculator; Exam prep shows which lectures past exams drew on most (no AI), plan requests count it, and past exams are in the backup |
 | Rests, Home count, lecture cards ([#61](https://github.com/kSabchev/notecyclopedia/pull/61)) | *Got it* rests 3, 7, 14, then 30 days as a question is known again; a quiet count of questions to revisit on Home; lecture cards with their actions in one row and long lists folded |
 | Course packs ([#62](https://github.com/kSabchev/notecyclopedia/pull/62)) | A course without personal data for students to import as their own copy: pages as they are now, lecture originals and the images pages show, optionally the uploads articles were drafted from, constants, past exams and the course's calculators |
+| Shared question sets ([#63](https://github.com/kSabchev/notecyclopedia/pull/63)) | Editors share a saved question or write one for a course page; every member practises their own copy with their own ratings; edits reach every copy, removal leaves copies as personal questions; course packs carry them |
+| Phase 0 audits ([#64](https://github.com/kSabchev/notecyclopedia/pull/64), [#65](https://github.com/kSabchev/notecyclopedia/pull/65)) | The [baseline audit](audits/phase-0-baseline-audit.md), the [authorization review](audits/phase-0-authorization-review.md) and a student-first roadmap |
+| Phase 0 access fixes ([#66](https://github.com/kSabchev/notecyclopedia/pull/66)–[#69](https://github.com/kSabchev/notecyclopedia/pull/69)) | Hidden pages kept out of AI prompts, private calculators out of search, shared plans checked against membership, uploads authorised before disk writes (F-01 to F-04); project standards for agents |
+| Phase 0 first-course fixes ([#70](https://github.com/kSabchev/notecyclopedia/pull/70)) | Six [student audit](audits/phase-0-student-ux.md) findings: first upload, reference targets on phones, wide formulas, practice versus calculator results, empty lecture cards, the symbols shortcut |
+| Student features ([#71](https://github.com/kSabchev/notecyclopedia/pull/71)–[#75](https://github.com/kSabchev/notecyclopedia/pull/75)) | *Builds on* prerequisites, step-through solutions, common-mistake hints, printable handouts, notation comparison, Markdown and BibTeX export, a readable notes ZIP, offline reading and phone installation |
+| Phase 1 learning quality ([#76](https://github.com/kSabchev/notecyclopedia/pull/76), [#77](https://github.com/kSabchev/notecyclopedia/pull/77)) | Three [journey audit](audits/phase-1-student-ux.md) fixes, range and unit-scale warnings from the [scientific audit](audits/phase-1-scientific-audit.md), guided steps in lecture calculators, presentation mode, a faster upload test fixture |

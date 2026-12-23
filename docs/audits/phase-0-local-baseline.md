@@ -4,7 +4,7 @@
 
 Local main was clean at `f625e7e`, matching the local origin/main reference. GitHub CLI confirmed
 PRs #60–64 merged. [PR #65](https://github.com/kSabchev/notecyclopedia/pull/65) remained open.
-Read its authorization review from the PR head alongside the [roadmap](roadmap.md) and
+Read its authorization review from the PR head alongside the [roadmap](../roadmap.md) and
 [baseline audit](phase-0-baseline-audit.md). No branch changes or remote writes.
 
 ## Before edits
@@ -26,7 +26,7 @@ Git warned about an unreadable global ignore file. No repository configuration o
 
 ## Regression evidence before the fix
 
-Added [five integration cases](../apps/server/src/routes/ai-visibility.integration.test.ts) and this report.
+Added [five integration cases](../../apps/server/src/routes/ai-visibility.integration.test.ts) and this report.
 The new file passed Biome after formatting and server type checking passed. From apps/server run
 `node --import tsx --test src/routes/ai-visibility.integration.test.ts` with the test database configured.
 All five subtests failed on unchanged application code. Node counts the failed parent as a sixth failure.

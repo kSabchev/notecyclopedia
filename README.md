@@ -91,8 +91,9 @@ The API runs on port 3001. `docker compose stop db` stops the database. Every se
 - [Configuration](docs/configuration.md): every environment variable, with its default.
 - [Development](docs/development.md): the code's layout, tests, coverage, performance and troubleshooting.
 - [Roadmap](docs/roadmap.md): what comes next, and what each phase brought.
-- [Agent instructions](AGENTS.md) and [development handoff](docs/ai-handoff.md) for resuming work.
-- [Technical decisions](docs/decisions.md) and the [Phase 0 authorization review](docs/phase-0-authorization-review.md).
+- [Agent instructions](AGENTS.md), the [development handoff](docs/ai-handoff.md) for resuming work and the
+  [verification log](docs/verification-log.md) for past checks.
+- [Technical decisions](docs/decisions.md) and the [Phase 0 authorization review](docs/audits/phase-0-authorization-review.md).
 - [Design reference](design/README.md).
 
 ## License
