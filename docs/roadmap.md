@@ -26,15 +26,15 @@ The following work is planned. Each row is a proposed independently testable PR.
 
 #### 2.1 Learning progress and weak topics
 
-Start by auditing saved quiz ratings, practice attempts, lecture links and exam scope.
-Document which records persist, who can see them and what they can establish.
-Prefer existing data and routes. A current self-rating alone cannot establish a history
-of recurring mistakes or predict an exam grade.
+Built from data that already exists: each saved question's current rating, its *Got it* rest,
+lecture links, plan tasks and exam scope. There is no attempt history
+([ADR-007](decisions.md#adr-007-derive-progress-from-current-ratings)), so progress shows where things
+stand now, not trends or recurring mistakes, and it does not predict a grade.
 
 | Deliverable | Acceptance check |
 | --- | --- |
-| Personal progress by course, lecture and topic | A student can find questions marked **Not yet**, follow one to its source and see the count change after a confirmed rating. Distinguish unattempted material from mistakes. Show recurring mistakes only where repeated attempts are recorded. |
-| Daily study recommendations | A student sees why an overdue or difficult topic was selected, starts practice and returns to the lecture. With no history, offer a first activity. Identical inputs give the same recommendation without an AI call. |
+| Personal progress by course, lecture and topic | A student can find questions marked **Not yet**, follow one to its source and see the count change after a confirmed rating. Each lecture shows *Not yet*, *Got it*, not rated and never practised separately. No history or trend is shown. |
+| Daily study recommendations | Shown when the student opens Home or Practise; never a notification, reminder or background job (see [Dropped](#dropped)). Picks from *Not yet* questions, *Got it* questions whose rest has ended, today's plan tasks and in-scope lectures never practised, closer exams first. Each pick says why it was chosen, starts practice and links to the lecture. With no ratings, offer a first activity. Identical inputs give the same picks without an AI call. |
 
 Use synthetic accounts to verify that classmates cannot see each other's progress
 and that removing course access also removes its recommendations and metadata.
@@ -56,7 +56,8 @@ and that removing course access also removes its recommendations and metadata.
 | Deliverable | Acceptance check |
 | --- | --- |
 | Adaptive revision plans | Show coverage of the selected exam scope, including gaps. Preview changes based on overdue work and demonstrated difficulty. Applying a suggestion respects available study time and preserves completed tasks. |
-| Timed mock exams and review | A student can finish a timed attempt, review missed questions by topic, open the relevant lecture section and practise a similar problem. Keep the attempt result separate from self-ratings. |
+| Timed mock exams and review | A student picks a course, exam scope and length; questions come from saved and course questions and past exam problems in scope. A timer runs; answers are typed. A student can finish a timed attempt, review missed questions by topic, open the relevant lecture section and practise a similar problem. |
+| AI grading of mock exams | Graded with Claude only when the student submits ([ADR-008](decisions.md#adr-008-grade-mock-exams-with-ai-on-submit)), one request per attempt, with the estimated cost shown before starting and counted in the daily AI budget. The grader gets each question, its saved answer, the source passage (AI-visible pages only) and, for calculator problems, the engine's computed values; it does not compute numbers itself. Each answer gets *correct*, *partly* or *incorrect* with one line of feedback, labelled as AI-graded; the student can override a verdict. The result is kept as a personal attempt (in personal backups, never in course packs, hidden from classmates) and never changes quiz self-ratings. A failed request keeps the answers and can be retried. Stand-in tests cover the request contents; a grading case joins `pnpm evals`, run on request. |
 
 #### 2.5 Engineering quality
 

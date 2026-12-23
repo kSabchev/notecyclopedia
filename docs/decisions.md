@@ -60,6 +60,29 @@ or adding dependencies. Anyone with profile access can read the saved copy, and 
 revocation requires connectivity. See [storage limits](security.md#trusted-device-copy).
 Revisit before adding multiple persistent copies, media or shared-device support.
 
+## ADR-007 Derive progress from current ratings
+
+Accepted 23 December 2026. Progress and daily recommendations (Phase 2.1) use what is stored today:
+each saved question's current rating, `got_count` and `confirmed_at`, plan tasks and exam scope.
+No table of rating attempts is added for now. This needs no migration and stores no new personal
+data, but progress cannot show trends or recurring mistakes, and a changed rating replaces the old
+one. Revisit if students need to see how a topic improved over time, or before adaptive plans
+(2.4) rely on demonstrated difficulty.
+
+## ADR-008 Grade mock exams with AI on submit
+
+Proposed 23 December 2026. Saved questions are self-rated and past exam problems store no answers,
+so only calculator problems could be graded without AI. A timed mock exam needs a verdict for typed
+answers, so Claude grades the whole attempt in one request when the student submits. Considered:
+calculator problems only (too narrow for most courses) and self-marking (no outside check).
+
+The cost is shown before the attempt starts and counts against the daily AI budget. Numbers come
+from the calculator engine and are given to the grader, never computed by it, following
+[AI behaviour](ai-behaviour.md). Verdicts are labelled as AI-graded and the student can override
+them, because model grading can be wrong. Attempts are personal records under ADR-002, separate
+from quiz self-ratings. Revisit if grading evals show frequent wrong verdicts or the cost per
+attempt is too high for regular use.
+
 ## New decision template
 
 Use the next unused ADR number. Keep old numbers stable when a decision is superseded.
