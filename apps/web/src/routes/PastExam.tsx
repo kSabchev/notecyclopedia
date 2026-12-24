@@ -1,3 +1,4 @@
+import type { Course } from '@nc/shared'
 import {
   type PastExam as Exam,
   MAX_EXAM_PROBLEMS,
@@ -29,15 +30,18 @@ export function PastExam() {
     queryFn: () => api.pastExams.get(examId),
     enabled: !isNew,
   })
-  const courseId = isNew ? (search.courseId ?? '') : exam.data?.courseId
   const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
+  const editable = courses.data?.filter((c) => c.role !== 'viewer') ?? []
+  /** The course of a new exam: the one it was opened for until another is chosen. */
+  const [newFor, setNewFor] = useState(search.courseId)
+  const courseId = isNew ? (newFor ?? editable[0]?.id) : exam.data?.courseId
   const course = courses.data?.find((c) => c.id === courseId)
   usePageTitle(exam.data?.title ?? t('pastExams.new'))
   const [editing, setEditing] = useState(false)
 
   if (exam.isError) return <ErrorNote error={exam.error} />
   if ((!isNew && !exam.data) || !courses.data) return <SkeletonPage />
-  if (!course) return <Empty>{t('pastExams.noCourse')}</Empty>
+  if (!course || (isNew && course.role === 'viewer')) return <Empty>{t('pastExams.noCourse')}</Empty>
   const canEdit = course.role !== 'viewer'
   return (
     <div className="flex flex-col gap-6 px-6 pb-18 pt-10 md:px-12">
@@ -45,15 +49,33 @@ export function PastExam() {
         ← {t('study.title')}
       </Link>
       {isNew || editing ? (
-        <ExamForm courseId={course.id} exam={exam.data} onDone={() => setEditing(false)} />
+        <ExamForm
+          courseId={course.id}
+          courses={editable}
+          onCourse={setNewFor}
+          exam={exam.data}
+          onDone={() => setEditing(false)}
+        />
       ) : (
-        exam.data && <ExamView exam={exam.data} canEdit={canEdit} onEdit={() => setEditing(true)} />
+        exam.data && (
+          <ExamView
+            exam={exam.data}
+            courseName={course.name}
+            canEdit={canEdit}
+            onEdit={() => setEditing(true)}
+          />
+        )
       )}
     </div>
   )
 }
 
-function ExamView({ exam, canEdit, onEdit }: { exam: Exam; canEdit: boolean; onEdit: () => void }) {
+function ExamView({
+  exam,
+  courseName,
+  canEdit,
+  onEdit,
+}: { exam: Exam; courseName: string; canEdit: boolean; onEdit: () => void }) {
   const { t } = useTranslation()
   const examDate = useExamDate()
   const pages = useQuery({
@@ -67,7 +89,7 @@ function ExamView({ exam, canEdit, onEdit }: { exam: Exam; canEdit: boolean; onE
         <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
           <h1 className="m-0 text-[32px] font-extrabold tracking-[-0.02em]">{exam.title}</h1>
           <p className="m-0 text-muted">
-            {[examDate(exam.takenOn), t('pastExams.problems', { count: exam.problems.length })]
+            {[courseName, examDate(exam.takenOn), t('pastExams.problems', { count: exam.problems.length })]
               .filter(Boolean)
               .join(' · ')}
           </p>
@@ -164,7 +186,7 @@ function CalculatorLink({
     mutationFn: (calculatorId: string | null) => api.pastExams.linkCalculator(problem.id, calculatorId),
     onSettled: () => {
       qc.invalidateQueries({ queryKey: studyKeys.pastExam(examId) })
-      qc.invalidateQueries({ queryKey: studyKeys.pastExams(courseId) })
+      qc.invalidateQueries({ queryKey: studyKeys.pastExams })
     },
   })
   return (
@@ -207,7 +229,20 @@ type Row = {
   pageId: string
 }
 
-function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; onDone: () => void }) {
+function ExamForm({
+  courseId,
+  courses,
+  onCourse,
+  exam,
+  onDone,
+}: {
+  courseId: string
+  /** The courses a new exam can be added to. */
+  courses: Course[]
+  onCourse: (id: string) => void
+  exam?: Exam
+  onDone: () => void
+}) {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const navigate = useNavigate()
@@ -266,7 +301,7 @@ function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; o
     mutationFn: () => (exam ? api.pastExams.save(exam.id, input()) : api.pastExams.create(courseId, input())),
     onSuccess: (saved) => {
       qc.setQueryData(studyKeys.pastExam(saved.id), saved)
-      qc.invalidateQueries({ queryKey: studyKeys.pastExams(courseId) })
+      qc.invalidateQueries({ queryKey: studyKeys.pastExams })
       if (exam) onDone()
       else navigate({ to: '/study/exams/$examId', params: { examId: saved.id }, replace: true })
     },
@@ -274,7 +309,7 @@ function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; o
   const remove = useMutation({
     mutationFn: () => api.pastExams.remove(exam?.id ?? ''),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: studyKeys.pastExams(courseId) })
+      qc.invalidateQueries({ queryKey: studyKeys.pastExams })
       navigate({ to: '/study' })
     },
   })
@@ -293,6 +328,27 @@ function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; o
         {exam ? t('pastExams.edit') : t('pastExams.new')}
       </h1>
       <div className="flex flex-wrap gap-4">
+        {!exam && (
+          <label className="flex min-w-64 flex-1 flex-col gap-1 text-[13px] font-semibold text-muted">
+            {t('study.course')}
+            <select
+              className={inputCls}
+              value={courseId}
+              onChange={(e) => {
+                onCourse(e.target.value)
+                // The upload, lectures and example problems are of the course; what was typed stays.
+                setFileId('')
+                setRows((rs) => rs.map((row) => ({ ...row, lectureNumber: '', pageId: '' })))
+              }}
+            >
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="flex min-w-64 flex-1 flex-col gap-1 text-[13px] font-semibold text-muted">
           {t('pastExams.examTitle')}
           <input

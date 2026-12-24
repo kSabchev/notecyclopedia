@@ -1,5 +1,5 @@
-import type { PastExam, PastExamInput } from '@nc/study'
-import { and, asc, desc, eq, inArray, notInArray } from 'drizzle-orm'
+import { type PastExam, type PastExamInput, type PastExamsOfCourse, examLectures } from '@nc/study'
+import { and, asc, desc, eq, inArray, isNotNull, notInArray, sql } from 'drizzle-orm'
 import { db, schema } from '../../db'
 import { HttpError } from '../../http'
 
@@ -73,6 +73,71 @@ export async function listPastExams(courseId: string, userId: string, examId?: s
           p.calculatorId && p.calculatorName ? { id: p.calculatorId, name: p.calculatorName } : null,
       })),
   }))
+}
+
+/** The past exams of these courses, by course; a course without any is left out. */
+export async function pastExamsByCourse(courseIds: string[]): Promise<PastExamsOfCourse[]> {
+  if (!courseIds.length) return []
+  const { pastExams, pastExamProblems, pages } = schema
+  const exams = await db
+    .select({
+      id: pastExams.id,
+      courseId: pastExams.courseId,
+      title: pastExams.title,
+      takenOn: pastExams.takenOn,
+      fileId: pastExams.fileId,
+    })
+    .from(pastExams)
+    .where(inArray(pastExams.courseId, courseIds))
+    .orderBy(sql`${pastExams.takenOn} DESC NULLS LAST`, desc(pastExams.createdAt))
+  if (!exams.length) return []
+  const used = [...new Set(exams.map((e) => e.courseId))]
+  const [problems, titles] = await Promise.all([
+    db
+      .select({
+        examId: pastExamProblems.examId,
+        lectureNumber: pastExamProblems.lectureNumber,
+        hasText: sql<boolean>`${pastExamProblems.question} <> ''`,
+      })
+      .from(pastExamProblems)
+      .innerJoin(pastExams, eq(pastExams.id, pastExamProblems.examId))
+      .where(inArray(pastExams.courseId, used)),
+    // The lecture's own page before others with its number.
+    db
+      .selectDistinctOn([pages.courseId, pages.lectureNumber], {
+        courseId: pages.courseId,
+        lectureNumber: pages.lectureNumber,
+        title: pages.title,
+      })
+      .from(pages)
+      .where(and(inArray(pages.courseId, used), isNotNull(pages.lectureNumber)))
+      .orderBy(
+        pages.courseId,
+        pages.lectureNumber,
+        desc(sql`${pages.type} = 'lecture'`),
+        asc(pages.sortOrder),
+      ),
+  ])
+  return used.map((courseId) => {
+    const own = exams
+      .filter((e) => e.courseId === courseId)
+      .map((exam) => ({ exam, problems: problems.filter((p) => p.examId === exam.id) }))
+    const { lectures, untagged } = examLectures(own)
+    return {
+      courseId,
+      exams: own.map(({ exam: { courseId: _, ...exam }, problems: list }) => ({
+        ...exam,
+        problems: list.length,
+        withText: list.filter((p) => p.hasText).length,
+      })),
+      lectures: lectures.map((l) => ({
+        ...l,
+        title:
+          titles.find((p) => p.courseId === courseId && p.lectureNumber === l.lectureNumber)?.title ?? null,
+      })),
+      untagged,
+    }
+  })
 }
 
 /** The exam's upload and linked pages must be of its course. */

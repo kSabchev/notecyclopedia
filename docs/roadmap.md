@@ -12,20 +12,14 @@ and the [changelog](../CHANGELOG.md).
 How each finished feature works is in the [user guide](guide.md).
 ## Recently finished
 
-Phase 2.5 and the foundations (#84, #85) finish Phase 2 (#80–#83). Before it came Phase 0 (#64–#70), eight student
+Questions across languages and past exam questions (#86) came after Phase 2.5 and the foundations (#84, #85), which
+finish Phase 2 (#80–#83). Before it came Phase 0 (#64–#70), eight student
 features (#71–#75) and Phase 1 (#76, #77). All are in [Done](#done); the audit reports are in [audits](audits/) and the
 checks that were run in the [verification log](verification-log.md).
 
 ## Next up
 
-Built on 24 December 2026, not merged yet:
-
-| Part | Status | Acceptance check |
-| --- | --- | --- |
-| Questions across languages | Built; its evals need one paid run | A question in Bulgarian finds and cites the English lecture, and the other way round; nothing extra is sent for notes in one language. |
-| Past exam questions as they were asked | Built; its eval needs one paid run | A problem with text is asked in a mock exam, and graded only against a saved answer or an example AI may read. |
-
-After this, choose the next phase. The decisions waiting on the user are in the
+Nothing is scheduled. Choose the next phase. The decisions waiting on the user are in the
 [handoff](ai-handoff.md#decisions-needed-from-the-user).
 
 Topic-level progress (by section heading rather than lecture) waits until students ask for it.
@@ -138,3 +132,4 @@ Then, for teaching with it:
 | Phase 2.3 guided answers ([#82](https://github.com/kSabchev/notecyclopedia/pull/82)) | Practice problems step by step: hints, answers with units, why an answer is wrong, one result a problem; the offline page reopens the live page by itself |
 | Phase 2.2 and 2.4 ([#83](https://github.com/kSabchev/notecyclopedia/pull/83)) | Linked examples and *Predict a change*; timed mock exams graded by AI once on submit, with your own verdict and a review by lecture; what a revision plan covers and suggested changes to preview, without AI |
 | Phase 2.5 and the foundations ([#84](https://github.com/kSabchev/notecyclopedia/pull/84), [#85](https://github.com/kSabchev/notecyclopedia/pull/85)) | A formula gives the same value in the app, Python, HTML and Excel; seven packages with astrodynamics as the first subject pack; answers checked against the web app's types; logs with a reference; usage counts without users; evals for chat, daily questions and topic hubs; first visits under half as long on a slow phone |
+| Languages and past exam questions ([#86](https://github.com/kSabchev/notecyclopedia/pull/86)) | A question in Bulgarian finds the English lecture and the other way round; past exam problems keep their text and answer, and mock exams ask them as they were |

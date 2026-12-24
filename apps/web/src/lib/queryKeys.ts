@@ -71,7 +71,8 @@ export const studyKeys = {
     lists: ['daily', 'list'] as const,
     list: (courseId: string, query: string) => ['daily', 'list', courseId, query] as const,
   },
-  pastExams: (courseId: string | null | undefined) => ['past-exams', courseId] as const,
+  /** The past exams of all your courses. */
+  pastExams: ['past-exams'] as const,
   pastExam: (id: string) => ['past-exam', id] as const,
   /** Saved questions per lecture, for lecture cards, Practise and Exam prep. */
   quizStats: ['quiz-stats'] as const,

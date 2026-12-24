@@ -562,3 +562,23 @@ of 2.4. Migrations `0037_mock_exams` and `0038_plan_scope`. No dependency added.
   cited the wrong source number and was corrected.
 - Past exam form, exam page and mock exam screen inspected at desktop, the first two also at 360 px, where the exam's
   header ran under its buttons; that is fixed. The new texts were not inspected in Bulgarian.
+
+## Past exams of every course
+
+24 December 2026, `feat/past-exams-all-courses` on `90356b9`, Linux (Node 22, Postgres 16 with pgvector). No migration, no
+new dependency, no change to what Claude is sent.
+
+- **Server** (`past-exam-questions.integration.test.ts`): the overview has every course the user is a member of, dated
+  exams first, with counts and lecture titles; no problem texts or answers, and nothing of another user's course.
+- **Browser** (`past-exams.spec.ts`): two courses' exams show whichever course a plan is for; the form's course can be
+  changed without losing what was typed; no section without a course; a failed request says so.
+- **Full checks:** lint, typecheck, docs check and build; 262 package, 282 server (coverage 96.72 / 87.84 / 90.06) and
+  10 MCP tests with none skipped; 86 browser tests with two workers, on the second full run. In the first, the new
+  failed-request test failed: its user had no course, and the section is hidden then. The test was corrected.
+- Section inspected at desktop in English and at 360 px in English and in Bulgarian with the dark theme; the form at
+  360 px in English.
+- **CI on [#87](https://github.com/kSabchev/notecyclopedia/pull/87):** of two runs of the same commit, one passed and one
+  failed in `housekeeping.spec.ts` (*a copied block keeps what it shows*), on its retry too: the text typed after copying
+  was not there. Not reproduced locally (24 repeats under load, 10 with a 4 times slower processor; at 12 times slower
+  three of ten failed elsewhere, on time limits). Likely, not confirmed: the text was typed before the editor
+  had dropped *select all*. The test now opens the editor again after copying.

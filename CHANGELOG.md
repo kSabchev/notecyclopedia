@@ -67,6 +67,8 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 ### Changed
 
+- Exam prep shows the past exams of all your courses, not only the one chosen for a new plan. *Add a past exam* asks for
+  the course.
 - First visits download less than a third as much: files are sent compressed, and formula rendering loads beside the page.
 - Plots compute their formulas about 25 times faster.
 

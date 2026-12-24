@@ -47,7 +47,7 @@ import type {
   TokenScope,
   WhereWasI,
 } from '@nc/shared'
-import type { PastExam, PastExamInput, PlanReviewData } from '@nc/study'
+import type { PastExam, PastExamInput, PastExamsOfCourse, PlanReviewData } from '@nc/study'
 import i18n from '../i18n'
 import { isNetworkFailure, reportReachable } from './connection'
 
@@ -351,7 +351,8 @@ export const api = {
   },
   /** Past exams of a course, their problems tagged by lecture; no AI. */
   pastExams: {
-    list: (courseId: string) => get<PastExam[]>(`/past-exams${qs({ courseId })}`),
+    /** The past exams of all your courses, without the problems' texts. */
+    overview: () => get<PastExamsOfCourse[]>('/past-exams/overview'),
     get: (id: string) => get<PastExam>(`/past-exams/${id}`),
     create: (courseId: string, b: PastExamInput) =>
       request<PastExam>('POST', '/past-exams', { courseId, ...b }),

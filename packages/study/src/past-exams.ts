@@ -84,3 +84,21 @@ export function examLectures(exams: { problems: { lectureNumber: number | null }
   )
   return { lectures, untagged }
 }
+
+/** One course's past exams at a glance, for the list over all courses: no problem texts. */
+export interface PastExamsOfCourse {
+  courseId: string
+  /** Newest first. */
+  exams: {
+    id: string
+    title: string
+    takenOn: string | null
+    fileId: string | null
+    problems: number
+    /** Problems whose text is saved, which mock exams can ask. */
+    withText: number
+  }[]
+  /** What the exams drew on, most first, with the title of each lecture's page. */
+  lectures: (ExamLecture & { title: string | null })[]
+  untagged: number
+}
