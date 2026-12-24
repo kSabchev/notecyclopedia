@@ -1,5 +1,6 @@
 import path from 'node:path'
-import { fileSlug, imageFileIds, markdownLabel, pageMarkdown } from '@nc/shared'
+import { imageFileIds, markdownLabel, pageMarkdown } from '@nc/doc'
+import { fileSlug } from '@nc/format'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import { db, schema } from '../../db'
 import { env } from '../../env'

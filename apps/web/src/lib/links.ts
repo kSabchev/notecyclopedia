@@ -1,4 +1,4 @@
-import type { ExamPlanItem } from '@nc/shared'
+import type { ExamPlanItem } from '@nc/study'
 import { useQuery } from '@tanstack/react-query'
 import { api } from './api'
 

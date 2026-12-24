@@ -6,6 +6,7 @@ import { setLanguage } from '../i18n'
 import { api } from '../lib/api'
 import { signOut, useSession } from '../lib/auth'
 import { forgetLesson, readLesson } from '../lib/offlineLesson'
+import { WEB_PACKS } from '../packs'
 import { ConnectionBanner } from './ConnectionBanner'
 import { FeedbackProvider } from './FeedbackProvider'
 import {
@@ -17,7 +18,6 @@ import {
   LectureIcon,
   LinkIcon,
   MenuIcon,
-  OrbitIcon,
   PlusIcon,
   QuestionIcon,
   SearchIcon,
@@ -233,10 +233,9 @@ export function Layout() {
               <CalcIcon />
               {t('nav.calculators')}
             </Link>
-            <Link to="/orbit" className={navCls} onClick={() => setMobileNavOpen(false)}>
-              <OrbitIcon />
-              {t('nav.orbit')}
-            </Link>
+            {WEB_PACKS.map((pack) => (
+              <pack.Nav key={pack.id} className={navCls} onNavigate={() => setMobileNavOpen(false)} />
+            ))}
             <Link to="/links" className={navCls} onClick={() => setMobileNavOpen(false)}>
               <LinkIcon />
               {t('nav.links')}

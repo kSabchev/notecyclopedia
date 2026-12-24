@@ -1,9 +1,10 @@
-import { CENTRAL_BODIES, transferWidgetSchema } from '@nc/shared'
+import { CENTRAL_BODIES } from '@nc/orbit'
+import { TransferView } from '@nc/orbit-view'
+import { transferWidgetSchema } from '@nc/shared'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '../components/feedback'
-import { TransferView } from '../components/widgets/transfer/TransferView'
 
 /** Central body and both orbit radii (km, from the body's centre) from the URL, e.g. `/transfer?r1=6678&r2=42164`. */
 export interface TransferSearch {

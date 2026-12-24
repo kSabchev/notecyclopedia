@@ -5,6 +5,6 @@ export default defineConfig({
   format: ['esm'],
   target: 'node22',
   clean: true,
-  noExternal: ['@nc/shared'],
+  noExternal: [/^@nc\//],
   banner: { js: '#!/usr/bin/env node' },
 })

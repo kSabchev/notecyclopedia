@@ -1,3 +1,4 @@
+import { SUBJECT_PACKS } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,17 +8,8 @@ import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { ErrorNote, SectionHeader, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 
-/** Links that come with the app; their descriptions are translated (`links.<key>`). */
-const BUILT_IN = [
-  { key: 'eyes', title: "NASA's Eyes", url: 'https://science.nasa.gov/eyes/' },
-  {
-    key: 'copernicus',
-    title: 'Copernicus Browser',
-    url: 'https://browser.dataspace.copernicus.eu/?zoom=5&lat=50.16282&lng=20.78613&demSource3D=%22MAPZEN%22&cloudCoverage=30&dateMode=SINGLE&panel=layers',
-  },
-  { key: 'horizons', title: 'JPL Horizons', url: 'https://ssd.jpl.nasa.gov/horizons/' },
-  { key: 'celestrak', title: 'CelesTrak', url: 'https://celestrak.org/' },
-] as const
+/** Links that come with the app, from its subject packs; their notes are translated (`links.<key>`). */
+const BUILT_IN = SUBJECT_PACKS.flatMap((pack) => pack.links)
 
 const host = (url: string) => {
   try {

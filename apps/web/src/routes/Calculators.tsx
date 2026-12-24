@@ -1,4 +1,4 @@
-import { parseCalculatorJson } from '@nc/shared'
+import { parseCalculatorJson } from '@nc/calc'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Fragment, useState } from 'react'

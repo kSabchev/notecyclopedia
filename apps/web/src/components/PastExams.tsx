@@ -1,4 +1,5 @@
-import { type PageSummary, examLectures } from '@nc/shared'
+import type { PageSummary } from '@nc/shared'
+import { examLectures } from '@nc/study'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'

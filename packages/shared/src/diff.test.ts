@@ -1,5 +1,6 @@
+import { diffLines } from '@nc/doc'
 import { describe, expect, it } from 'vitest'
-import { diffLines, docBlocks } from './diff'
+import { docBlocks } from './text'
 
 describe('revision diff', () => {
   it('splits a document into top-level blocks, formulas as LaTeX', () => {

@@ -1,4 +1,6 @@
-import { type Page, bibliography, fileSlug } from '@nc/shared'
+import { bibliography } from '@nc/doc'
+import { fileSlug } from '@nc/format'
+import type { Page } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'

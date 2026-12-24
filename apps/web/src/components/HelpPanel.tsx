@@ -1,4 +1,5 @@
-import type { AiUsage, DocJSON } from '@nc/shared'
+import type { DocJSON } from '@nc/doc'
+import type { AiUsage } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'

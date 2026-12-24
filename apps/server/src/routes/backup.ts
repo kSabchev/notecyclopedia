@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { fileSlug } from '@nc/shared'
+import { fileSlug } from '@nc/format'
 import { ZipArchive } from 'archiver'
 import { eq } from 'drizzle-orm'
 import { type Request, type RequestHandler, type Response, Router } from 'express'

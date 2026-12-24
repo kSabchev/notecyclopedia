@@ -1,4 +1,5 @@
-import { type DiffLine, diffLines, docBlocks } from '@nc/shared'
+import { type DiffLine, diffLines } from '@nc/doc'
+import { docBlocks } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'

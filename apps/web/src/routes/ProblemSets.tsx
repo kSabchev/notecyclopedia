@@ -1,4 +1,4 @@
-import { newSetCode, problemSet } from '@nc/shared'
+import { newSetCode, problemSet } from '@nc/calc'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useId, useMemo, useState } from 'react'

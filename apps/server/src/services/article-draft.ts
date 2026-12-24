@@ -1,5 +1,5 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import { inlineContent, tidyLatex } from '@nc/shared'
+import { inlineContent, tidyLatex } from '@nc/doc'
 import { z } from 'zod'
 import { HttpError } from '../http'
 import { invalidAnswer } from './ai-tool'

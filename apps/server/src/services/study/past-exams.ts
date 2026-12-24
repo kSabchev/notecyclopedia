@@ -1,4 +1,4 @@
-import type { PastExam, PastExamInput } from '@nc/shared'
+import type { PastExam, PastExamInput } from '@nc/study'
 import { and, asc, desc, eq, inArray, notInArray } from 'drizzle-orm'
 import { db, schema } from '../../db'
 import { HttpError } from '../../http'

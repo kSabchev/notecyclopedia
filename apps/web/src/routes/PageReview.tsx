@@ -1,4 +1,4 @@
-import { type DocBlock, type DocJSON, INTRO_SECTION, docSections, reviewFits } from '@nc/shared'
+import { type DocBlock, type DocJSON, INTRO_SECTION, docSections, reviewFits } from '@nc/doc'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { EditorContent, type JSONContent, useEditor } from '@tiptap/react'

@@ -1,16 +1,11 @@
-import {
-  CENTRAL_BODIES,
-  ORBIT_PRESETS,
-  type OrbitalElements,
-  orbitalElementsSchema,
-  parseTle,
-} from '@nc/shared'
+import { CENTRAL_BODIES, ORBIT_PRESETS, type OrbitalElements, parseTle } from '@nc/orbit'
+import { OrbitView } from '@nc/orbit-view'
+import { orbitalElementsSchema } from '@nc/shared'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '../components/feedback'
 import { Button, inputCls } from '../components/ui'
-import { OrbitView } from '../components/widgets/OrbitView'
 
 /**
  * Elements and central body from the URL, e.g. `/orbit?a=26600&e=0.74&i=63.4&argp=270`. An orbit from a TLE also

@@ -1,4 +1,5 @@
-import { type DocJSON, PAGE_TYPES, docToText, markdownBlocks } from '@nc/shared'
+import { type DocJSON, markdownBlocks } from '@nc/doc'
+import { PAGE_TYPES, docToText } from '@nc/shared'
 import { and, asc, desc, eq, inArray, or, sql } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'

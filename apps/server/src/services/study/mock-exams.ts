@@ -1,6 +1,7 @@
+import { type CalculatorSpec, calculationSteps, newPracticeSeed, practiceProblem } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
+import { formatValue } from '@nc/format'
 import {
-  type CalculatorSpec,
-  type DocJSON,
   type ExamCandidate,
   type Locale,
   MOCK_EXAM_GRACE_MS,
@@ -10,13 +11,9 @@ import {
   type MockExamQuestion,
   type MockExamResult,
   type MockExamSummary,
-  calculationSteps,
   drawExam,
-  formatValue,
   mockExamEnd,
   mockExamScore,
-  newPracticeSeed,
-  practiceProblem,
 } from '@nc/shared'
 import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm'
 import { assertCourse, courseRole, memberCourseIds } from '../../access'

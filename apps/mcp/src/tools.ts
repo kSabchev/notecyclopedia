@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { Calculator } from '@nc/shared'
 import { z } from 'zod'
 import type { Api } from './api'
+import { registerAstrodynamicsTools } from './tools/astrodynamics'
 import { registerComputeTools } from './tools/compute'
 import { registerReadTools } from './tools/read'
 import { registerSaveTools } from './tools/save'
@@ -69,6 +70,7 @@ export function createMcpServer(api: Api, opts: { appUrl?: string } = {}): McpSe
   const context = { api, tool, open, id, lectureArg, calculator }
   registerReadTools(context)
   registerComputeTools(context)
+  registerAstrodynamicsTools(context)
   registerSaveTools(context)
   return server
 }

@@ -1,5 +1,6 @@
-import type { CalculatorSpec } from './calculator'
-import type { CalculatorIssue } from './calculator-check'
+import type { CalculatorIssue, CalculatorSpec } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
+import type { ExamPlanDay, ExamPlanItem } from '@nc/study'
 import type { MockExamSummary } from './mock-exam'
 import type { PageType } from './pages'
 import type { WidgetAttrs } from './widget'
@@ -32,9 +33,6 @@ export interface PageSummary {
   updatedAt: string
   revision: number
 }
-
-/** TipTap / ProseMirror JSON document. */
-export type DocJSON = { type: 'doc'; content?: unknown[]; mistakeNote?: { mistake: string; hint: string } }
 
 export interface Page extends PageSummary {
   content: DocJSON
@@ -256,29 +254,6 @@ export interface WhereWasI {
   threads: { id: string; title: string; mode: AiMode; updatedAt: string }[]
   /** Pages your recent questions were answered from, most asked first. */
   topics: { pageId: string; title: string; courseId: string; questions: number; lastAskedAt: string }[]
-}
-
-/** One thing to do on a day of a revision plan. */
-export interface ExamPlanItem {
-  id: string
-  /** The page to revise; null for a free task (e.g. a mock exam), or when the page was deleted. */
-  pageId: string | null
-  /** Kept so the plan still names a deleted page. */
-  pageTitle: string | null
-  /** What to do, e.g. "Rework the Hohmann examples". */
-  focus: string
-  done: boolean
-  /** The lecture of the plan's course it is about; when absent, the linked page's lecture. */
-  lectureNumber?: number | null
-  /** Your calculators to use for it (personal: not kept when the plan is shared or exported). */
-  calculatorIds?: string[]
-}
-
-/** One study day of a revision plan. */
-export interface ExamPlanDay {
-  /** YYYY-MM-DD. */
-  date: string
-  items: ExamPlanItem[]
 }
 
 /** How well the student knows a page before revising, given when a plan is made. */

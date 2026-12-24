@@ -1,5 +1,6 @@
-import type { CalculatorSpec } from './calculator'
-import { type OrbitalElements, type ViewAngles, bodyByKey } from './orbit'
+import type { CalculatorSpec } from '@nc/calc'
+import { SUBJECT_PACKS } from './packs'
+import type { AstrodynamicsWidget } from './packs/astrodynamics/widgets'
 
 /**
  * Widgets are interactive blocks inside a page. Each one stores a copy of the calculator spec it was
@@ -42,28 +43,14 @@ export type WidgetAttrs =
       plot: PlotConfig
       example?: WidgetExample | null
     }
-  | {
-      kind: 'orbit'
-      /** Central body key, see CENTRAL_BODIES. */
-      body: string
-      elements: OrbitalElements
-      /** Starting direction of the 3D view. */
-      view?: ViewAngles | null
-    }
-  | {
-      kind: 'transfer'
-      /** Central body key, see CENTRAL_BODIES. */
-      body: string
-      /** Radii of the first and second circular orbits, from the body's centre (km). */
-      r1: number
-      r2: number
-    }
+  /** Each subject pack's own blocks. */
+  | AstrodynamicsWidget
 
 export type WidgetKind = WidgetAttrs['kind']
 
-/** Diagrams are drawn without a calculator; the other widgets carry a calculator spec. */
-export const isDiagram = (kind: unknown): kind is 'orbit' | 'transfer' =>
-  kind === 'orbit' || kind === 'transfer'
+/** A subject pack's diagrams are drawn without a calculator; the other widgets carry a calculator spec. */
+export const isDiagram = (kind: unknown): kind is AstrodynamicsWidget['kind'] =>
+  SUBJECT_PACKS.some((pack) => pack.widgets.some((w) => w.kind === kind))
 
 const withUnit = (label: string, unit?: string) => (unit ? `${label} [${unit}]` : label)
 
@@ -79,17 +66,8 @@ function describeExample(spec: CalculatorSpec, example: WidgetExample | null | u
 
 /** A plain-text description of a widget for search, AI context and revision diffs. */
 export function describeWidget(attrs: Record<string, unknown> | undefined): string {
-  if (attrs?.kind === 'orbit') {
-    const el = attrs.elements as OrbitalElements | undefined
-    if (!el) return 'Orbit diagram'
-    return `Orbit diagram around ${bodyByKey(attrs.body as string).name}: semi-major axis a = ${el.a} km, eccentricity e = ${el.e}, inclination i = ${el.i}°, right ascension of the ascending node Ω = ${el.raan}°, argument of periapsis ω = ${el.argp}°, true anomaly ν = ${el.nu}°`
-  }
-  if (attrs?.kind === 'transfer') {
-    const { r1, r2 } = attrs as { r1?: number; r2?: number }
-    const body = bodyByKey(attrs.body as string)
-    if (!r1 || !r2) return 'Hohmann transfer diagram'
-    return `Hohmann transfer diagram around ${body.name}: from a circular orbit of radius r1 = ${r1} km (altitude ${Math.round(r1 - body.radius)} km) to one of r2 = ${r2} km (altitude ${Math.round(r2 - body.radius)} km), with both burns and the phase angle for meeting a target`
-  }
+  const own = SUBJECT_PACKS.flatMap((pack) => pack.widgets).find((w) => w.kind === attrs?.kind)
+  if (own) return own.describe(attrs ?? {})
   const spec = attrs?.spec as CalculatorSpec | undefined
   if (!spec?.inputs || !spec.outputs) return 'Widget'
   const example = describeExample(spec, attrs?.example as WidgetExample | null | undefined)

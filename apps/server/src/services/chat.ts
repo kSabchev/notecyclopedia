@@ -1,5 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import type { AiAttachment, AiMode, DocJSON, WidgetAttrs } from '@nc/shared'
+import type { DocJSON } from '@nc/doc'
+import type { AiAttachment, AiMode, WidgetAttrs } from '@nc/shared'
 import { type UsageMeter, modelFor, streamText, withoutImages } from './claude-client'
 import { chatSystemPrompt } from './prompts'
 import type { RetrievedChunk } from './retrieval'

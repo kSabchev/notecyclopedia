@@ -1,4 +1,5 @@
-import { BUILT_IN_CONSTANTS, type CalculatorSpec } from '@nc/shared'
+import type { CalculatorSpec } from '@nc/calc'
+import { BUILT_IN_CONSTANTS } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'

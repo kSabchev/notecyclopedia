@@ -1,10 +1,5 @@
-import {
-  AI_MODES,
-  type AiCitation,
-  type AiStreamEvent,
-  type CalculatorSpec,
-  type WidgetAttrs,
-} from '@nc/shared'
+import type { CalculatorSpec } from '@nc/calc'
+import { AI_MODES, type AiCitation, type AiStreamEvent, type WidgetAttrs } from '@nc/shared'
 import { and, asc, desc, eq, lt } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'

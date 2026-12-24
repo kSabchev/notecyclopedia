@@ -1,4 +1,5 @@
-import { type PlotPoint, formatValue } from '@nc/shared'
+import { formatValue } from '@nc/format'
+import type { PlotPoint } from '@nc/shared'
 import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 
 export interface PlotSeries {

@@ -8,9 +8,9 @@
     "dev": "pnpm -r --parallel --filter ./apps/* dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @nc/shared test && pnpm --filter @nc/server test && pnpm --filter @nc/mcp test && pnpm --filter @nc/web test",
-    "coverage": "pnpm --filter @nc/shared test:coverage && pnpm --filter @nc/server test:coverage && pnpm --filter @nc/mcp test:coverage",
-    "lint": "biome check .",
+    "test": "vitest run && pnpm --filter @nc/server test && pnpm --filter @nc/mcp test && pnpm --filter @nc/web test",
+    "coverage": "vitest run --coverage && pnpm --filter @nc/server test:coverage && pnpm --filter @nc/mcp test:coverage",
+    "lint": "biome check . && node scripts/check-boundaries.mjs",
     "format": "biome format --write .",
     "docs:check": "node scripts/check-docs.mjs",
     "skills:pack": "node scripts/pack-skills.mjs",
@@ -18,10 +18,13 @@
     "db:up": "docker compose up -d db",
     "db:generate": "pnpm --filter @nc/server db:generate",
     "db:migrate": "pnpm --filter @nc/server db:migrate",
-    "evals": "pnpm --filter @nc/server evals"
+    "evals": "pnpm --filter @nc/server evals",
+    "test:packages": "vitest run"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
-    "typescript": "^5.7.3"
+    "@vitest/coverage-v8": "^3.2.7",
+    "typescript": "^5.7.3",
+    "vitest": "^3.2.7"
   }
 }

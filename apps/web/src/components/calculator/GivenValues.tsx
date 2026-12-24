@@ -1,4 +1,5 @@
-import { type CalculatorSpec, formatValue } from '@nc/shared'
+import type { CalculatorSpec } from '@nc/calc'
+import { formatValue } from '@nc/format'
 
 /**
  * The given values of a problem, as "label: value unit" lines. The list resets are forced (`!`) because inside a page

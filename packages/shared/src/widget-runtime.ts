@@ -1,7 +1,7 @@
+import { type CalculatorSpec, calculatorSpecSchema, defaultInputs, evaluateCalculator } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
 import { z } from 'zod'
-import { type CalculatorSpec, calculatorSpecSchema, defaultInputs, evaluateCalculator } from './calculator'
-import { checkTransfer, orbitWidgetSchema, transferWidgetObject } from './orbit-schema'
-import type { DocJSON } from './types'
+import { PACK_RUNTIMES, PACK_WIDGET_SCHEMAS } from './packs/runtime'
 import type { PlotConfig, WidgetExample } from './widget'
 
 export const MAX_PLOT_SERIES = 4
@@ -32,12 +32,13 @@ export const widgetAttrsSchema = z
       plot: plotConfigSchema,
       example,
     }),
-    orbitWidgetSchema,
-    transferWidgetObject,
+    ...PACK_WIDGET_SCHEMAS,
   ])
   .superRefine((w, ctx) => {
-    if (w.kind === 'transfer') return checkTransfer(w, ctx)
-    if (w.kind === 'orbit') return
+    if (w.kind !== 'calculator' && w.kind !== 'plot') {
+      for (const pack of PACK_RUNTIMES) pack.checkWidget?.(w, ctx)
+      return
+    }
     for (const key of Object.keys(w.example?.values ?? {}))
       if (!w.spec.inputs.some((i) => i.key === key))
         ctx.addIssue({ code: 'custom', message: `Unknown input "${key}"`, path: ['example', 'values'] })

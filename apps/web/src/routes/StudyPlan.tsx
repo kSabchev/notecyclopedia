@@ -1,5 +1,5 @@
+import type { ExamPlan } from '@nc/shared'
 import {
-  type ExamPlan,
   type ExamPlanItem,
   catchUp,
   fitBeforeExam,
@@ -7,7 +7,7 @@ import {
   studyDates,
   taskMinutes,
   tasksFromExamOn,
-} from '@nc/shared'
+} from '@nc/study'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { type KeyboardEvent, useState } from 'react'

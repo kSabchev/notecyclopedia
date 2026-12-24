@@ -1,5 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import { type AiUsage, issuesText } from '@nc/shared'
+import { issuesText } from '@nc/format'
+import type { AiUsage } from '@nc/shared'
 import type { z } from 'zod'
 import { HttpError } from '../http'
 import { UsageMeter, createMessage, modelFor } from './claude-client'

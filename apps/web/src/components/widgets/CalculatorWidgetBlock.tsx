@@ -1,11 +1,10 @@
+import type { CalculatorSpec } from '@nc/calc'
+import { formatValue, issuesText } from '@nc/format'
 import {
-  type CalculatorSpec,
   type PlotConfig,
   type WidgetAttrs,
   type WidgetExample,
   fitExample,
-  formatValue,
-  issuesText,
   openingInputs,
   samplePlot,
   widgetAttrsSchema,
@@ -160,7 +159,7 @@ function PlotWidget({
 }
 
 /**
- * A calculator or plot block (orbit blocks are drawn by WidgetBlock without the calculator engine). Editors can
+ * A calculator or plot block (diagrams are drawn by WidgetBlock without the calculator engine). Editors can
  * change its settings or pull in the library version of its calculator.
  */
 export default function CalculatorWidgetBlock({

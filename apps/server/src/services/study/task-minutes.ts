@@ -1,4 +1,4 @@
-import type { DocJSON } from '@nc/shared'
+import type { DocJSON } from '@nc/doc'
 import { and, eq, inArray } from 'drizzle-orm'
 import { db, schema } from '../../db'
 

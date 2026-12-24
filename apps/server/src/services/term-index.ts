@@ -1,4 +1,4 @@
-import { type DocJSON, extractReferences, extractTerms, withBlockIds } from '@nc/shared'
+import { type DocJSON, extractReferences, extractTerms, withBlockIds } from '@nc/doc'
 import { and, eq, inArray, notInArray, sql } from 'drizzle-orm'
 import { db, schema } from '../db'
 import { type Tx, syncFormulas } from './formula-index'

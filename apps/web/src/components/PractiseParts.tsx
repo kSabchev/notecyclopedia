@@ -1,4 +1,5 @@
-import { type Calculator, practiceProblem } from '@nc/shared'
+import { practiceProblem } from '@nc/calc'
+import type { Calculator } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'

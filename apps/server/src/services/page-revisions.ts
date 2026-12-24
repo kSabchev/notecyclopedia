@@ -1,4 +1,5 @@
-import { type DocJSON, docToText } from '@nc/shared'
+import type { DocJSON } from '@nc/doc'
+import { docToText } from '@nc/shared'
 import { and, eq } from 'drizzle-orm'
 import { db, schema } from '../db'
 import { HttpError } from '../http'

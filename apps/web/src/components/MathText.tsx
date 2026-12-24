@@ -1,4 +1,4 @@
-import { inlineContent } from '@nc/shared'
+import { inlineContent } from '@nc/doc'
 import { useMemo } from 'react'
 import { Tex } from './Tex'
 

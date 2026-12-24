@@ -1,4 +1,5 @@
-import type { DocJSON, FileAsset } from '@nc/shared'
+import type { DocJSON } from '@nc/doc'
+import type { FileAsset } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { EditorContent, type JSONContent, useEditor } from '@tiptap/react'

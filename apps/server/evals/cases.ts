@@ -1,4 +1,6 @@
-import { type CalculatorSpec, type DocJSON, docToText, evaluateCalculator } from '@nc/shared'
+import { type CalculatorSpec, evaluateCalculator } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
+import { docToText } from '@nc/shared'
 import { generateArticleDraft } from '../src/services/article-draft'
 import { generateCalculators } from '../src/services/calculator-generation'
 import { reviewCalculator } from '../src/services/calculator-review'

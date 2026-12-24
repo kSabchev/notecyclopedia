@@ -1,21 +1,20 @@
+import type { CalculatorSpec } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
 import {
   AI_MODES,
   type AiAttachment,
   type AiCitation,
   type AiUsage,
-  type CalculatorSpec,
-  DEFAULT_TIME_ZONE,
   type DailyQuestion,
-  type DocJSON,
   type ExamPlan,
   type MockExamQuestion,
   type MockExamResult,
   PAGE_TYPES,
-  type PlanFile,
   type QuickCheck,
   TOKEN_SCOPES,
   type WidgetAttrs,
 } from '@nc/shared'
+import { DEFAULT_TIME_ZONE, type PlanFile } from '@nc/study'
 import { sql } from 'drizzle-orm'
 import {
   type AnyPgColumn,

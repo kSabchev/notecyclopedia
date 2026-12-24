@@ -1,4 +1,5 @@
-import { fileSlug, isCalendarDate, planFileSchema } from '@nc/shared'
+import { fileSlug } from '@nc/format'
+import { isCalendarDate, planFileSchema } from '@nc/study'
 import { eq } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'

@@ -1,4 +1,5 @@
-import { type ExamPlan, planFileSchema } from '@nc/shared'
+import type { ExamPlan } from '@nc/shared'
+import { planFileSchema } from '@nc/study'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'

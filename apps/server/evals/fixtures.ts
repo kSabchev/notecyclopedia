@@ -1,4 +1,6 @@
-import type { CalculatorSpec, DocJSON, MockExamGrade } from '@nc/shared'
+import type { CalculatorSpec } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
+import type { MockExamGrade } from '@nc/shared'
 import type { PlanPage } from '../src/services/study/exam-plan'
 import type { GradedQuestion } from '../src/services/study/mock-exam-grading'
 

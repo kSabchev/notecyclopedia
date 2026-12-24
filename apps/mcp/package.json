@@ -16,7 +16,12 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@nc/calc": "workspace:*",
+    "@nc/doc": "workspace:*",
+    "@nc/format": "workspace:*",
+    "@nc/orbit": "workspace:*",
     "@nc/shared": "workspace:*",
+    "@nc/study": "workspace:*",
     "zod": "^3.25.76"
   },
   "devDependencies": {

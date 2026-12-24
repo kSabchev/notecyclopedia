@@ -1,3 +1,5 @@
+import type { CalculatorSpec } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
 import type {
   AiAttachment,
   AiMessage,
@@ -7,7 +9,6 @@ import type {
   ApiToken,
   Calculator,
   CalculatorReview,
-  CalculatorSpec,
   Confidence,
   Course,
   CourseConstant,
@@ -16,7 +17,6 @@ import type {
   CourseRole,
   DailyExpansionKind,
   DailyQuestion,
-  DocJSON,
   ExamPlan,
   FileAsset,
   Formula,
@@ -32,9 +32,6 @@ import type {
   PageRevision,
   PageSummary,
   PageType,
-  PastExam,
-  PastExamInput,
-  PlanReviewData,
   PlanShare,
   PracticeResultRecorded,
   QuickCheck,
@@ -49,6 +46,7 @@ import type {
   TokenScope,
   WhereWasI,
 } from '@nc/shared'
+import type { PastExam, PastExamInput, PlanReviewData } from '@nc/study'
 import i18n from '../i18n'
 import { isNetworkFailure, reportReachable } from './connection'
 

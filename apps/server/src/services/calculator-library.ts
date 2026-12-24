@@ -1,4 +1,4 @@
-import type { CalculatorSpec } from '@nc/shared'
+import type { CalculatorSpec } from '@nc/calc'
 import { sql } from 'drizzle-orm'
 import { db } from '../db'
 import type { CalculatorLibrary, LibraryCalculator } from './chat-tools'

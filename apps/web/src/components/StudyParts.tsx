@@ -1,4 +1,5 @@
-import { type ExamPlan, type ExamPlanItem, type FileAsset, type PageSummary, daysBetween } from '@nc/shared'
+import type { ExamPlan, FileAsset, PageSummary } from '@nc/shared'
+import { type ExamPlanItem, daysBetween } from '@nc/study'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'

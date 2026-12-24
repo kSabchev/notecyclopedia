@@ -1,5 +1,4 @@
-import type { PastExam as Exam, PastExamInput, PastExamProblem } from '@nc/shared'
-import { MAX_EXAM_PROBLEMS } from '@nc/shared'
+import { type PastExam as Exam, MAX_EXAM_PROBLEMS, type PastExamInput, type PastExamProblem } from '@nc/study'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'

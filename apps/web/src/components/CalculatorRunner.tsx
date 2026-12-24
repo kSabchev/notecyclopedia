@@ -1,10 +1,6 @@
-import {
-  type CalculatorSpec,
-  type WidgetExample,
-  evaluateCalculator,
-  formatValue,
-  openingInputs,
-} from '@nc/shared'
+import { type CalculatorSpec, evaluateCalculator } from '@nc/calc'
+import { formatValue } from '@nc/format'
+import { type WidgetExample, openingInputs } from '@nc/shared'
 import { useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalculationSteps } from './calculator/CalculationSteps'

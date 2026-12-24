@@ -1,4 +1,4 @@
-import { missionFileKind, parseMissionSpacecraft } from '@nc/shared'
+import { missionFileKind, parseMissionSpacecraft } from '@nc/orbit'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'

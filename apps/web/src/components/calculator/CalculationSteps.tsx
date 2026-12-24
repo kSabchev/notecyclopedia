@@ -1,4 +1,5 @@
-import { type CalculatorSpec, calculationSteps, formatValue } from '@nc/shared'
+import { type CalculatorSpec, calculationSteps } from '@nc/calc'
+import { formatValue } from '@nc/format'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../ui'

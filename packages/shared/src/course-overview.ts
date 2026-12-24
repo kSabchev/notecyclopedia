@@ -1,7 +1,8 @@
-import type { CalculatorSpec } from './calculator'
-import { docToText } from './doc'
+import type { CalculatorSpec } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
 import type { PageType } from './pages'
-import type { AiUsage, Calculator, DocJSON, Formula } from './types'
+import { docToText } from './text'
+import type { AiUsage, Calculator, Formula } from './types'
 
 /**
  * A course overview, assembled from the notes without AI: each page's concepts (its headings, with the first sentence

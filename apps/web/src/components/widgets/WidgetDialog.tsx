@@ -1,34 +1,23 @@
-import {
-  type CalculatorSpec,
-  MAX_PLOT_SERIES,
-  ORBIT_PRESETS,
-  type WidgetAttrs,
-  defaultPlotRange,
-  isDiagram,
-  issuesText,
-  parseQuantity,
-  widgetAttrsSchema,
-} from '@nc/shared'
+import { type CalculatorSpec, parseQuantity } from '@nc/calc'
+import { issuesText } from '@nc/format'
+import { MAX_PLOT_SERIES, type WidgetAttrs, defaultPlotRange, isDiagram, widgetAttrsSchema } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
+import { PACK_BLOCKS, packBlock } from '../../packs'
 import { Button, ErrorNote, Field, inputCls } from '../ui'
 
 const KEEP = ''
-const KINDS: WidgetAttrs['kind'][] = ['calculator', 'plot', 'orbit', 'transfer']
-const KIND_LABEL = {
-  calculator: 'widget.kindCalculator',
-  plot: 'widget.kindPlot',
-  orbit: 'widget.kindOrbit',
-  transfer: 'widget.kindTransfer',
-} as const
-/** A new transfer diagram starts from low Earth orbit (300 km) to geostationary orbit. */
-const NEW_TRANSFER = { kind: 'transfer', body: 'earth', r1: 6678, r2: 42164 } as const
+const KINDS: { kind: WidgetAttrs['kind']; option: string }[] = [
+  { kind: 'calculator', option: 'widget.kindCalculator' },
+  { kind: 'plot', option: 'widget.kindPlot' },
+  ...PACK_BLOCKS,
+]
 
 /**
- * Choose what a block shows: a library calculator (as a calculator or a plot), an orbit diagram or a transfer
+ * Choose what a block shows: a library calculator (as a calculator or a plot), or a subject pack's
  * diagram. `initial` is the block being edited, if any; diagrams are edited in place instead.
  */
 export function WidgetDialog({
@@ -52,7 +41,8 @@ export function WidgetDialog({
   })
   const initialSpec = initial && 'spec' in initial ? initial.spec : undefined
   const [sourceId, setSourceId] = useState(initialSpec ? KEEP : '')
-  const [preset, setPreset] = useState(ORBIT_PRESETS[0]?.key ?? '')
+  /** The pack diagram as its own fields set it; its starting one until they do. */
+  const [diagram, setDiagram] = useState<WidgetAttrs | null>(null)
   const [kind, setKind] = useState<WidgetAttrs['kind']>(initial?.kind ?? 'calculator')
   const initialPlot = initial?.kind === 'plot' ? initial.plot : undefined
   const [x, setX] = useState(initialPlot?.x ?? '')
@@ -77,6 +67,7 @@ export function WidgetDialog({
     if (!initialSpec && !sourceId && calculators.data?.[0]) setSourceId(calculators.data[0].id)
   }, [initialSpec, sourceId, calculators.data])
 
+  const own = packBlock(kind)
   const chosen = calculators.data?.find((c) => c.id === sourceId)
   const spec: CalculatorSpec | undefined = sourceId === KEEP ? initialSpec : chosen?.spec
 
@@ -100,7 +91,7 @@ export function WidgetDialog({
     const sourceCalculatorId =
       sourceId === KEEP && initial && 'spec' in initial ? initial.sourceCalculatorId : sourceId
     const values: Record<string, number> = {}
-    if (!isDiagram(kind) && withExample) {
+    if (!own && withExample) {
       for (const input of spec?.inputs ?? []) {
         const text = exampleValues[input.key]?.trim()
         if (!text) continue
@@ -117,15 +108,11 @@ export function WidgetDialog({
       }
     }
     const example = Object.keys(values).length ? { title: exampleTitle, values } : null
-    const elements = ORBIT_PRESETS.find((p) => p.key === preset)?.elements
-    const candidate =
-      kind === 'orbit'
-        ? { kind, body: 'earth', elements }
-        : kind === 'transfer'
-          ? NEW_TRANSFER
-          : kind === 'plot'
-            ? { kind, spec, sourceCalculatorId, plot: { x, y, from: Number(from), to: Number(to) }, example }
-            : { kind, spec, sourceCalculatorId, example }
+    const candidate = own
+      ? (diagram ?? own.start)
+      : kind === 'plot'
+        ? { kind, spec, sourceCalculatorId, plot: { x, y, from: Number(from), to: Number(to) }, example }
+        : { kind, spec, sourceCalculatorId, example }
     const parsed = widgetAttrsSchema.safeParse(candidate)
     if (!parsed.success) {
       setError(issuesText(parsed.error))
@@ -134,7 +121,7 @@ export function WidgetDialog({
     onSubmit(parsed.data)
   }
 
-  const needsCalculator = !isDiagram(kind)
+  const needsCalculator = !own
   const noCalculators =
     needsCalculator && !initialSpec && !calculators.isFetching && calculators.data?.length === 0
   // Rendered outside the editor so typing in the dialog never reaches the document underneath.
@@ -158,36 +145,27 @@ export function WidgetDialog({
         </h2>
         <fieldset className="m-0 flex flex-wrap gap-x-4 border-0 p-0">
           <legend className="mb-1.5 text-[13px] font-semibold text-muted">{t('widget.kind')}</legend>
-          {KINDS.filter((k) => !initial || isDiagram(k) === isDiagram(initial.kind)).map((k) => (
-            <label key={k} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+          {KINDS.filter((k) => !initial || isDiagram(k.kind) === isDiagram(initial.kind)).map((k) => (
+            <label
+              key={k.kind}
+              className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium"
+            >
               <input
                 type="radio"
                 name="widget-kind"
                 className="h-[18px] w-[18px] accent-accent"
-                checked={kind === k}
-                onChange={() => setKind(k)}
+                checked={kind === k.kind}
+                onChange={() => {
+                  setKind(k.kind)
+                  setDiagram(null)
+                }}
               />
-              {t(KIND_LABEL[k])}
+              {t(k.option)}
             </label>
           ))}
         </fieldset>
-        {kind === 'transfer' ? (
-          <p className="m-0 text-sm text-muted">{t('widget.transferHint')}</p>
-        ) : kind === 'orbit' ? (
-          <Field label={t('orbit.preset')} htmlFor="widget-preset">
-            <select
-              id="widget-preset"
-              className={inputCls}
-              value={preset}
-              onChange={(e) => setPreset(e.target.value)}
-            >
-              {ORBIT_PRESETS.map((p) => (
-                <option key={p.key} value={p.key}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </Field>
+        {own ? (
+          <own.Fields key={kind} onChange={setDiagram} />
         ) : noCalculators ? (
           <p className="m-0 text-muted">{t('widget.noCalculators')}</p>
         ) : (

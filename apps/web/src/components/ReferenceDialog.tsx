@@ -1,4 +1,4 @@
-import { pageLink } from '@nc/shared'
+import { pageLink } from '@nc/doc'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'

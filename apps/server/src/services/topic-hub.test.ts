@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { extractReferences, extractTerms, withBlockIds } from '@nc/shared'
+import { extractReferences, extractTerms, withBlockIds } from '@nc/doc'
 import { type HubTarget, hubDocument } from './topic-hub'
 
 const LECTURE = '11111111-1111-4111-8111-111111111111'

@@ -1,4 +1,5 @@
-import { type WidgetAttrs, tidyLatex } from '@nc/shared'
+import { tidyLatex } from '@nc/doc'
+import type { WidgetAttrs } from '@nc/shared'
 import { Extension, Node, mergeAttributes, nodeInputRule } from '@tiptap/core'
 import {
   NodeViewContent,

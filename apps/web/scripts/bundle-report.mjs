@@ -29,7 +29,7 @@ const parts = {
   'Course overview': 'src/routes/Wiki.tsx',
   'AI portal': 'src/routes/AiPortal.tsx',
   'Formula rendering (KaTeX)': 'src/components/Tex.tsx',
-  'Orbit diagram': 'src/components/widgets/OrbitView.tsx',
+  'Orbit diagram': 'src/packs/astrodynamics/blocks.tsx',
   'Calculator / plot block': 'src/components/widgets/CalculatorWidgetBlock.tsx',
 }
 const rows = Object.entries(parts).map(([name, key]) => {

@@ -1,4 +1,4 @@
-import { type DocJSON, parsePageLink } from '@nc/shared'
+import { type DocJSON, parsePageLink } from '@nc/doc'
 import { useNavigate } from '@tanstack/react-router'
 import { type MouseEvent, type ReactNode, createContext, memo, useContext } from 'react'
 import { useTranslation } from 'react-i18next'

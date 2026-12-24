@@ -1,4 +1,4 @@
-import { MAX_EXAM_PROBLEMS, isCalendarDate } from '@nc/shared'
+import { MAX_EXAM_PROBLEMS, isCalendarDate } from '@nc/study'
 import { eq } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'

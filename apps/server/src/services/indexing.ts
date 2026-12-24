@@ -1,4 +1,4 @@
-import { chunkText } from '@nc/shared'
+import { chunkText } from '@nc/doc'
 import { and, eq } from 'drizzle-orm'
 import { db, schema } from '../db'
 import { embed } from './embeddings'

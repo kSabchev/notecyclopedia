@@ -1,4 +1,5 @@
-import { fileSlug, pageMarkdown } from '@nc/shared'
+import { pageMarkdown } from '@nc/doc'
+import { fileSlug } from '@nc/format'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate, useParams } from '@tanstack/react-router'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'

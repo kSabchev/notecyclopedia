@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
-import { calculatorSpecSchema, checkCalculator, planFileSchema, runCalculator } from '@nc/shared'
+import { calculatorSpecSchema, runCalculator } from '@nc/calc'
+import { checkCalculator } from '@nc/shared'
+import { planFileSchema } from '@nc/study'
 
 // The Claude skills in /skills teach Claude the app's formats. Their examples must pass the app's own checks, so a
 // change to a format that would make a skill teach something wrong fails here.

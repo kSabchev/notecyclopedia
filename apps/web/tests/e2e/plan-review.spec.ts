@@ -1,4 +1,5 @@
-import { type ExamPlan, addDays } from '@nc/shared'
+import type { ExamPlan } from '@nc/shared'
+import { addDays } from '@nc/study'
 import { expect, test } from '@playwright/test'
 import { appToday } from './today'
 

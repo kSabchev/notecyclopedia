@@ -1,4 +1,5 @@
-import { ALL_WEEKDAYS, type Confidence, type ExamPlan, addDays } from '@nc/shared'
+import type { Confidence, ExamPlan } from '@nc/shared'
+import { ALL_WEEKDAYS, addDays } from '@nc/study'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'

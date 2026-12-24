@@ -11,18 +11,39 @@ importers:
       '@biomejs/biome':
         specifier: ^1.9.4
         version: 1.9.4
+      '@vitest/coverage-v8':
+        specifier: ^3.2.7
+        version: 3.2.7(vitest@3.2.7(@types/debug@4.1.13)(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15))
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)
 
   apps/mcp:
     dependencies:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@3.25.76)
+      '@nc/calc':
+        specifier: workspace:*
+        version: link:../../packages/calc
+      '@nc/doc':
+        specifier: workspace:*
+        version: link:../../packages/doc
+      '@nc/format':
+        specifier: workspace:*
+        version: link:../../packages/format
+      '@nc/orbit':
+        specifier: workspace:*
+        version: link:../../packages/orbit
       '@nc/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@nc/study':
+        specifier: workspace:*
+        version: link:../../packages/study
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -42,9 +63,21 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^0.135.0
         version: 0.135.0(zod@3.25.76)
+      '@nc/calc':
+        specifier: workspace:*
+        version: link:../../packages/calc
+      '@nc/doc':
+        specifier: workspace:*
+        version: link:../../packages/doc
+      '@nc/format':
+        specifier: workspace:*
+        version: link:../../packages/format
       '@nc/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@nc/study':
+        specifier: workspace:*
+        version: link:../../packages/study
       archiver:
         specifier: ^8.0.0
         version: 8.0.0
@@ -109,9 +142,27 @@ importers:
 
   apps/web:
     dependencies:
+      '@nc/calc':
+        specifier: workspace:*
+        version: link:../../packages/calc
+      '@nc/doc':
+        specifier: workspace:*
+        version: link:../../packages/doc
+      '@nc/format':
+        specifier: workspace:*
+        version: link:../../packages/format
+      '@nc/orbit':
+        specifier: workspace:*
+        version: link:../../packages/orbit
+      '@nc/orbit-view':
+        specifier: workspace:*
+        version: link:../../packages/orbit-view
       '@nc/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@nc/study':
+        specifier: workspace:*
+        version: link:../../packages/study
       '@tanstack/react-query':
         specifier: ^5.104.4
         version: 5.104.4(@types/react@19.3.0)(react@19.3.1)
@@ -186,21 +237,80 @@ importers:
         specifier: ^8.3.4
         version: 8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
 
-  packages/shared:
+  packages/calc:
     dependencies:
+      '@nc/format':
+        specifier: workspace:*
+        version: link:../format
       mathjs:
         specifier: ^14.0.1
         version: 14.9.1
       zod:
         specifier: ^3.24.1
         version: 3.25.76
+
+  packages/doc:
+    dependencies:
+      '@nc/format':
+        specifier: workspace:*
+        version: link:../format
+
+  packages/format:
     devDependencies:
-      '@vitest/coverage-v8':
-        specifier: ^3.2.7
-        version: 3.2.7(vitest@3.2.7(@types/debug@4.1.13)(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15))
-      vitest:
-        specifier: ^3.2.7
-        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
+
+  packages/orbit: {}
+
+  packages/orbit-view:
+    dependencies:
+      '@nc/format':
+        specifier: workspace:*
+        version: link:../format
+      '@nc/orbit':
+        specifier: workspace:*
+        version: link:../orbit
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.0
+      i18next:
+        specifier: ^26.5.2
+        version: 26.5.2(typescript@5.9.3)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-i18next:
+        specifier: ^17.1.0
+        version: 17.1.0(i18next@26.5.2(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+
+  packages/shared:
+    dependencies:
+      '@nc/calc':
+        specifier: workspace:*
+        version: link:../calc
+      '@nc/doc':
+        specifier: workspace:*
+        version: link:../doc
+      '@nc/format':
+        specifier: workspace:*
+        version: link:../format
+      '@nc/orbit':
+        specifier: workspace:*
+        version: link:../orbit
+      '@nc/study':
+        specifier: workspace:*
+        version: link:../study
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
+
+  packages/study:
+    dependencies:
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
 
 packages:
 

@@ -1,11 +1,5 @@
-import {
-  type Calculator,
-  type CalculatorReview,
-  type CalculatorSpec,
-  checkCalculator,
-  inputToConstant,
-  parseCalculatorJson,
-} from '@nc/shared'
+import { type CalculatorSpec, parseCalculatorJson } from '@nc/calc'
+import { type Calculator, type CalculatorReview, checkCalculator, inputToConstant } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { MockExamQuestion, PlanReviewData } from '@nc/shared'
+import type { MockExamQuestion } from '@nc/shared'
+import type { PlanReviewData } from '@nc/study'
 import { startTestApi } from '../../testing/api'
 import { testDatabaseUrl } from '../../testing/database'
 

@@ -1,4 +1,5 @@
-import { type DocJSON, PAGE_TYPES, type Page, type PageType, markdownBlocks } from '@nc/shared'
+import { type DocJSON, markdownBlocks } from '@nc/doc'
+import { PAGE_TYPES, type Page, type PageType } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { EditorContent, type JSONContent, useEditor } from '@tiptap/react'

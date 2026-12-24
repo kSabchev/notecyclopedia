@@ -1,13 +1,7 @@
-import {
-  BUILT_IN_CONSTANTS,
-  type DocJSON,
-  MAX_EXAM_PROBLEMS,
-  MOCK_EXAM_ANSWER_MAX,
-  MOCK_EXAM_GRADES,
-  PAGE_TYPES,
-  calculatorSpecSchema,
-  isCalendarDate,
-} from '@nc/shared'
+import { calculatorSpecSchema } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
+import { BUILT_IN_CONSTANTS, MOCK_EXAM_ANSWER_MAX, MOCK_EXAM_GRADES, PAGE_TYPES } from '@nc/shared'
+import { MAX_EXAM_PROBLEMS, isCalendarDate } from '@nc/study'
 import { z } from 'zod'
 
 const gradeSchema = z.enum(MOCK_EXAM_GRADES)

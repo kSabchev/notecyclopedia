@@ -4,14 +4,11 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // One React for the app and @nc/orbit-view.
+  resolve: { dedupe: ['react', 'react-dom', 'react-i18next', 'i18next'] },
   build: {
     // The manifest lets scripts/bundle-report.mjs measure what each route downloads.
     manifest: true,
-    rollupOptions: {
-      // @nc/shared is imported through one barrel file; its modules have no side effects, so a page that
-      // only needs the document helpers must not pull in the calculator engine (math.js) as well.
-      treeshake: { moduleSideEffects: (id) => !id.replaceAll('\\', '/').includes('/packages/shared/src/') },
-    },
   },
   server: {
     port: 5173,

@@ -1,4 +1,5 @@
-import { type Page, extractReferences, pageLink } from '@nc/shared'
+import { extractReferences, pageLink } from '@nc/doc'
+import type { Page } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'

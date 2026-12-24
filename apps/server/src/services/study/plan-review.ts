@@ -1,4 +1,5 @@
-import { type LectureSignals, type PlanReviewData, missedByLecture } from '@nc/shared'
+import { missedByLecture } from '@nc/shared'
+import type { LectureSignals, PlanReviewData } from '@nc/study'
 import { mockExamMisses } from './mock-exams'
 import { PRACTICE_DAYS, PRACTICE_WRONG } from './practice-results'
 import { courseProgress } from './progress'

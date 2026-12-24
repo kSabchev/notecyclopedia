@@ -1,4 +1,4 @@
-import { type DocJSON, tidyDoc } from '@nc/shared'
+import { type DocJSON, tidyDoc } from '@nc/doc'
 import { useQueryClient } from '@tanstack/react-query'
 import { type Editor, type JSONContent, useEditorState } from '@tiptap/react'
 import { Suspense, lazy, useRef, useState } from 'react'

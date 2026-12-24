@@ -9,7 +9,7 @@ import {
   reviewParts,
   reviewTokens,
   tidyDoc,
-} from '@nc/shared'
+} from '@nc/doc'
 import { z } from 'zod'
 import { HttpError } from '../http'
 import { callTool, invalidAnswer } from './ai-tool'

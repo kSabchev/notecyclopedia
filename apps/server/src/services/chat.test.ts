@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type Anthropic from '@anthropic-ai/sdk'
 import { type ChatTurn, boundHistory, streamAnswer } from './chat'
-import { type CalculatorLibrary, type LibraryCalculator, orbitFromTool, runChatTool } from './chat-tools'
+import { type CalculatorLibrary, type LibraryCalculator, runChatTool } from './chat-tools'
 
 const user = (content: string): ChatTurn => ({ role: 'user', content })
 const assistant = (content: string): ChatTurn => ({ role: 'assistant', content })
@@ -27,17 +27,19 @@ test('drops empty turns, which the API rejects', () => {
   assert.deepEqual(boundHistory(turns), [turns[0], turns[2]])
 })
 
-test('accepts a valid show_orbit call as an orbit widget', () => {
-  const result = orbitFromTool({ body: 'earth', a: 26600, e: 0.74, i: 63.4, raan: 0, argp: 270, nu: 0 })
-  assert.ok('widget' in result)
-  assert.equal(result.widget.kind, 'orbit')
+test('accepts a valid show_orbit call as an orbit widget', async () => {
+  const elements = { a: 26600, e: 0.74, i: 63.4, raan: 0, argp: 270, nu: 0 }
+  const result = await runChatTool('show_orbit', { body: 'earth', ...elements }, library)
+  assert.equal(result.isError, undefined)
+  assert.deepEqual(result.widget, { kind: 'orbit', body: 'earth', elements })
 })
 
-test('explains an invalid show_orbit call so Claude can retry', () => {
-  const result = orbitFromTool({ body: 'earth', a: 7000, e: 1.3, i: 10, raan: 0, argp: 0, nu: 0 })
-  assert.ok('error' in result)
-  assert.match(result.error, /elements\.e/)
-  assert.match(result.error, /closed orbits/)
+test('explains an invalid show_orbit call so Claude can retry', async () => {
+  const open = { body: 'earth', a: 7000, e: 1.3, i: 10, raan: 0, argp: 0, nu: 0 }
+  const result = await runChatTool('show_orbit', open, library)
+  assert.equal(result.isError, true)
+  assert.match(result.content, /elements\.e/)
+  assert.match(result.content, /closed orbits/)
 })
 
 test('a show_transfer call becomes a transfer widget, with the exact numbers for Claude to quote', async () => {

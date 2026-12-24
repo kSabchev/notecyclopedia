@@ -2,14 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
 import { mkdir, mkdtemp, rename, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
-import {
-  type DocJSON,
-  docToText,
-  extractFormulas,
-  remapImageFiles,
-  remapPageLinks,
-  withBlockIds,
-} from '@nc/shared'
+import { type DocJSON, extractFormulas, remapImageFiles, remapPageLinks, withBlockIds } from '@nc/doc'
+import { docToText } from '@nc/shared'
 import { eq } from 'drizzle-orm'
 import { db, schema } from '../../db'
 import { env } from '../../env'
