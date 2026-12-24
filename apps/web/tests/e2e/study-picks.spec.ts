@@ -67,7 +67,7 @@ test('suggestions on Home and Practise start practice and follow the ratings', a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
 
-// No AI: a calculator's practice problems are checked in the browser; the first check of each counts.
+// No AI: a calculator's practice problems are checked in the browser; each problem counts once.
 test('practice problem results count in progress and suggestions', async ({ page }) => {
   await page.goto('/login')
   await page.getByRole('button', { name: 'Create account' }).click()

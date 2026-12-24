@@ -1008,7 +1008,8 @@ export const en = {
     practice: {
       button: 'Practice problem',
       title: 'Practice problem',
-      intro: 'A problem like this one, with new numbers, worked out by the calculator (no AI).',
+      intro:
+        'A problem like this one, with new numbers, worked out by the calculator (no AI). Check each step as you go, or all at once.',
       given: 'Given',
       find: 'Find',
       answer: 'Your answer',
@@ -1024,6 +1025,22 @@ export const en = {
       score: '{{right}} of {{total}} right',
       counted: 'Counted in your progress.',
       none: 'No problem could be made: the calculator fails for the numbers in its input ranges. Check the inputs’ min and max.',
+      help0: 'Hint',
+      help1: 'Show formula',
+      help2: 'Show this step',
+      help3: 'Hide help',
+      needs: 'You need:',
+      fromStep: 'an earlier step',
+      unitUnknown: 'That unit is not recognised. Type the number alone, or use {{unit}}.',
+      unitNone: 'This answer has no unit. Type the number alone.',
+      unitWrong: 'That unit measures something else. The answer is in {{unit}}.',
+      carried:
+        'This follows from your answer for “{{step}}”, which is not right yet. Correct that one first.',
+      rounding:
+        'The method is right, but an earlier answer was rounded too much. Keep at least 4 significant figures in it and work this out again.',
+      rounded: 'Rounded. Keep at least 4 significant figures for the steps that use it.',
+      another: 'Try the same steps with other values.',
+      anotherButton: 'Another with new numbers',
     },
     check: {
       title: 'Automatic checks',

@@ -375,6 +375,17 @@ portal's **Check my working** is a separate workflow.
 with new numbers, without AI. Each input gets a random value within its min and max (half to double its default where
 those are missing), rounded to its step or to three significant figures. Type your answers and **Check my answers**
 marks each one right or wrong without giving it away; an answer within 1% counts, and a decimal comma is fine.
+Check one step at a time or all of them; answers you leave empty are not marked.
+- **Units:** a number alone is taken to be in the unit shown. You can also type a unit (`7550 m/s` for an answer in
+  km/s) and it is converted. A unit of something else is marked wrong; one the app does not know is not marked.
+- **Hint** beside a step gives more each time: why the step is done and which quantities it needs, then the formula
+  (**Show formula**), then the step worked out (**Show this step**), which also shows the earlier values it uses.
+- **Why an answer is wrong**, when the calculator can tell: it follows from an earlier answer of yours that is not
+  right yet, or an earlier answer was rounded too much. A right answer with too few figures for the steps that use it
+  says so; four significant figures are always enough.
+- After a known mistake, a finished problem or the solution, **Another with new numbers** gives the same steps with
+  other values.
+
 **Show solution** gives the exact answers and the step-by-step solution with those numbers, and **New problem** draws
 another. **Practice solution** uses the problem's numbers. **Solution for your calculator inputs**
 shows the values you entered in the calculator and the steps for those values.
@@ -707,9 +718,10 @@ one place, with no AI:
   from your own ratings and plans when you open the page, without AI, and change as you rate.
 - **Today's question**, or a way to get it, and a link to all daily questions.
 - **Practice problems** from the course's calculators (of the chosen lecture, if one is chosen): new numbers each time,
-  checked without AI. See [Practice problems](#calculators). The first **Check my answers** of each problem is kept
-  for your progress (*Counted in your progress* appears): right if every answer you filled in is right. Checking
-  again, or checking after **Show solution**, is not counted. This works for your own calculators tagged with a
+  checked without AI. See [Practice problems](#calculators). Each problem counts once in your
+  progress (*Counted in your progress* appears): wrong as soon as a checked step is wrong, right when every step is
+  right without hints. Putting a mistake right afterwards does not change it. A wrong answer to a step you had shown
+  is not counted, nor is anything after **Show solution**. This works for your own calculators tagged with a
   course, here, on calculator pages and in lecture pages; problems in AI answers are not kept.
 
 - **Practise** gives a round of up to five, mixed from the whole course or from one lecture, in the same order as on a
