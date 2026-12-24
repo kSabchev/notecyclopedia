@@ -50,7 +50,10 @@ test('a copied block keeps what it shows, in the editor and after saving', async
     return clipboardData.getData('text/html')
   })
   expect(html).toContain('data-widget')
-  // Typing at the end settles the selection there, so the paste cannot replace the copied blocks.
+  // Opened again, nothing is selected: text typed while everything still counts as selected would replace it all.
+  await page.goto(`/pages/${id}/edit`)
+  await expect(widgets(page)).toHaveCount(2)
+  // Typing at the end settles the cursor there, so the paste cannot replace a block.
   await page.getByText('Below', { exact: true }).click()
   await page.keyboard.press('End')
   await page.keyboard.type(' them')

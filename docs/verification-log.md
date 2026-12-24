@@ -577,3 +577,8 @@ new dependency, no change to what Claude is sent.
   failed-request test failed: its user had no course, and the section is hidden then. The test was corrected.
 - Section inspected at desktop in English and at 360 px in English and in Bulgarian with the dark theme; the form at
   360 px in English.
+- **CI on [#87](https://github.com/kSabchev/notecyclopedia/pull/87):** of two runs of the same commit, one passed and one
+  failed in `housekeeping.spec.ts` (*a copied block keeps what it shows*), on its retry too: the text typed after copying
+  was not there. Not reproduced locally (24 repeats under load, 10 with a 4 times slower processor; at 12 times slower
+  three of ten failed elsewhere, on time limits). Likely, not confirmed: the text was typed before the editor
+  had dropped *select all*. The test now opens the editor again after copying.
