@@ -50,6 +50,8 @@ const failing = (checks: { name: string; ok: boolean; detail?: string }[]) =>
 test('citations and stated values are read from an answer', () => {
   assert.deepEqual(citedSources('Fast at periapsis [1], equal areas [2, 3] and again [1].'), [1, 2, 3])
   assert.ok(states('около 7,367 km/s', 7.3667))
+  assert.ok(states('$v \\approx 7{,}367\\ \\text{km/s}$', 7.3667))
+  assert.ok(!states('$v \\approx 7{,}5\\ \\text{km/s}$', 7.3667))
   assert.ok(!states('about 7.5 km/s', 7.3667))
 })
 

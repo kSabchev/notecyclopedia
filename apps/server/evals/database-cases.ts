@@ -52,11 +52,15 @@ export const citedSources = (text: string) => [
   ),
 ]
 
-/** Whether a text gives a value, to three significant digits, with a decimal point or comma. */
-export const states = (text: string, value: number) =>
-  [...text.matchAll(/\d+(?:[.,]\d+)?/g)].some(
-    (m) => Math.abs(Number(m[0].replace(',', '.')) - value) <= Math.abs(value) * 0.001,
+/** The numbers in a text, with a decimal point or comma; LaTeX writes a decimal comma as `7{,}367`. */
+const numbersIn = (text: string) =>
+  [...text.replace(/\{([.,])\}/g, '$1').matchAll(/\d+(?:[.,]\d+)?/g)].map((m) =>
+    Number(m[0].replace(',', '.')),
   )
+
+/** Whether a text gives a value, to three significant digits. */
+export const states = (text: string, value: number) =>
+  numbersIn(text).some((n) => Math.abs(n - value) <= Math.abs(value) * 0.001)
 
 export const DATABASE_CASES: EvalCase[] = [
   {
@@ -144,7 +148,11 @@ export const DATABASE_CASES: EvalCase[] = [
             'with the radius asked about',
             run?.kind === 'calculator' && run.spec.inputs.some((i) => i.default === radius),
           ),
-          check('states its result', states(text, speed), `expected ${speed.toFixed(3)} km/s`),
+          check(
+            'states its result',
+            states(text, speed),
+            `expected ${speed.toFixed(3)} km/s in: ${text.slice(0, 400)}`,
+          ),
           inBulgarian(text),
           mathStyle([text]),
         ]
