@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CalculatorSpec } from './calculator'
 import { docToText } from './doc'
-import { defaultPlotRange, invalidWidget, samplePlot } from './widget-runtime'
+import { defaultPlotRange, fitExample, invalidWidget, openingInputs, samplePlot } from './widget-runtime'
 
 const spec: CalculatorSpec = {
   version: 1,
@@ -32,6 +32,22 @@ describe('widgets', () => {
     expect(invalidWidget(plot({ from: 2, to: 1 }))).toContain('range')
     expect(invalidWidget(doc({ kind: 'calculator', spec: { ...spec, outputs: [] } }))).toContain('outputs')
     expect(invalidWidget(doc({ kind: 'mystery' }))).toContain('Invalid widget')
+  })
+
+  it('opens with an example’s values, leaving the calculator’s defaults alone', () => {
+    const example = { title: 'ISS', values: { r: 6778 } }
+    const block = (e: unknown) => doc({ kind: 'calculator', spec, example: e })
+    expect(invalidWidget(block(example))).toBeNull()
+    expect(invalidWidget(block(null))).toBeNull()
+    expect(invalidWidget(block({ title: 'ISS', values: { x: 1 } }))).toContain('Unknown input "x"')
+    expect(invalidWidget(block({ title: ' ', values: { r: 1 } }))).toContain('title')
+    expect(openingInputs(spec, example)).toEqual({ r: 6778, mu: 398600 })
+    expect(openingInputs(spec)).toEqual({ r: 7000, mu: 398600 })
+    expect(spec.inputs[0]?.default).toBe(7000)
+    // After a library update that dropped an input, only the values that still apply stay.
+    expect(fitExample(spec, { title: 'ISS', values: { r: 6778, old: 1 } })).toEqual(example)
+    expect(fitExample(spec, { title: 'ISS', values: { old: 1 } })).toBeNull()
+    expect(docToText(block(example))).toContain('Example "ISS": Radius = 6778 km')
   })
 
   it('samples the sweep and leaves gaps where evaluation fails', () => {

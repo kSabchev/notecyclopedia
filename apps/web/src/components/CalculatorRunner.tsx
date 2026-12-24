@@ -1,35 +1,47 @@
-import { type CalculatorSpec, defaultInputs, evaluateCalculator, formatValue } from '@nc/shared'
+import {
+  type CalculatorSpec,
+  type WidgetExample,
+  evaluateCalculator,
+  formatValue,
+  openingInputs,
+} from '@nc/shared'
 import { useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalculationSteps } from './calculator/CalculationSteps'
 import { GivenValues } from './calculator/GivenValues'
 import { PracticeProblem } from './calculator/PracticeProblem'
+import { PredictChange } from './calculator/PredictChange'
 import { Button, Eyebrow } from './ui'
+
+const asText = (values: Record<string, number>) =>
+  Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)]))
 
 /**
  * Live calculator UI for any spec. The full view also shows the theory and a step-by-step solution. Both offer a
- * practice problem: the same calculation with new numbers.
+ * practice problem: the same calculation with new numbers, and a change to predict. With an `example` it opens with
+ * the example's values, and *Reset* goes back to them.
  */
 export function CalculatorRunner({
   spec,
   compact = false,
   calculatorId,
+  example,
 }: {
   spec: CalculatorSpec
   compact?: boolean
   /** Your saved calculator this runs, so practice problems count in your progress. */
   calculatorId?: string | null
+  example?: WidgetExample | null
 }) {
   const { t } = useTranslation()
   const runnerId = useId()
   const [showSteps, setShowSteps] = useState(false)
   const [practicing, setPracticing] = useState(false)
-  const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(Object.entries(defaultInputs(spec)).map(([k, v]) => [k, String(v)])),
-  )
-  useEffect(() => {
-    setValues(Object.fromEntries(Object.entries(defaultInputs(spec)).map(([k, v]) => [k, String(v)])))
-  }, [spec])
+  const [predicting, setPredicting] = useState(false)
+  const opening = useMemo(() => asText(openingInputs(spec, example)), [spec, example])
+  const [values, setValues] = useState<Record<string, string>>(opening)
+  useEffect(() => setValues(opening), [opening])
+  const changed = spec.inputs.some((i) => values[i.key] !== opening[i.key])
 
   const numbers = useMemo(
     () => Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number.parseFloat(v)])),
@@ -41,6 +53,20 @@ export function CalculatorRunner({
     .map((p) => p.trim())
     .filter(Boolean)
 
+  const reset = (example || changed) && (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {example && (
+        <span className="text-sm [overflow-wrap:anywhere]">
+          <strong>{t('widget.example')}:</strong> {example.title}
+        </span>
+      )}
+      {changed && (
+        <Button size="sm" variant="ghost" onClick={() => setValues(opening)}>
+          {t(example ? 'calc.resetExample' : 'calc.reset')}
+        </Button>
+      )}
+    </div>
+  )
   const runner = (
     <div className={`flex flex-wrap ${compact ? 'gap-5' : ''}`}>
       <div
@@ -122,6 +148,8 @@ export function CalculatorRunner({
   )
   const practice = practicing ? (
     <PracticeProblem spec={spec} calculatorId={calculatorId} onClose={() => setPracticing(false)} />
+  ) : predicting ? (
+    <PredictChange spec={spec} inputs={numbers} onClose={() => setPredicting(false)} />
   ) : (
     <div className="flex flex-wrap gap-2">
       {compact && (
@@ -138,11 +166,15 @@ export function CalculatorRunner({
       <Button size="sm" variant="ghost" onClick={() => setPracticing(true)}>
         {t('calc.practice.button')}
       </Button>
+      <Button size="sm" variant="ghost" disabled={!result.ok} onClick={() => setPredicting(true)}>
+        {t('calc.predict.title')}
+      </Button>
     </div>
   )
   if (compact)
     return (
       <div className="flex flex-col gap-4">
+        {reset}
         {runner}
         {practice}
         <section
@@ -159,6 +191,7 @@ export function CalculatorRunner({
   return (
     <div className="flex flex-col">
       {runner}
+      {reset && <div className="px-6 pb-4">{reset}</div>}
       <div className="border-t border-line-soft px-6 py-4">{practice}</div>
       {theory.length > 0 && (
         <section

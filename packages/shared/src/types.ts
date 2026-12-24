@@ -1,5 +1,6 @@
 import type { CalculatorSpec } from './calculator'
 import type { CalculatorIssue } from './calculator-check'
+import type { MockExamSummary } from './mock-exam'
 import type { PageType } from './pages'
 import type { WidgetAttrs } from './widget'
 
@@ -442,6 +443,8 @@ export interface CourseProgress {
   recurring: RecurringMistake[]
   /** Lectures with pages but no saved questions and no checked practice problems. */
   neverPractised: number[]
+  /** Your latest submitted mock exams, newest first; apart from the ratings above. */
+  mockExams: MockExamSummary[]
 }
 
 /** Whether a checked practice problem was kept: not for an untagged calculator or a course you have left. */

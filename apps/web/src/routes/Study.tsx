@@ -10,7 +10,7 @@ import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, SectionHeader, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 import { todayLocal } from '../lib/format'
-import { invalidatePlans } from '../lib/queryKeys'
+import { invalidatePlans, studyKeys } from '../lib/queryKeys'
 
 /** A course's pages by lecture, in lecture order; the pages without a lecture last. */
 function lectureGroups<T extends { lectureNumber: number | null }>(pages: T[]) {
@@ -38,8 +38,8 @@ export function Study() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
-  const plans = useQuery({ queryKey: ['study', 'plans'], queryFn: api.study.plans })
-  const quizStats = useQuery({ queryKey: ['quiz-stats'], queryFn: api.lectures.quizStats })
+  const plans = useQuery({ queryKey: studyKeys.plans, queryFn: api.study.plans })
+  const quizStats = useQuery({ queryKey: studyKeys.quizStats, queryFn: api.lectures.quizStats })
   const saved = quizStats.data?.reduce((n, s) => n + s.saved, 0) ?? 0
   const toRevisit = quizStats.data?.reduce((n, s) => n + s.toRevisit, 0) ?? 0
   const [courseId, setCourseId] = useState('')
@@ -84,7 +84,7 @@ export function Study() {
         note: note.trim() || undefined,
       }),
     onSuccess: (plan) => {
-      qc.setQueryData(['study', 'plan', plan.id], plan)
+      qc.setQueryData(studyKeys.plan(plan.id), plan)
       invalidatePlans(qc)
       navigate({ to: '/study/$planId', params: { planId: plan.id } })
     },
@@ -146,6 +146,21 @@ export function Study() {
         )}
         <Link to="/practise" className="ml-auto text-sm font-semibold">
           {t('practice.open')}
+        </Link>
+      </nav>
+
+      <nav
+        aria-label={t('mockExam.title')}
+        className="-mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] border border-line bg-surface px-5 py-3.5"
+      >
+        <span className="font-semibold">{t('mockExam.title')}</span>
+        <span className="flex-[1_1_200px] text-sm text-muted">{t('mockExam.short')}</span>
+        <Link
+          to="/study/mock"
+          search={{ courseId: chosen || undefined }}
+          className="ml-auto text-sm font-semibold"
+        >
+          {t('mockExam.openAll')}
         </Link>
       </nav>
 

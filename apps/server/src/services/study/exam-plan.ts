@@ -401,6 +401,16 @@ export async function generateExamPlan(
   })
   const days = planDays(plan, pages, dates)
   if (!days.length) throw new HttpError(502, 'The AI returned an empty plan. Try again.')
+  // Every page chosen means the whole course, so pages added later are in scope too.
+  const all = await db
+    .select({ id: schema.pages.id })
+    .from(schema.pages)
+    .where(eq(schema.pages.courseId, opts.courseId))
+  const chosen = new Set(opts.pages?.map((p) => p.id))
+  const scopePageIds =
+    opts.pages && all.some((p) => !chosen.has(p.id))
+      ? all.map((p) => p.id).filter((id) => chosen.has(id))
+      : null
   const [row] = await db
     .insert(schema.examPlans)
     .values({
@@ -410,6 +420,7 @@ export async function generateExamPlan(
       examDate: opts.examDate,
       studyWeekdays: weekdays,
       minutesPerDay: opts.minutesPerDay,
+      scopePageIds,
       days,
       usage,
     })

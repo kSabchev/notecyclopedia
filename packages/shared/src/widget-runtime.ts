@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { type CalculatorSpec, calculatorSpecSchema, evaluateCalculator } from './calculator'
+import { type CalculatorSpec, calculatorSpecSchema, defaultInputs, evaluateCalculator } from './calculator'
 import { checkTransfer, orbitWidgetSchema, transferWidgetObject } from './orbit-schema'
 import type { DocJSON } from './types'
-import type { PlotConfig } from './widget'
+import type { PlotConfig, WidgetExample } from './widget'
 
 export const MAX_PLOT_SERIES = 4
 
@@ -16,22 +16,31 @@ const plotConfigSchema = z
   })
   .refine((p) => p.from < p.to, { message: 'The plot range must start below where it ends', path: ['to'] })
 
+const example = z
+  .object({ title: z.string().trim().min(1).max(120), values: z.record(z.string(), z.number().finite()) })
+  .nullable()
+  .optional()
 const sourceCalculatorId = z.string().uuid().nullable().default(null)
 
 export const widgetAttrsSchema = z
   .discriminatedUnion('kind', [
-    z.object({ kind: z.literal('calculator'), spec: calculatorSpecSchema, sourceCalculatorId }),
+    z.object({ kind: z.literal('calculator'), spec: calculatorSpecSchema, sourceCalculatorId, example }),
     z.object({
       kind: z.literal('plot'),
       spec: calculatorSpecSchema,
       sourceCalculatorId,
       plot: plotConfigSchema,
+      example,
     }),
     orbitWidgetSchema,
     transferWidgetObject,
   ])
   .superRefine((w, ctx) => {
     if (w.kind === 'transfer') return checkTransfer(w, ctx)
+    if (w.kind === 'orbit') return
+    for (const key of Object.keys(w.example?.values ?? {}))
+      if (!w.spec.inputs.some((i) => i.key === key))
+        ctx.addIssue({ code: 'custom', message: `Unknown input "${key}"`, path: ['example', 'values'] })
     if (w.kind !== 'plot') return
     if (!w.spec.inputs.some((i) => i.key === w.plot.x))
       ctx.addIssue({ code: 'custom', message: `Unknown input "${w.plot.x}"`, path: ['plot', 'x'] })
@@ -63,6 +72,25 @@ export function invalidWidget(doc: DocJSON): string | null {
     if (found) return found
   }
   return null
+}
+
+/** The values a block opens with, and goes back to on reset: its example's, with the defaults for the rest. */
+export function openingInputs(spec: CalculatorSpec, example?: WidgetExample | null): Record<string, number> {
+  const values = defaultInputs(spec)
+  for (const input of spec.inputs) {
+    const own = example?.values[input.key]
+    if (own !== undefined) values[input.key] = own
+  }
+  return values
+}
+
+/** The example with only the values of inputs the calculator (still) has. */
+export function fitExample(spec: CalculatorSpec, example?: WidgetExample | null): WidgetExample | null {
+  if (!example) return null
+  const values = Object.fromEntries(
+    Object.entries(example.values).filter(([key]) => spec.inputs.some((i) => i.key === key)),
+  )
+  return Object.keys(values).length ? { ...example, values } : null
 }
 
 /** A sensible sweep for an input: its min..max, or 0..2× its default. */

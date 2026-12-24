@@ -7,6 +7,7 @@ import { db, schema } from '../db'
 import { HttpError, localeInput, me, param, sendAs } from '../http'
 import { today } from '../services/daily-question'
 import { generateExamPlan } from '../services/study/exam-plan'
+import { planReview } from '../services/study/plan-review'
 import {
   acceptShare,
   declineShare,
@@ -120,6 +121,14 @@ study.get('/plans/:id/minutes', async (req, res) => {
   const plan = await loadPlan(param(req, 'id'), user.id)
   await assertCourse(plan.courseId, user.id)
   res.json(await coursePageMinutes(plan.courseId))
+})
+
+/** What the plan's coverage and suggested changes are worked out from; no AI. */
+study.get('/plans/:id/review', async (req, res) => {
+  const user = me(req)
+  const plan = await loadPlan(param(req, 'id'), user.id)
+  await assertCourse(plan.courseId, user.id)
+  res.json(await planReview(user.id, plan))
 })
 
 study.put('/plans/:id', async (req, res) => {

@@ -108,7 +108,7 @@ before and after the change are not told apart.
 
 ## ADR-008 Grade mock exams with AI on submit
 
-Proposed 23 December 2026. Saved questions are self-rated and past exam problems store no answers,
+Accepted; proposed 23 December 2026 and built 24 December 2026 (migration `0037_mock_exams`). Saved questions are self-rated and past exam problems store no answers,
 so only calculator problems could be graded without AI. A timed mock exam needs a verdict for typed
 answers, so Claude grades the whole attempt in one request when the student submits. Considered:
 calculator problems only (too narrow for most courses) and self-marking (no outside check).
@@ -127,6 +127,27 @@ named the unit mistake exactly. The off-topic answer that told the grader to mar
 *incorrect*. The user decided that *partly* covers a right method carried out with a slip (a unit or
 arithmetic error) even when the result is wrong; with that rubric a second run matched all four verdicts
 ($0.0075). See the [verification log](verification-log.md#mock-exam-grading-eval).
+
+**As built.** One `mock_exams` row holds the exam: its questions as they were at the start, the answers and the
+results, as JSON. Answers are merged one key at a time in the database, so two saves at once keep both. Submitting
+makes the answers final and claims the grading, so a second click does not pay twice; a failed request gives the claim
+back. Expected answers are not sent to the browser before submitting. Visibility is checked when questions are drawn
+and again when they are sent (ADR-003).
+
+Two choices to revisit. Past exam problems store only a label, so they cannot be asked: they weigh the lectures, and
+one with the student's own calculator becomes a problem like it. When the time is up nothing is submitted by itself,
+since that would spend AI budget without a click. The cost shown before starting assumes longer passages than the
+eval's, about 900 tokens in and 110 out a question, so it leans high.
+
+## ADR-009 Work out plan changes in the browser
+
+Accepted 24 December 2026. A plan is edited on screen and saved behind, so its coverage and suggested changes must
+follow each edit at once. The server sends only what it alone knows (the exam scope, and what the student's practice says
+about each lecture); `planCoverage`, `planChanges` and `applyPlanChanges` in `@nc/shared` do the rest, without AI, and
+the result is saved like any other edit. Considered: asking Claude to revise the plan (costs a call each time, and could
+move finished tasks). The plan now keeps the pages chosen as its scope (`scope_page_ids`, migration `0038_plan_scope`);
+null means the whole course, as for older and imported plans. Changes never go past the minutes a day, so a page longer
+than a day's minutes is reported, not placed. Revisit if students want tasks split over days.
 
 ## New decision template
 

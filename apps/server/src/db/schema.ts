@@ -8,6 +8,8 @@ import {
   type DailyQuestion,
   type DocJSON,
   type ExamPlan,
+  type MockExamQuestion,
+  type MockExamResult,
   PAGE_TYPES,
   type PlanFile,
   type QuickCheck,
@@ -520,6 +522,8 @@ export const examPlans = pgTable(
     active: boolean('active').notNull().default(true),
     /** The time a study day has, to weigh each day's tasks against; null for plans made before it was kept. */
     minutesPerDay: integer('minutes_per_day'),
+    /** The pages chosen as the exam's scope; null for the whole course, and for plans made before it was kept. */
+    scopePageIds: jsonb('scope_page_ids').$type<string[]>(),
     days: jsonb('days').$type<ExamPlan['days']>().notNull().default([]),
     usage: jsonb('usage').$type<AiUsage>(),
     createdAt: timestamp('created_at').notNull().defaultNow(),
@@ -708,6 +712,37 @@ export const practiceResults = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
   (t) => [index('practice_results_user_course_idx').on(t.userId, t.courseId, t.createdAt)],
+)
+
+/**
+ * A timed mock exam (ADR-008), personal: its questions as they were when it started, the answers typed so far, and
+ * the grades after it was submitted. Apart from quiz ratings and attempts, which it never changes.
+ */
+export const mockExams = pgTable(
+  'mock_exams',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    /** The lectures chosen; null for the whole course. */
+    lectures: jsonb('lectures').$type<number[]>(),
+    minutes: integer('minutes').notNull(),
+    questions: jsonb('questions').$type<MockExamQuestion[]>().notNull(),
+    /** By question id; merged one at a time, so two saves at once keep both. */
+    answers: jsonb('answers').$type<Record<string, string>>().notNull().default({}),
+    results: jsonb('results').$type<Record<string, MockExamResult>>().notNull().default({}),
+    usage: jsonb('usage').$type<AiUsage>(),
+    startedAt: timestamp('started_at').notNull().defaultNow(),
+    submittedAt: timestamp('submitted_at'),
+    /** Set while a grading request runs, so a second click does not pay for another. */
+    gradingAt: timestamp('grading_at'),
+    gradedAt: timestamp('graded_at'),
+  },
+  (t) => [index('mock_exams_user_course_idx').on(t.userId, t.courseId, t.startedAt)],
 )
 
 /**

@@ -6,6 +6,7 @@ import {
   defaultPlotRange,
   isDiagram,
   issuesText,
+  parseQuantity,
   widgetAttrsSchema,
 } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
@@ -58,6 +59,13 @@ export function WidgetDialog({
   const [y, setY] = useState<string[]>(initialPlot?.y ?? [])
   const [from, setFrom] = useState(initialPlot ? String(initialPlot.from) : '')
   const [to, setTo] = useState(initialPlot ? String(initialPlot.to) : '')
+  const initialExample = initial && 'spec' in initial ? initial.example : undefined
+  const [withExample, setWithExample] = useState(!!initialExample)
+  const [exampleTitle, setExampleTitle] = useState(initialExample?.title ?? '')
+  // As typed: a number, or a number with a unit, converted to the input's unit when the block is saved.
+  const [exampleValues, setExampleValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(initialExample?.values ?? {}).map(([k, v]) => [k, String(v)])),
+  )
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -91,6 +99,24 @@ export function WidgetDialog({
   const submit = () => {
     const sourceCalculatorId =
       sourceId === KEEP && initial && 'spec' in initial ? initial.sourceCalculatorId : sourceId
+    const values: Record<string, number> = {}
+    if (!isDiagram(kind) && withExample) {
+      for (const input of spec?.inputs ?? []) {
+        const text = exampleValues[input.key]?.trim()
+        if (!text) continue
+        const quantity = parseQuantity(text, input.unit)
+        if (!quantity.ok) {
+          setError(t('widget.exampleValue', { input: input.label, unit: input.unit ?? '' }))
+          return
+        }
+        values[input.key] = quantity.value
+      }
+      if (!exampleTitle.trim() || !Object.keys(values).length) {
+        setError(t('widget.exampleIncomplete'))
+        return
+      }
+    }
+    const example = Object.keys(values).length ? { title: exampleTitle, values } : null
     const elements = ORBIT_PRESETS.find((p) => p.key === preset)?.elements
     const candidate =
       kind === 'orbit'
@@ -98,8 +124,8 @@ export function WidgetDialog({
         : kind === 'transfer'
           ? NEW_TRANSFER
           : kind === 'plot'
-            ? { kind, spec, sourceCalculatorId, plot: { x, y, from: Number(from), to: Number(to) } }
-            : { kind, spec, sourceCalculatorId }
+            ? { kind, spec, sourceCalculatorId, plot: { x, y, from: Number(from), to: Number(to) }, example }
+            : { kind, spec, sourceCalculatorId, example }
     const parsed = widgetAttrsSchema.safeParse(candidate)
     if (!parsed.success) {
       setError(issuesText(parsed.error))
@@ -260,6 +286,51 @@ export function WidgetDialog({
                   })}
                 </fieldset>
               </>
+            )}
+            {spec && (
+              <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
+                <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    className="h-[18px] w-[18px] accent-accent"
+                    checked={withExample}
+                    onChange={(e) => setWithExample(e.target.checked)}
+                  />
+                  {t('widget.useExample')}
+                </label>
+                {withExample && (
+                  <>
+                    <p className="m-0 text-sm text-muted">{t('widget.exampleHint')}</p>
+                    <Field label={t('widget.exampleTitle')} htmlFor="widget-example-title">
+                      <input
+                        id="widget-example-title"
+                        className={`${inputCls} w-full`}
+                        maxLength={120}
+                        value={exampleTitle}
+                        onChange={(e) => setExampleTitle(e.target.value)}
+                      />
+                    </Field>
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-3">
+                      {spec.inputs.map((i) => (
+                        <Field
+                          key={i.key}
+                          label={`${i.label}${i.unit ? ` (${i.unit})` : ''}`}
+                          htmlFor={`widget-example-${i.key}`}
+                        >
+                          <input
+                            id={`widget-example-${i.key}`}
+                            autoComplete="off"
+                            className={`${inputCls} w-full font-mono`}
+                            placeholder={i.default === undefined ? '' : String(i.default)}
+                            value={exampleValues[i.key] ?? ''}
+                            onChange={(e) => setExampleValues((v) => ({ ...v, [i.key]: e.target.value }))}
+                          />
+                        </Field>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </fieldset>
             )}
           </>
         )}

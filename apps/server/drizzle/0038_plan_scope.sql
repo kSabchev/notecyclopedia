@@ -1,0 +1,1 @@
+ALTER TABLE "exam_plans" ADD COLUMN "scope_page_ids" jsonb;

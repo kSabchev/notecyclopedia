@@ -443,6 +443,16 @@ The editor's **Calculator** button inserts a calculator as an interactive **calc
 input to sweep, its range and up to four results. Results with different units get a chart each. Readers change the
 other inputs, read values with the pointer or arrow keys, and open a table of the values.
 
+**An example with its own values.** Tick **Open with an example’s own values** in the block's settings, name the example
+and give the values that differ from the defaults. A value can have a unit (`7000000 m` for an input in km) and is
+converted. The block then opens with the example, and after a reader changes something **Reset to the example** goes
+back to it. The saved calculator keeps its own defaults, and so do other blocks.
+
+**Predict a change**, on every calculator and plot, asks what happens to a result when one input doubles, halves or
+changes by 10%. Say whether it goes up, goes down or stays the same, then **Compare**: the two computed values and
+their ratio, the formula with its explanation, and the plot with both points marked. Move **Vary** to follow the line.
+It starts from the values in the block and never changes them. Only changes inside the input's limits are offered. No AI.
+
 A block stores a copy of the calculator, so it works for every reader, survives backups and is visible to search and
 the AI. **Update from library** pulls in later changes to your own original.
 
@@ -674,11 +684,47 @@ Keeping the plan current needs no AI:
 - **Today's revision** on the home page shows today's tasks to tick off, and a link to catch up when earlier ones are
   left.
 
+**What the plan covers** lists the lectures in the exam: done, planned, or not in the plan at all, with how many of
+their pages no task opens. The exam's scope is the pages you chose when the plan was made (the whole course for older
+and imported plans). Under it are **suggested changes**, worked out without AI:
+
+- unfinished tasks from earlier days, moved to a later one;
+- a practice task for a lecture you keep getting wrong: questions missed more than once, answers to improve in your
+  latest [mock exam](#mock-exams) of the last two weeks, or repeated wrong practice problems;
+- pages of the exam that no task opens.
+
+Each goes on the study day with the most time left, never past your minutes a day; one that fits nowhere says so.
+Untick what you do not want, which frees its time for the rest, then **Apply**. Nothing changes before that,
+finished tasks stay as they are, and **Undo** puts the plan back.
+
 **Export** downloads a plan as a JSON file; **Import a plan** reads one into any of your courses, linking tasks to that
 course's pages by id or title. **Share a copy** requires both people to be current members of the course.
 The recipient can accept it (it becomes
 their own plan, with nothing ticked off) or decline it. Shared and imported plans keep each task's lecture but not its
 calculators, which are personal.
+
+### Mock exams
+
+**Exam prep → Open mock exams** makes a timed exam from what you already have:
+
+- **Questions** come from your saved questions (course and daily questions too) and from your calculators of the
+  course, as problems with new numbers. Lectures that [past exams](#past-exams) drew on more get more questions. Past
+  exams keep no question text, so a past exam problem appears as a calculation like it, when you linked your
+  calculator to it. Calculations are at most half of the exam unless nothing else is left. Pages hidden from AI are
+  left out.
+- **Choose** the course, its lectures, 5 to 20 questions and the minutes (3 a question unless you change it). What
+  grading costs, about, is shown before you start.
+- **Answer** in your own words. Each answer is saved as you type, so closing the tab loses nothing; the clock keeps
+  running. When the time is up the answers are locked, and you submit when you are ready.
+- **Submit for grading** sends the whole exam to AI in one request: each question with its saved answer and the passage
+  of your notes, and the calculator's own values for a calculation. Empty answers are not sent. Each gets *Correct*,
+  *Partly* or *Incorrect* with a line of feedback.
+- **If grading fails**, or AI is not set up, your answers are kept: try again, or mark them yourself.
+- **Mark it yourself** on any answer when you disagree: your mark counts instead of the AI's.
+- **Go back to** lists what you missed by lecture, each opening its section, with **Practise** for the lecture.
+
+Your exams show under *Your progress in this course* on [Practise](#practise), apart from your own ratings, which they
+never change. They are yours only, and are in your personal backup, never in a course pack.
 
 ### Past exams
 

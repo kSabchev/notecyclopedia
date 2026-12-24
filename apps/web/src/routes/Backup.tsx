@@ -170,6 +170,7 @@ export function Backup() {
               {!!preview.practiceResults && (
                 <li>{t('backup.practiceResults', { count: preview.practiceResults })}</li>
               )}
+              {!!preview.mockExams && <li>{t('backup.mockExams', { count: preview.mockExams })}</li>}
               <li>{t('backup.files', { count: preview.files })}</li>
             </ul>
             <p className="m-0 text-sm font-semibold text-accent">{t('backup.copyNotice')}</p>
@@ -208,6 +209,7 @@ export function Backup() {
               {!!result.practiceResults && (
                 <li>{t('backup.practiceResults', { count: result.practiceResults })}</li>
               )}
+              {!!result.mockExams && <li>{t('backup.mockExams', { count: result.mockExams })}</li>}
               <li>{t('backup.files', { count: result.files })}</li>
             </ul>
             {result.warnings.map((warning) => (

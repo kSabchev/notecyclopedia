@@ -22,6 +22,10 @@ import type {
   Formula,
   LectureQuiz,
   Locale,
+  MockExam,
+  MockExamGrade,
+  MockExamOptions,
+  MockExamSummary,
   OverviewSummary,
   Page,
   PageReference,
@@ -30,6 +34,7 @@ import type {
   PageType,
   PastExam,
   PastExamInput,
+  PlanReviewData,
   PlanShare,
   PracticeResultRecorded,
   QuickCheck,
@@ -79,10 +84,12 @@ async function apiFetch(input: string, init: RequestInit): Promise<Response> {
   }
 }
 
-async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+async function request<T>(method: string, url: string, body?: unknown, keepalive = false): Promise<T> {
   const isForm = body instanceof FormData
   const res = await apiFetch(`/api${url}`, {
     method,
+    // Lets a last save finish while the tab closes.
+    keepalive,
     credentials: 'include',
     headers: body && !isForm ? { 'content-type': 'application/json' } : undefined,
     body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
@@ -125,6 +132,7 @@ export interface BackupSummary {
   courseQuestions?: number
   savedQuestions?: number
   practiceResults?: number
+  mockExams?: number
   createdAt: string
 }
 
@@ -139,6 +147,7 @@ export interface BackupImportResult {
   courseQuestions?: number
   savedQuestions?: number
   practiceResults?: number
+  mockExams?: number
   warnings: string[]
 }
 
@@ -483,6 +492,8 @@ export const api = {
       }),
     /** About how many minutes each page of the plan's course takes to revise, by page id; no AI. */
     planMinutes: (id: string) => get<Record<string, number>>(`/study/plans/${id}/minutes`),
+    /** What the plan's coverage and suggested changes are worked out from (no AI). */
+    planReview: (id: string) => get<PlanReviewData>(`/study/plans/${id}/review`),
     deletePlan: (id: string) => request<void>('DELETE', `/study/plans/${id}`),
     /** Pause (kept, out of today's revision) or resume a plan. */
     setPlanActive: (id: string, active: boolean) =>
@@ -509,6 +520,21 @@ export const api = {
     /** Your progress in one course (no AI). */
     progress: (courseId: string) =>
       get<CourseProgress>(`/study/progress?courseId=${encodeURIComponent(courseId)}`),
+  },
+  /** Timed mock exams: yours only. Only `submit` calls Claude, once per exam. */
+  mockExams: {
+    list: () => get<MockExamSummary[]>('/mock-exams'),
+    options: (courseId: string) => get<MockExamOptions>(`/mock-exams/options${qs({ courseId })}`),
+    start: (input: { courseId: string; lectures: number[] | null; count: number; minutes: number }) =>
+      request<MockExam>('POST', '/mock-exams', input),
+    get: (id: string) => get<MockExam>(`/mock-exams/${id}`),
+    saveAnswer: (id: string, questionId: string, answer: string, keepalive = false) =>
+      request<void>('PUT', `/mock-exams/${id}/answers/${questionId}`, { answer }, keepalive),
+    submit: (id: string) => request<MockExam>('POST', `/mock-exams/${id}/submit`, { locale: uiLocale() }),
+    /** Your own verdict on an answer; null goes back to the AI's. */
+    verdict: (id: string, questionId: string, grade: MockExamGrade | null) =>
+      request<MockExam>('PUT', `/mock-exams/${id}/verdicts/${questionId}`, { grade }),
+    remove: (id: string) => request<void>('DELETE', `/mock-exams/${id}`),
   },
   daily: {
     today: () => get<{ day: string; question: DailyQuestion | null }>('/daily/today'),

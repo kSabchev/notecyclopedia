@@ -161,6 +161,15 @@ export async function collectBackup(userId: string, pack?: PackOptions) {
           )
           .orderBy(asc(schema.practiceResults.createdAt), asc(schema.practiceResults.id))
       : []
+  // So are your mock exams.
+  const mockExams =
+    !pack && courseIds.length
+      ? await db
+          .select()
+          .from(schema.mockExams)
+          .where(and(eq(schema.mockExams.userId, userId), inArray(schema.mockExams.courseId, courseIds)))
+          .orderBy(asc(schema.mockExams.startedAt), asc(schema.mockExams.id))
+      : []
   const exportedCalculators = new Set(calculators.map((c) => c.id))
 
   const revisionsByPage = new Map<string, typeof revisions>()
@@ -305,6 +314,28 @@ export async function collectBackup(userId: string, pack?: PackOptions) {
       lectureNumber: r.lectureNumber,
       correct: r.correct,
       createdAt: r.createdAt,
+    })),
+    mockExams: mockExams.map((exam) => ({
+      courseId: exam.courseId,
+      lectures: exam.lectures,
+      minutes: exam.minutes,
+      questions: exam.questions.map((q) => ({
+        ...q,
+        // A page or calculator deleted since is left out of the link; the question keeps its text.
+        pageId: q.pageId && pageIds.includes(q.pageId) ? q.pageId : null,
+        calculation: q.calculation && {
+          ...q.calculation,
+          calculatorId:
+            q.calculation.calculatorId && exportedCalculators.has(q.calculation.calculatorId)
+              ? q.calculation.calculatorId
+              : null,
+        },
+      })),
+      answers: exam.answers,
+      results: exam.results,
+      startedAt: exam.startedAt,
+      submittedAt: exam.submittedAt,
+      gradedAt: exam.gradedAt,
     })),
     pastExams: pastExams.map((exam) => ({
       courseId: exam.courseId,

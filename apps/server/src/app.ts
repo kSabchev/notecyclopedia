@@ -14,6 +14,7 @@ import { files } from './routes/files'
 import { formulas } from './routes/formulas'
 import { lectures } from './routes/lectures'
 import { links } from './routes/links'
+import { mockExams } from './routes/mock-exams'
 import { overview } from './routes/overview'
 import { pageRevisions } from './routes/page-revisions'
 import { pages } from './routes/pages'
@@ -48,6 +49,7 @@ export function createApp() {
   api.use('/daily', daily)
   api.use('/study', study)
   api.use('/past-exams', pastExams)
+  api.use('/mock-exams', mockExams)
   api.use('/lectures', lectures)
   api.use('/links', links)
   api.use('/overview', overview)

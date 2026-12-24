@@ -26,6 +26,8 @@ const Lectures = lazyRouteComponent(() => import('./routes/Lectures'), 'Lectures
 const Links = lazyRouteComponent(() => import('./routes/Links'), 'Links')
 const StudyPlan = lazyRouteComponent(() => import('./routes/StudyPlan'), 'StudyPlan')
 const Practice = lazyRouteComponent(() => import('./routes/Practice'), 'Practice')
+const MockExams = lazyRouteComponent(() => import('./routes/MockExams'), 'MockExams')
+const MockExam = lazyRouteComponent(() => import('./routes/MockExam'), 'MockExam')
 const PastExam = lazyRouteComponent(() => import('./routes/PastExam'), 'PastExam')
 const Wiki = lazyRouteComponent(() => import('./routes/Wiki'), 'Wiki')
 const CourseView = lazyRouteComponent(() => import('./routes/CourseView'), 'CourseView')
@@ -103,6 +105,13 @@ const routes = [
       throw redirect({ to: '/practise', search, replace: true })
     },
   }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/study/mock',
+    component: MockExams,
+    validateSearch: (s: Record<string, unknown>): { courseId?: string } => ({ courseId: str(s.courseId) }),
+  }),
+  createRoute({ getParentRoute: () => appRoute, path: '/study/mock/$mockId', component: MockExam }),
   createRoute({ getParentRoute: () => appRoute, path: '/study/$planId', component: StudyPlan }),
   createRoute({
     getParentRoute: () => appRoute,

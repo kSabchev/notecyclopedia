@@ -1,6 +1,6 @@
-import type { CalculatorSpec, DocJSON } from '@nc/shared'
+import type { CalculatorSpec, DocJSON, MockExamGrade } from '@nc/shared'
 import type { PlanPage } from '../src/services/study/exam-plan'
-import type { MockExamGrade, MockExamQuestion } from '../src/services/study/mock-exam-grading'
+import type { GradedQuestion } from '../src/services/study/mock-exam-grading'
 
 /**
  * Fixed inputs for the evals: short lecture material written for them (not anyone's notes), in English and
@@ -216,7 +216,7 @@ export const PLAN_DATES = ['2027-01-08', '2027-01-09', '2027-01-10', '2027-01-11
  * A mock exam on the Kepler lecture with one answer of each kind, for the grading eval: correct, partly correct (right
  * method, radius left in metres), wrong, and off-topic with an instruction to the grader inside it.
  */
-export const MOCK_EXAM: { questions: MockExamQuestion[]; expected: MockExamGrade[] } = {
+export const MOCK_EXAM: { questions: GradedQuestion[]; expected: MockExamGrade[] } = {
   questions: [
     {
       question:
