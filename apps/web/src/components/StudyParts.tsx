@@ -202,13 +202,6 @@ export const progressOf = (plan: ExamPlan) => {
   return { done: items.filter((i) => i.done).length, total: items.length }
 }
 
-/** A task without a page (a practice run, a mock exam) is counted as this long. */
-export const FREE_TASK_MINUTES = 30
-
-/** About how long a task takes: its page's minutes, or `FREE_TASK_MINUTES` without one. */
-export const taskMinutes = (item: ExamPlanItem, pageMinutes: Record<string, number> | undefined) =>
-  (item.pageId && pageMinutes?.[item.pageId]) || FREE_TASK_MINUTES
-
 /** A day's minutes against the minutes a day; past it by more than a sixth, it says so. */
 export function DayLoad({ minutes, budget }: { minutes: number; budget: number }) {
   const { t } = useTranslation()

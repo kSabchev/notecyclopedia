@@ -34,6 +34,7 @@ import type {
   PageType,
   PastExam,
   PastExamInput,
+  PlanReviewData,
   PlanShare,
   PracticeResultRecorded,
   QuickCheck,
@@ -491,6 +492,8 @@ export const api = {
       }),
     /** About how many minutes each page of the plan's course takes to revise, by page id; no AI. */
     planMinutes: (id: string) => get<Record<string, number>>(`/study/plans/${id}/minutes`),
+    /** What the plan's coverage and suggested changes are worked out from (no AI). */
+    planReview: (id: string) => get<PlanReviewData>(`/study/plans/${id}/review`),
     deletePlan: (id: string) => request<void>('DELETE', `/study/plans/${id}`),
     /** Pause (kept, out of today's revision) or resume a plan. */
     setPlanActive: (id: string, active: boolean) =>

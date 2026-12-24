@@ -267,6 +267,13 @@
       "when": 1798100063441,
       "tag": "0037_mock_exams",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798100509960,
+      "tag": "0038_plan_scope",
+      "breakpoints": true
     }
   ]
 }

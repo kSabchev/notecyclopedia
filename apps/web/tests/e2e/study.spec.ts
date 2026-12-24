@@ -124,6 +124,7 @@ test('exam prep: a plan is proposed once, then caught up, moved, ticked off and 
       plan = null
       return route.fulfill({ status: 204, body: '' })
     }
+    if (request.url().endsWith('/review')) return route.fulfill({ json: { scopePageIds: null, signals: [] } })
     return route.fulfill({
       json: request.url().endsWith('/plans') ? [...(plan ? [plan] : []), pastPlan] : plan,
     })

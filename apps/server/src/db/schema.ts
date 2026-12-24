@@ -522,6 +522,8 @@ export const examPlans = pgTable(
     active: boolean('active').notNull().default(true),
     /** The time a study day has, to weigh each day's tasks against; null for plans made before it was kept. */
     minutesPerDay: integer('minutes_per_day'),
+    /** The pages chosen as the exam's scope; null for the whole course, and for plans made before it was kept. */
+    scopePageIds: jsonb('scope_page_ids').$type<string[]>(),
     days: jsonb('days').$type<ExamPlan['days']>().notNull().default([]),
     usage: jsonb('usage').$type<AiUsage>(),
     createdAt: timestamp('created_at').notNull().defaultNow(),

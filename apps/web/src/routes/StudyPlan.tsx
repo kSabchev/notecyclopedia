@@ -5,6 +5,7 @@ import {
   fitBeforeExam,
   overdueTasks,
   studyDates,
+  taskMinutes,
   tasksFromExamOn,
 } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -13,15 +14,16 @@ import { type KeyboardEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConfirm, useToast } from '../components/FeedbackProvider'
 import { CloseIcon, PenIcon } from '../components/Icons'
+import { PlanReview } from '../components/PlanReview'
 import { PlanActions } from '../components/PlanSharing'
-import { Countdown, DayLectures, DayLoad, TaskLinks, progressOf, taskMinutes } from '../components/StudyParts'
+import { Countdown, DayLectures, DayLoad, TaskLinks, progressOf } from '../components/StudyParts'
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { ErrorNote, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 import { formatCost, todayLocal, useDayLabel } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
 import { overviewAnchor, taskLecture } from '../lib/links'
-import { invalidatePlans } from '../lib/queryKeys'
+import { invalidatePlans, studyKeys } from '../lib/queryKeys'
 
 // The title and tasks are edited in text areas, so they wrap on a phone, but each stays one line of text.
 const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
@@ -40,7 +42,7 @@ export function StudyPlan() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const dayLabel = useDayLabel()
-  const plan = useQuery({ queryKey: ['study', 'plan', planId], queryFn: () => api.study.plan(planId) })
+  const plan = useQuery({ queryKey: studyKeys.plan(planId), queryFn: () => api.study.plan(planId) })
   const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
   const coursePages = useQuery({
     queryKey: ['pages', 'course', plan.data?.courseId],
@@ -50,14 +52,14 @@ export function StudyPlan() {
   const ai = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
   // About how long each page takes, to weigh each day against the minutes a day.
   const minutes = useQuery({
-    queryKey: ['study', 'plan-minutes', planId],
+    queryKey: studyKeys.planMinutes(planId),
     queryFn: () => api.study.planMinutes(planId),
   })
   const save = useMutation({
     mutationFn: api.study.savePlan,
     onSuccess: (saved) => {
       // The edits shown stay the ones on screen; a slower earlier save must not undo a later change.
-      qc.setQueryData(['study', 'plan', planId], saved)
+      qc.setQueryData(studyKeys.plan(planId), saved)
       invalidatePlans(qc)
     },
   })
@@ -310,6 +312,21 @@ export function StudyPlan() {
           </Link>
         </nav>
       </header>
+
+      {coursePages.data && minutes.data && (
+        <PlanReview
+          plan={p}
+          pages={coursePages.data}
+          pageMinutes={minutes.data}
+          budget={budget}
+          today={today}
+          onApply={(days) => {
+            const before = p.days
+            update({ days })
+            toast(t('planReview.applied'), { undo: () => update({ days: before }) })
+          }}
+        />
+      )}
 
       <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,560px),1fr))] items-start gap-4 p-0">
         {p.days.map((d) => (
