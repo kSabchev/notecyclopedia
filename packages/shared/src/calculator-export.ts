@@ -1,5 +1,5 @@
 import type { CalculatorSpec } from './calculator'
-import { compileExpr } from './calculator-code'
+import { codeNames, compileExpr, formulaHelpers } from './calculator-code'
 import { type SubstitutionPart, substitutionParts } from './calculator-steps'
 
 /** A calculator exported as JSON, a Python script and a standalone HTML page. */
@@ -8,34 +8,58 @@ export function exportJSON(spec: CalculatorSpec): string {
   return JSON.stringify(spec, null, 2)
 }
 
-const pyIdent = (s: string) => s.replace(/[^A-Za-z0-9_]/g, '_')
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
+const keysOf = (spec: CalculatorSpec) => [
+  ...spec.inputs.map((i) => i.key),
+  ...Object.keys(spec.constants ?? {}),
+  ...spec.outputs.map((o) => o.key),
+]
+
+/** A Python function name from the calculator's: "2-body orbit" gives `calc_2_body_orbit`, "Class" gives `class_`. */
+function functionName(name: string): string {
+  const ident = name
+    .toLowerCase()
+    .replace(/[^a-z0-9_]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+  if (!ident) return 'calculate'
+  return codeNames([/^\d/.test(ident) ? `calc_${ident}` : ident], 'py')
+    .values()
+    .next().value as string
+}
 
 export function exportPython(spec: CalculatorSpec): string {
-  const known = new Set([...spec.inputs.map((i) => i.key), ...Object.keys(spec.constants ?? {})])
-  // A triple quote inside the text would end the docstring early.
-  const doc = (text: string) => text.trim().replace(/"""/g, "'''")
+  const names = codeNames(keysOf(spec), 'py')
+  const name = (key: string) => names.get(key) as string
+  const known = new Map(
+    [...spec.inputs.map((i) => i.key), ...Object.keys(spec.constants ?? {})].map((k) => [k, name(k)]),
+  )
+  // A backslash (LaTeX in the theory) would start an escape, and a triple quote would end the docstring early.
+  const doc = (text: string) => text.trim().replace(/\\/g, '\\\\').replace(/"""/g, "'''")
   const lines: string[] = [
-    `"""${spec.name}${spec.description ? `\n\n${doc(spec.description)}` : ''}${spec.theory?.trim() ? `\n\n${doc(spec.theory)}` : ''}\n\nExported from Notecyclopedia."""`,
-    'import math',
-    '',
-    '',
+    `"""${doc(spec.name)}${spec.description ? `\n\n${doc(spec.description)}` : ''}${spec.theory?.trim() ? `\n\n${doc(spec.theory)}` : ''}\n\nExported from Notecyclopedia."""`,
   ]
-  const params = spec.inputs.map((i) => `${i.key}: float${i.default !== undefined ? ` = ${i.default}` : ''}`)
+  const params = spec.inputs.map(
+    (i) => `${name(i.key)}: float${i.default !== undefined ? ` = ${i.default}` : ''}`,
+  )
   // Python requires parameters with defaults to come last; keep order but drop defaults if mixed.
   const mixed =
     spec.inputs.some((i) => i.default === undefined) && spec.inputs.some((i) => i.default !== undefined)
-  const sig = mixed ? spec.inputs.map((i) => `${i.key}: float`) : params
-  lines.push(`def ${pyIdent(spec.name.toLowerCase()) || 'calculate'}(${sig.join(', ')}) -> dict:`)
-  for (const [k, v] of Object.entries(spec.constants ?? {})) lines.push(`    ${k} = ${v}`)
+  const sig = mixed ? spec.inputs.map((i) => `${name(i.key)}: float`) : params
+  const body = [`def ${functionName(spec.name)}(${sig.join(', ')}) -> dict:`]
+  for (const [k, v] of Object.entries(spec.constants ?? {})) body.push(`    ${name(k)} = ${v}`)
   for (const out of spec.outputs) {
-    if (out.explanation) for (const line of out.explanation.split('\n')) lines.push(`    # ${line}`)
-    lines.push(
-      `    ${out.key} = ${compileExpr(out.expr, 'py', known)}  # ${out.label}${out.unit ? `, ${out.unit}` : ''}`,
+    if (out.explanation) for (const line of out.explanation.split('\n')) body.push(`    # ${line}`)
+    body.push(
+      `    ${name(out.key)} = ${compileExpr(out.expr, 'py', known)}  # ${oneLine(out.label)}${out.unit ? `, ${oneLine(out.unit)}` : ''}`,
     )
-    known.add(out.key)
+    known.set(out.key, name(out.key))
   }
-  lines.push(`    return {${spec.outputs.map((o) => `"${o.key}": ${o.key}`).join(', ')}}`)
-  lines.push('')
+  body.push(`    return {${spec.outputs.map((o) => `"${o.key}": ${name(o.key)}`).join(', ')}}`)
+  const helpers = formulaHelpers(body.join('\n'), 'py')
+  if (helpers.some((h) => h.includes('decimal.'))) lines.push('import decimal')
+  lines.push('import math', '', '')
+  for (const helper of helpers) lines.push(...helper.split('\n'), '', '')
+  lines.push(...body, '')
   return lines.join('\n')
 }
 
@@ -61,15 +85,25 @@ const paragraphsHTML = (text: string) =>
  * solution that shows each formula with the current values filled in.
  */
 export function exportHTML(spec: CalculatorSpec): string {
-  const known = new Set([...spec.inputs.map((i) => i.key), ...Object.keys(spec.constants ?? {})])
-  const body: string[] = []
-  for (const [k, v] of Object.entries(spec.constants ?? {})) body.push(`const ${k} = ${v};`)
+  const names = codeNames(keysOf(spec), 'js')
+  const name = (key: string) => names.get(key) as string
+  const known = new Map(
+    [...spec.inputs.map((i) => i.key), ...Object.keys(spec.constants ?? {})].map((k) => [k, name(k)]),
+  )
+  const body: string[] = ['const _results = {};', 'try {']
+  for (const [k, v] of Object.entries(spec.constants ?? {})) body.push(`const ${name(k)} = ${v};`)
   const steps: { key: string; parts: SubstitutionPart[] }[] = []
   for (const out of spec.outputs) {
-    body.push(`const ${out.key} = ${compileExpr(out.expr, 'js', known)};`)
-    steps.push({ key: out.key, parts: substitutionParts(out.expr, known) })
-    known.add(out.key)
+    // As in the app, nothing is worked out from a step that failed.
+    body.push(
+      `const ${name(out.key)} = ${compileExpr(out.expr, 'js', known)};`,
+      `if (!Number.isFinite(${name(out.key)})) return _results;`,
+      `_results[${JSON.stringify(out.key)}] = ${name(out.key)};`,
+    )
+    steps.push({ key: out.key, parts: substitutionParts(out.expr, new Set(known.keys())) })
+    known.set(out.key, name(out.key))
   }
+  body.push('} catch (error) { /* A step without a result ends the calculation. */ }')
   const units: Record<string, string> = {}
   const precision: Record<string, number> = {}
   for (const i of spec.inputs) if (i.unit) units[i.key] = i.unit
@@ -125,9 +159,9 @@ ${spec.theory?.trim() ? `<section><h2>Theory</h2>\n${paragraphsHTML(spec.theory)
 ${stepsHtml}
 </ol>${spec.outputs.length > 1 ? '<p>Displayed values are rounded. Later steps use the unrounded results.</p>' : ''}</section>
 </main><script>
-function calc(${spec.inputs.map((i) => i.key).join(', ')}) {
+${[...formulaHelpers(body.join('\n'), 'js'), ''].join('\n')}function calc(${spec.inputs.map((i) => name(i.key)).join(', ')}) {
   ${body.join('\n  ')}
-  return { ${spec.outputs.map((o) => o.key).join(', ')} };
+  return _results;
 }
 const ids = ${scriptJSON(spec.inputs.map((i) => i.key))};
 const constants = ${scriptJSON(spec.constants ?? {})};

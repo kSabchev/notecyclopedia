@@ -86,7 +86,8 @@ describe('Excel formulas', () => {
   })
 
   it('translates operators and functions Excel spells differently', () => {
-    expect(compileExcel('x % 3', ref)).toBe('MOD(B3,3)')
+    // Not MOD: it ignores no rounding noise (0.3 % 0.1 would be 0.1). The values are compared in formula-parity.test.ts.
+    expect(compileExcel('x % 3', ref)).toBe('(B3-3*INT((B3/3)+ABS(B3/3)*1E-12))')
     expect(compileExcel('log(x)', ref)).toBe('LN(B3)')
     expect(compileExcel('log(x, 2)', ref)).toBe('LOG(B3,2)')
     expect(compileExcel('x > 0 and y > 0 ? 1 : 0', ref)).toBe('IF(AND((B3>0),(B2>0)),1,0)')

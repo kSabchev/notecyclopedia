@@ -165,7 +165,7 @@ describe('exporters', () => {
     expect(py).toContain(' if ')
     expect(py).toContain(' else ')
     expect(py).toContain('math.log(8, 2)')
-    expect(py).toContain('math.copysign')
+    expect(py).toContain('_round((-1.25), 1)')
 
     const html = exportHTML(conditionalCalculator)
     const script = html.split('<script>')[1]!.split('function run')[0]!

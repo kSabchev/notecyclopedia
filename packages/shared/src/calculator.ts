@@ -1,13 +1,13 @@
 import { z } from 'zod'
-import { compileExpr } from './calculator-code'
-import { limitedEvaluate, math } from './calculator-math'
+import { NotFinite, type Scope, compileExpr, compileFormula } from './calculator-code'
 import { issuesText } from './format'
 
 /**
  * A calculator is a small, portable definition: named inputs (with units for display),
  * and outputs given as math.js expressions over the inputs and earlier outputs.
  *
- * Angles: write `theta deg` in an expression to treat an input as degrees, e.g. `sin(theta deg)`.
+ * Angles: write `theta deg` in an expression to treat an input as degrees, e.g. `sin(theta deg)`, and divide by `deg`
+ * for a result in degrees, e.g. `atan(x) / deg`. What each operator and function means is in `calculator-code.ts`.
  */
 
 const key = z
@@ -97,16 +97,9 @@ export type CalcResult =
   | { ok: true; values: Record<string, number> }
   | { ok: false; error: string; key?: string }
 
-function toNumber(v: unknown): number {
-  if (typeof v === 'number') return v
-  if (math.isUnit(v)) return (v as math.Unit).toNumber()
-  if (math.isBigNumber(v) || math.isFraction(v)) return math.number(v as never) as number
-  throw new Error('Expression did not produce a number')
-}
-
 /** Evaluate all outputs in order. Each output can use inputs, constants and earlier outputs. */
 export function evaluateCalculator(spec: CalculatorSpec, inputs: Record<string, number>): CalcResult {
-  const scope = new Map<string, unknown>()
+  const scope: Scope = new Map()
   for (const [k, v] of Object.entries(spec.constants ?? {})) scope.set(k, v)
   for (const inp of spec.inputs) {
     const v = inputs[inp.key] ?? inp.default
@@ -118,11 +111,13 @@ export function evaluateCalculator(spec: CalculatorSpec, inputs: Record<string, 
   const values: Record<string, number> = {}
   for (const out of spec.outputs) {
     try {
-      const n = toNumber(limitedEvaluate(out.expr, scope))
+      const n = compileFormula(out.expr)(scope)
+      if (typeof n !== 'number') throw new Error('Expression did not produce a number')
       if (!Number.isFinite(n)) return { ok: false, error: `${out.label} is not finite`, key: out.key }
       values[out.key] = n
       scope.set(out.key, n)
     } catch (e) {
+      if (e instanceof NotFinite) return { ok: false, error: `${out.label} is not finite`, key: out.key }
       return { ok: false, error: `${out.label}: ${(e as Error).message}`, key: out.key }
     }
   }

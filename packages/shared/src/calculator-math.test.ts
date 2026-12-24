@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { type CalculatorSpec, calculatorSpecSchema, evaluateCalculator } from './calculator'
 import { checkCalculator } from './calculator-check'
-import { compileExpr } from './calculator-code'
+import { compileExpr, formulaHelpers } from './calculator-code'
 import { limitedEvaluate } from './calculator-math'
 
 // The calculator engine is math.js built from only the parts calculators use. Every operator and function the exports
@@ -44,7 +44,11 @@ describe('the calculator engine', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     const js = compileExpr(expr, 'js', new Set(Object.keys(inputs)))
-    const expected = Number(new Function(...Object.keys(inputs), `return ${js}`)(...Object.values(inputs)))
+    const expected = Number(
+      new Function(...Object.keys(inputs), `${formulaHelpers(js, 'js').join('\n')}\nreturn ${js}`)(
+        ...Object.values(inputs),
+      ),
+    )
     expect(result.values.out).toBeCloseTo(expected, 12)
   })
 
