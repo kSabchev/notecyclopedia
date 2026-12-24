@@ -30,7 +30,7 @@ The app works without an API key; AI buttons then say AI is not configured.
 | `AI_DAILY_TOKEN_LIMIT` | `0` (no limit) | Tokens (input, output and cache writes) each user may use in a rolling 24 hours. Further AI requests are refused until usage drops. `.env.example` sets 2,000,000. |
 | `ADMIN_EMAILS` | none | Comma-separated account emails that may open **Usage**, which shows how often features are used and Claude calls with full prompts. |
 | `ANTHROPIC_LOG_RETENTION_DAYS` | `90` | How long the Claude call log (with prompts) is kept. The daily limit is counted from the same log. |
-| `VOYAGE_API_KEY` | none | Optional: adds semantic (vector) search to the AI's retrieval. Without it, retrieval is by keyword. |
+| `VOYAGE_API_KEY` | none | Optional: adds semantic (vector) search to the AI's retrieval. Without it, retrieval is by keyword, with the question's words also in the notes' other language. |
 | `VOYAGE_MODEL` | `voyage-3.5` | The Voyage embedding model. |
 
 **Feature names** for `ANTHROPIC_MODELS_JSON`:
@@ -46,6 +46,7 @@ The app works without an API key; AI buttons then say AI is not configured.
 | `quick-check` | Check my understanding |
 | `article-draft` | Create wiki article from a PDF |
 | `page-review` | Review & polish |
+| `search-words` | Search words in the notes' other language, when a question is in only one of them. Runs on `claude-haiku-5-5` unless set here |
 | `overview-summary` | Summaries in the course overview. Runs on `claude-haiku-5-5` unless set here |
 | `image` | Transcribing uploaded images |
 | `mock-exam-grading` | Grading a mock exam when it is submitted |

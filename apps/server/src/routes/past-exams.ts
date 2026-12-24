@@ -1,4 +1,4 @@
-import { MAX_EXAM_PROBLEMS, isCalendarDate } from '@nc/study'
+import { MAX_EXAM_PROBLEMS, MAX_PROBLEM_TEXT, isCalendarDate } from '@nc/study'
 import { eq } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -19,6 +19,8 @@ const input = z.object({
       z.object({
         id: z.string().uuid().optional(),
         label: z.string().trim().min(1).max(20),
+        question: z.string().trim().max(MAX_PROBLEM_TEXT).optional(),
+        answer: z.string().trim().max(MAX_PROBLEM_TEXT).optional(),
         lectureNumber: z.number().int().positive().max(2_147_483_647).nullable(),
         pageId: z.string().uuid().nullable().default(null),
       }),

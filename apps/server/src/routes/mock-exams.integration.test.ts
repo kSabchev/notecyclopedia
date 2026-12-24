@@ -109,8 +109,8 @@ test(
     await t.test('options count your own questions on visible pages and your calculators', async () => {
       const options = await ok<MockExamOptions>(request(ana, `/mock-exams/options?courseId=${course.id}`))
       assert.deepEqual(options.lectures, [
-        { lectureNumber: 1, questions: 1, calculators: 1, pastExamProblems: 1 },
-        { lectureNumber: 2, questions: 1, calculators: 0, pastExamProblems: 0 },
+        { lectureNumber: 1, questions: 1, calculators: 1, pastExamQuestions: 0, pastExamProblems: 1 },
+        { lectureNumber: 2, questions: 1, calculators: 0, pastExamQuestions: 0, pastExamProblems: 0 },
       ])
       assert.equal(options.aiConfigured, true)
       assert.ok(options.costPerQuestion === null || options.costPerQuestion > 0)

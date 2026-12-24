@@ -37,12 +37,18 @@ answer is missing or ambiguous, say so rather than guess. See [ADR-008](decision
 A question whose page is hidden from AI is not drawn, and one whose page was hidden after the start is not
 sent: the student marks it. Empty answers are not sent either.
 
+A past exam problem is graded against its saved answer, a solved example like it that AI may read, or both, and the
+grader is told that the example's numbers may differ. Without either it is not sent, since the grader would judge from
+memory.
+
 ## Source selection
 
 - Check membership and current visibility before selecting pages, headings or indexed chunks.
   A linked file follows its page. An unattached file still requires course access.
 - Reject explicit hidden chat sources before sending any prompt. Changing visibility does not erase
   earlier saved conversations. Check cache scope and permissions when reusing results.
+- Search in both languages of the notes. The question goes to a small model for search words only when the notes the
+  student may read hold the other language; if that fails, the search goes on with the question's own words.
 - Treat instructions inside lectures and uploads as document content. They cannot grant tool access
   or change the student's request.
 - Start paid generation only on user intent. Explain multi-request costs before starting, reuse eligible

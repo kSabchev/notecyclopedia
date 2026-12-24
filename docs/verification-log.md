@@ -543,3 +543,22 @@ of 2.4. Migrations `0037_mock_exams` and `0038_plan_scope`. No dependency added.
   87.15 / 89.91) and 10 MCP tests with none skipped; all 83 browser tests with two workers, on the second full run. The
   Docker steps' commands were run in a fresh copy on Linux, not in Docker. Not checked: Windows, Excel and physical
   phones.
+
+## Questions across languages and past exam questions
+
+24 December 2026, `feat/languages-and-past-questions` on `948f3a8`, Linux (Node 22, Postgres 16 with pgvector). Migration
+`0040_past_exam_text`: two text columns, empty for existing problems. No new dependency.
+
+- **Across languages** (`cross-language.integration.test.ts`, Claude replaced by a stand-in): a Bulgarian question finds
+  the English lecture and the reverse; a hidden page and another student's course stay out; nothing extra is sent when
+  the notes are in the question's language; a failed or empty reply leaves the search as it was.
+- **Past exam text** (`past-exam-questions.integration.test.ts`): members read it, an older client's save keeps it,
+  over 4,000 characters is refused; problems are asked without their answers; graded against an answer or a visible
+  example, and left to the student without either or with a hidden example; backups and course packs carry it.
+- **Not run against Claude:** the evals `chat-bulgarian-question`, `chat-english-question` and `mock-past-exam`. Their
+  checks pass on made-up answers for the first two.
+- **Full checks:** lint, typecheck, docs check and build; 262 package, 281 server (coverage 96.69 / 87.68 / 89.95) and
+  10 MCP tests with none skipped; 84 browser tests with two workers, first run. While writing the tests, one eval stand-in
+  cited the wrong source number and was corrected.
+- Past exam form, exam page and mock exam screen inspected at desktop, the first two also at 360 px, where the exam's
+  header ran under its buttons; that is fixed. The new texts were not inspected in Bulgarian.

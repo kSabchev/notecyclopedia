@@ -41,7 +41,7 @@ export function MockExams() {
   const inScope = lectures.filter((l) =>
     l.lectureNumber === null ? whole : chosen.includes(l.lectureNumber),
   )
-  const available = inScope.reduce((n, l) => n + l.questions + l.calculators, 0)
+  const available = inScope.reduce((n, l) => n + l.questions + l.pastExamQuestions + l.calculators, 0)
   const drawn = Math.min(count, available)
   const cost = options.data?.costPerQuestion
 
@@ -143,7 +143,8 @@ export function MockExams() {
                 </span>
                 <span className="text-muted">
                   {[
-                    t('mockExam.questions', { count: l.questions }),
+                    ...(l.questions ? [t('mockExam.questions', { count: l.questions })] : []),
+                    ...(l.pastExamQuestions ? [t('mockExam.pastAsked', { count: l.pastExamQuestions })] : []),
                     ...(l.calculators ? [t('mockExam.calculations', { count: l.calculators })] : []),
                     ...(l.pastExamProblems ? [t('mockExam.pastExam', { count: l.pastExamProblems })] : []),
                   ].join(' · ')}

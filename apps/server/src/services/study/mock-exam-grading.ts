@@ -29,7 +29,7 @@ export interface MockExamGrading {
 }
 
 /** Long fields are cut so one exam stays one modest request. */
-const LIMITS = { question: 2000, expected: 3000, source: 4000, answer: 4000 }
+const LIMITS = { question: 4000, expected: 4000, source: 4000, answer: 4000 }
 export const MOCK_EXAM_MAX_QUESTIONS = 30
 
 const gradeTool: Anthropic.Tool = {
@@ -81,6 +81,27 @@ export function parseGrades(count: number) {
         return { grade: g.grade, feedback: g.feedback.replace(/\s*\n\s*/g, ' ') }
       }),
     }
+  }
+}
+
+/**
+ * A past exam problem to grade against its saved answer, a solved example like it, or both. Null without either: the
+ * AI would then grade from memory, so the student marks it.
+ */
+export function pastExamToGrade(o: {
+  question: string
+  expected: string | null
+  example: string | null
+  answer: string
+}): GradedQuestion | null {
+  if (!o.expected && !o.example) return null
+  return {
+    question: o.question,
+    expectedAnswer: o.expected,
+    source: o.example
+      ? `(An example that is solved in a similar way. Its numbers may differ.)\n${o.example}`
+      : (o.expected ?? ''),
+    answer: o.answer,
   }
 }
 

@@ -297,6 +297,8 @@ export async function restoreBackup(userId: string, archivePath: string) {
               examId: made.id,
               position,
               label: p.label,
+              question: p.question,
+              answer: p.answer,
               lectureNumber: p.lectureNumber,
               pageId: p.pageId ? (pageMap.get(p.pageId) ?? null) : null,
             })),

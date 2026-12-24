@@ -38,6 +38,7 @@ membership on the server for each request. The matrix describes permission to co
 | Rename or delete the course, add or remove members | Yes | No | No | No |
 | Add, change or remove course constants | Yes | Yes | No | No |
 | Add, edit or delete a past exam | Yes | Yes | No | No |
+| Read a past exam, with its problems' text and answers | Yes | Yes | Yes | No |
 | Link your own calculator to a past exam problem | Yes | Yes | Yes | No |
 | Share, write, edit or remove a course question | Yes | Yes | No | No |
 | Practise and rate course questions (personal copy) | Yes | Yes | Yes | No |

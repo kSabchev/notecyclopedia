@@ -18,7 +18,14 @@ checks that were run in the [verification log](verification-log.md).
 
 ## Next up
 
-Nothing is chosen yet. The decisions waiting on the user are in the
+Built on 24 December 2026, not merged yet:
+
+| Part | Status | Acceptance check |
+| --- | --- | --- |
+| Questions across languages | Built; its evals need one paid run | A question in Bulgarian finds and cites the English lecture, and the other way round; nothing extra is sent for notes in one language. |
+| Past exam questions as they were asked | Built; its eval needs one paid run | A problem with text is asked in a mock exam, and graded only against a saved answer or an example AI may read. |
+
+After this, choose the next phase. The decisions waiting on the user are in the
 [handoff](ai-handoff.md#decisions-needed-from-the-user).
 
 Topic-level progress (by section heading rather than lecture) waits until students ask for it.

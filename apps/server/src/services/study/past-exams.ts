@@ -27,6 +27,8 @@ export async function listPastExams(courseId: string, userId: string, examId?: s
       id: schema.pastExamProblems.id,
       examId: schema.pastExamProblems.examId,
       label: schema.pastExamProblems.label,
+      question: schema.pastExamProblems.question,
+      answer: schema.pastExamProblems.answer,
       lectureNumber: schema.pastExamProblems.lectureNumber,
       pageId: schema.pages.id,
       pageTitle: schema.pages.title,
@@ -62,6 +64,8 @@ export async function listPastExams(courseId: string, userId: string, examId?: s
       .map((p) => ({
         id: p.id,
         label: p.label,
+        question: p.question,
+        answer: p.answer,
         lectureNumber: p.lectureNumber,
         pageId: p.pageId,
         pageTitle: p.pageTitle,
@@ -110,6 +114,8 @@ export async function createPastExam(courseId: string, userId: string, input: Pa
           examId: exam.id,
           position,
           label: p.label,
+          question: p.question,
+          answer: p.answer,
           lectureNumber: p.lectureNumber,
           pageId: p.pageId,
         })),
@@ -147,7 +153,15 @@ export async function updatePastExam(examId: string, courseId: string, input: Pa
         ),
       )
     for (const [position, p] of input.problems.entries()) {
-      const values = { label: p.label, lectureNumber: p.lectureNumber, pageId: p.pageId, position }
+      const values = {
+        label: p.label,
+        // Undefined leaves a kept problem's text as it is.
+        question: p.question,
+        answer: p.answer,
+        lectureNumber: p.lectureNumber,
+        pageId: p.pageId,
+        position,
+      }
       if (p.id && existing.has(p.id))
         await tx.update(schema.pastExamProblems).set(values).where(eq(schema.pastExamProblems.id, p.id))
       else await tx.insert(schema.pastExamProblems).values({ ...values, examId })

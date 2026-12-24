@@ -6,14 +6,15 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 ## Snapshot
 
 **Last updated:** 24 December 2026.
-**Objective:** choose the phase after Phase 2.
+**Objective:** questions across languages, and past exam questions in mock exams.
 
-**Branch and PRs.** `main` is at `948f3a8`; #84 and #85 are merged, and Phase 2 is complete.
+**Branch and PRs.** `main` is at `948f3a8`; #84 and #85 are merged, and Phase 2 is complete. This batch is
+`feat/languages-and-past-questions`; it also records Phase 2.5 as merged. Check its PR and CI on GitHub.
 
-**To use it:** run `pnpm install` (the shared code is now several packages) and `pnpm db:migrate` (`0039_feature_usage`).
+**To use it:** run `pnpm db:migrate` (`0040_past_exam_text`).
 
-**Last full checks** (Linux and CI): all passed. All five new evals have passed against Claude; see the
-[verification log](verification-log.md#one-meaning-for-formulas-packages-engineering-health-and-speed).
+**Last full checks** (Linux): all passed; see the
+[verification log](verification-log.md#questions-across-languages-and-past-exam-questions).
 
 ## Known failures and assumptions
 
@@ -21,7 +22,6 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 - A practice problem counts wrong at the first wrong step and right only when every step is right without hints
   (confirmed by the user, [ADR-007 addendum](decisions.md#adr-007-record-rating-attempts-per-course)).
 - Physical Android and iOS installation and offline launch are untested ([PHONE-01](known-issues.md)).
-- Without `VOYAGE_API_KEY`, a question in Bulgarian finds nothing in English notes ([AI-01](known-issues.md)).
 - Ambiguous unit conversions in formulas still need human review ([SCI-03](known-issues.md)).
 - Per-user throttling and storage quotas are deferred until before shared hosting.
 - Attempts are read one course at a time ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course));
@@ -29,12 +29,14 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 
 ## Decisions needed from the user
 
-1. **What comes next.** See the [roadmap](roadmap.md#next-up).
-2. **One real grading run** (about $0.03): start a mock exam with a few answers and submit it.
-3. **Past exam problems in mock exams:** only their lecture and your linked calculator are used, because past exams keep
-   no question text. Storing the text would let them be asked as they were.
+1. **Merge** `feat/languages-and-past-questions` when CI passes.
+2. **Run three new evals** once (about $0.05): `pnpm evals --run chat-bulgarian chat-english
+   mock-past`. They call Claude in ways no real
+   run has tried yet.
+3. **One real grading run** (about $0.03): start a mock exam with a few answers and submit it.
 4. **Trends from self-ratings only** (assumed, not confirmed): practice results do not move the *Improving* /
    *Slipping* trend.
+5. **What comes next.** See the [roadmap](roadmap.md#next-up).
 
 ## Next task
 
