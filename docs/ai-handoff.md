@@ -6,15 +6,15 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 ## Snapshot
 
 **Last updated:** 24 December 2026.
-**Objective:** finish 2.5: one meaning for formulas, packages and subject packs, engineering health, speed.
+**Objective:** questions across languages, and past exam questions in mock exams.
 
-**Branch and PRs.** `main` is at `2981772`; #83 is merged. This batch is `feat/one-meaning-and-modules`. Check its PR and
-CI on GitHub.
+**Branch and PRs.** `main` is at `948f3a8`; #84 and #85 are merged, and Phase 2 is complete. This batch is
+`feat/languages-and-past-questions`; it also records Phase 2.5 as merged. Check its PR and CI on GitHub.
 
-**To use it:** run `pnpm install` (the shared code is now several packages) and `pnpm db:migrate` (`0039_feature_usage`).
+**To use it:** run `pnpm db:migrate` (`0040_past_exam_text`).
 
 **Last full checks** (Linux): all passed; see the
-[verification log](verification-log.md#one-meaning-for-formulas-packages-engineering-health-and-speed).
+[verification log](verification-log.md#questions-across-languages-and-past-exam-questions).
 
 ## Known failures and assumptions
 
@@ -29,15 +29,14 @@ CI on GitHub.
 
 ## Decisions needed from the user
 
-1. **Merge** `feat/one-meaning-and-modules` when CI passes.
-2. **Run the five new evals** once (about $0.08): `pnpm evals --run chat daily hub`. They also show that the chat still
-   works with its tools in their new order.
+1. **Merge** `feat/languages-and-past-questions` when CI passes.
+2. **Run three new evals** once (about $0.05): `pnpm evals --run chat-bulgarian chat-english
+   mock-past`. They call Claude in ways no real
+   run has tried yet.
 3. **One real grading run** (about $0.03): start a mock exam with a few answers and submit it.
-4. **Past exam problems in mock exams:** only their lecture and your linked calculator are used, because past exams keep
-   no question text. Storing the text would let them be asked as they were.
-5. **Trends from self-ratings only** (assumed, not confirmed): practice results do not move the *Improving* /
+4. **Trends from self-ratings only** (assumed, not confirmed): practice results do not move the *Improving* /
    *Slipping* trend.
-6. **What comes next:** Phase 2 is complete once this merges. See the [roadmap](roadmap.md#next-up).
+5. **What comes next.** See the [roadmap](roadmap.md#next-up).
 
 ## Next task
 

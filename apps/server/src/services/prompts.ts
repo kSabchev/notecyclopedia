@@ -185,6 +185,13 @@ ${MATH_STYLE}
 ${asData('everything inside <exam>', `<exam>\n${o.questions}\n</exam>`)}`
 }
 
+/** Words to search the notes for in their other language; read by `anyTermQuery`, never shown. */
+export function searchWordsPrompt(o: { language: string; question: string }) {
+  return `A student's question is below. Their notes are also in ${o.language}, and are searched by word. With the search_words tool give 4 to 12 single ${o.language} words that a passage answering the question would contain, most specific first: the technical terms of the question as a ${o.language} textbook writes them, and close synonyms. Leave out general words such as "what", "formula" or "explain". Do not answer the question.
+
+${asData('the question', o.question)}`
+}
+
 // ---------- Pages ----------
 
 export function topicHubPrompt(o: { topic: string; language: string; targets: string; excerpts: string }) {

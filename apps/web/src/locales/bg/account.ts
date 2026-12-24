@@ -146,6 +146,7 @@ export const account: typeof en = {
       'exam-plan': 'План за изпит',
       'daily-question': 'Въпрос на деня',
       'overview-summary': 'Резюме в обзора',
+      'search-words': 'Думи за търсене на другия език',
       'topic-hub': 'Чернова на тематичен център',
       'calculator-review': 'Проверка на калкулатор',
       'calculator-rework': 'AI преработка на калкулатор',

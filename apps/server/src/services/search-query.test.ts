@@ -22,5 +22,9 @@ test('returns null when there is nothing to search', () => {
 })
 
 test('caps the number of terms', () => {
-  assert.equal(anyTermQuery('a b c d', 2), "'a' | 'b'")
+  assert.equal(anyTermQuery('a b c d', { maxTerms: 2 }), "'a' | 'b'")
+})
+
+test('with beginnings, longer terms also match the words that start with them', () => {
+  assert.equal(anyTermQuery('orbit of e', { beginnings: true }), "'orbit':* | 'of' | 'e'")
 })

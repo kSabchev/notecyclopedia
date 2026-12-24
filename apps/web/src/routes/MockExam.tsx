@@ -61,6 +61,7 @@ function Question({ question, n }: { question: MockExamQuestion; n: number }) {
           <span>· {t('page.lectureNumber', { n: question.lectureNumber })}</span>
         )}
         {c?.like && <span>· {t('mockExam.like', { problem: c.like })}</span>}
+        {question.pastExam && <span>· {question.pastExam}</span>}
       </span>
       {c ? (
         <>
@@ -418,7 +419,11 @@ function Review({ exam }: { exam: MockExamData }) {
                     </span>
                   )}
                 </span>
-                {result?.ungraded && <span className="text-sm text-muted">{t('mockExam.sourceHidden')}</span>}
+                {result?.ungraded && (
+                  <span className="text-sm text-muted">
+                    {t(result.ungraded === 'answer' ? 'mockExam.noAnswerSaved' : 'mockExam.sourceHidden')}
+                  </span>
+                )}
                 {result?.feedback && <Markdown text={result.feedback} />}
               </div>
               <div className="flex flex-col gap-1 rounded-[10px] border border-line bg-surface-2 px-4 py-3 [overflow-wrap:anywhere]">
@@ -426,7 +431,7 @@ function Review({ exam }: { exam: MockExamData }) {
                 {q.calculation ? (
                   <span className="whitespace-pre-wrap font-mono text-[13px]">{q.expected}</span>
                 ) : (
-                  <Markdown text={q.expected ?? ''} />
+                  <Markdown text={q.expected ?? t('mockExam.noExpected')} />
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -470,9 +475,11 @@ function SourceLink({ question, n }: { question: MockExamQuestion; n?: number })
   const c = question.calculation
   const place = c
     ? c.name
-    : question.nodeId
-      ? `${question.pageTitle} › ${question.section}`
-      : (question.pageTitle ?? '')
+    : question.pastExam && (n || !question.pageId)
+      ? question.pastExam
+      : question.nodeId
+        ? `${question.pageTitle} › ${question.section}`
+        : (question.pageTitle ?? '')
   const text = n ? `${n}. ${place}` : t('mockExam.open', { place })
   const cls = 'font-semibold [overflow-wrap:anywhere]'
   if (c)

@@ -19,7 +19,7 @@ under *Fixed*, with the evidence in the [verification log](verification-log.md).
 
 ## Closed
 
-F-01 to F-04, UX-01 to UX-09, SCI-01, SCI-02, TEST-02, the simple-formula part of SCI-03 and ENV-01 are in the
+F-01 to F-04, UX-01 to UX-09, SCI-01, SCI-02, TEST-02, the simple-formula part of SCI-03, ENV-01 and AI-01 are in the
 [changelog](../CHANGELOG.md). Their original reports are in [audits](audits/): the
 [authorization review](audits/phase-0-authorization-review.md), the [Phase 0](audits/phase-0-student-ux.md)
 and [Phase 1](audits/phase-1-student-ux.md) student audits and the [scientific audit](audits/phase-1-scientific-audit.md).

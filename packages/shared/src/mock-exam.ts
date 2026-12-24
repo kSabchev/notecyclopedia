@@ -36,6 +36,8 @@ export interface MockExamQuestion {
   lectureNumber: number | null
   /** Markdown; empty for a calculation. */
   question: string
+  /** The past exam problem it is, e.g. "June 2025, 2b"; exams from before these could be asked have none. */
+  pastExam?: string
   calculation: MockExamCalculation | null
   /** The saved answer, and the values the calculator engine computed: only once the exam is submitted. */
   expected: string | null
@@ -47,8 +49,11 @@ export interface MockExamResult {
   grade: MockExamGrade | null
   /** One line from the AI; null for an empty answer, which is not sent. */
   feedback: string | null
-  /** Why the AI did not grade it: its page is hidden from AI, moved or deleted. */
-  ungraded?: 'source'
+  /**
+   * Why the AI did not grade it: its page is hidden from AI, moved or deleted (`source`), or it is a past exam problem
+   * with neither an answer nor an example to compare with (`answer`).
+   */
+  ungraded?: 'source' | 'answer'
   /** Your own verdict, which counts instead of the AI's. */
   override?: MockExamGrade | null
 }
@@ -89,6 +94,9 @@ export interface MockExamOptions {
     lectureNumber: number | null
     questions: number
     calculators: number
+    /** Past exam problems whose text is saved, which can be asked as they were. */
+    pastExamQuestions: number
+    /** All past exam problems of the lecture, which decide its share of the exam. */
     pastExamProblems: number
   }[]
   /** About what grading a question costs, in dollars; null when the model has no known price. */
@@ -137,7 +145,7 @@ export const mockExamEnd = (exam: { startedAt: string; minutes: number }) =>
 /** A question that can be drawn for an exam. */
 export interface ExamCandidate {
   lectureNumber: number | null
-  kind: 'question' | 'calculator'
+  kind: 'question' | 'pastExam' | 'calculator'
 }
 
 /**
@@ -162,8 +170,8 @@ export function drawExam<T extends ExamCandidate>(
   const maxCalculations = Math.ceil(count / 2)
   while (drawn.length < count) {
     const calculations = drawn.filter((c) => c.kind === 'calculator').length
-    const questionsLeft = [...byLecture.values()].some((list) => list.some((c) => c.kind === 'question'))
-    const allowed = (c: T) => c.kind === 'question' || calculations < maxCalculations || !questionsLeft
+    const questionsLeft = [...byLecture.values()].some((list) => list.some((c) => c.kind !== 'calculator'))
+    const allowed = (c: T) => c.kind !== 'calculator' || calculations < maxCalculations || !questionsLeft
     // The lecture whose share is furthest behind its weight.
     let next: number | null | undefined
     let best = -1

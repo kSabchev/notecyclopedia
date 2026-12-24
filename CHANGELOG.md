@@ -13,7 +13,8 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 - Run `pnpm db:migrate` for `0034_course_questions` ([#63](https://github.com/kSabchev/notecyclopedia/pull/63))
   `0035_quiz_attempts` (daily suggestions), `0036_practice_results` (practice problem results),
-  `0037_mock_exams` (mock exams), `0038_plan_scope` (the exam scope of a plan) and `0039_feature_usage` (usage counts).
+  `0037_mock_exams` (mock exams), `0038_plan_scope` (the exam scope of a plan), `0039_feature_usage` (usage counts) and `0040_past_exam_text` (the text
+  of past exam problems).
 - Run `pnpm install`: the shared code is now several packages. `pnpm --filter @nc/shared test` is now
   `pnpm test:packages`.
 - Calculators: a formula using `deg` outside a trigonometric function, `%` with negative numbers or zero, or rounding
@@ -25,6 +26,8 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 ### Added
 
+- Past exam problems can keep their text and answer. Mock exams ask those with text as they were, and backups and course
+  packs carry them.
 - *What is used* for admins: how often each screen and feature is used, by everyone together, with no users stored.
 - *Something went wrong* now comes with a reference that finds the failure in the server's log, which is structured and
   holds no notes, answers or credentials.
@@ -69,6 +72,8 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 ### Fixed
 
+- The AI portal and topic hubs find lectures in English for a question in Bulgarian, and the other way round.
+- A past exam's title and count no longer run under its buttons on a phone.
 - A formula gives the same value in the app, Python, HTML and Excel. Python and HTML exports also work with LaTeX in the
   theory, reserved words as keys and names starting with a digit.
 - A calculator, plot or diagram copied and pasted in the editor keeps its contents.

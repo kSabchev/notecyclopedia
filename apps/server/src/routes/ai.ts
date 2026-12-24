@@ -206,6 +206,7 @@ ai.post('/chat', async (req, res) => {
   // Checked again per Claude call; here so the error arrives as a status code rather than mid-stream.
   await assertAiBudget(user.id)
 
+  const meter = new UsageMeter()
   // Sources: explicit pages, otherwise retrieval over the user's notes.
   let sources: RetrievedChunk[] = []
   let mistakeNote: z.infer<typeof mistakeNoteSchema> | undefined
@@ -246,7 +247,7 @@ ai.post('/chat', async (req, res) => {
     .orderBy(asc(schema.aiMessages.createdAt))
 
   if (!body.pageIds?.length && body.message) {
-    sources = await retrieve(body.message, user.id, { courseIds: body.courseIds })
+    sources = await retrieve(body.message, user.id, { courseIds: body.courseIds, meter })
   }
   const citations: AiCitation[] = []
   for (const s of sources)
@@ -280,7 +281,6 @@ ai.post('/chat', async (req, res) => {
   let answer = ''
   let calculators: CalculatorSpec[] = []
   const widgets: WidgetAttrs[] = []
-  const meter = new UsageMeter()
   try {
     for await (const ev of streamAnswer({
       mistakeNote,

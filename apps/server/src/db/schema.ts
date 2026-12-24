@@ -589,6 +589,10 @@ export const pastExamProblems = pgTable(
     position: integer('position').notNull(),
     /** As numbered on the exam: "1", "2b". */
     label: text('label').notNull(),
+    /** The problem as it was asked, in Markdown; empty until an editor adds it. */
+    question: text('question').notNull().default(''),
+    /** Its solution or result, for grading a mock exam; empty when there is none. */
+    answer: text('answer').notNull().default(''),
     /** The lecture it drew on; null until tagged. */
     lectureNumber: integer('lecture_number'),
     /** An example problem (or other page) of the course that solves one like it. */

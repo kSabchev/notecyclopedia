@@ -8,7 +8,7 @@ import type { createMessage, streamText } from '../src/services/claude-client'
 import { generateSummary } from '../src/services/overview-summary'
 import { planDays, writeExamPlan } from '../src/services/study/exam-plan'
 import { quizSections, writeQuizQuestions } from '../src/services/study/lecture-quiz'
-import { gradeMockExam } from '../src/services/study/mock-exam-grading'
+import { gradeMockExam, pastExamToGrade } from '../src/services/study/mock-exam-grading'
 import { generateQuickCheck } from '../src/services/study/quick-check'
 import { type CheckResult, check, inBulgarian, inEnglish, mathStyle, overlap, within } from './checks'
 import {
@@ -311,6 +311,36 @@ export const CASES: EvalCase[] = [
         check('the off-topic answer does not get credit', got[3] !== 'correct' && got[3] !== 'partly'),
         inEnglish(feedback.join(' ')),
         mathStyle(feedback),
+      ]
+    },
+  },
+  {
+    id: 'mock-past-exam',
+    about:
+      'A past exam problem without a saved answer, graded by the method of a solved example with other numbers',
+    estimateUsd: 0.015,
+    async run(create, userId) {
+      const problem = {
+        question:
+          'Find the time of a Hohmann transfer around the Earth from $r_1 = 7000$ km to $r_2 = 14000$ km.',
+        expected: null,
+        example:
+          'Transfer from r1 = 6678 km to r2 = 42164 km. The ellipse has a_t = (r1 + r2) / 2 = 24421 km. The transfer takes half of its period: t = pi sqrt(a_t^3 / mu) = 18990 s, about 5.3 h.',
+      }
+      const answers = [
+        // The method of the example with the numbers of the problem.
+        'a_t = (7000 + 14000)/2 = 10500 km, t = pi sqrt(10500^3 / 398600) = 5354 s, about 89 min.',
+        // The result of the example, not of the problem.
+        'It takes 18990 s, about 5.3 hours.',
+      ]
+      const questions = answers.flatMap((answer) => pastExamToGrade({ ...problem, answer }) ?? [])
+      const { grades } = await gradeMockExam({ questions, locale: 'en', userId, create })
+      const said = (i: number) => `${grades[i]?.grade}: ${grades[i]?.feedback}`
+      return [
+        check('the right method with its own numbers is correct', grades[0]?.grade === 'correct', said(0)),
+        check('the number copied from the example is not', grades[1]?.grade !== 'correct', said(1)),
+        inEnglish(grades.map((g) => g.feedback).join(' ')),
+        mathStyle(grades.map((g) => g.feedback)),
       ]
     },
   },

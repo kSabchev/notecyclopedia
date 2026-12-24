@@ -87,7 +87,9 @@ Everything about one field is a pack: `packages/shared/src/packs/<field>/`, with
 - **Uploads** are stored in `UPLOAD_DIR`; a background job extracts their text and indexes it.
 - **Search** uses Postgres full-text search with the `simple` configuration, which works for Bulgarian and English. The
   search box needs every word; AI retrieval matches any word of the question and ranks chunks matching more words
-  first, plus vector search when `VOYAGE_API_KEY` is set.
+  first, plus vector search when `VOYAGE_API_KEY` is set. Without that key, a question in Bulgarian over notes that hold
+  English (or the other way) first gets its search words in the other language from a small model
+  (`search-words.ts`, [ADR-014](decisions.md#adr-014-search-notes-in-both-languages)).
 - **The AI portal** retrieves chunks of your notes and streams Claude's answer with `[n]` citations. Claude may call
   tools while answering (`show_orbit`, `find_calculators`, `run_calculator`); invalid tool calls go back to it with the
   error. The history sent is the latest turns within a size budget, with the sources attached to the newest message
@@ -317,7 +319,7 @@ formulas present, the right number from a generated calculator, the notes' langu
 an earlier quiz question not repeated.
 
 - `pnpm evals` lists the cases and what a run costs, without calling the API (about $0.07 measured for the first ten;
-  the five that read a course are estimated at $0.08 and have not been run yet).
+  the five that read a course cost $0.063).
 - `pnpm evals --run` runs them all; `pnpm evals --run article quiz` only the cases whose id contains a word given.
 - Run them before and after changing a prompt, a request (model, `tool_choice`, limits) or the parsing of an answer.
   Each case says PASS or FAIL with the failing checks, and whether it got better or worse than the last run (kept in

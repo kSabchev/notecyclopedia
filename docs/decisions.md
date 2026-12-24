@@ -136,8 +136,12 @@ makes the answers final and claims the grading, so a second click does not pay t
 back. Expected answers are not sent to the browser before submitting. Visibility is checked when questions are drawn
 and again when they are sent (ADR-003).
 
-Two choices to revisit. Past exam problems store only a label, so they cannot be asked: they weigh the lectures, and
-one with the student's own calculator becomes a problem like it. When the time is up nothing is submitted by itself,
+Past exam problems can keep their text and answer since 24 December 2026 (`0040_past_exam_text`), at the user's request.
+One with text is asked as it was, and graded only against its answer or a linked example AI may read; without either the
+student marks it. Editors paste the text: reading problems out of an upload with AI was left out until typing proves
+too slow. Problems without text weigh the lectures, and one with the student's own calculator becomes a problem like it.
+
+One choice to revisit. When the time is up nothing is submitted by itself,
 since that would spend AI budget without a click. The cost shown before starting assumes longer passages than the
 eval's, about 900 tokens in and 110 out a question, so it leans high.
 
@@ -193,6 +197,19 @@ Accepted 24 December 2026. The app logs JSON lines itself and takes the web app'
 notes can end up in error messages, which should not leave the server. Counts have a day, a feature and a number, and
 no user (`feature_usage`, migration `0039_feature_usage`), are kept for 400 days, and can be turned off. In a very small
 group a count can still hint at who it was. Revisit when the app is hosted for others and someone must be alerted.
+
+## ADR-014 Search notes in both languages
+
+Accepted 24 December 2026, at the user's request. Retrieval without embeddings matches words, so a Bulgarian question
+found nothing in English lectures and Claude answered without them. Considered: requiring a Voyage key (another account
+and service, though it still replaces this step when set); translating every page when it is indexed (paid for all notes,
+most never asked about); and asking Claude to search again itself (an extra round of the larger model). Instead a small
+model gives 4 to 12 words in the other language, and both searches are ranked together.
+
+It runs only when the notes the student may read hold the other language, so one-language courses pay nothing and wait
+for nothing. The cost is a few hundred tokens of the small model and is counted in the answer's. A failure leaves the
+search as it was. Used by the AI portal and topic hubs; the search box is unchanged. Revisit if the evals show lectures
+missed for want of the right word.
 
 ## New decision template
 

@@ -345,6 +345,8 @@ export async function collectBackup(userId: string, pack?: PackOptions) {
       createdAt: new Date(exam.createdAt),
       problems: exam.problems.map((p) => ({
         label: p.label,
+        question: p.question,
+        answer: p.answer,
         lectureNumber: p.lectureNumber,
         pageId: p.pageId,
         // Your calculator links are personal: a pack leaves them out.

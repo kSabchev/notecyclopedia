@@ -1,7 +1,7 @@
 import { calculatorSpecSchema } from '@nc/calc'
 import type { DocJSON } from '@nc/doc'
 import { BUILT_IN_CONSTANTS, MOCK_EXAM_ANSWER_MAX, MOCK_EXAM_GRADES, PAGE_TYPES } from '@nc/shared'
-import { MAX_EXAM_PROBLEMS, isCalendarDate } from '@nc/study'
+import { MAX_EXAM_PROBLEMS, MAX_PROBLEM_TEXT, isCalendarDate } from '@nc/study'
 import { z } from 'zod'
 
 const gradeSchema = z.enum(MOCK_EXAM_GRADES)
@@ -137,6 +137,9 @@ const backupObjectSchema = z.object({
           .array(
             z.object({
               label: z.string().min(1).max(20),
+              /** Older backups have no text. */
+              question: z.string().max(MAX_PROBLEM_TEXT).default(''),
+              answer: z.string().max(MAX_PROBLEM_TEXT).default(''),
               lectureNumber: lectureNumberSchema.nullable(),
               pageId: z.string().uuid().nullable(),
               calculatorId: z.string().uuid().nullable(),
@@ -224,6 +227,7 @@ const backupObjectSchema = z.object({
               section: z.string().max(300).nullable(),
               lectureNumber: lectureNumberSchema.nullable(),
               question: z.string().max(5000),
+              pastExam: z.string().max(300).optional(),
               calculation: z
                 .object({
                   calculatorId: z.string().uuid().nullable(),
@@ -246,7 +250,7 @@ const backupObjectSchema = z.object({
           z.object({
             grade: gradeSchema.nullable(),
             feedback: z.string().max(2000).nullable(),
-            ungraded: z.literal('source').optional(),
+            ungraded: z.enum(['source', 'answer']).optional(),
             override: gradeSchema.nullable().optional(),
           }),
         ),

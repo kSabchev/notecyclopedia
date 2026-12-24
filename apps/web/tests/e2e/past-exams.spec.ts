@@ -112,3 +112,56 @@ test('past exams: added with problems tagged by lecture, counted in Exam prep, a
   await expect(page).toHaveURL('/study')
   await expect(section.getByText(/No past exams yet/)).toBeVisible()
 })
+
+test('the text of a past exam problem is saved, shown with its answer, and asked in a mock exam', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Name').fill('Exam writer')
+  await page.getByLabel('Email').fill(`past-text-${crypto.randomUUID()}@example.test`)
+  await page.getByLabel('Password').fill('browser-test-password')
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
+  await expect(page).toHaveURL('/')
+  const course = await (await page.request.post('/api/courses', { data: { name: 'Orbits' } })).json()
+  await page.request.post('/api/pages', {
+    data: { courseId: course.id, title: 'Kepler', type: 'lecture', lectureNumber: 3 },
+  })
+  await page.request.post('/api/files', {
+    params: { courseId: course.id },
+    multipart: { files: { name: 'june.txt', mimeType: 'text/plain', buffer: Buffer.from('1. Period.') } },
+  })
+
+  await page.goto(`/study/exams/new?courseId=${course.id}`)
+  const form = page.getByRole('form', { name: 'New past exam' })
+  await form.getByLabel('Title').fill('June 2025')
+  await form.getByLabel('Upload (optional)').selectOption({ label: 'june.txt' })
+  await expect(form.getByRole('link', { name: 'Open the upload to copy from it' })).toBeVisible()
+  await form.getByRole('button', { name: 'Add a problem' }).click()
+  await form.getByLabel('Lecture').selectOption({ label: 'Lecture 3 · Kepler' })
+  await form.getByLabel('Text of the problem (optional)').fill('Find the period for $a = 7000$ km.')
+  await form.getByLabel('Its answer or solution (optional)').fill('About **97 minutes**.')
+  await page.screenshot({ path: testInfo.outputPath('form.png'), fullPage: true })
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth)
+  await page.setViewportSize({ width: 360, height: 800 })
+  expect(await fits()).toBeLessThanOrEqual(360)
+  await page.screenshot({ path: testInfo.outputPath('form-360.png'), fullPage: true })
+  await form.getByRole('button', { name: 'Save' }).click()
+
+  const problem = page.getByRole('listitem', { name: 'Problem 1' })
+  await expect(problem.locator('.katex').first()).toBeVisible()
+  await expect(problem.getByText('97 minutes')).toBeHidden()
+  await problem.getByText('Show the answer').click()
+  await expect(problem.getByText('97 minutes')).toBeVisible()
+  expect(await fits()).toBeLessThanOrEqual(360)
+  await page.screenshot({ path: testInfo.outputPath('exam-360.png'), fullPage: true })
+  await page.setViewportSize({ width: 1280, height: 800 })
+
+  await page.goto(`/study/mock?courseId=${course.id}`)
+  await expect(page.getByText('1 past exam question')).toBeVisible()
+  await page.screenshot({ path: testInfo.outputPath('mock.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Start the clock' }).click()
+  await expect(page.getByText('· June 2025, 1')).toBeVisible()
+  await expect(page.getByText('Find the period for')).toBeVisible()
+  await expect(page.getByText('97 minutes')).toHaveCount(0)
+})

@@ -281,6 +281,13 @@
       "when": 1798106037765,
       "tag": "0039_feature_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798120642081,
+      "tag": "0040_past_exam_text",
+      "breakpoints": true
     }
   ]
 }

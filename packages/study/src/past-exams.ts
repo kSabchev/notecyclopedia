@@ -4,6 +4,10 @@ export interface PastExamProblem {
   id: string
   /** As numbered on the exam: "1", "2b". */
   label: string
+  /** As it was asked, in Markdown; empty when only the lecture is noted. Mock exams can then ask it. */
+  question: string
+  /** Its solution or result, in Markdown; empty when there is none. */
+  answer: string
   lectureNumber: number | null
   /** An example problem (or other page) of the course that solves one like it. */
   pageId: string | null
@@ -28,6 +32,9 @@ export interface PastExam {
 export interface PastExamProblemInput {
   id?: string
   label: string
+  /** Left out, a kept problem keeps its text. */
+  question?: string
+  answer?: string
   lectureNumber: number | null
   pageId: string | null
 }
@@ -40,6 +47,8 @@ export interface PastExamInput {
 }
 
 export const MAX_EXAM_PROBLEMS = 100
+/** Characters of a problem's text, and of its answer. */
+export const MAX_PROBLEM_TEXT = 4000
 
 export interface ExamLecture {
   lectureNumber: number

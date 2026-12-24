@@ -12,31 +12,20 @@ and the [changelog](../CHANGELOG.md).
 How each finished feature works is in the [user guide](guide.md).
 ## Recently finished
 
-Phase 2 (adaptive and interactive learning, #80–#83) is in [Done](#done), after Phase 0 (#64–#70), eight student
-features (#71–#75) and Phase 1 (#76, #77). The audit reports are in [audits](audits/); the checks that were run are in
-the [verification log](verification-log.md).
+Phase 2.5 and the foundations (#84, #85) finish Phase 2 (#80–#83). Before it came Phase 0 (#64–#70), eight student
+features (#71–#75) and Phase 1 (#76, #77). All are in [Done](#done); the audit reports are in [audits](audits/) and the
+checks that were run in the [verification log](verification-log.md).
 
 ## Next up
 
-### Phase 2.5 and the foundations
-
-Built on 24 December 2026, not merged yet: one meaning for every formula, the shared code split into packages with
-subject packs, engineering health, and speed. Each is a row below until it merges, then a line in [Done](#done).
+Built on 24 December 2026, not merged yet:
 
 | Part | Status | Acceptance check |
 | --- | --- | --- |
-| Formulas compiled once | Built | 75 hand-worked values and 400 random formulas agree in the app, Python, HTML and Excel. |
-| Packages and subject packs | Built | Lint refuses an import across a boundary; the prompts sent to Claude are the same text; the tree-shaking override is gone. |
-| API contract | Built | Every route the web app calls is answered in a test and checked against the web app's types. |
-| Structured logs and errors | Built | A failure's reference finds it in the log, and no test's private text appears there. |
-| Evals for chat, daily questions and topic hubs | Built, not run | One paid run (about $0.08), **only with the user's approval**, passes or shows what to fix. |
-| Widget data as one attribute | Built | A new kind of block needs no change in the editor; copy and paste keeps a block's contents. |
-| Screens that say when they are ready | Built | Every `goto` in the browser tests waits for it. TEST-01 closes after several weeks without a timeout in CI. |
-| Query keys in one place | Built | Lint refuses a key written elsewhere. |
-| Which features are used | Built | Counts per day without users, for admins, and a switch to turn them off. |
-| First visit on a phone | Built | Under 3 s to a lecture's first text on a slowed phone connection (was 6.6 s). |
+| Questions across languages | Built; its evals need one paid run | A question in Bulgarian finds and cites the English lecture, and the other way round; nothing extra is sent for notes in one language. |
+| Past exam questions as they were asked | Built; its eval needs one paid run | A problem with text is asked in a mock exam, and graded only against a saved answer or an example AI may read. |
 
-After this, choose the next phase. Decisions waiting on the user are in the
+After this, choose the next phase. The decisions waiting on the user are in the
 [handoff](ai-handoff.md#decisions-needed-from-the-user).
 
 Topic-level progress (by section heading rather than lecture) waits until students ask for it.
@@ -148,3 +137,4 @@ Then, for teaching with it:
 | Phase 2.1 practice results ([#81](https://github.com/kSabchev/notecyclopedia/pull/81)) | Calculator practice problems counted for your own course calculators, in suggestions, progress and personal backups |
 | Phase 2.3 guided answers ([#82](https://github.com/kSabchev/notecyclopedia/pull/82)) | Practice problems step by step: hints, answers with units, why an answer is wrong, one result a problem; the offline page reopens the live page by itself |
 | Phase 2.2 and 2.4 ([#83](https://github.com/kSabchev/notecyclopedia/pull/83)) | Linked examples and *Predict a change*; timed mock exams graded by AI once on submit, with your own verdict and a review by lecture; what a revision plan covers and suggested changes to preview, without AI |
+| Phase 2.5 and the foundations ([#84](https://github.com/kSabchev/notecyclopedia/pull/84), [#85](https://github.com/kSabchev/notecyclopedia/pull/85)) | A formula gives the same value in the app, Python, HTML and Excel; seven packages with astrodynamics as the first subject pack; answers checked against the web app's types; logs with a reference; usage counts without users; evals for chat, daily questions and topic hubs; first visits under half as long on a slow phone |

@@ -23,7 +23,7 @@ import { aiConfigured, createMessage, modelFor } from '../claude-client'
 import { estimateCost } from '../claude-usage'
 import { syncCourseQuestions } from './course-questions'
 import { sectionText } from './lecture-quiz'
-import { type GradedQuestion, gradeMockExam } from './mock-exam-grading'
+import { type GradedQuestion, gradeMockExam, pastExamToGrade } from './mock-exam-grading'
 
 /**
  * Timed mock exams (ADR-008): drawn from your saved questions and your calculators without AI, answered against a
@@ -95,7 +95,8 @@ function calculation(
 /**
  * Everything an exam of the course can draw on: your saved questions (course and daily questions too) on pages shared
  * with AI, since grading sends their text; your calculators of the course; and past exam problems you linked a
- * calculator to, as a problem like them. Past exams keep no question text, so the others only weigh the lectures.
+ * calculator to, as a problem like them. A past exam problem whose text is saved is asked as it was; the others only
+ * weigh the lectures.
  */
 async function examPool(userId: string, courseId: string) {
   await syncCourseQuestions(userId, [courseId])
@@ -131,12 +132,20 @@ async function examPool(userId: string, courseId: string) {
     db
       .select({
         label: schema.pastExamProblems.label,
+        question: schema.pastExamProblems.question,
+        answer: schema.pastExamProblems.answer,
         lectureNumber: schema.pastExamProblems.lectureNumber,
+        pageId: schema.pages.id,
+        pageTitle: schema.pages.title,
         exam: schema.pastExams.title,
         calculatorId: schema.pastExamCalculators.calculatorId,
       })
       .from(schema.pastExamProblems)
       .innerJoin(schema.pastExams, eq(schema.pastExams.id, schema.pastExamProblems.examId))
+      .leftJoin(
+        schema.pages,
+        and(eq(schema.pages.id, schema.pastExamProblems.pageId), eq(schema.pages.courseId, courseId)),
+      )
       .leftJoin(
         schema.pastExamCalculators,
         and(
@@ -167,6 +176,26 @@ async function examPool(userId: string, courseId: string) {
       computed: null,
     }),
   }))
+  for (const p of problems) {
+    if (!p.question) continue
+    pool.push({
+      kind: 'pastExam',
+      lectureNumber: p.lectureNumber,
+      make: () => ({
+        id: crypto.randomUUID(),
+        pageId: p.pageId,
+        pageTitle: p.pageTitle,
+        nodeId: null,
+        section: null,
+        lectureNumber: p.lectureNumber,
+        question: p.question,
+        pastExam: `${p.exam}, ${p.label}`,
+        calculation: null,
+        expected: p.answer || null,
+        computed: null,
+      }),
+    })
+  }
   // One problem per calculator, named after a past exam problem when you linked it to one.
   for (const calculator of calculators) {
     const like = problems.find((p) => p.calculatorId === calculator.id)
@@ -188,9 +217,11 @@ export async function mockExamOptions(userId: string, courseId: string): Promise
       lectureNumber: c.lectureNumber,
       questions: 0,
       calculators: 0,
+      pastExamQuestions: 0,
       pastExamProblems: c.lectureNumber === null ? 0 : (pastExamProblems.get(c.lectureNumber) ?? 0),
     }
     if (c.kind === 'question') row.questions++
+    else if (c.kind === 'pastExam') row.pastExamQuestions++
     else row.calculators++
     lectures.set(c.lectureNumber, row)
   }
@@ -277,7 +308,7 @@ export async function startMockExam(
   if (!questions.length)
     throw new HttpError(
       400,
-      'There are no saved questions or calculators to make an exam from in the chosen lectures.',
+      'There are no saved questions, past exam questions or calculators to make an exam from in the chosen lectures.',
     )
   const [row] = await db
     .insert(e)
@@ -356,6 +387,17 @@ async function prepareGrading(row: Row) {
       continue
     }
     const content = q.pageId ? contents.get(q.pageId) : undefined
+    if (q.pastExam) {
+      const graded = pastExamToGrade({
+        question: q.question,
+        expected: q.expected,
+        example: content ? sectionText(content, null) : null,
+        answer,
+      })
+      if (graded) send.push({ id: q.id, graded })
+      else results[q.id] = { grade: null, feedback: null, ungraded: 'answer' }
+      continue
+    }
     if (!content) {
       results[q.id] = { grade: null, feedback: null, ungraded: 'source' }
       continue

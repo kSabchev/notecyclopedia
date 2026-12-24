@@ -16,7 +16,10 @@ export interface SeededCourse {
   calculator: { id: string; spec: CalculatorSpec }
 }
 
-export async function withCourse<T>(use: (course: SeededCourse) => Promise<T>): Promise<T> {
+export async function withCourse<T>(
+  use: (course: SeededCourse) => Promise<T>,
+  lectures = [KEPLER_PAGE, HOHMANN_PAGE],
+): Promise<T> {
   await migrateTestDatabase()
   const userId = `eval-${crypto.randomUUID()}`
   await db.insert(schema.user).values({ id: userId, name: 'Eval', email: `${userId}@example.test` })
@@ -28,7 +31,7 @@ export async function withCourse<T>(use: (course: SeededCourse) => Promise<T>): 
     if (!course) throw new Error('The course was not made')
     await db.insert(schema.courseMembers).values({ courseId: course.id, userId, role: 'owner' })
     const pages: SeededCourse['pages'] = []
-    for (const [i, source] of [KEPLER_PAGE, HOHMANN_PAGE].entries()) {
+    for (const [i, source] of lectures.entries()) {
       const content = preparePageContent(source.content as DocJSON)
       const page = await db.transaction(async (tx) => {
         const [row] = await tx

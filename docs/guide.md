@@ -564,6 +564,9 @@ The portal answers from your notes and cites them as `[n]`. Its six modes:
 | **Solve** | A worked solution, step by step. |
 | **Build calculator** | Explains the formulas and makes reusable calculators from them. |
 
+Ask in Bulgarian or English, whichever language your notes are in. When your notes hold the other language, the portal
+also searches for the question's words in it. That is a small extra AI request, counted in the answer's cost.
+
 **Check work against a page.** Open an AI-visible page and select **Check my working**.
 Check the page title above the message box, then type your attempt or attach a photo and send it.
 Opening the portal alone runs no check. The tutor can quote a saved hint when it identifies the
@@ -708,10 +711,10 @@ calculators, which are personal.
 
 **Exam prep → Open mock exams** makes a timed exam from what you already have:
 
-- **Questions** come from your saved questions (course and daily questions too) and from your calculators of the
-  course, as problems with new numbers. Lectures that [past exams](#past-exams) drew on more get more questions. Past
-  exams keep no question text, so a past exam problem appears as a calculation like it, when you linked your
-  calculator to it. Calculations are at most half of the exam unless nothing else is left. Pages hidden from AI are
+- **Questions** come from your saved questions (course and daily questions too), from [past exam](#past-exams) problems
+  whose text is saved, asked as they were, and from your calculators of the course, as problems with new numbers. A
+  calculator you linked to a past exam problem gives a calculation like it. Lectures that past exams drew on more get
+  more questions. Calculations are at most half of the exam unless nothing else is left. Pages hidden from AI are
   left out.
 - **Choose** the course, its lectures, 5 to 20 questions and the minutes (3 a question unless you change it). What
   grading costs, about, is shown before you start.
@@ -719,7 +722,8 @@ calculators, which are personal.
   running. When the time is up the answers are locked, and you submit when you are ready.
 - **Submit for grading** sends the whole exam to AI in one request: each question with its saved answer and the passage
   of your notes, and the calculator's own values for a calculation. Empty answers are not sent. Each gets *Correct*,
-  *Partly* or *Incorrect* with a line of feedback.
+  *Partly* or *Incorrect* with a line of feedback. A past exam problem with neither a saved answer nor an example
+  problem AI may read is not sent: you mark it yourself.
 - **If grading fails**, or AI is not set up, your answers are kept: try again, or mark them yourself.
 - **Mark it yourself** on any answer when you disagree: your mark counts instead of the AI's.
 - **Go back to** lists what you missed by lecture, each opening its section, with **Practise** for the lecture.
@@ -735,6 +739,9 @@ strongest signal before finals. No AI: problems are tagged by hand and counted.
 - **Add a past exam** (editors of the course): a title, the date and the upload with the exam, if you have it. Then
   each problem as numbered on the exam ("1", "2b"), the lecture it drew on and, if there is one, an example problem that
   solves one like it.
+- **The text of a problem** and **its answer** are optional: paste them from the upload, with formulas between `$` signs.
+  With its text a problem can be asked in a [mock exam](#mock-exams). Members of the course can read both; the answer
+  shows on request, and in a mock exam only after submitting.
 - **What past exams drew on** lists the lectures by how many problems drew on them, and in how many of the exams.
   Problems without a lecture are counted apart.
 - **On the exam's page**, each problem links to its lecture and example problem. **My calculator** links one of your

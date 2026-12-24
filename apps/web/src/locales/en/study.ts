@@ -239,6 +239,12 @@ export const study = {
     problemsTitle: 'Problems',
     problemsHint:
       'Tag each problem with the lecture it drew on and, if there is one, an example problem that solves one like it.',
+    textHint:
+      'With its text, a problem can be asked in a mock exam. AI grades it only when you also give its answer or an example problem. Write formulas between $ signs.',
+    openToCopy: 'Open the upload to copy from it',
+    question: 'Text of the problem (optional)',
+    answer: 'Its answer or solution (optional)',
+    showAnswer: 'Show the answer',
     noProblems: 'No problems yet.',
     problem: 'Problem {{label}}',
     noLecture: 'No lecture',
@@ -265,10 +271,10 @@ export const study = {
   mockExam: {
     one: 'Mock exam',
     title: 'Mock exams',
-    short: 'Timed, from your saved questions and calculators.',
+    short: 'Timed, from your saved questions, past exams and calculators.',
     openAll: 'Open mock exams',
     intro:
-      'A timed exam from your saved questions and your calculators, with typed answers. Lectures that past exams drew on more get more questions. AI is used once, when you submit.',
+      'A timed exam from your saved questions, past exam questions and your calculators, with typed answers. Lectures that past exams drew on more get more questions. AI is used once, when you submit.',
     new: 'New mock exam',
     count: 'Questions',
     minutes: 'Minutes',
@@ -277,10 +283,12 @@ export const study = {
     questions_other: '{{count}} questions',
     calculations_one: '{{count}} calculation',
     calculations_other: '{{count}} calculations',
-    pastExam_one: '{{count}} past exam problem',
-    pastExam_other: '{{count}} past exam problems',
+    pastAsked_one: '{{count}} past exam question',
+    pastAsked_other: '{{count}} past exam questions',
+    pastExam_one: '{{count}} problem on past exams',
+    pastExam_other: '{{count}} problems on past exams',
     nothing:
-      'Nothing to make an exam from yet: save questions with “Quiz me on this lecture”, or tag a calculator with this course. Pages hidden from AI are left out.',
+      'Nothing to make an exam from yet: save questions with “Quiz me on this lecture”, add the text of past exam problems, or tag a calculator with this course. Pages hidden from AI are left out.',
     fewer_one: 'Only {{count}} question is available, so the exam has {{count}}.',
     fewer_other: 'Only {{count}} questions are available, so the exam has {{count}}.',
     enough: '{{count}} of {{available}} available questions, chosen at random.',
@@ -330,6 +338,9 @@ export const study = {
     byAi: 'AI-graded',
     byYou: 'your mark',
     sourceHidden: 'Not sent to AI: its page is hidden from AI, moved or deleted. Mark it yourself.',
+    noAnswerSaved:
+      'Not sent to AI: this past exam problem has no saved answer or example problem to compare with. Mark it yourself.',
+    noExpected: 'No answer is saved for this problem.',
     markYourself: 'Mark it yourself:',
     open: 'Open {{place}}',
     inProgressNote: 'Counted apart from your own ratings.',

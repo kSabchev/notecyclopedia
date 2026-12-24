@@ -1,10 +1,17 @@
-import { type PastExam as Exam, MAX_EXAM_PROBLEMS, type PastExamInput, type PastExamProblem } from '@nc/study'
+import {
+  type PastExam as Exam,
+  MAX_EXAM_PROBLEMS,
+  MAX_PROBLEM_TEXT,
+  type PastExamInput,
+  type PastExamProblem,
+} from '@nc/study'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConfirm } from '../components/FeedbackProvider'
 import { LectureLabel } from '../components/LectureLinks'
+import { Markdown } from '../components/Markdown'
 import { lectureNames, useExamDate } from '../components/PastExams'
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, SectionHeader, btn, inputCls } from '../components/ui'
@@ -57,7 +64,7 @@ function ExamView({ exam, canEdit, onEdit }: { exam: Exam; canEdit: boolean; onE
   return (
     <>
       <header className="flex flex-wrap items-end gap-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
           <h1 className="m-0 text-[32px] font-extrabold tracking-[-0.02em]">{exam.title}</h1>
           <p className="m-0 text-muted">
             {[examDate(exam.takenOn), t('pastExams.problems', { count: exam.problems.length })]
@@ -110,6 +117,21 @@ function ExamView({ exam, canEdit, onEdit }: { exam: Exam; canEdit: boolean; onE
                   </Link>
                 )}
                 <CalculatorLink problem={p} courseId={exam.courseId} examId={exam.id} />
+                {p.question && (
+                  <div className="flex min-w-0 basis-full flex-col gap-2 border-t border-line-soft pt-3 [overflow-wrap:anywhere]">
+                    <Markdown text={p.question} />
+                    {p.answer && (
+                      <details>
+                        <summary className="cursor-pointer text-sm font-semibold">
+                          {t('pastExams.showAnswer')}
+                        </summary>
+                        <div className="mt-2 rounded-[10px] border border-line bg-surface-2 px-4 py-3">
+                          <Markdown text={p.answer} />
+                        </div>
+                      </details>
+                    )}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -175,7 +197,15 @@ function CalculatorLink({
   )
 }
 
-type Row = { key: string; id?: string; label: string; lectureNumber: string; pageId: string }
+type Row = {
+  key: string
+  id?: string
+  label: string
+  question: string
+  answer: string
+  lectureNumber: string
+  pageId: string
+}
 
 function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; onDone: () => void }) {
   const { t } = useTranslation()
@@ -191,6 +221,8 @@ function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; o
         key: p.id,
         id: p.id,
         label: p.label,
+        question: p.question,
+        answer: p.answer,
         lectureNumber: p.lectureNumber === null ? '' : String(p.lectureNumber),
         pageId: p.pageId ?? '',
       })) ?? [],
@@ -207,7 +239,14 @@ function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; o
   const addRow = () =>
     setRows((rs) => [
       ...rs,
-      { key: crypto.randomUUID(), label: String(rs.length + 1), lectureNumber: '', pageId: '' },
+      {
+        key: crypto.randomUUID(),
+        label: String(rs.length + 1),
+        question: '',
+        answer: '',
+        lectureNumber: '',
+        pageId: '',
+      },
     ])
 
   const input = (): PastExamInput => ({
@@ -217,6 +256,8 @@ function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; o
     problems: rows.map((r) => ({
       id: r.id,
       label: r.label.trim(),
+      question: r.question.trim(),
+      answer: r.answer.trim(),
       lectureNumber: r.lectureNumber ? Number(r.lectureNumber) : null,
       pageId: r.pageId || null,
     })),
@@ -286,7 +327,15 @@ function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; o
 
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="mb-2 text-xl font-bold">{t('pastExams.problemsTitle')}</legend>
-        <p className="m-0 text-sm text-muted">{t('pastExams.problemsHint')}</p>
+        <p className="m-0 max-w-[720px] text-sm text-muted">{t('pastExams.problemsHint')}</p>
+        <p className="m-0 max-w-[720px] text-sm text-muted">
+          {t('pastExams.textHint')}{' '}
+          {fileId && (
+            <a href={api.files.url(fileId, true)} target="_blank" rel="noreferrer">
+              {t('pastExams.openToCopy')}
+            </a>
+          )}
+        </p>
         {rows.map((r) => (
           <div
             key={r.key}
@@ -343,6 +392,20 @@ function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; o
             >
               {t('pastExams.remove')}
             </button>
+            {(['question', 'answer'] as const).map((part) => (
+              <label
+                key={part}
+                className="flex min-w-0 basis-full flex-col gap-1 text-[13px] font-semibold text-muted"
+              >
+                {t(`pastExams.${part}`)}
+                <textarea
+                  className={`${inputCls} min-h-20 w-full resize-y py-2 font-normal [field-sizing:content]`}
+                  value={r[part]}
+                  maxLength={MAX_PROBLEM_TEXT}
+                  onChange={(e) => update(r.key, { [part]: e.target.value })}
+                />
+              </label>
+            ))}
           </div>
         ))}
         <button
