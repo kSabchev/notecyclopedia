@@ -3,9 +3,9 @@ import {
   type CalculationStep,
   type CalculatorOutput,
   type CalculatorSpec,
-  formatValue,
   stepNeeds,
-} from '@nc/shared'
+} from '@nc/calc'
+import { formatValue } from '@nc/format'
 import { useTranslation } from 'react-i18next'
 
 /** The mark of a checked answer, and why it is wrong when the calculator can tell. Never gives the answer. */

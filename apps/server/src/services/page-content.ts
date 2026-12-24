@@ -1,4 +1,5 @@
-import { type DocJSON, imageFileIds, invalidWidget, withBlockIds } from '@nc/shared'
+import { type DocJSON, imageFileIds, withBlockIds } from '@nc/doc'
+import { invalidWidget } from '@nc/shared'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 import { schema } from '../db'

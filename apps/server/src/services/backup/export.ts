@@ -1,6 +1,6 @@
 import { access, stat } from 'node:fs/promises'
 import path from 'node:path'
-import { type DocJSON, imageFileIds } from '@nc/shared'
+import { type DocJSON, imageFileIds } from '@nc/doc'
 import { and, asc, eq, inArray, or } from 'drizzle-orm'
 import { memberCourseIds } from '../../access'
 import { db, schema } from '../../db'

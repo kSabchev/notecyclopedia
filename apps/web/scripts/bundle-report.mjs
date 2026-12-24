@@ -28,10 +28,12 @@ const parts = {
   'Page editor': 'src/routes/PageEdit.tsx',
   'Course overview': 'src/routes/Wiki.tsx',
   'AI portal': 'src/routes/AiPortal.tsx',
-  'Formula rendering (KaTeX)': 'src/components/Tex.tsx',
-  'Orbit diagram': 'src/components/widgets/OrbitView.tsx',
+  'Formula rendering (KaTeX)': undefined,
+  'Orbit diagram': 'src/packs/astrodynamics/blocks.tsx',
   'Calculator / plot block': 'src/components/widgets/CalculatorWidgetBlock.tsx',
 }
+// KaTeX is imported from node_modules, whose path holds its version.
+parts['Formula rendering (KaTeX)'] = Object.keys(manifest).find((key) => /katex\.m?js$/.test(key))
 const rows = Object.entries(parts).map(([name, key]) => {
   if (!manifest[key]) return { name, kB: null }
   const files = [...closure(key)].filter((f) => key === 'index.html' || !shell.has(f))

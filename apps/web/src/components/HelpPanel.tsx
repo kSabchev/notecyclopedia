@@ -1,4 +1,5 @@
-import type { AiUsage, DocJSON } from '@nc/shared'
+import type { DocJSON } from '@nc/doc'
+import type { AiUsage } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -6,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { api, streamChat } from '../lib/api'
 import { activityLabel, formatCost } from '../lib/format'
 import { stashAppend } from '../lib/page-draft'
+import { keys } from '../lib/queryKeys'
 import { CloseIcon, SparkIcon } from './Icons'
 import { Markdown } from './Markdown'
 import { FormulaPin } from './PinStar'
@@ -28,7 +30,7 @@ function FormulaCard({
 }) {
   const { t } = useTranslation()
   const related = useQuery({
-    queryKey: ['formula-related', pageId, nodeId],
+    queryKey: keys.formulas.related(pageId, nodeId),
     queryFn: () => api.formulaRelated(pageId, nodeId),
   })
   // Calculators embedded in this page (calculator and plot blocks), from the page itself.

@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import type { AiUsage } from '@nc/shared'
 import { env } from '../env'
 import { HttpError } from '../http'
+import { errorFields, log } from '../log'
 import { type ClaudeUsage, assertAiBudget, estimateCost, recordClaudeCall } from './claude-usage'
 
 const client = env.anthropicKey ? new Anthropic({ apiKey: env.anthropicKey }) : null
@@ -69,7 +70,7 @@ export interface ClaudeCallOptions {
 /** Turn SDK errors into messages the user can act on; other errors pass through. */
 function toHttpError(operation: string, error: unknown): unknown {
   if (error instanceof Anthropic.APIConnectionError) {
-    console.error(`[${operation}] Could not connect to the Anthropic API:`, error.message)
+    log.error('claude unreachable', { operation, ...errorFields(error) })
     return new HttpError(
       502,
       'Could not connect to Claude. Check the server internet connection and try again.',
@@ -78,7 +79,7 @@ function toHttpError(operation: string, error: unknown): unknown {
   if (error instanceof Anthropic.RateLimitError)
     return new HttpError(503, 'Claude is receiving too many requests right now. Try again in a minute.')
   if (error instanceof Anthropic.APIError) {
-    console.error(`[${operation}] Claude API returned ${error.status}:`, error.message)
+    log.error('claude refused', { operation, claudeRequestId: error.requestID, ...errorFields(error) })
     return new HttpError(502, 'Claude could not complete the request. Check the server logs and try again.')
   }
   return error

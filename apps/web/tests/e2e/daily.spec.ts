@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // Claude is not called in tests: the daily-question API is answered here; the rest of the app is real.
 test('today’s question is made on request, then answered, expanded, checked and saved', async ({

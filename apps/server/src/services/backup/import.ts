@@ -2,18 +2,13 @@ import { randomUUID } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
 import { mkdir, mkdtemp, rename, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
-import {
-  type DocJSON,
-  docToText,
-  extractFormulas,
-  remapImageFiles,
-  remapPageLinks,
-  withBlockIds,
-} from '@nc/shared'
+import { type DocJSON, extractFormulas, remapImageFiles, remapPageLinks, withBlockIds } from '@nc/doc'
+import { docToText } from '@nc/shared'
 import { eq } from 'drizzle-orm'
 import { db, schema } from '../../db'
 import { env } from '../../env'
 import { HttpError } from '../../http'
+import { errorFields, log } from '../../log'
 import { fileType } from '../file-types'
 import { queueIngest, queueReindexPage } from '../jobs'
 import { syncReferences, syncTerms } from '../term-index'
@@ -327,7 +322,7 @@ export async function restoreBackup(userId: string, archivePath: string) {
       }
     }
     if (pageIndexError) {
-      console.error('[backup] Failed to rebuild one or more page indexes', pageIndexError)
+      log.warn('restored pages not all indexed', errorFields(pageIndexError))
       warnings.push('page-index')
     }
     let fileQueueError: unknown = null
@@ -340,7 +335,7 @@ export async function restoreBackup(userId: string, archivePath: string) {
       }
     }
     if (fileQueueError) {
-      console.error('[backup] Failed to queue one or more uploaded files for indexing', fileQueueError)
+      log.warn('restored uploads not all queued for indexing', errorFields(fileQueueError))
       warnings.push('file-index')
     }
     return {

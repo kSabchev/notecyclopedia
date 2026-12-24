@@ -1,4 +1,4 @@
-import { type DocJSON, extractFormulas, withBlockIds } from '@nc/shared'
+import { type DocJSON, extractFormulas, withBlockIds } from '@nc/doc'
 import { and, eq, isNull, notInArray, or, sql } from 'drizzle-orm'
 import { db, schema } from '../db'
 

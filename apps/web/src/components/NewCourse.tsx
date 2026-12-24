@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 import { Spinner } from './feedback'
 import { ErrorNote, btn, inputCls } from './ui'
 
@@ -16,7 +17,7 @@ export function NewCourse({ onDone, autoFocus = false }: { onDone?: () => void; 
   const create = useMutation({
     mutationFn: () => api.courses.create({ name, color }),
     onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ['courses'] })
+      await qc.invalidateQueries({ queryKey: keys.courses })
       onDone?.()
     },
   })

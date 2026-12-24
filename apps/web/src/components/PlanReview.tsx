@@ -1,13 +1,12 @@
+import type { ExamPlan, PageSummary } from '@nc/shared'
 import {
-  type ExamPlan,
   type ExamPlanDay,
   type LectureCoverage,
-  type PageSummary,
   type PlanChange,
   applyPlanChanges,
   planChanges,
   planCoverage,
-} from '@nc/shared'
+} from '@nc/study'
 import { useQuery } from '@tanstack/react-query'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'

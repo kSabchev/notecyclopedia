@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // No AI: the problem, the check and the solution all come from the calculator.
 test('a practice problem from a calculator: new numbers, answers checked, solution on request', async ({

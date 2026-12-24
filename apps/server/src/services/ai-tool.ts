@@ -1,7 +1,9 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import { type AiUsage, issuesText } from '@nc/shared'
+import { issuesText } from '@nc/format'
+import type { AiUsage } from '@nc/shared'
 import type { z } from 'zod'
 import { HttpError } from '../http'
+import { log } from '../log'
 import { UsageMeter, createMessage, modelFor } from './claude-client'
 
 /** What a tool's answer turned into: the value, or what was wrong with it (sent back to Claude on a retry). */
@@ -21,14 +23,14 @@ export function fromSchema<T>(schema: z.ZodType<T>): (input: unknown) => ToolOut
  * hold the user's notes) and throws a 502 with `message`.
  */
 export function invalidAnswer(
-  log: string,
+  operation: string,
   error: { issues: { code: string; path: (string | number)[] }[] },
   message: string,
 ): never {
-  console.error(
-    log,
-    error.issues.map(({ code, path }) => ({ code, path })),
-  )
+  log.error('invalid AI answer', {
+    operation,
+    issues: error.issues.map(({ code, path }) => ({ code, path })),
+  })
   throw new HttpError(502, message)
 }
 

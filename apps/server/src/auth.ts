@@ -1,4 +1,4 @@
-import { DEFAULT_TIME_ZONE } from '@nc/shared'
+import { DEFAULT_TIME_ZONE } from '@nc/study'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { db, schema } from './db'

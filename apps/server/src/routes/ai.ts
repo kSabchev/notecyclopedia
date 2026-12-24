@@ -1,16 +1,12 @@
-import {
-  AI_MODES,
-  type AiCitation,
-  type AiStreamEvent,
-  type CalculatorSpec,
-  type WidgetAttrs,
-} from '@nc/shared'
+import type { CalculatorSpec } from '@nc/calc'
+import { AI_MODES, type AiCitation, type AiStreamEvent, type WidgetAttrs } from '@nc/shared'
 import { and, asc, desc, eq, lt } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
 import { assertCourse, loadPage } from '../access'
 import { db, schema } from '../db'
 import { HttpError, localeInput, me, notFound, param } from '../http'
+import { errorFields, log } from '../log'
 import { remembered } from '../services/ai-results'
 import { generateCalculators } from '../services/calculator-generation'
 import { calculatorLibrary } from '../services/calculator-library'
@@ -323,7 +319,7 @@ ai.post('/chat', async (req, res) => {
       }
     }
   } catch (e) {
-    console.error('[ai]', e)
+    log.error('chat answer failed', errorFields(e))
     send({ type: 'error', message: (e as Error).message })
   }
 

@@ -1,16 +1,14 @@
 import type Anthropic from '@anthropic-ai/sdk'
+import { extractTerms, markdownBlocks, sectionOf } from '@nc/doc'
 import {
   type AiUsage,
   type DailyExpansionKind,
   type DailyQuestion,
   type Locale,
   docToText,
-  extractTerms,
-  localDate,
-  markdownBlocks,
   notesLanguage,
-  sectionOf,
 } from '@nc/shared'
+import { localDate } from '@nc/study'
 import { and, asc, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { memberCourseIds } from '../access'

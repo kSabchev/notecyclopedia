@@ -1,18 +1,14 @@
 import type Anthropic from '@anthropic-ai/sdk'
+import type { DocJSON } from '@nc/doc'
 import {
-  ALL_WEEKDAYS,
   type AiUsage,
   type Confidence,
-  type DocJSON,
   type ExamPlan,
-  type ExamPlanItem,
   type Locale,
   type PageType,
-  daysBetween,
-  examLectures,
   notesLanguage,
-  studyDates,
 } from '@nc/shared'
+import { ALL_WEEKDAYS, type ExamPlanItem, daysBetween, examLectures, studyDates } from '@nc/study'
 import { and, asc, eq, inArray, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db, schema } from '../../db'

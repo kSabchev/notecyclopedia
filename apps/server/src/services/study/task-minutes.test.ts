@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { DocJSON } from '@nc/shared'
+import type { DocJSON } from '@nc/doc'
 import { type PlanPage, planPageLine } from './exam-plan'
 import { pageMinutes } from './task-minutes'
 

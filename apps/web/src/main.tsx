@@ -3,6 +3,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import i18n, { i18nReady } from './i18n'
+import { startReports } from './lib/reports'
 import { initializeTheme } from './lib/theme'
 import { router } from './router'
 import './styles.css'
@@ -27,6 +28,7 @@ window.addEventListener('load', () => {
   } catch {}
 })
 initializeTheme()
+startReports(router)
 
 // Keep Vite's development server and live reload outside service worker control.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

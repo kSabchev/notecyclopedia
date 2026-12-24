@@ -1,13 +1,13 @@
-import type {
-  AiAttachment,
-  AiCitation,
-  AiMode,
-  AiUsage,
-  CalculatorSpec,
-  QuickCheck as QuickCheckData,
-  WidgetAttrs,
+import type { CalculatorSpec } from '@nc/calc'
+import {
+  AI_MODES,
+  type AiAttachment,
+  type AiCitation,
+  type AiMode,
+  type AiUsage,
+  type QuickCheck as QuickCheckData,
+  type WidgetAttrs,
 } from '@nc/shared'
-import { AI_MODES } from '@nc/shared'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
@@ -19,8 +19,7 @@ import {
   GeneratedCalculator,
   SaveToPage,
   ShownCalculator,
-  ShownOrbit,
-  ShownTransfer,
+  ShownDiagram,
   UsageLine,
   answerOrigin,
 } from '../components/ai/AnswerExtras'
@@ -31,6 +30,8 @@ import { Spinner, Thinking, usePageTitle } from '../components/feedback'
 import { ErrorNote, btn } from '../components/ui'
 import { api, streamChat } from '../lib/api'
 import { activityLabel } from '../lib/format'
+import { keys } from '../lib/queryKeys'
+import { packBlock } from '../packs'
 
 interface Msg {
   id: string
@@ -79,10 +80,10 @@ export function AiPortal() {
   const autoSent = useRef(false)
   const endRef = useRef<HTMLDivElement>(null)
 
-  const status = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
+  const status = useQuery({ queryKey: keys.aiStatus, queryFn: api.ai.status })
   const checkId = mode === 'check' && !search.q ? search.pageId : undefined
   const checkPage = useQuery({
-    queryKey: ['page', checkId],
+    queryKey: keys.page(checkId),
     queryFn: () => api.pages.get(checkId ?? ''),
     enabled: !!checkId,
   })
@@ -147,7 +148,7 @@ export function AiPortal() {
       if ((e as Error).name !== 'AbortError') setError((e as Error).message)
     } finally {
       setStreaming(false)
-      qc.invalidateQueries({ queryKey: ['ai-threads'] })
+      qc.invalidateQueries({ queryKey: keys.aiThreads })
     }
   }
 
@@ -268,16 +269,13 @@ export function AiPortal() {
                   </div>
                 )}
               </article>
-              {m.widgets?.map((w, i) =>
-                w.kind === 'orbit' ? (
-                  <ShownOrbit key={JSON.stringify(w.elements)} widget={w} />
-                ) : w.kind === 'transfer' ? (
-                  <ShownTransfer key={`${w.body}:${w.r1}:${w.r2}`} widget={w} />
-                ) : w.kind === 'calculator' ? (
+              {m.widgets?.map((w, i) => {
+                if (w.kind === 'calculator')
                   // biome-ignore lint/suspicious/noArrayIndexKey: widgets of an answer are only appended
-                  <ShownCalculator key={i} widget={w} />
-                ) : null,
-              )}
+                  return <ShownCalculator key={i} widget={w} />
+                const block = packBlock(w.kind)
+                return block && <ShownDiagram key={JSON.stringify(w)} block={block} widget={w} />
+              })}
               {m.calculators?.map((spec, i) => {
                 const origin = answerOrigin(search.pageId, m.citations, courseIds)
                 // biome-ignore lint/suspicious/noArrayIndexKey: calculators of an answer are only appended

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // No AI: the saved questions are course questions, written here; suggestions come from the real server.
 test('suggestions on Home and Practise start practice and follow the ratings', async ({ page }) => {

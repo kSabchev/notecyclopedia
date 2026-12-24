@@ -1,9 +1,11 @@
-import { type Calculator, practiceProblem } from '@nc/shared'
+import { practiceProblem } from '@nc/calc'
+import type { Calculator } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { keys, studyKeys } from '../lib/queryKeys'
 import { Markdown } from './Markdown'
 import { PracticeProblem } from './calculator/PracticeProblem'
 import { Empty, SectionHeader, btn } from './ui'
@@ -13,7 +15,7 @@ import { Empty, SectionHeader, btn } from './ui'
 /** Today's daily question, or a way to get it; its answer and the archive are on Daily questions. */
 export function TodaysQuestion() {
   const { t } = useTranslation()
-  const today = useQuery({ queryKey: ['daily', 'today'], queryFn: api.daily.today })
+  const today = useQuery({ queryKey: studyKeys.daily.today, queryFn: api.daily.today })
   const q = today.data?.question
   const rating =
     q?.rating === 'got' ? t('lectures.gotIt') : q?.rating === 'missed' ? t('lectures.notYet') : null
@@ -53,7 +55,7 @@ export function PracticeProblems({ courseId, lecture }: { courseId: string; lect
   const { t } = useTranslation()
   const [open, setOpen] = useState<string | null>(null)
   const calculators = useQuery({
-    queryKey: ['calculators'],
+    queryKey: keys.calculators,
     queryFn: api.calculators.list,
     select: (rows) => rows.filter((c) => !c.archivedAt),
   })

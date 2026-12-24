@@ -18,7 +18,11 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",
+    "@nc/calc": "workspace:*",
+    "@nc/doc": "workspace:*",
+    "@nc/format": "workspace:*",
     "@nc/shared": "workspace:*",
+    "@nc/study": "workspace:*",
     "archiver": "^8.0.0",
     "better-auth": "^1.7.10",
     "drizzle-orm": "^0.45.4",
@@ -40,6 +44,7 @@
     "@types/unzipper": "^0.10.11",
     "drizzle-kit": "^0.31.11",
     "tsup": "^9.0.0",
+    "typescript": "^5.7.3",
     "tsx": "^4.23.15"
   }
 }

@@ -17,6 +17,7 @@ import { api } from '../lib/api'
 import { useDayLabel } from '../lib/format'
 import { type CourseOption, useLectureExtras, useTaken } from '../lib/lectures'
 import { type PlanTask, courseAnchor, lectureAnchor, usePlanTasks } from '../lib/links'
+import { keys, studyKeys } from '../lib/queryKeys'
 
 type Original = FileAsset & { lectureNumber: number }
 
@@ -28,13 +29,13 @@ type Original = FileAsset & { lectureNumber: number }
 export function Lectures() {
   const { t } = useTranslation()
   usePageTitle(t('lectures.title'))
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const editable = courses.data?.filter((c) => c.role !== 'viewer') ?? []
   const [editing, setEditing] = useState(false)
   const extras = useLectureExtras()
   const pages = useQueries({
     queries: (courses.data ?? []).map((c) => ({
-      queryKey: ['pages', 'course', c.id],
+      queryKey: keys.pages.ofCourse(c.id),
       queryFn: () => api.pages.list(c.id),
     })),
   })
@@ -61,8 +62,8 @@ export function Lectures() {
     if (loaded && target) document.getElementById(target)?.scrollIntoView({ block: 'start' })
   }, [loaded, target])
   const article = useArticleDraft()
-  const ai = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
-  const quizStats = useQuery({ queryKey: ['quiz-stats'], queryFn: api.lectures.quizStats })
+  const ai = useQuery({ queryKey: keys.aiStatus, queryFn: api.ai.status })
+  const quizStats = useQuery({ queryKey: studyKeys.quizStats, queryFn: api.lectures.quizStats })
 
   // The draft of an article from an original, to review and save, in place of the lectures.
   if (article.editor) return article.editor
@@ -169,7 +170,8 @@ function MoveLecture({
         withParts,
       }),
     onSuccess: () => {
-      for (const key of ['files', 'pages', 'calculators', 'page']) qc.invalidateQueries({ queryKey: [key] })
+      for (const queryKey of [keys.files.any, keys.pages.any, keys.calculators, keys.anyPage])
+        qc.invalidateQueries({ queryKey })
       onDone()
     },
   })

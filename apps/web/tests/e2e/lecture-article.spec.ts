@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // Claude is not called in tests: the article draft and the quiz are answered here, the rest of the app is real.
 const draft = {

@@ -1,4 +1,5 @@
-import { type CalculatorIssue, type CalculatorReview, type CalculatorSpec, diffSpecs } from '@nc/shared'
+import { type CalculatorIssue, type CalculatorSpec, diffSpecs } from '@nc/calc'
+import type { CalculatorReview } from '@nc/shared'
 import { useTranslation } from 'react-i18next'
 import { formatCost } from '../../lib/format'
 import { btn } from '../ui'

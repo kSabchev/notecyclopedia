@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('uploads can be searched, filtered and paged; the backup page says when the last backup was', async ({
   page,
@@ -116,7 +116,7 @@ test('an unknown address or course says so, and tabs carry the page title', asyn
   await expect(page).toHaveURL('/')
   await expect(page).toHaveTitle('Home · Notecyclopedia')
 
-  await page.goto('/no-such-place')
+  await page.goto('/no-such-place', { waitUntil: 'load' })
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
   await page.getByRole('link', { name: 'Go home' }).click()
   await expect(page).toHaveURL('/')

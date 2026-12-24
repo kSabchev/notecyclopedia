@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('lectures in order from the sidebar, descriptions under formulas, and useful links', async ({
   page,

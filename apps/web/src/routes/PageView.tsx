@@ -1,4 +1,5 @@
-import { fileSlug, pageMarkdown } from '@nc/shared'
+import { pageMarkdown } from '@nc/doc'
+import { fileSlug } from '@nc/format'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate, useParams } from '@tanstack/react-router'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
@@ -13,6 +14,7 @@ import { LectureLabel, OriginalLink } from '../components/LectureLinks'
 import { useRememberPage } from '../components/OfflineReader'
 import { type HelpKind, type HelpTarget, SelectionHelp } from '../components/ReadingHelp'
 import { SaveOffline } from '../components/SaveOffline'
+import { loadKatex } from '../components/Tex'
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { Bibliography } from '../components/page/Bibliography'
 import { MoveToCourse } from '../components/page/MoveToCourse'
@@ -27,11 +29,15 @@ import { downloadText } from '../lib/download'
 import { timeAgo } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
 import { forgetLesson } from '../lib/offlineLesson'
+import { keys, studyKeys } from '../lib/queryKeys'
 
 type Tab = 'read' | 'source' | 'history'
 
 // The help panel (and the Markdown renderer for its answers) loads when a question is first asked.
 const HelpPanel = lazy(() => import('../components/HelpPanel'))
+
+// Lectures have formulas: fetch what draws them alongside the page, not after it.
+void loadKatex()
 
 export function PageView() {
   const { t } = useTranslation()
@@ -56,7 +62,7 @@ export function PageView() {
         image.loading = 'eager'
         return image.decode()
       })
-      await Promise.allSettled([document.fonts.ready, ...figures])
+      await Promise.allSettled([loadKatex(), document.fonts.ready, ...figures])
       if (root.isConnected) window.print()
     } finally {
       setPrinting(false)
@@ -65,7 +71,7 @@ export function PageView() {
   const openHelp = (target: HelpTarget, kind: HelpKind | null) =>
     setHelp((h) => ({ target, kind, id: (h?.id ?? 0) + 1 }))
   const remember = useRememberPage()
-  const page = useQuery({ queryKey: ['page', pageId], queryFn: () => api.pages.get(pageId), staleTime: 0 })
+  const page = useQuery({ queryKey: keys.page(pageId), queryFn: () => api.pages.get(pageId), staleTime: 0 })
   const presentation = usePresentation(reading, page.isSuccess && tab === 'read' ? page.data.id : undefined)
   useEffect(() => {
     if (!page.isFetchedAfterMount || page.isFetching) return
@@ -84,11 +90,11 @@ export function PageView() {
     visited.current = pageId
     api.pages
       .visit(pageId)
-      .then(() => qc.invalidateQueries({ queryKey: ['study', 'where'] }))
+      .then(() => qc.invalidateQueries({ queryKey: studyKeys.where }))
       .catch(() => {})
   }, [page.data, pageId, qc])
   const extras = useLectureExtras()
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const hash = useLocation({ select: (l) => l.hash })
   // A link to a term (`#<heading id>`) scrolls to that heading and highlights it briefly.
   // biome-ignore lint/correctness/useExhaustiveDependencies: run again once the page content has rendered
@@ -104,7 +110,7 @@ export function PageView() {
     return () => cancelAnimationFrame(frame)
   }, [hash, tab, page.data?.content])
   const files = useQuery({
-    queryKey: ['files', 'page', pageId],
+    queryKey: keys.files.ofPage(pageId),
     queryFn: () => api.files.list({ pageId }),
     refetchInterval: (q) =>
       q.state.data?.some((f) => f.status === 'uploaded' || f.status === 'processing') ? 2000 : false,
@@ -115,7 +121,7 @@ export function PageView() {
     onSuccess: () => {
       remember(pageId, null)
       forgetLesson(pageId)
-      qc.invalidateQueries({ queryKey: ['pages'] })
+      qc.invalidateQueries({ queryKey: keys.pages.any })
       toast(t('toast.deleted'))
       navigate({ to: '/wiki' })
     },

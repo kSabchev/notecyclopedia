@@ -1,3 +1,4 @@
+import { sectionOf } from '@nc/doc'
 import {
   type Course,
   type CourseOverviewData,
@@ -8,7 +9,6 @@ import {
   type TodaysRevision,
   docToText,
   pageConcepts,
-  sectionOf,
 } from '@nc/shared'
 import { z } from 'zod'
 import { MAX_PAGE_TEXT, byLecture, formulaLine, lectureLabel, overviewText } from '../format'

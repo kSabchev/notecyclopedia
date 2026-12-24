@@ -505,3 +505,37 @@ of 2.4. Migrations `0037_mock_exams` and `0038_plan_scope`. No dependency added.
   calculations; one real run is needed before relying on it.
 - Final: lint, typecheck, docs check and build passed; 233 shared, 247 server (coverage 96.02 / 86.24 / 88.39) and 10 MCP
   tests; all 79 browser tests with two workers, on the first full run. Not checked: Windows and physical phones.
+
+## One meaning for formulas, packages, engineering health and speed
+
+24 December 2026, `feat/one-meaning-and-modules` on `2981772`, Linux (Node 22, Postgres 16 with pgvector). Migration
+`0039_feature_usage`. No new dependency: vitest moved to the root, and the server's tests use TypeScript.
+
+- **Formulas.** Before: `atan(1) / deg` gave 0.785 in the app and 45 in the exports, `x % 0` gave a number, and
+  negative `%`, half rounding, `xor` and fractional powers of negative numbers differed between exports. Python exports
+  failed on LaTeX in the theory and on reserved words. After: 75 hand-worked values and 400 random formulas agree in the
+  app, JavaScript, Python 3.13 and a workbook recalculated by LibreOffice. Excel itself was not used. The random
+  formulas found one more case, a failed part inside a comparison, which is fixed.
+- **Packages.** The prompts and tool definitions were compared before and after: the same text, with the four chat tools
+  in another order. The English and Bulgarian text compared equal before and after the split by area. Bundles beyond the
+  shell stayed within 5 kB; the orbit diagram grew from 20.6 to 25.3 kB, as it now comes with the transfer diagram.
+- **API contract.** All 247 server tests passed on the first run with the check on, reaching 100 of the web app's 114
+  typed calls; `contract.integration.test.ts` adds the other 14. `contract.test.ts` shows that a missing, retyped or
+  unknown value fails.
+  [CI](https://github.com/kSabchev/notecyclopedia/actions/runs/51566042249) then failed three server tests with
+  `fetch failed`, while the same commit passed in its other run: with nothing cached, reading the types blocked a test for
+  seconds and its open connection timed out. A forced 8 s delay gave the same error twice; read before the server
+  listens, as now, it passed twice.
+- **Logs.** A database error with a course name in it, and a web app error quoting a note, were logged without either.
+- **Evals.** `database-cases.test.ts` runs the five new cases with made-up good and bad answers. **They have not been
+  run against Claude.**
+- **Browser tests.** With `goto` waiting for readiness, three tests of screens outside the app's layout needed to opt
+  out. The new copy-and-paste test failed once in a full run: its paste came before the editor had seen the cursor
+  move. It now types first, and passed 10 of 10 repeats with three workers.
+- **Speed.** Measured as described under [Performance](development.md#performance). The server sent its files
+  uncompressed until now.
+- Usage screen inspected at desktop and 360 px, with its empty state.
+- Final: lint with the boundary check, typecheck, docs check and build passed; 262 package tests, 266 server (coverage 97.23 /
+  87.15 / 89.91) and 10 MCP tests with none skipped; all 83 browser tests with two workers, on the second full run. The
+  Docker steps' commands were run in a fresh copy on Linux, not in Docker. Not checked: Windows, Excel and physical
+  phones.

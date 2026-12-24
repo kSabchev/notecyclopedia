@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('math left as $…$ text is tidied into typeset math, and typing $…$ makes inline math', async ({
   page,

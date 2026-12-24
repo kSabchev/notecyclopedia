@@ -1,14 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import {
-  type AiUsage,
-  type DocJSON,
-  type Locale,
-  type PageType,
-  inlineContent,
-  notesLanguage,
-  pageLink,
-  tidyLatex,
-} from '@nc/shared'
+import { type DocJSON, inlineContent, pageLink, tidyLatex } from '@nc/doc'
+import { type AiUsage, type Locale, type PageType, notesLanguage } from '@nc/shared'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../db'

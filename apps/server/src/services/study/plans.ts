@@ -1,4 +1,5 @@
-import { type ExamPlan, overdueTasks } from '@nc/shared'
+import type { ExamPlan } from '@nc/shared'
+import { overdueTasks } from '@nc/study'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { courseRole, memberCourseIds } from '../../access'

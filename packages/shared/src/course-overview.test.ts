@@ -1,5 +1,6 @@
+import type { CalculatorSpec } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
 import { describe, expect, it } from 'vitest'
-import type { CalculatorSpec } from './calculator'
 import {
   SUMMARY_SOURCE_LIMIT,
   calculatorNotation,
@@ -9,7 +10,6 @@ import {
   summaryKey,
   summarySource,
 } from './course-overview'
-import type { DocJSON } from './types'
 
 const text = (t: string) => ({ type: 'text', text: t })
 const p = (...parts: object[]) => ({ type: 'paragraph', content: parts })

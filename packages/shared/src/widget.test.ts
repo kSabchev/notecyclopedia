@@ -1,6 +1,6 @@
+import type { CalculatorSpec } from '@nc/calc'
 import { describe, expect, it } from 'vitest'
-import type { CalculatorSpec } from './calculator'
-import { docToText } from './doc'
+import { docToText } from './text'
 import { defaultPlotRange, fitExample, invalidWidget, openingInputs, samplePlot } from './widget-runtime'
 
 const spec: CalculatorSpec = {

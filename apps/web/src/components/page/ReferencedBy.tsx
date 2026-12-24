@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
+import { keys } from '../../lib/queryKeys'
 import type { docHeadings } from '../DocView'
 import { Eyebrow } from '../ui'
 
@@ -12,7 +13,7 @@ export function ReferencedBy({
 }: { pageId: string; headings: ReturnType<typeof docHeadings> }) {
   const { t } = useTranslation()
   const references = useQuery({
-    queryKey: ['references', pageId],
+    queryKey: keys.references(pageId),
     queryFn: () => api.pages.references(pageId),
   })
   if (!references.data?.length) return null

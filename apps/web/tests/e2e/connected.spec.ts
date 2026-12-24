@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { appToday } from './today'
 
 test('pages, lectures, exam prep tasks, calculators and courses link to one another', async ({ page }) => {

@@ -7,6 +7,7 @@ import { api } from '../lib/api'
 import { useDayLabel } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
 import { usePlanTasks } from '../lib/links'
+import { keys } from '../lib/queryKeys'
 import { LectureLabel, OriginalLink } from './LectureLinks'
 import { Eyebrow } from './ui'
 
@@ -41,12 +42,12 @@ export function Connections({
   const extras = useLectureExtras()
   const tasksFor = usePlanTasks()
   const pages = useQuery({
-    queryKey: ['pages', 'course', courseId],
+    queryKey: keys.pages.ofCourse(courseId),
     queryFn: () => api.pages.list(courseId ?? undefined),
     enabled: !!courseId,
   })
   const calculators = useQuery({
-    queryKey: ['calculators'],
+    queryKey: keys.calculators,
     queryFn: api.calculators.list,
     select: (rows: Calculator[]) => rows.filter((c) => !c.archivedAt),
   })

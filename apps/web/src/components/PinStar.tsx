@@ -2,10 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type KeyboardEvent, type MouseEvent, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 
 /** Your pinned formulas, shared by the home page, the formula list, the reader and the formula card. */
 export function usePinnedFormulas() {
-  return useQuery({ queryKey: ['formulas', 'pinned'], queryFn: () => api.formulas(true) })
+  return useQuery({ queryKey: keys.formulas.pinned, queryFn: () => api.formulas(true) })
 }
 
 /** Whether you pinned the formula block `nodeId` of page `pageId`. */
@@ -33,8 +34,8 @@ export function PinStar({
     onError: () => setOn(pinned),
     onSuccess: () =>
       Promise.all([
-        qc.invalidateQueries({ queryKey: ['formulas'] }),
-        qc.invalidateQueries({ queryKey: ['overview'] }),
+        qc.invalidateQueries({ queryKey: keys.formulas.any }),
+        qc.invalidateQueries({ queryKey: keys.overview.any }),
       ]),
   })
   if (!nodeId) return null

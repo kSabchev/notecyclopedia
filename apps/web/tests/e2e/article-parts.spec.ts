@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // Claude is not called in tests: the plan and the parts are answered here, the rest of the app is real.
 const partDraft = (n: number) => ({

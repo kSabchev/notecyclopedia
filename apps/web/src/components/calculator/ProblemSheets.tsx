@@ -1,4 +1,5 @@
-import { type CalculatorSpec, type ProblemSetVariant, formatValue } from '@nc/shared'
+import type { CalculatorSpec, ProblemSetVariant } from '@nc/calc'
+import { formatValue } from '@nc/format'
 import { useTranslation } from 'react-i18next'
 import { CalculationSteps } from './CalculationSteps'
 import { GivenValues } from './GivenValues'

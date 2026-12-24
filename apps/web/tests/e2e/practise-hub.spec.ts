@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // No AI: today's question and the saved questions are answered here; the calculator and its problems are real.
 test('Practise gathers today’s question, practice problems and saved questions in one place', async ({

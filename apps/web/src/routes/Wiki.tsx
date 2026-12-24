@@ -7,18 +7,19 @@ import { GroupingToggle, PageList, useGrouping } from '../components/PageList'
 import { SkeletonList, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, btn } from '../components/ui'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 
 export function Wiki() {
   const { t } = useTranslation()
   usePageTitle(t('nav.wiki'))
   const qc = useQueryClient()
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const [editing, setEditing] = useState(false)
   const [grouping, setGrouping] = useGrouping()
   const [draggedCourseId, setDraggedCourseId] = useState<string>()
   const reorder = useMutation({
     mutationFn: (courseIds: string[]) => api.courses.reorder(courseIds),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['courses'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.courses }),
   })
   const moveCourse = (from: number, to: number) => {
     const rows = courses.data

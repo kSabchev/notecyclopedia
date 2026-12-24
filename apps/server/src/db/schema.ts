@@ -1,21 +1,20 @@
+import type { CalculatorSpec } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
 import {
   AI_MODES,
   type AiAttachment,
   type AiCitation,
   type AiUsage,
-  type CalculatorSpec,
-  DEFAULT_TIME_ZONE,
   type DailyQuestion,
-  type DocJSON,
   type ExamPlan,
   type MockExamQuestion,
   type MockExamResult,
   PAGE_TYPES,
-  type PlanFile,
   type QuickCheck,
   TOKEN_SCOPES,
   type WidgetAttrs,
 } from '@nc/shared'
+import { DEFAULT_TIME_ZONE, type PlanFile } from '@nc/study'
 import { sql } from 'drizzle-orm'
 import {
   type AnyPgColumn,
@@ -819,4 +818,20 @@ export const claudeApiCalls = pgTable(
     // Covers per-user lookups and the daily budget check (user + time window).
     index('claude_api_calls_user_created_idx').on(t.userId, t.createdAt),
   ],
+)
+
+/**
+ * How often each feature is used, counted per day for everyone together (no user, page or course), so choices about
+ * the app rest on data. See services/feature-usage.ts.
+ */
+export const featureUsage = pgTable(
+  'feature_usage',
+  {
+    /** UTC, YYYY-MM-DD. */
+    day: text('day').notNull(),
+    /** An action such as `mock-exam`, or a screen such as `/lectures`. */
+    feature: text('feature').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.feature] })],
 )

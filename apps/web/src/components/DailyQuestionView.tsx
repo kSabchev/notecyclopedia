@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { formatCost } from '../lib/format'
-import { invalidateQuiz } from '../lib/queryKeys'
+import { invalidateQuiz, keys, studyKeys } from '../lib/queryKeys'
 import { Markdown } from './Markdown'
 import { Spinner } from './feedback'
 import { ErrorNote, btn, inputCls } from './ui'
@@ -22,11 +22,17 @@ export function DailyQuestionView({ question: q }: { question: DailyQuestion }) 
   const [checking, setChecking] = useState(false)
   const [mine, setMine] = useState('')
   const update = (next: DailyQuestion) => {
-    qc.setQueryData(['daily', 'today'], (old: { day: string; question: DailyQuestion | null } | undefined) =>
-      old?.question?.id === next.id ? { ...old, question: next } : old,
+    qc.setQueryData(
+      studyKeys.daily.today,
+      (old: { day: string; question: DailyQuestion | null } | undefined) =>
+        old?.question?.id === next.id ? { ...old, question: next } : old,
     )
-    qc.setQueriesData({ queryKey: ['daily', 'list'] }, (old: InfiniteData<DailyQuestion[]> | undefined) =>
-      old ? { ...old, pages: old.pages.map((page) => page.map((x) => (x.id === next.id ? next : x))) } : old,
+    qc.setQueriesData(
+      { queryKey: studyKeys.daily.lists },
+      (old: InfiniteData<DailyQuestion[]> | undefined) =>
+        old
+          ? { ...old, pages: old.pages.map((page) => page.map((x) => (x.id === next.id ? next : x))) }
+          : old,
     )
   }
   const expand = useMutation({
@@ -41,14 +47,14 @@ export function DailyQuestionView({ question: q }: { question: DailyQuestion }) 
         story: t('daily.story'),
         advanced: t('daily.advanced'),
       }),
-    onSuccess: () => q.pageId && qc.invalidateQueries({ queryKey: ['page', q.pageId] }),
+    onSuccess: () => q.pageId && qc.invalidateQueries({ queryKey: keys.page(q.pageId) }),
   })
   // Daily questions sit in the question bank too, so they take the same Got it / Not yet as quiz questions.
   const rate = useMutation({
     mutationFn: (rating: QuizRating | null) => api.lectures.rateQuestion(q.questionId as string, rating),
     onMutate: (rating) => update({ ...q, rating }),
     onSettled: () => {
-      qc.invalidateQueries({ queryKey: ['daily'] })
+      qc.invalidateQueries({ queryKey: studyKeys.daily.any })
       invalidateQuiz(qc)
     },
   })

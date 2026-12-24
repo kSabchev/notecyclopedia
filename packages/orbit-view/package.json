@@ -1,0 +1,28 @@
+{
+  "name": "@nc/orbit-view",
+  "license": "MIT",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@nc/format": "workspace:*",
+    "@nc/orbit": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-i18next": ">=15"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "i18next": "^26.5.2",
+    "react": "^19.3.1",
+    "react-i18next": "^17.1.0"
+  }
+}

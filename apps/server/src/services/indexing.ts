@@ -1,6 +1,7 @@
-import { chunkText } from '@nc/shared'
+import { chunkText } from '@nc/doc'
 import { and, eq } from 'drizzle-orm'
 import { db, schema } from '../db'
+import { errorFields, log } from '../log'
 import { embed } from './embeddings'
 
 /** Replace the retrieval chunks of one page or file. */
@@ -13,7 +14,7 @@ export async function reindexSource(
 ) {
   const parts = text.trim() ? chunkText(text).map((c) => `${title}\n\n${c}`) : []
   const vectors = await embed(parts, 'document').catch((e) => {
-    console.warn('Embedding failed, storing chunks without vectors:', (e as Error).message)
+    log.warn('embedding failed, chunks stored without vectors', errorFields(e))
     return null
   })
   await db.transaction(async (tx) => {

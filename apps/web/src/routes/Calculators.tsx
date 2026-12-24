@@ -1,4 +1,4 @@
-import { parseCalculatorJson } from '@nc/shared'
+import { parseCalculatorJson } from '@nc/calc'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Fragment, useState } from 'react'
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Skeleton, SkeletonList, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 
 import { CalculatorDetail } from '../components/calculator/CalculatorDetail'
 import { CalculatorTabs } from '../components/calculator/CalculatorTabs'
@@ -21,8 +22,8 @@ export function Calculators() {
   // From a course page: "Calculators" opens the library filtered to that course.
   const [shownCourse, setShownCourse] = useState(search.course ?? '')
   const [creating, setCreating] = useState(false)
-  const list = useQuery({ queryKey: ['calculators'], queryFn: api.calculators.list })
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const list = useQuery({ queryKey: keys.calculators, queryFn: api.calculators.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const courseName = (id: string | null) =>
     (id && courses.data?.find((c) => c.id === id)?.name) || t('calc.personal')
   // Courses in their own order, untagged calculators last.
@@ -37,7 +38,7 @@ export function Calculators() {
       return api.calculators.create({ spec })
     },
     onSuccess: (c) => {
-      qc.invalidateQueries({ queryKey: ['calculators'] })
+      qc.invalidateQueries({ queryKey: keys.calculators })
       navigate({ to: '/calculators/$calcId', params: { calcId: c.id } })
     },
   })

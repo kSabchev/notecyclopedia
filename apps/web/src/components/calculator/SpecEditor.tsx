@@ -1,8 +1,10 @@
-import { BUILT_IN_CONSTANTS, type CalculatorSpec } from '@nc/shared'
+import type { CalculatorSpec } from '@nc/calc'
+import { BUILT_IN_CONSTANTS } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
+import { keys } from '../../lib/queryKeys'
 import { ErrorNote, btn, inputCls } from '../ui'
 
 /**
@@ -26,7 +28,7 @@ export function SpecEditor({
   const { t } = useTranslation()
   const [constantSelection, setConstantSelection] = useState('')
   const courseConstants = useQuery({
-    queryKey: ['course-constants', courseId],
+    queryKey: keys.constants(courseId),
     queryFn: () => api.courses.constants(courseId ?? ''),
     enabled: !!courseId,
   })

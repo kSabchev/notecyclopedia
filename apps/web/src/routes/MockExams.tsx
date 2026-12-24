@@ -8,7 +8,7 @@ import { SkeletonList, usePageTitle } from '../components/feedback'
 import { Button, Empty, ErrorNote, SectionHeader, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 import { formatCost, timeAgo } from '../lib/format'
-import { studyKeys } from '../lib/queryKeys'
+import { keys, studyKeys } from '../lib/queryKeys'
 
 /** Timed mock exams: start one from your saved questions and calculators, and go back to earlier ones. */
 export function MockExams() {
@@ -17,7 +17,7 @@ export function MockExams() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const search = useSearch({ from: '/app/study/mock' })
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const courseId = search.courseId ?? courses.data?.[0]?.id ?? ''
   const options = useQuery({
     queryKey: studyKeys.mockOptions(courseId),

@@ -1,5 +1,6 @@
-import type { AiCitation, AiUsage, CalculatorSpec, WidgetAttrs } from '@nc/shared'
-import { fileSlug } from '@nc/shared'
+import type { CalculatorSpec } from '@nc/calc'
+import { fileSlug } from '@nc/format'
+import type { AiCitation, AiUsage, WidgetAttrs } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { type ReactNode, Suspense, lazy } from 'react'
@@ -7,17 +8,15 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
 import { formatCost } from '../../lib/format'
 import { stashAppend } from '../../lib/page-draft'
+import { keys } from '../../lib/queryKeys'
+import type { PackBlock } from '../../packs/pack'
 import { Spinner } from '../feedback'
 import { ErrorNote, btn } from '../ui'
 
 /** What an answer can show besides its text: the widgets Claude used, calculators it made, saving it, its cost. */
-// Calculators (math.js) and orbit diagrams load only when an answer shows one.
+// Calculators (math.js) load only when an answer shows one.
 const CalculatorRunner = lazy(() =>
   import('../CalculatorRunner').then((m) => ({ default: m.CalculatorRunner })),
-)
-const OrbitView = lazy(() => import('../widgets/OrbitView').then((m) => ({ default: m.OrbitView })))
-const TransferView = lazy(() =>
-  import('../widgets/transfer/TransferView').then((m) => ({ default: m.TransferView })),
 )
 const loading = <div className="h-24" />
 
@@ -34,44 +33,12 @@ function WidgetCard({ title, action, children }: { title: string; action?: React
   )
 }
 
-/** An orbit diagram the AI showed with its answer, with a link to explore it in the orbit viewer. */
-export function ShownOrbit({ widget }: { widget: Extract<WidgetAttrs, { kind: 'orbit' }> }) {
+/** A subject pack's diagram the AI showed with its answer, with a link to explore it on its own screen. */
+export function ShownDiagram({ block, widget }: { block: PackBlock; widget: WidgetAttrs }) {
   const { t } = useTranslation()
   return (
-    <WidgetCard
-      title={t('widget.orbit')}
-      action={
-        <Link
-          to="/orbit"
-          search={{ body: widget.body, ...widget.elements }}
-          className={btn('secondary', 'sm')}
-        >
-          {t('files.openInViewer')}
-        </Link>
-      }
-    >
-      <OrbitView body={widget.body} elements={widget.elements} view={widget.view ?? undefined} />
-    </WidgetCard>
-  )
-}
-
-/** A Hohmann transfer the AI showed with its answer, with a link to explore it in the transfer viewer. */
-export function ShownTransfer({ widget }: { widget: Extract<WidgetAttrs, { kind: 'transfer' }> }) {
-  const { t } = useTranslation()
-  return (
-    <WidgetCard
-      title={t('widget.transfer')}
-      action={
-        <Link
-          to="/transfer"
-          search={{ body: widget.body, r1: widget.r1, r2: widget.r2 }}
-          className={btn('secondary', 'sm')}
-        >
-          {t('transfer.openViewer')}
-        </Link>
-      }
-    >
-      <TransferView body={widget.body} r1={widget.r1} r2={widget.r2} />
+    <WidgetCard title={t(block.title)} action={<block.Open attrs={widget} />}>
+      <block.View attrs={{ ...widget }} />
     </WidgetCard>
   )
 }
@@ -174,12 +141,12 @@ export function GeneratedCalculator({ spec, origin = {} }: { spec: CalculatorSpe
   const qc = useQueryClient()
   // Tagged like a calculator made in the app: the course and lecture of the page it came from.
   const source = useQuery({
-    queryKey: ['page', origin.pageId],
+    queryKey: keys.page(origin.pageId),
     queryFn: () => api.pages.get(origin.pageId as string),
     enabled: !!origin.pageId,
     retry: false,
   })
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const sourcePage = source.data
   const courseId = sourcePage?.courseId ?? origin.courseId ?? null
   const lectureNumber = sourcePage?.lectureNumber ?? null
@@ -193,7 +160,7 @@ export function GeneratedCalculator({ spec, origin = {} }: { spec: CalculatorSpe
         lectureNumber: courseId ? lectureNumber : null,
         sourcePageId: sourcePage?.id ?? null,
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['calculators'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.calculators }),
   })
   const download = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(spec, null, 2)], { type: 'application/json' }))

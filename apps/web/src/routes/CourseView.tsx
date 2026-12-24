@@ -10,12 +10,13 @@ import { Card, ErrorNote, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 import { useLectureExtras } from '../lib/lectures'
 import { courseAnchor } from '../lib/links'
+import { keys, studyKeys } from '../lib/queryKeys'
 
 /** Quick ways from a course to its lectures, calculators, exam plans and formulas. */
 function CourseLinks({ courseId }: { courseId: string }) {
   const { t } = useTranslation()
   const extras = useLectureExtras()
-  const plans = useQuery({ queryKey: ['study', 'plans'], queryFn: api.study.plans })
+  const plans = useQuery({ queryKey: studyKeys.plans, queryFn: api.study.plans })
   const coursePlans = (plans.data ?? []).filter((p) => p.courseId === courseId)
   const originals = extras.originalsOf(courseId).length
   const calculators = extras.allCalculatorsOf(courseId).length
@@ -54,14 +55,14 @@ function CourseLinks({ courseId }: { courseId: string }) {
 function Members({ courseId, isOwner }: { courseId: string; isOwner: boolean }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const members = useQuery({ queryKey: ['members', courseId], queryFn: () => api.courses.members(courseId) })
+  const members = useQuery({ queryKey: keys.members(courseId), queryFn: () => api.courses.members(courseId) })
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<'editor' | 'viewer'>('editor')
   const invite = useMutation({
     mutationFn: () => api.courses.addMember(courseId, { email, role }),
     onSuccess: () => {
       setEmail('')
-      qc.invalidateQueries({ queryKey: ['members', courseId] })
+      qc.invalidateQueries({ queryKey: keys.members(courseId) })
     },
   })
   const submit = (e: FormEvent) => {
@@ -157,7 +158,7 @@ function CoursePack({ courseId }: { courseId: string }) {
 export function CourseView() {
   const { t } = useTranslation()
   const { courseId } = useParams({ from: '/app/courses/$courseId' })
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const [editing, setEditing] = useState(false)
   const [grouping, setGrouping] = useGrouping()
   const course = courses.data?.find((c) => c.id === courseId)

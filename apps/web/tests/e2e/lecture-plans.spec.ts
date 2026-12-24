@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { appToday } from './today'
 
 // Exam prep by lecture: the scope is chosen a lecture at a time, and a plan's lectures open in the course overview.

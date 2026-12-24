@@ -1,11 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import {
-  type CalculatorReview,
-  type CalculatorSpec,
-  type Locale,
-  checkCalculator,
-  notesLanguage,
-} from '@nc/shared'
+import type { CalculatorSpec } from '@nc/calc'
+import { type CalculatorReview, type Locale, checkCalculator, notesLanguage } from '@nc/shared'
 import { z } from 'zod'
 import { callTool } from './ai-tool'
 import { calculatorFromTool, calculatorInputSchema } from './calculator-generation'

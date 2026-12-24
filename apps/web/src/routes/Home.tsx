@@ -16,6 +16,7 @@ import { Empty, ErrorNote, FileBadge, SectionHeader, btn } from '../components/u
 import { api } from '../lib/api'
 import { timeAgo } from '../lib/format'
 import { PHONE_QUERY, useMediaQuery } from '../lib/media'
+import { keys, studyKeys } from '../lib/queryKeys'
 
 export const MODES: readonly AiMode[] = AI_MODES
 
@@ -24,9 +25,9 @@ export function Home() {
   const navigate = useNavigate()
   const [mode, setMode] = useState<AiMode>('ask')
   const [q, setQ] = useState('')
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
-  const pages = useQuery({ queryKey: ['pages', 'recent'], queryFn: () => api.pages.list() })
-  const pinned = useQuery({ queryKey: ['formulas', 'pinned'], queryFn: () => api.formulas(true) })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
+  const pages = useQuery({ queryKey: keys.pages.recent, queryFn: () => api.pages.list() })
+  const pinned = useQuery({ queryKey: keys.formulas.pinned, queryFn: () => api.formulas(true) })
   const qc = useQueryClient()
   const toast = useToast()
   // On a phone, where you left off comes before the suggestions, so it is not a long scroll down.
@@ -38,23 +39,23 @@ export function Home() {
   const unpin = useMutation({
     mutationFn: (f: { id: string; pageId: string; nodeId: string | null }) => pin(f, false),
     onMutate: (f) => {
-      const before = qc.getQueryData<typeof pinned.data>(['formulas', 'pinned'])
+      const before = qc.getQueryData<typeof pinned.data>(keys.formulas.pinned)
       qc.setQueryData(
-        ['formulas', 'pinned'],
+        keys.formulas.pinned,
         before?.filter((x) => x.id !== f.id),
       )
       return { before }
     },
-    onError: (_e, _f, context) => qc.setQueryData(['formulas', 'pinned'], context?.before),
+    onError: (_e, _f, context) => qc.setQueryData(keys.formulas.pinned, context?.before),
     onSuccess: (_r, f) =>
       toast(t('toast.unpinned'), {
-        undo: () => pin(f, true).then(() => qc.invalidateQueries({ queryKey: ['formulas'] })),
+        undo: () => pin(f, true).then(() => qc.invalidateQueries({ queryKey: keys.formulas.any })),
       }),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['formulas'] }),
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.formulas.any }),
   })
-  const files = useQuery({ queryKey: ['files', 'recent'], queryFn: () => api.files.list() })
+  const files = useQuery({ queryKey: keys.files.recent, queryFn: () => api.files.list() })
   const calcs = useQuery({
-    queryKey: ['calculators'],
+    queryKey: keys.calculators,
     queryFn: api.calculators.list,
     select: (rows) => rows.filter((c) => !c.archivedAt),
   })
@@ -293,7 +294,7 @@ function WhereWasI({
   courseOf,
 }: { pages: PageSummary[] | undefined; pagesError: unknown; courseOf: CourseOf }) {
   const { t } = useTranslation()
-  const where = useQuery({ queryKey: ['study', 'where'], queryFn: api.study.where })
+  const where = useQuery({ queryKey: studyKeys.where, queryFn: api.study.where })
   const viewed = where.data?.viewed ?? []
   const list = 'flex flex-col rounded-[12px] border border-line bg-surface'
   const row = 'flex min-h-12 items-center gap-3 px-4 py-2.5 text-ink no-underline hover:bg-surface-2'

@@ -14,6 +14,7 @@ import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 import { useDayLabel } from '../lib/format'
+import { keys, studyKeys } from '../lib/queryKeys'
 
 const PAGE = 30
 
@@ -33,10 +34,10 @@ export function DailyQuestions() {
     const h = setTimeout(() => setQ(search.trim()), 250)
     return () => clearTimeout(h)
   }, [search])
-  const today = useQuery({ queryKey: ['daily', 'today'], queryFn: api.daily.today })
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const today = useQuery({ queryKey: studyKeys.daily.today, queryFn: api.daily.today })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const list = useInfiniteQuery({
-    queryKey: ['daily', 'list', filterCourse, q],
+    queryKey: studyKeys.daily.list(filterCourse, q),
     queryFn: ({ pageParam }) => api.daily.list({ courseId: filterCourse || undefined, q, offset: pageParam }),
     initialPageParam: 0,
     getNextPageParam: (last, all) => (last.length === PAGE ? all.length * PAGE : undefined),
@@ -45,7 +46,7 @@ export function DailyQuestions() {
   })
   const newQuestion = useMutation({
     mutationFn: () => api.daily.ask(courseId || undefined),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['daily', 'list'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: studyKeys.daily.lists }),
   })
 
   // Today's question is shown in its card above, so the list leaves it out.

@@ -9,6 +9,8 @@ The server reads its settings from environment variables, or from `.env` in the 
 |---|---|---|
 | `NODE_ENV` | unset | `production` when the app runs for real: `BETTER_AUTH_SECRET` must then be set. |
 | `PORT` | `3001` | Port of the API (and of the built web app in production). |
+| `LOG_LEVEL` | `info` | `debug` logs every request; `warn`, `error` and `silent` log less. In production each line is JSON. See [logs](development.md#logs). |
+| `FEATURE_USAGE` | on | `off` stops the private daily counts of which screens and features are used. |
 | `DATABASE_URL` | `postgres://nc:nc@localhost:5432/notecyclopedia` | PostgreSQL 16 with pgvector. `pnpm db:up` starts one in Docker. |
 | `BETTER_AUTH_SECRET` | a development value (not in production) | Signs sign-in sessions. **Required in production**: a long random string, for example from `openssl rand -base64 32`. |
 | `BETTER_AUTH_URL` | `http://localhost:5173` | The address people open the app at. |
@@ -26,7 +28,7 @@ The app works without an API key; AI buttons then say AI is not configured.
 | `ANTHROPIC_MODELS_JSON` | `{}` | A model per feature, for example `{"ask":"claude-haiku-5-5","daily-question":"claude-haiku-5-5"}`. See the feature names below. |
 | `ANTHROPIC_PRICING_JSON` | Sonnet, Haiku and Opus 5.5 rates | US dollars per million tokens, per model (`input`, `output`, `cacheRead`, `cacheWrite5m`, `cacheWrite1h`), for the costs shown. Add every model you use and keep the rates in line with [Anthropic's pricing](https://platform.claude.com/docs/en/about-claude/pricing). A model without a rate shows no cost. |
 | `AI_DAILY_TOKEN_LIMIT` | `0` (no limit) | Tokens (input, output and cache writes) each user may use in a rolling 24 hours. Further AI requests are refused until usage drops. `.env.example` sets 2,000,000. |
-| `ADMIN_EMAILS` | none | Comma-separated account emails that may open **Claude API usage**, which shows full prompts. |
+| `ADMIN_EMAILS` | none | Comma-separated account emails that may open **Usage**, which shows how often features are used and Claude calls with full prompts. |
 | `ANTHROPIC_LOG_RETENTION_DAYS` | `90` | How long the Claude call log (with prompts) is kept. The daily limit is counted from the same log. |
 | `VOYAGE_API_KEY` | none | Optional: adds semantic (vector) search to the AI's retrieval. Without it, retrieval is by keyword. |
 | `VOYAGE_MODEL` | `voyage-3.5` | The Voyage embedding model. |

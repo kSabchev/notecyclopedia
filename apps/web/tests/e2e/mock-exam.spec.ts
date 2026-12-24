@@ -1,5 +1,5 @@
 import type { MockExam } from '@nc/shared'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // Claude is not called in tests: the exam runs on the real server, and only the grading is answered here.
 test('a mock exam: answered against the clock, kept over a reload, graded and reviewed', async ({

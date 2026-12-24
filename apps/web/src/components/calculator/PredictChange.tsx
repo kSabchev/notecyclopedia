@@ -2,13 +2,12 @@ import {
   type CalculatorSpec,
   type Direction,
   evaluateCalculator,
-  formatValue,
-  isConstantInput,
   predictChange,
   predictFactors,
   predictRange,
-  samplePlot,
-} from '@nc/shared'
+} from '@nc/calc'
+import { formatValue } from '@nc/format'
+import { isConstantInput, samplePlot } from '@nc/shared'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, inputCls } from '../ui'

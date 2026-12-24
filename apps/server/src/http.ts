@@ -3,6 +3,7 @@ import { fromNodeHeaders } from 'better-auth/node'
 import type { NextFunction, Request, Response } from 'express'
 import { ZodError, z } from 'zod'
 import { type SessionUser, auth } from './auth'
+import { errorFields, log, requestId, routeOf } from './log'
 import { tokenUser } from './services/api-tokens'
 
 export class HttpError extends Error {
@@ -100,7 +101,7 @@ export const me = (req: Request): SessionUser => {
   return req.user
 }
 
-export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
+export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction) {
   if (err instanceof HttpError) return res.status(err.status).json({ error: err.message })
   if (err instanceof ZodError) return res.status(400).json({ error: 'Invalid input', issues: err.issues })
   // Errors from Express itself carry a status: malformed JSON (400), a body over the limit (413), a missing
@@ -110,8 +111,9 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     const message = status === 404 ? 'Not found' : status === 413 ? 'Request too large' : 'Invalid request'
     return res.status(status).json({ error: message })
   }
-  console.error(err)
-  res.status(500).json({ error: 'Something went wrong' })
+  log.error('unexpected error', { method: req.method, route: routeOf(req), ...errorFields(err) })
+  const reference = requestId()
+  res.status(500).json({ error: `Something went wrong${reference ? ` (reference ${reference})` : ''}` })
 }
 
 /** Express route params are typed loosely in v5; this reads one as a string. */

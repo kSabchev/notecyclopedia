@@ -1,4 +1,5 @@
-import { ALL_WEEKDAYS, type Confidence, type ExamPlan, addDays } from '@nc/shared'
+import type { Confidence, ExamPlan } from '@nc/shared'
+import { ALL_WEEKDAYS, addDays } from '@nc/study'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'
@@ -10,7 +11,7 @@ import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, SectionHeader, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 import { todayLocal } from '../lib/format'
-import { invalidatePlans, studyKeys } from '../lib/queryKeys'
+import { invalidatePlans, keys, studyKeys } from '../lib/queryKeys'
 
 /** A course's pages by lecture, in lecture order; the pages without a lecture last. */
 function lectureGroups<T extends { lectureNumber: number | null }>(pages: T[]) {
@@ -37,7 +38,7 @@ export function Study() {
   usePageTitle(t('study.title'))
   const navigate = useNavigate()
   const qc = useQueryClient()
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const plans = useQuery({ queryKey: studyKeys.plans, queryFn: api.study.plans })
   const quizStats = useQuery({ queryKey: studyKeys.quizStats, queryFn: api.lectures.quizStats })
   const saved = quizStats.data?.reduce((n, s) => n + s.saved, 0) ?? 0
@@ -52,7 +53,7 @@ export function Study() {
   const [confidence, setConfidence] = useState<Record<string, Confidence>>({})
   const chosen = courseId || courses.data?.[0]?.id || ''
   const coursePages = useQuery({
-    queryKey: ['pages', 'course', chosen],
+    queryKey: keys.pages.ofCourse(chosen),
     queryFn: () => api.pages.list(chosen),
     enabled: !!chosen,
   })

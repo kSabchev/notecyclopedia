@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // Claude is not called in tests: the rework is answered here; the list, archive, copy and saving are real.
 test('personal calculators sorted by course tag, archived, duplicated and reworked', async ({ page }) => {

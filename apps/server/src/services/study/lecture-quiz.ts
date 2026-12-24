@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import type Anthropic from '@anthropic-ai/sdk'
+import { type DocJSON, extractTerms, sectionOf } from '@nc/doc'
 import {
   type AiUsage,
-  type DocJSON,
   type LectureQuiz,
   type Locale,
   type QuizFilter,
@@ -10,11 +10,9 @@ import {
   type QuizRating,
   type QuizStats,
   docToText,
-  extractTerms,
-  localDate,
   notesLanguage,
-  sectionOf,
 } from '@nc/shared'
+import { localDate } from '@nc/study'
 import { and, asc, desc, eq, gte, ilike, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { memberCourseIds } from '../../access'

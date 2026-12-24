@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type Anthropic from '@anthropic-ai/sdk'
-import type { CalculatorSpec } from '@nc/shared'
+import type { CalculatorSpec } from '@nc/calc'
 import { reviewCalculator } from './calculator-review'
 import type { createMessage } from './claude-client'
 

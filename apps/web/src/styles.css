@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
+@source "../../../packages/orbit-view/src";
 
 /* Design tokens — see design/README.md */
 @theme {

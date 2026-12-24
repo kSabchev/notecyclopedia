@@ -1,5 +1,5 @@
+import { seededRandom } from '@nc/calc'
 import { describe, expect, it } from 'vitest'
-import { seededRandom } from './calculator-practice'
 import {
   type ExamCandidate,
   type MockExamQuestion,

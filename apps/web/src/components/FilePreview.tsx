@@ -1,8 +1,9 @@
-import { missionFileKind, parseMissionSpacecraft } from '@nc/shared'
+import { missionFileKind, parseMissionSpacecraft } from '@nc/orbit'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 import { Spinner } from './feedback'
 import { ErrorNote, btn } from './ui'
 
@@ -19,7 +20,7 @@ export const isTextPreviewable = (name: string) => TEXT_EXTENSIONS.test(name)
 export function FilePreview({ file }: { file: { id: string; name: string } }) {
   const { t } = useTranslation()
   const text = useQuery({
-    queryKey: ['file-text', file.id],
+    queryKey: keys.fileText(file.id),
     queryFn: async () => {
       const res = await fetch(api.files.url(file.id, true))
       if (!res.ok) throw new Error(t('files.previewFailed'))

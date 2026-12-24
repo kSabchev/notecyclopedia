@@ -1,3 +1,4 @@
+import { SUBJECT_PACKS } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,18 +7,10 @@ import { CloseIcon } from '../components/Icons'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { ErrorNote, SectionHeader, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 
-/** Links that come with the app; their descriptions are translated (`links.<key>`). */
-const BUILT_IN = [
-  { key: 'eyes', title: "NASA's Eyes", url: 'https://science.nasa.gov/eyes/' },
-  {
-    key: 'copernicus',
-    title: 'Copernicus Browser',
-    url: 'https://browser.dataspace.copernicus.eu/?zoom=5&lat=50.16282&lng=20.78613&demSource3D=%22MAPZEN%22&cloudCoverage=30&dateMode=SINGLE&panel=layers',
-  },
-  { key: 'horizons', title: 'JPL Horizons', url: 'https://ssd.jpl.nasa.gov/horizons/' },
-  { key: 'celestrak', title: 'CelesTrak', url: 'https://celestrak.org/' },
-] as const
+/** Links that come with the app, from its subject packs; their notes are translated (`links.<key>`). */
+const BUILT_IN = SUBJECT_PACKS.flatMap((pack) => pack.links)
 
 const host = (url: string) => {
   try {
@@ -51,7 +44,7 @@ export function Links() {
   const qc = useQueryClient()
   const toast = useToast()
   usePageTitle(t('links.title'))
-  const mine = useQuery({ queryKey: ['links'], queryFn: api.links.list })
+  const mine = useQuery({ queryKey: keys.links, queryFn: api.links.list })
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
   const [note, setNote] = useState('')
@@ -61,7 +54,7 @@ export function Links() {
       setTitle('')
       setUrl('')
       setNote('')
-      qc.invalidateQueries({ queryKey: ['links'] })
+      qc.invalidateQueries({ queryKey: keys.links })
       toast(t('toast.linkAdded'))
     },
   })
@@ -70,22 +63,22 @@ export function Links() {
   const remove = useMutation({
     mutationFn: (l: Saved) => api.links.remove(l.id),
     onMutate: (l) => {
-      const before = qc.getQueryData<Saved[]>(['links'])
+      const before = qc.getQueryData<Saved[]>(keys.links)
       qc.setQueryData(
-        ['links'],
+        keys.links,
         before?.filter((x) => x.id !== l.id),
       )
       return { before }
     },
-    onError: (_e, _l, context) => qc.setQueryData(['links'], context?.before),
+    onError: (_e, _l, context) => qc.setQueryData(keys.links, context?.before),
     onSuccess: (_r, l) =>
       toast(t('toast.linkRemoved'), {
         undo: () =>
           api.links
             .add({ title: l.title, url: l.url, note: l.note ?? undefined })
-            .then(() => qc.invalidateQueries({ queryKey: ['links'] })),
+            .then(() => qc.invalidateQueries({ queryKey: keys.links })),
       }),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['links'] }),
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.links }),
   })
   const submit = (e: FormEvent) => {
     e.preventDefault()

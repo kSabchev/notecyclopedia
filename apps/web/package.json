@@ -14,7 +14,13 @@
     "docs:screenshots": "playwright test --config playwright.docs.config.ts"
   },
   "dependencies": {
+    "@nc/calc": "workspace:*",
+    "@nc/doc": "workspace:*",
+    "@nc/format": "workspace:*",
+    "@nc/orbit": "workspace:*",
+    "@nc/orbit-view": "workspace:*",
     "@nc/shared": "workspace:*",
+    "@nc/study": "workspace:*",
     "@tanstack/react-query": "^5.104.4",
     "@tanstack/react-router": "^1.170.45",
     "@tiptap/core": "^3.32.0",

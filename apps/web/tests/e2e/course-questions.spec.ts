@@ -1,4 +1,5 @@
-import { type Browser, expect, test } from '@playwright/test'
+import type { Browser } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 async function signedIn(browser: Browser, name: string) {
   const page = await (await browser.newContext()).newPage()

@@ -1,12 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import {
-  type AiUsage,
-  type Locale,
-  MOCK_EXAM_GRADES,
-  type MockExamGrade,
-  issuesText,
-  notesLanguage,
-} from '@nc/shared'
+import { issuesText } from '@nc/format'
+import { type AiUsage, type Locale, MOCK_EXAM_GRADES, type MockExamGrade, notesLanguage } from '@nc/shared'
 import { z } from 'zod'
 import { type ToolOutcome, callTool } from '../ai-tool'
 import { createMessage } from '../claude-client'

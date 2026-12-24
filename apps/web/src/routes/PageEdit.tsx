@@ -1,4 +1,5 @@
-import { type DocJSON, PAGE_TYPES, type Page, type PageType, markdownBlocks } from '@nc/shared'
+import { type DocJSON, markdownBlocks } from '@nc/doc'
+import { PAGE_TYPES, type Page, type PageType } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { EditorContent, type JSONContent, useEditor } from '@tiptap/react'
@@ -9,19 +10,21 @@ import { useConfirm } from '../components/FeedbackProvider'
 import { FileDrop } from '../components/FileDrop'
 import { BackIcon } from '../components/Icons'
 import { CourseSetup } from '../components/NewCourse'
+import { forEditor, fromEditor } from '../components/editor-doc'
 import { editorExtensions } from '../components/extensions'
 import { KeptResult, SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { ErrorNote, Field, btn, inputCls } from '../components/ui'
 import { ApiError, api } from '../lib/api'
 import { formatCost } from '../lib/format'
 import { takeAppend } from '../lib/page-draft'
+import { keys } from '../lib/queryKeys'
 
 function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCourseId?: string }) {
   const { t } = useTranslation()
   const confirm = useConfirm()
   const navigate = useNavigate()
   const qc = useQueryClient()
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const editable = courses.data?.filter((c) => c.role !== 'viewer') ?? []
   const [title, setTitle] = useState(page?.title ?? '')
   const [selectedCourse, setCourseId] = useState(defaultCourseId)
@@ -45,7 +48,7 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
 
   const editor = useEditor({
     extensions: editorExtensions,
-    content: (page?.content ?? { type: 'doc', content: [{ type: 'paragraph' }] }) as JSONContent,
+    content: forEditor(page?.content ?? { type: 'doc', content: [{ type: 'paragraph' }] }),
     immediatelyRender: true,
     editorProps: { attributes: { 'aria-label': 'Page content', class: 'min-h-[50vh]' } },
     onUpdate: () => setDirty(true),
@@ -84,7 +87,7 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
           .filter(Boolean),
         aiVisible,
         content: {
-          ...(editor?.getJSON() ?? { type: 'doc' }),
+          ...(editor ? fromEditor(editor) : { type: 'doc' }),
           mistakeNote: mistake.trim() ? { mistake: mistake.trim(), hint: hint.trim() } : undefined,
         } as DocJSON,
       }
@@ -94,9 +97,9 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
     },
     onSuccess: (saved) => {
       setDirty(false)
-      qc.invalidateQueries({ queryKey: ['pages'] })
-      qc.invalidateQueries({ queryKey: ['formulas'] })
-      qc.setQueryData(['page', saved.id], saved)
+      qc.invalidateQueries({ queryKey: keys.pages.any })
+      qc.invalidateQueries({ queryKey: keys.formulas.any })
+      qc.setQueryData(keys.page(saved.id), saved)
       navigate({ to: '/pages/$pageId', params: { pageId: saved.id } })
     },
   })
@@ -108,7 +111,7 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
     onSuccess: async (draft) => {
       if (!editor) return
       if (!editor.isEmpty && !(await confirm({ title: t('editor.hub.replace') }))) return
-      editor.commands.setContent(draft.content as JSONContent)
+      editor.commands.setContent(forEditor(draft.content))
       setDirty(true)
     },
   })
@@ -373,7 +376,7 @@ function EditorScreen({ page, defaultCourseId }: { page: Page | null; defaultCou
 
 export function PageEdit() {
   const { pageId } = useParams({ from: '/app/pages/$pageId/edit' })
-  const page = useQuery({ queryKey: ['page', pageId], queryFn: () => api.pages.get(pageId) })
+  const page = useQuery({ queryKey: keys.page(pageId), queryFn: () => api.pages.get(pageId) })
   usePageTitle(page.data?.title)
   if (page.isPending) return <SkeletonPage />
   if (page.error)

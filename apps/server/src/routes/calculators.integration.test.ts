@@ -60,7 +60,7 @@ test(
 
     await t.test('only the calculator owner can edit common-mistake hints', async () => {
       const path = `/calculators/${calculator.id}`
-      const { spec } = await ok<{ spec: import('@nc/shared').CalculatorSpec }>(request(student, path))
+      const { spec } = await ok<{ spec: import('@nc/calc').CalculatorSpec }>(request(student, path))
       const body = {
         courseId: course.id,
         spec: {

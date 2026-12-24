@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import type { TestContext } from 'node:test'
+import { checkAnswer, loadContract } from './contract'
 import { migrateTestDatabase, useTestDatabase } from './database'
 
 /** A signed-up user and their session cookie. */
@@ -29,6 +30,9 @@ export async function startTestApi(
     ...(opts.jobs ? {} : { NC_DISABLE_BACKGROUND_JOBS: 'true' }),
     ...opts.env,
   })
+  // Before the server listens: reading the contract the first time keeps the process busy for seconds, in which a
+  // connection kept open would time out and fail the next request.
+  await loadContract()
   await migrateTestDatabase()
   const [{ pool, db, schema }, { createApp }, jobs, orm] = await Promise.all([
     import('../db'),
@@ -79,14 +83,19 @@ export async function startTestApi(
     return { id: user.id, name, email, cookie }
   }
 
-  /** Calls `/api{endpoint}` as `actor`; a string body is sent as JSON. */
-  function request(actor: Actor, endpoint: string, init: RequestInit = {}) {
+  /**
+   * Calls `/api{endpoint}` as `actor`; a string body is sent as JSON. A successful answer must be what the web app
+   * expects of the route (see contract.ts).
+   */
+  async function request(actor: Actor, endpoint: string, init: RequestInit = {}) {
     const headers = new Headers(init.headers)
     headers.set('cookie', actor.cookie)
     headers.set('origin', origin)
     if (init.body && !(init.body instanceof FormData) && !headers.has('content-type'))
       headers.set('content-type', 'application/json')
-    return fetch(`${baseUrl}/api${endpoint}`, { ...init, headers })
+    const response = await fetch(`${baseUrl}/api${endpoint}`, { ...init, headers })
+    await checkAnswer(init.method ?? 'GET', endpoint, response)
+    return response
   }
   const json = (body: unknown) => JSON.stringify(body)
   /** POST, PUT or PATCH a JSON body. */

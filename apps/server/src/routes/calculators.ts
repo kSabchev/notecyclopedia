@@ -1,11 +1,5 @@
-import {
-  calculatorSpecSchema,
-  calculatorWorkbook,
-  exportHTML,
-  exportJSON,
-  exportPython,
-  fileSlug,
-} from '@nc/shared'
+import { calculatorSpecSchema, calculatorWorkbook, exportHTML, exportJSON, exportPython } from '@nc/calc'
+import { fileSlug } from '@nc/format'
 import { ZipArchive } from 'archiver'
 import { and, desc, eq } from 'drizzle-orm'
 import { Router } from 'express'

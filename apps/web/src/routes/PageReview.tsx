@@ -1,18 +1,20 @@
-import { type DocBlock, type DocJSON, INTRO_SECTION, docSections, reviewFits } from '@nc/shared'
+import { type DocBlock, type DocJSON, INTRO_SECTION, docSections, reviewFits } from '@nc/doc'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { EditorContent, type JSONContent, useEditor } from '@tiptap/react'
+import { EditorContent, useEditor } from '@tiptap/react'
 import type { TFunction } from 'i18next'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DocView } from '../components/DocView'
 import { EditorToolbar } from '../components/EditorToolbar'
 import { useConfirm } from '../components/FeedbackProvider'
+import { forEditor, fromEditor } from '../components/editor-doc'
 import { editorExtensions } from '../components/extensions'
 import { KeptResult, SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { ErrorNote, btn } from '../components/ui'
 import { useAlignedScroll } from '../lib/aligned-scroll'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 
 type ReviewResult = Awaited<ReturnType<typeof api.ai.reviewPage>>
 
@@ -20,7 +22,7 @@ export function PageReview() {
   const { t } = useTranslation()
   usePageTitle(t('page.reviewTitle'))
   const { pageId } = useParams({ from: '/app/pages/$pageId/review' })
-  const page = useQuery({ queryKey: ['page', pageId], queryFn: () => api.pages.get(pageId) })
+  const page = useQuery({ queryKey: keys.page(pageId), queryFn: () => api.pages.get(pageId) })
   const review = useMutation({
     mutationFn: ({ sections, fresh }: { sections?: string[]; fresh?: boolean } = {}) =>
       api.ai.reviewPage(pageId, sections, fresh),
@@ -198,7 +200,7 @@ function ReviewDraft({
   useAlignedScroll(originalPane, proposedPane, first === INTRO_SECTION ? undefined : first)
   const editor = useEditor({
     extensions: editorExtensions,
-    content: draft.content as JSONContent,
+    content: forEditor(draft.content),
     immediatelyRender: true,
     editorProps: { attributes: { 'aria-label': t('page.reviewProposed'), class: 'min-h-[30vh]' } },
     onUpdate: () => setEdited(true),
@@ -221,7 +223,7 @@ function ReviewDraft({
         tags: page.tags,
         aiVisible: page.aiVisible,
         content: {
-          ...(editor?.getJSON() ?? draft.content),
+          ...(editor ? fromEditor(editor) : draft.content),
           mistakeNote: page.content.mistakeNote,
         } as DocJSON,
         baseRevision: page.revision,
@@ -229,10 +231,10 @@ function ReviewDraft({
       }),
     onSuccess: async (saved) => {
       setEdited(false)
-      qc.setQueryData(['page', saved.id], saved)
+      qc.setQueryData(keys.page(saved.id), saved)
       await Promise.all([
-        qc.invalidateQueries({ queryKey: ['pages'] }),
-        qc.invalidateQueries({ queryKey: ['formulas'] }),
+        qc.invalidateQueries({ queryKey: keys.pages.any }),
+        qc.invalidateQueries({ queryKey: keys.formulas.any }),
       ])
       await navigate({ to: '/pages/$pageId', params: { pageId: saved.id } })
     },
@@ -339,7 +341,7 @@ function ReviewDraft({
                 type="button"
                 className={btn('ghost', 'sm')}
                 onClick={() => {
-                  editor?.commands.setContent(draft.content as JSONContent)
+                  editor?.commands.setContent(forEditor(draft.content))
                   setEdited(false)
                 }}
               >

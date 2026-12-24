@@ -1,8 +1,9 @@
-import { pageLink } from '@nc/shared'
+import { pageLink } from '@nc/doc'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 import { inputCls } from './ui'
 
 /**
@@ -30,7 +31,7 @@ export function ReferenceDialog({
     return () => clearTimeout(h)
   }, [q])
   const results = useQuery({
-    queryKey: ['search', debounced],
+    queryKey: keys.search(debounced),
     queryFn: () => api.search(debounced),
     enabled: debounced.length > 1,
   })

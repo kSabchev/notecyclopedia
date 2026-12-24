@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // No AI: today's suggestions are answered here; the lecture card and its lists are real.
 test('Home suggests what to study, quietly; lecture cards keep long lists folded', async ({ page }) => {

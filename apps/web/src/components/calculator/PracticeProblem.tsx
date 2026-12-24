@@ -3,12 +3,12 @@ import {
   type CalculatorSpec,
   calculationSteps,
   checkAnswers,
-  formatValue,
   newPracticeSeed,
   nextPracticeSeed,
   practiceOutcome,
   practiceProblem,
-} from '@nc/shared'
+} from '@nc/calc'
+import { formatValue } from '@nc/format'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'

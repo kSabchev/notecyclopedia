@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('a topic hub references a lecture section, which shows it, and terms are searchable', async ({
   page,

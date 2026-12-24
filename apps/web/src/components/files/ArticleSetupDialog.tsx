@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type ArticlePlan, api } from '../../lib/api'
+import { keys } from '../../lib/queryKeys'
 import { ErrorNote, btn } from '../ui'
 
 /** How long typing pauses before the estimate follows it. */
@@ -37,7 +38,7 @@ export function ArticleSetupDialog({
     return () => clearTimeout(id)
   }, [pages])
   const planQuery = useQuery({
-    queryKey: ['article-plan', file.id, settled],
+    queryKey: keys.articlePlan(file.id, settled),
     queryFn: () => api.files.articlePlan(file.id, settled),
     enabled: settled !== '',
     retry: false,

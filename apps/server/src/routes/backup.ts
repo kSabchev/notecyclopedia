@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { fileSlug } from '@nc/shared'
+import { fileSlug } from '@nc/format'
 import { ZipArchive } from 'archiver'
 import { eq } from 'drizzle-orm'
 import { type Request, type RequestHandler, type Response, Router } from 'express'
@@ -11,6 +11,7 @@ import { assertCourse } from '../access'
 import { db, schema } from '../db'
 import { env } from '../env'
 import { HttpError, me, sendAs } from '../http'
+import { errorFields, log } from '../log'
 import { readBackupArchive, validateBackupPayloads } from '../services/backup/archive'
 import { collectBackup } from '../services/backup/export'
 import { MAX_ARCHIVE_SIZE } from '../services/backup/format'
@@ -87,7 +88,7 @@ backup.get('/export', async (req, res) => {
     db.update(schema.user)
       .set({ lastBackupAt: new Date() })
       .where(eq(schema.user.id, user.id))
-      .catch((error) => console.error('Could not record the backup time', error))
+      .catch((error) => log.warn('backup time not recorded', errorFields(error)))
   })
   await sendArchive(res, `notecyclopedia-backup-${new Date().toISOString().slice(0, 10)}.zip`, collected)
 })

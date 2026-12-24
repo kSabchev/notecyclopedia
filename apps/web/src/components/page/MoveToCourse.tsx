@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
+import { keys } from '../../lib/queryKeys'
 import { useConfirm, useToast } from '../FeedbackProvider'
 import { Spinner } from '../feedback'
 import { btn, inputCls } from '../ui'
@@ -15,17 +16,17 @@ export function MoveToCourse({ page: p }: { page: Page }) {
   const qc = useQueryClient()
   const pageId = p.id
   const [moveTarget, setMoveTarget] = useState('')
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const moveCourses = courses.data?.filter((item) => item.role !== 'viewer' && item.id !== p.courseId) ?? []
   const move = useMutation({
     mutationFn: () => api.pages.move(pageId, moveTarget),
     onSuccess: async (moved) => {
-      qc.setQueryData(['page', pageId], moved)
+      qc.setQueryData(keys.page(pageId), moved)
       await Promise.all([
-        qc.invalidateQueries({ queryKey: ['pages'] }),
-        qc.invalidateQueries({ queryKey: ['files'] }),
-        qc.invalidateQueries({ queryKey: ['formulas'] }),
-        qc.invalidateQueries({ queryKey: ['calculators'] }),
+        qc.invalidateQueries({ queryKey: keys.pages.any }),
+        qc.invalidateQueries({ queryKey: keys.files.any }),
+        qc.invalidateQueries({ queryKey: keys.formulas.any }),
+        qc.invalidateQueries({ queryKey: keys.calculators }),
       ])
       setMoveTarget('')
       toast(t('toast.moved', { course: courses.data?.find((c) => c.id === moved.courseId)?.name ?? '' }))

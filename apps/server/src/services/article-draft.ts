@@ -1,5 +1,5 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import { inlineContent, tidyLatex } from '@nc/shared'
+import { inlineContent, tidyLatex } from '@nc/doc'
 import { z } from 'zod'
 import { HttpError } from '../http'
 import { invalidAnswer } from './ai-tool'
@@ -100,11 +100,7 @@ export function parseArticleDraftResponse(response: {
       .slice(0, 3)
       .map(({ code, path }) => `${path.join('.') || 'draft'} (${code})`)
       .join(', ')
-    invalidAnswer(
-      '[article-draft] Invalid response shape:',
-      parsed.error,
-      `The AI returned an invalid article draft: ${details}`,
-    )
+    invalidAnswer('article-draft', parsed.error, `The AI returned an invalid article draft: ${details}`)
   }
 
   return {

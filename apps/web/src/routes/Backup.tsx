@@ -6,6 +6,7 @@ import { Spinner, usePageTitle } from '../components/feedback'
 import { Card, ErrorNote, Field, SectionHeader, btn } from '../components/ui'
 import { type BackupImportResult, type BackupSummary, api } from '../lib/api'
 import { timeAgo } from '../lib/format'
+import { keys } from '../lib/queryKeys'
 
 /** A backup older than this gets a reminder. */
 const STALE_DAYS = 14
@@ -14,7 +15,7 @@ const STALE_DAYS = 14
 function LastBackup({ waitingSince }: { waitingSince: number | null }) {
   const { t } = useTranslation()
   const status = useQuery({
-    queryKey: ['backup', 'status'],
+    queryKey: keys.backupStatus,
     queryFn: api.backup.status,
     refetchInterval: (q) => {
       const last = q.state.data?.lastBackupAt

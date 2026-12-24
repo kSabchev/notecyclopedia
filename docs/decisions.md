@@ -8,7 +8,9 @@ for implementation details. When a decision changes, record the date, reason, tr
 Existing direction, recorded 21 December 2026. Calculator, document and study logic stay in
 `@nc/shared` while the applications can reuse them directly. This avoids extra build and release steps.
 The trade-off is a broader package whose imports need care. Revisit when a second subject or an external
-consumer needs an independent package. See the [roadmap](roadmap.md#reuse-and-modularity-deferred).
+consumer needs an independent package. 
+
+Superseded on 24 December 2026 by [ADR-011](#adr-011-split-the-shared-package-with-subject-packs-on-top).
 
 ## ADR-002 Separate course access from personal ownership
 
@@ -148,6 +150,49 @@ the result is saved like any other edit. Considered: asking Claude to revise the
 move finished tasks). The plan now keeps the pages chosen as its scope (`scope_page_ids`, migration `0038_plan_scope`);
 null means the whole course, as for older and imported plans. Changes never go past the minutes a day, so a page longer
 than a day's minutes is reported, not placed. Revisit if students want tasks split over days.
+
+## ADR-010 One meaning for a formula
+
+Accepted 24 December 2026. The app evaluated formulas with math.js while the exports translated them, and a comparison
+with hand-worked values found differences: `x / deg`, `%` of negative numbers, `round(1.005, 2)`, a negative number to a
+fractional power, `x % 0`, `and`/`or` and `xor`. Considered: correcting each export to imitate math.js (every new
+function could differ again). Instead one table in `calculator-code.ts` gives each function and operator its
+JavaScript to run, its JavaScript, Python and Excel text, and one meaning. math.js still parses formulas and checks
+units.
+
+The meaning: `deg` is π/180 wherever it stands; rounding is of the decimal shown, halves away from zero; `%` takes the
+sign of the divisor and has no value for zero; comparisons, `floor`, `ceil` and `%` ignore a relative difference of
+1e-12; a formula with any part that is not a finite number fails. Some calculators can therefore show another value or
+an error where they showed a wrong one. Excel compares numbers at 15 digits by itself, so two values closer than that
+are equal there. Evidence: `formula-parity.test.ts`, 75 reference values and 400 random formulas in all four.
+
+## ADR-011 Split the shared package, with subject packs on top
+
+Accepted 24 December 2026, at the user's request; supersedes ADR-001. `@nc/shared` had grown to hold the calculator
+engine, orbit maths, documents and study plans, with astrodynamics named throughout the general code. It is now seven
+[packages](development.md#packages), and what is specific to a field is a [subject pack](development.md#subject-packs).
+Packs are chosen when the app is built, in a list, not installed at run time: there is one so far, and a plug-in system
+would need versions and isolation nobody has asked for. The prompts and tool descriptions sent to Claude are the same
+text as before; only the order of the four chat tools changed. Pages are stored as before.
+
+The read-only page renderer stays in the web app, since it draws the app's own blocks and images. Nothing is published:
+revisit when someone outside needs a package. Cost: more `package.json` files, and imports that name the right package.
+
+## ADR-012 The web app's types are the API contract
+
+Accepted 24 December 2026. A changed route failed only when a screen used it. Considered: zod schemas for every
+response, or a generated client (ts-rest, OpenAPI). Both mean writing about 110 response types again and changing every
+route. Instead the integration tests read the types in `apps/web/src/lib/api.ts` and check each successful answer
+against them, with TypeScript, which was already there. It covers what tests ask for, now every route the web app calls;
+it does not check request bodies (the server's schemas do) or answers in production. Revisit if another client is written.
+
+## ADR-013 Logs, errors and use stay on the server
+
+Accepted 24 December 2026. The app logs JSON lines itself and takes the web app's errors and screen counts at
+`/api/reports`, rather than adding pino and an outside service such as Sentry: one small file does what is needed, and
+notes can end up in error messages, which should not leave the server. Counts have a day, a feature and a number, and
+no user (`feature_usage`, migration `0039_feature_usage`), are kept for 400 days, and can be turned off. In a very small
+group a count can still hint at who it was. Revisit when the app is hosted for others and someone must be alerted.
 
 ## New decision template
 

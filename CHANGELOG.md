@@ -13,13 +13,21 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 - Run `pnpm db:migrate` for `0034_course_questions` ([#63](https://github.com/kSabchev/notecyclopedia/pull/63))
   `0035_quiz_attempts` (daily suggestions), `0036_practice_results` (practice problem results),
-  `0037_mock_exams` (mock exams) and `0038_plan_scope` (the exam scope of a plan).
+  `0037_mock_exams` (mock exams), `0038_plan_scope` (the exam scope of a plan) and `0039_feature_usage` (usage counts).
+- Run `pnpm install`: the shared code is now several packages. `pnpm --filter @nc/shared test` is now
+  `pnpm test:packages`.
+- Calculators: a formula using `deg` outside a trigonometric function, `%` with negative numbers or zero, or rounding
+  a half can show another value than before, or an error where part of it has no value. See
+  [ADR-010](docs/decisions.md#adr-010-one-meaning-for-a-formula).
 - Uploads send `courseId` and `pageId` in the URL, not the form body
   ([#69](https://github.com/kSabchev/notecyclopedia/pull/69)). Reload open tabs; direct clients must
   [update](docs/development.md#file-upload-requests).
 
 ### Added
 
+- *What is used* for admins: how often each screen and feature is used, by everyone together, with no users stored.
+- *Something went wrong* now comes with a reference that finds the failure in the server's log, which is structured and
+  holds no notes, answers or credentials.
 - Mock exams: timed, from your saved questions and calculators, weighted by past exams; answers saved as you type,
   graded by AI in one request when you submit, with your own mark counting first, and a review by lecture.
 - *What the plan covers* on a revision plan: the exam's lectures done, planned or missing, and suggested changes from
@@ -54,8 +62,16 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 - Guided steps in lecture calculators, range and unit-scale warnings, and presentation mode
   ([#77](https://github.com/kSabchev/notecyclopedia/pull/77)).
 
+### Changed
+
+- First visits download less than a third as much: files are sent compressed, and formula rendering loads beside the page.
+- Plots compute their formulas about 25 times faster.
+
 ### Fixed
 
+- A formula gives the same value in the app, Python, HTML and Excel. Python and HTML exports also work with LaTeX in the
+  theory, reserved words as keys and names starting with a digit.
+- A calculator, plot or diagram copied and pasted in the editor keeps its contents.
 - Hidden pages no longer reach AI prompts through stale indexes (F-01, [#66](https://github.com/kSabchev/notecyclopedia/pull/66)).
 - Search no longer shows classmates' calculator names (F-02, [#67](https://github.com/kSabchev/notecyclopedia/pull/67)).
 - Shared plans recheck course membership (F-03, [#68](https://github.com/kSabchev/notecyclopedia/pull/68)).

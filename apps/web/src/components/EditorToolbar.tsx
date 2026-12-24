@@ -1,9 +1,10 @@
-import { type DocJSON, tidyDoc } from '@nc/shared'
+import { type DocJSON, tidyDoc } from '@nc/doc'
 import { useQueryClient } from '@tanstack/react-query'
 import { type Editor, type JSONContent, useEditorState } from '@tiptap/react'
 import { Suspense, lazy, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 import { ListIcon } from './Icons'
 import { ReferenceDialog } from './ReferenceDialog'
 import { ErrorNote, btn } from './ui'
@@ -44,7 +45,7 @@ export function EditorToolbar({
     try {
       const [uploaded] = await api.files.upload(courseId, [file], pageId)
       if (uploaded) editor.chain().focus().insertImage({ fileId: uploaded.id, alt: file.name }).run()
-      qc.invalidateQueries({ queryKey: ['files'] })
+      qc.invalidateQueries({ queryKey: keys.files.any })
     } catch (e) {
       setUploadError(e)
     } finally {

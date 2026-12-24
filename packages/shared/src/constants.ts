@@ -1,3 +1,5 @@
+import { SUBJECT_PACKS } from './packs'
+
 export interface BuiltInConstant {
   key: string
   name: string
@@ -8,7 +10,8 @@ export interface BuiltInConstant {
   source: string
 }
 
-export const BUILT_IN_CONSTANTS: BuiltInConstant[] = [
+/** Constants used in every field. */
+const GENERAL_CONSTANTS: BuiltInConstant[] = [
   {
     key: 'C_LIGHT',
     name: 'Speed of light in vacuum',
@@ -72,13 +75,10 @@ export const BUILT_IN_CONSTANTS: BuiltInConstant[] = [
     description: 'Exact SI-defined value.',
     source: 'SI defining constant',
   },
-  {
-    key: 'AU',
-    name: 'Astronomical unit',
-    symbol: 'au',
-    value: 149_597_870_700,
-    unit: 'm',
-    description: 'Exact definition of the astronomical unit.',
-    source: 'IAU definition',
-  },
+]
+
+/** The constants that come with the app: the general ones, then each subject pack's. */
+export const BUILT_IN_CONSTANTS: BuiltInConstant[] = [
+  ...GENERAL_CONSTANTS,
+  ...SUBJECT_PACKS.flatMap((pack) => pack.constants),
 ]

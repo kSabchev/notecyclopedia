@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from './api'
+import { keys } from './queryKeys'
 
 /**
  * What hangs off a lecture number besides its pages: the uploaded original (slides or PDF) and the calculators
@@ -8,11 +9,11 @@ import { api } from './api'
  */
 export function useLectureExtras() {
   const originals = useQuery({
-    queryKey: ['files', 'originals'],
+    queryKey: keys.files.originals,
     queryFn: () => api.files.list({ originals: '1' }),
   })
   const calculators = useQuery({
-    queryKey: ['calculators'],
+    queryKey: keys.calculators,
     queryFn: api.calculators.list,
     select: (rows) => rows.filter((c) => !c.archivedAt),
   })

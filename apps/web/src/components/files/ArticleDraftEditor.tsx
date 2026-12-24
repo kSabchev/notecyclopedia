@@ -1,12 +1,14 @@
-import type { DocJSON, FileAsset } from '@nc/shared'
+import type { FileAsset } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { EditorContent, type JSONContent, useEditor } from '@tiptap/react'
+import { EditorContent, useEditor } from '@tiptap/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
 import type { ArticleDraft, Kept } from '../../lib/api'
+import { keys } from '../../lib/queryKeys'
 import { EditorToolbar } from '../EditorToolbar'
+import { forEditor, fromEditor } from '../editor-doc'
 import { editorExtensions } from '../extensions'
 import { KeptResult, Spinner } from '../feedback'
 import { ErrorNote, Field, btn, inputCls } from '../ui'
@@ -40,11 +42,11 @@ export default function ArticleDraftEditor({
     (Number.isSafeInteger(parsedLectureNumber) &&
       parsedLectureNumber > 0 &&
       parsedLectureNumber <= 2_147_483_647)
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const courseName = courses.data?.find((course) => course.id === file.courseId)?.name
   const editor = useEditor({
     extensions: editorExtensions,
-    content: draft.content as JSONContent,
+    content: forEditor(draft.content),
     immediatelyRender: true,
     editorProps: { attributes: { 'aria-label': t('editor.content'), class: 'min-h-[50vh]' } },
   })
@@ -61,14 +63,14 @@ export default function ArticleDraftEditor({
           .map((tag) => tag.trim())
           .filter(Boolean),
         aiVisible: true,
-        content: (editor?.getJSON() ?? draft.content) as DocJSON,
+        content: editor ? fromEditor(editor) : draft.content,
       }),
     onSuccess: async (page) => {
       await Promise.all([
-        qc.invalidateQueries({ queryKey: ['pages'] }),
-        qc.invalidateQueries({ queryKey: ['formulas'] }),
+        qc.invalidateQueries({ queryKey: keys.pages.any }),
+        qc.invalidateQueries({ queryKey: keys.formulas.any }),
         // Uploads and lecture cards show the articles made from each file.
-        qc.invalidateQueries({ queryKey: ['files'] }),
+        qc.invalidateQueries({ queryKey: keys.files.any }),
       ])
       await navigate({ to: '/pages/$pageId', params: { pageId: page.id } })
     },

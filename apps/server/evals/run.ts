@@ -1,13 +1,19 @@
+// First: the rest opens the database this names.
+import './use-test-database'
+
 import { existsSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Anthropic from '@anthropic-ai/sdk'
 import { env } from '../src/env'
-import type { createMessage } from '../src/services/claude-client'
+import type { createMessage, streamText } from '../src/services/claude-client'
 import { estimateCost } from '../src/services/claude-usage'
 import { CASES, type EvalCase } from './cases'
 import type { CheckResult } from './checks'
+import { closeDatabase } from './course'
+import { DATABASE_CASES } from './database-cases'
+import { hasTestDatabase } from './use-test-database'
 
 /**
  * Prompt evals: each case sends a fixed input through the app's real prompt and parsing code to the real API, then
@@ -38,13 +44,21 @@ interface CaseResult {
 const args = process.argv.slice(2)
 const run = args.includes('--run')
 const words = args.filter((a) => !a.startsWith('--'))
-const chosen = CASES.filter((c) => !words.length || words.some((w) => c.id.includes(w)))
+const ALL = [...CASES, ...DATABASE_CASES]
+const wanted = ALL.filter((c) => !words.length || words.some((w) => c.id.includes(w)))
+const chosen = wanted.filter((c) => hasTestDatabase || !c.needsDatabase)
+const skipped = wanted.filter((c) => !chosen.includes(c))
 const dollars = (n: number) => `$${n > 0 && n < 0.01 ? n.toFixed(4) : n.toFixed(3)}`
 
-if (!chosen.length) {
-  console.log(`No case matches ${words.join(', ')}. Cases: ${CASES.map((c) => c.id).join(', ')}`)
+if (!wanted.length) {
+  console.log(`No case matches ${words.join(', ')}. Cases: ${ALL.map((c) => c.id).join(', ')}`)
   process.exit(1)
 }
+
+if (skipped.length)
+  console.log(
+    `Skipped, as NC_TEST_DATABASE_URL is not set: ${skipped.map((c) => c.id).join(', ')}. They read a course seeded there.\n`,
+  )
 
 if (!run) {
   for (const c of chosen) console.log(`${c.id.padEnd(24)} ${dollars(c.estimateUsd).padStart(7)}  ${c.about}`)
@@ -72,11 +86,25 @@ function evalCreate(spent: { costUsd: number; outputTokens: number }): typeof cr
   }
 }
 
+/** The same for a chat answer, which streams. */
+function evalStream(spent: { costUsd: number; outputTokens: number }): typeof streamText {
+  return async function* (request, opts) {
+    const stream = client.messages.stream(request)
+    for await (const event of stream)
+      if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') yield event.delta.text
+    const response = await stream.finalMessage()
+    spent.costUsd += Number(estimateCost(response.model, response.usage) ?? 0)
+    spent.outputTokens += response.usage.output_tokens
+    opts.meter?.add(response.model, response.usage)
+    return response
+  }
+}
+
 async function runCase(c: EvalCase): Promise<CaseResult> {
   const spent = { costUsd: 0, outputTokens: 0 }
   const started = Date.now()
   try {
-    const checks = await c.run(evalCreate(spent), 'evals')
+    const checks = await c.run(evalCreate(spent), 'evals', evalStream(spent))
     return {
       id: c.id,
       ok: checks.every((x) => x.ok),
@@ -115,6 +143,7 @@ for (const c of chosen) {
       console.log(`     ${x.ok ? 'ok  ' : 'FAIL'} ${x.name}${x.detail ? `: ${x.detail}` : ''}`)
 }
 
+await closeDatabase()
 const passed = results.filter((r) => r.ok).length
 const cost = results.reduce((n, r) => n + r.costUsd, 0)
 console.log(`\n${passed} of ${results.length} passed, ${dollars(cost)} in all.`)

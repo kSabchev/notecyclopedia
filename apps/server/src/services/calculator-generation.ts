@@ -1,11 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import {
-  type CalculatorSpec,
-  calculatorSpecSchema,
-  defaultInputs,
-  evaluateCalculator,
-  issuesText,
-} from '@nc/shared'
+import { type CalculatorSpec, calculatorSpecSchema, defaultInputs, evaluateCalculator } from '@nc/calc'
+import { issuesText } from '@nc/format'
 import { HttpError } from '../http'
 import { type UsageMeter, createMessage, modelFor } from './claude-client'
 import { calculatorSpecPrompt } from './prompts'

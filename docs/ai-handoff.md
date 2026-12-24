@@ -6,17 +6,15 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 ## Snapshot
 
 **Last updated:** 24 December 2026.
-**Objective:** finish the student work of [Phase 2](roadmap.md#phase-2--adaptive-and-interactive-learning): 2.2 and the
-rest of 2.4, built as one batch.
+**Objective:** finish 2.5: one meaning for formulas, packages and subject packs, engineering health, speed.
 
-**Branch and PRs.** `main` is at `2d0a520`; #82 is merged. The batch is pushed as `feat/phase-2-exams`, one commit for
-each part: linked examples and predictions, mock exams, plan coverage with suggested changes, and the docs. Check its
-PR and CI on GitHub.
+**Branch and PRs.** `main` is at `2981772`; #83 is merged. This batch is `feat/one-meaning-and-modules`. Check its PR and
+CI on GitHub.
 
-**To use it:** run `pnpm db:migrate` (`0037_mock_exams`, `0038_plan_scope`).
+**To use it:** run `pnpm install` (the shared code is now several packages) and `pnpm db:migrate` (`0039_feature_usage`).
 
 **Last full checks** (Linux): all passed; see the
-[verification log](verification-log.md#linked-examples-mock-exams-and-plan-changes).
+[verification log](verification-log.md#one-meaning-for-formulas-packages-engineering-health-and-speed).
 
 ## Known failures and assumptions
 
@@ -31,26 +29,27 @@ PR and CI on GitHub.
 
 ## Decisions needed from the user
 
-1. **Merge** `feat/phase-2-exams` when CI passes.
-2. **One real grading run** (about $0.03): start a mock exam with a few answers and submit it. Stand-ins cannot show how
-   well real passages and calculations are graded.
-3. **Past exam problems in mock exams** (chosen while building): only their lecture and your linked calculator are used,
-   because past exams keep no question text. Storing the text would let them be asked as they were.
-4. **Trends from self-ratings only** (assumed, as recommended; not confirmed): practice results show as
-   right of tried and in suggestions, but do not move the *Improving* / *Slipping* trend.
+1. **Merge** `feat/one-meaning-and-modules` when CI passes.
+2. **Run the five new evals** once (about $0.08): `pnpm evals --run chat daily hub`. They also show that the chat still
+   works with its tools in their new order.
+3. **One real grading run** (about $0.03): start a mock exam with a few answers and submit it.
+4. **Past exam problems in mock exams:** only their lecture and your linked calculator are used, because past exams keep
+   no question text. Storing the text would let them be asked as they were.
+5. **Trends from self-ratings only** (assumed, not confirmed): practice results do not move the *Improving* /
+   *Slipping* trend.
+6. **What comes next:** Phase 2 is complete once this merges. See the [roadmap](roadmap.md#next-up).
 
 ## Next task
 
-[2.5 engineering quality](roadmap.md#25-engineering-quality), then choose what follows Phase 2. Start with *Formulas
-compiled once*: compare representative formulas across the app, Python, HTML and Excel against independent references.
+Agree with the user on the next phase.
 
-**Done when:** the comparison is recorded, with any difference as a known issue.
+**Done when:** the roadmap's *Next up* holds it, with acceptance checks.
 
 ## Deferred
 
 - [Physical phone verification](roadmap.md#writing-and-keeping-your-notes): record device, OS, browser
   and installed app behaviour on each platform.
-- [Engineering health](roadmap.md#engineering-health) items not chosen for Phase 2.5.
+- [Package tests on Windows](roadmap.md#engineering-health): confirm the Docker or WSL steps once.
 
 ## Session template
 

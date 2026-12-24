@@ -1,11 +1,5 @@
-import {
-  ALL_WEEKDAYS,
-  type PlanFile,
-  type PlanShare,
-  importPlanDays,
-  planFileSchema,
-  toPlanFile,
-} from '@nc/shared'
+import type { PlanShare } from '@nc/shared'
+import { ALL_WEEKDAYS, type PlanFile, importPlanDays, planFileSchema, toPlanFile } from '@nc/study'
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { assertCourse, courseRole, memberCourseIds } from '../../access'
 import { db, schema } from '../../db'

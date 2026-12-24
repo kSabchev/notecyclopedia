@@ -21,6 +21,7 @@ import { Empty, ErrorNote, FileBadge, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
 import { bytes, timeAgo } from '../lib/format'
 import { useTaken } from '../lib/lectures'
+import { keys } from '../lib/queryKeys'
 
 /** Uploads load a page at a time. */
 const PAGE_SIZE = 50
@@ -31,7 +32,7 @@ export function Files() {
   const confirm = useConfirm()
   usePageTitle(t('nav.files'))
   const qc = useQueryClient()
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const editable = courses.data?.filter((c) => c.role !== 'viewer') ?? []
   const [courseId, setCourseId] = useState<string>()
   const [preview, setPreview] = useState<string | null>(null)
@@ -53,7 +54,7 @@ export function Files() {
     return () => clearTimeout(id)
   }, [search])
   const files = useInfiniteQuery({
-    queryKey: ['files', 'list', query, shownCourse],
+    queryKey: keys.files.list(query, shownCourse),
     queryFn: ({ pageParam }) =>
       api.files.list({
         q: query || undefined,
@@ -74,7 +75,7 @@ export function Files() {
   const remove = useMutation({
     mutationFn: api.files.remove,
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['files'] })
+      qc.invalidateQueries({ queryKey: keys.files.any })
       toast(t('toast.deleted'))
     },
   })

@@ -7,6 +7,7 @@ import { CalculatorTabs } from '../components/calculator/CalculatorTabs'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 
 type ConstantForm = {
   key: string
@@ -29,7 +30,7 @@ export function Constants() {
   const confirm = useConfirm()
   const toast = useToast()
   const qc = useQueryClient()
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const availableCourses = courses.data ?? []
   const [courseId, setCourseId] = useState('')
   const [search, setSearch] = useState('')
@@ -37,7 +38,7 @@ export function Constants() {
   const [editing, setEditing] = useState<CourseConstant | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const custom = useQuery({
-    queryKey: ['course-constants', courseId],
+    queryKey: keys.constants(courseId),
     queryFn: () => api.courses.constants(courseId),
     enabled: !!courseId,
   })
@@ -60,7 +61,7 @@ export function Constants() {
         : api.courses.createConstant(courseId, body)
     },
     onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ['course-constants', courseId] })
+      await qc.invalidateQueries({ queryKey: keys.constants(courseId) })
       setEditing(null)
       setForm(EMPTY_FORM)
       setFormOpen(false)
@@ -70,7 +71,7 @@ export function Constants() {
   const remove = useMutation({
     mutationFn: (constantId: string) => api.courses.removeConstant(courseId, constantId),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['course-constants', courseId] })
+      qc.invalidateQueries({ queryKey: keys.constants(courseId) })
       toast(t('toast.deleted'))
     },
   })

@@ -1,4 +1,5 @@
-import { type ExamPlan, type ExamPlanItem, type FileAsset, type PageSummary, daysBetween } from '@nc/shared'
+import type { ExamPlan, FileAsset, PageSummary } from '@nc/shared'
+import { type ExamPlanItem, daysBetween } from '@nc/study'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -6,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { todayLocal } from '../lib/format'
 import { overviewAnchor, taskLecture } from '../lib/links'
+import { keys, studyKeys } from '../lib/queryKeys'
 import { LectureQuiz } from './LectureQuiz'
 import { btn, inputCls } from './ui'
 
@@ -39,13 +41,13 @@ export function TaskLinks({
   const [open, setOpen] = useState(false)
   const [quizzing, setQuizzing] = useState(false)
   const calculators = useQuery({
-    queryKey: ['calculators'],
+    queryKey: keys.calculators,
     queryFn: api.calculators.list,
     select: (rows) => rows.filter((c) => !c.archivedAt),
   })
   const lecture = taskLecture(item, pageLecture)
   // Saved quiz questions of the task's lecture: a link to practise them.
-  const quizStats = useQuery({ queryKey: ['quiz-stats'], queryFn: api.lectures.quizStats })
+  const quizStats = useQuery({ queryKey: studyKeys.quizStats, queryFn: api.lectures.quizStats })
   const practisable =
     lecture !== null &&
     quizStats.data?.some((s) => s.courseId === courseId && s.lectureNumber === lecture && s.saved > 0)

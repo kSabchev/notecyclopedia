@@ -1,4 +1,5 @@
-import type { DocBlock, DocJSON, Page } from '@nc/shared'
+import type { DocBlock, DocJSON } from '@nc/doc'
+import type { Page } from '@nc/shared'
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConnection } from '../lib/connection'

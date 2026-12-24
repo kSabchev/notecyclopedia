@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
 import { type CourseOption, useTaken } from '../../lib/lectures'
+import { keys } from '../../lib/queryKeys'
 import { Spinner } from '../feedback'
 import { ErrorNote, btn, inputCls } from '../ui'
 
@@ -21,7 +22,7 @@ export function LectureMark({ file, courses }: { file: FileAsset; courses: Cours
     onSuccess: () => {
       setEditing(false)
       setValue('')
-      qc.invalidateQueries({ queryKey: ['files'] })
+      qc.invalidateQueries({ queryKey: keys.files.any })
     },
   })
   const n = Number(value)

@@ -9,7 +9,7 @@ import {
   reviewParts,
   reviewTokens,
   tidyDoc,
-} from '@nc/shared'
+} from '@nc/doc'
 import { z } from 'zod'
 import { HttpError } from '../http'
 import { callTool, invalidAnswer } from './ai-tool'
@@ -194,7 +194,7 @@ export function parsePageReviewInput(input: unknown) {
   const parsed = reviewDraftSchema.safeParse(input)
   if (!parsed.success) {
     invalidAnswer(
-      '[page-review] Invalid response shape:',
+      'page-review',
       parsed.error,
       'The AI returned an invalid page review. Try generating it again.',
     )
@@ -210,7 +210,7 @@ export function parsePageReviewInput(input: unknown) {
     .safeParse(content)
   if (!document.success) {
     invalidAnswer(
-      '[page-review] Invalid document shape:',
+      'page-review document',
       document.error,
       'The AI returned an invalid page draft. Try generating it again.',
     )

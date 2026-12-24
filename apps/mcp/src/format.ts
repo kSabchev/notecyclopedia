@@ -1,11 +1,10 @@
+import { calculatorSpecSchema, runCalculator } from '@nc/calc'
+import { markdownBlocks } from '@nc/doc'
 import {
   type Calculator,
   type CourseOverviewData,
   type Formula,
   type OverviewSummary,
-  calculatorSpecSchema,
-  markdownBlocks,
-  runCalculator,
   summaryKey,
 } from '@nc/shared'
 

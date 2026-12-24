@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('formulas are pinned per person from the list or the lecture, and removed from home after a confirmation', async ({
   page,

@@ -1,3 +1,5 @@
+import type { CalculatorSpec } from '@nc/calc'
+import type { DocJSON } from '@nc/doc'
 import type {
   AiAttachment,
   AiMessage,
@@ -7,7 +9,6 @@ import type {
   ApiToken,
   Calculator,
   CalculatorReview,
-  CalculatorSpec,
   Confidence,
   Course,
   CourseConstant,
@@ -16,8 +17,8 @@ import type {
   CourseRole,
   DailyExpansionKind,
   DailyQuestion,
-  DocJSON,
   ExamPlan,
+  FeatureUsage,
   FileAsset,
   Formula,
   LectureQuiz,
@@ -32,9 +33,6 @@ import type {
   PageRevision,
   PageSummary,
   PageType,
-  PastExam,
-  PastExamInput,
-  PlanReviewData,
   PlanShare,
   PracticeResultRecorded,
   QuickCheck,
@@ -49,6 +47,7 @@ import type {
   TokenScope,
   WhereWasI,
 } from '@nc/shared'
+import type { PastExam, PastExamInput, PlanReviewData } from '@nc/study'
 import i18n from '../i18n'
 import { isNetworkFailure, reportReachable } from './connection'
 
@@ -69,6 +68,7 @@ export class ApiError extends Error {
     message: string,
   ) {
     super(message)
+    this.name = 'ApiError'
   }
 }
 
@@ -555,6 +555,11 @@ export const api = {
   },
   admin: {
     access: () => get<{ isAdmin: boolean }>('/admin/access'),
+    /** How often each feature was used in the last `days` days, by everyone together. */
+    featureUsage: (days: number) =>
+      get<{ counting: boolean; features: FeatureUsage[] }>(
+        `/admin/feature-usage${qs({ days: String(days) })}`,
+      ),
     claudeCalls: (offset: number) =>
       get<ClaudeApiCallsPage>(`/admin/claude-calls${qs({ limit: '50', offset: String(offset) })}`),
   },
