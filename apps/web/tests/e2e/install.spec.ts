@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { type Server, createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { expect, test } from '@playwright/test'
 
 test('offline launch preserves the requested page and leaves API traffic alone', async ({
@@ -33,6 +36,48 @@ test('offline launch preserves the requested page and leaves API traffic alone',
   await expect(bookmark).toHaveURL(/\/login$/)
   const response = await bookmark.goto('/api/health')
   expect(response?.headers()['content-type']).toContain('application/json')
+})
+
+// The device stays online and only the server goes away, so the browser sends no `online` event to react to.
+test('the offline page opens the live page once the server answers again', async ({ page }) => {
+  const worker = readFileSync(new URL('../../public/offline.js', import.meta.url))
+  let server: Server
+  const start = (port: number) =>
+    new Promise<number>((resolve) => {
+      server = createServer((req, res) => {
+        const script = req.url === '/offline.js'
+        res.setHeader('Content-Type', script ? 'text/javascript' : 'text/html')
+        res.end(script ? worker : '<h1>Live page</h1>')
+      }).listen(port, '127.0.0.1', () => resolve((server.address() as AddressInfo).port))
+    })
+  const stop = () =>
+    new Promise((resolve) => {
+      server.close(resolve)
+      server.closeAllConnections()
+    })
+  const port = await start(0)
+  try {
+    await page.goto(`http://127.0.0.1:${port}/`)
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register('/offline.js')
+      await navigator.serviceWorker.ready
+    })
+    await stop()
+    await page.goto(`http://127.0.0.1:${port}/pages/sample`)
+    const offline = page.getByRole('heading', { name: 'Connection unavailable' })
+    await expect(offline).toBeVisible()
+    expect(await page.evaluate(() => navigator.onLine)).toBe(true)
+    // Checking for the server leaves the page alone, so an offline copy can be read meanwhile.
+    await page.evaluate(() => document.body.setAttribute('data-kept', ''))
+    await page.waitForTimeout(1500)
+    await expect(page.locator('body[data-kept]')).toBeVisible()
+    await expect(offline).toBeVisible()
+    await start(port)
+    await expect(page.getByRole('heading', { name: 'Live page' })).toBeVisible()
+    await expect(page).toHaveURL(/\/pages\/sample$/)
+  } finally {
+    await stop()
+  }
 })
 
 test('installation uses a fixed home URL and decodable launcher icons', async ({ page }) => {

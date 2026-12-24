@@ -444,3 +444,19 @@ progress, results in personal backups, and recording from Practise, calculator p
   tests on Windows; 10 MCP; all 72 browser tests with three workers.
 - Screens inspected at desktop and 360 px: the suggestion with its reason, the progress row for a lecture with
   only practice problems, and the practice problem panel.
+
+## Offline page recovery
+
+24 December 2026, `feat/guided-answers`, Linux. TEST-02, first seen as the *offline launch* browser test failing now and then.
+
+- Cause: the offline page reloaded once on the browser's `online` event. A trace of 14 runs showed the four stuck
+  runs getting the offline page again from that reload, a few milliseconds after the event, with
+  `navigator.onLine` already true. No second event comes, so the page stayed. It also never recovered when only the
+  server had been away.
+- Fix: the page asks `/api/health` after 1 s, then less often, up to every 30 s, and only while visible; it reloads when
+  any answer comes. An offline copy on the page is left alone meanwhile. Its content security policy now allows
+  requests to its own origin only.
+- New test in `install.spec.ts` stops and restarts a small local server with the device online. It failed before the
+  fix and passed after. The existing test is unchanged.
+- The two tests passed 60 of 60 repeated runs; before, the existing one failed 3 of 12.
+- Final: all 74 browser tests with two workers, lint, typecheck, docs check and build passed.

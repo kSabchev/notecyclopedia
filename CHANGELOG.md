@@ -57,3 +57,5 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 - Out-of-range inputs are flagged, infinite inputs rejected and unit-scale mismatches in simple formulas
   warned about (SCI-01 to SCI-03, [#77](https://github.com/kSabchev/notecyclopedia/pull/77)).
 - `pnpm lint` ignores a personal `.vscode/settings.json` (ENV-01, [#75](https://github.com/kSabchev/notecyclopedia/pull/75)).
+- The offline page opens the live page by itself once the server answers. It could stay until *Try again* was
+  pressed, when the connection came back slowly or only the server had been away (TEST-02).
