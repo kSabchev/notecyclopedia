@@ -5,22 +5,23 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 
 ## Snapshot
 
-**Last updated:** 23 December 2026.
-**Objective:** finish [Phase 2.1](roadmap.md#21-learning-progress-and-weak-topics) with practice problem results.
+**Last updated:** 24 December 2026.
+**Objective:** [Phase 2.3](roadmap.md#23-advanced-worked-examples), guided intermediate answers: built, in review.
 
-**Branch and PRs.** `main` is at `6e88d7b`; #79 and #80 are merged. `feat/practice-results` is based on
-`main` and not committed or pushed yet.
+**Branch and PRs.** `main` is at `ef58a1d`; #79, #80 and #81 are merged. `feat/guided-answers` is pushed with two
+commits: the offline page fix (TEST-02) and the guided answers. Check its PR and CI on GitHub. No migration.
 
-**Uncommitted work to preserve:** all of `feat/practice-results`, including migration
-`0036_practice_results` (applied to the local development database).
+**Uncommitted work to preserve:** none.
 
-**Last full checks** (local): lint, typecheck and docs check passed; 232 server tests (coverage 95.84 /
-85.94 / 87.60), 202 shared (Windows), 10 MCP and 72 browser tests passed. See the
-[verification log](verification-log.md#practice-problem-results).
+**Last full checks** (Linux): lint, typecheck, docs check and build passed; 232 server, 215 shared and 10 MCP tests
+passed, and all 74 browser tests after the offline page fix ([TEST-02](known-issues.md)). See the
+[verification log](verification-log.md#guided-intermediate-answers).
 
 ## Known failures and assumptions
 
 - [TEST-01](known-issues.md): one browser timeout under a concurrent build. The cause is unconfirmed. Monitor CI.
+- A practice problem counts wrong at the first wrong step and right only when every step is right without hints
+  (confirmed by the user, [ADR-007 addendum](decisions.md#adr-007-record-rating-attempts-per-course)).
 - Physical Android and iOS installation and offline launch are untested ([PHONE-01](known-issues.md)).
 - Ambiguous unit conversions in formulas still need human review ([SCI-03](known-issues.md)).
 - Per-user throttling and storage quotas are deferred until before shared hosting.
@@ -29,16 +30,16 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 
 ## Decisions needed from the user
 
-1. **Commit and PR** for `feat/practice-results`.
+1. **Merge** `feat/guided-answers` when CI passes.
 2. **Trends from self-ratings only** (assumed, as recommended; not confirmed): practice results show as
    right of tried and in suggestions, but do not move the *Improving* / *Slipping* trend.
-3. **First check only** (chosen while building): a problem counts once, and not after the solution is shown.
 
 ## Next task
 
-[2.3 guided intermediate answers](roadmap.md#23-advanced-worked-examples): progressive hints, checking
-intermediate values with the existing engines, and keeping a wrong intermediate answer as a practice result
-(`apps/server/src/services/study/practice-results.ts`).
+[2.2 linked formulas, plots and examples](roadmap.md#22-interactive-scientific-lectures): predict a change, then vary
+one parameter and compare the result with the plot and the explanation; an example opens with its own values, and
+reset leaves saved defaults alone. Start from `CalculatorRunner.tsx` and the plot block in
+`apps/web/src/components/widgets/`.
 
 **Done when:** the roadmap row's check passes; no AI; desktop and 360 px screens are checked.
 

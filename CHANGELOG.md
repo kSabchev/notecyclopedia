@@ -24,8 +24,11 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
   Home count of questions to revisit is replaced by these suggestions (Home shows the first three).
 - *Your progress in this course* on Practise: each lecture's counts and trend, questions missed more than once,
   and lectures not practised yet.
-- Practice problem results: the first check of each calculator practice problem is kept for your own course
-  calculators. Suggestions point to lectures whose problems you keep getting wrong, and progress shows how many
+- Guided practice problems: hints for each step (what it needs, the formula, the step worked out), answers with
+  units (`7550 m/s` for km/s), and why an answer is wrong when it follows from an earlier one or from rounding.
+  Without AI.
+- Practice problem results: each calculator practice problem counts once for your own course calculators, wrong at
+  the first wrong step and right when every step is right without hints. Suggestions point to lectures whose problems you keep getting wrong, and progress shows how many
   you got right in the last two weeks. Personal backups include them; course packs do not.
 - Personal backups now include your saved questions with their ratings and attempts; restoring relinks copies of
   course questions. Course packs still carry none.
@@ -57,3 +60,5 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 - Out-of-range inputs are flagged, infinite inputs rejected and unit-scale mismatches in simple formulas
   warned about (SCI-01 to SCI-03, [#77](https://github.com/kSabchev/notecyclopedia/pull/77)).
 - `pnpm lint` ignores a personal `.vscode/settings.json` (ENV-01, [#75](https://github.com/kSabchev/notecyclopedia/pull/75)).
+- The offline page opens the live page by itself once the server answers. It could stay until *Try again* was
+  pressed, when the connection came back slowly or only the server had been away (TEST-02).

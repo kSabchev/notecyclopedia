@@ -87,7 +87,7 @@ table needs pruning.
 **Addendum, practice problem results** (23 December 2026, migration `0036_practice_results`). Each checked
 calculator practice problem adds a `practice_results` row: the user, the course and lecture the calculator
 was tagged with at the time, the calculator (cleared if it is deleted, so the result stays), right or wrong,
-and the time. Only the first *Check* of a problem counts, and nothing is recorded once the solution was
+and the time. A problem counts once, by the rule in the next addendum, and nothing is recorded once the solution was
 shown, so trying again after a hint does not turn a mistake into a success. Results are recorded only for
 your own calculators tagged with a course you are a member of, in lecture pages, calculator pages and
 Practise. Calculators in AI answers have no saved calculator and are not recorded. The browser
@@ -95,6 +95,16 @@ checks the numbers with the calculator engine and sends only right or wrong; the
 ownership and membership, not the answer, since a student gains nothing by recording false results. The
 same rules as attempts apply: personal, hidden after leaving the course, in personal backups and never in
 packs. Suggestions and progress count them; trends stay based on self-ratings only.
+
+**Addendum, guided intermediate answers** (24 December 2026, Phase 2.3, confirmed by the user; replaces *only the first
+Check counts*).
+Students now check a problem a step at a time, so the first check may cover one step of several. Under the old rule
+one right step counted the whole problem right, and a mistake in a later step was lost. A problem still counts once:
+wrong at the first check with a wrong step, right when every step is right and no hint was used. A wrong answer to a
+step that had been shown, an unreadable answer and anything after the solution are not counted. A problem left half
+done with no mistake adds nothing. The rule is `practiceOutcome` in `@nc/shared`; the table and the route are
+unchanged. Trade-off: right results are rarer than before for calculators with several outputs, and results from
+before and after the change are not told apart.
 
 ## ADR-008 Grade mock exams with AI on submit
 

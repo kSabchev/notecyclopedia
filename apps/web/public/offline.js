@@ -14,7 +14,7 @@ self.addEventListener('fetch', (event) => {
             'Content-Type': 'text/html; charset=utf-8',
             'Cache-Control': 'no-store',
             'Content-Security-Policy':
-              "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'",
+              "default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'",
           },
         }),
     ),
@@ -75,7 +75,29 @@ const offline = `<!doctype html>
     try { language = localStorage.getItem('nc.lang') || language } catch {}
     if (language.startsWith('bg')) document.documentElement.lang = 'bg'
     for (const button of document.querySelectorAll('div button')) button.onclick = () => location.reload()
-    window.addEventListener('online', () => location.reload())
+    // Reload once the server answers. An online event can come before the network works, and none comes when
+    // only the server was away, so keep checking, less and less often, while the page is visible.
+    let retry
+    let wait = 1000
+    async function reconnect() {
+      clearTimeout(retry)
+      if (document.hidden) return
+      try {
+        await fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(10000) })
+        location.reload()
+      } catch {
+        clearTimeout(retry)
+        retry = setTimeout(reconnect, wait)
+        wait = Math.min(wait * 2, 30000)
+      }
+    }
+    function reconnectNow() {
+      wait = 1000
+      reconnect()
+    }
+    window.addEventListener('online', reconnectNow)
+    document.addEventListener('visibilitychange', reconnectNow)
+    retry = setTimeout(reconnect, wait)
     const key = 'nc.offlineLesson.v1'
     const article = document.querySelector('article')
     const bg = document.documentElement.lang === 'bg'

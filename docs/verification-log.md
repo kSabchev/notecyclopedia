@@ -444,3 +444,41 @@ progress, results in personal backups, and recording from Practise, calculator p
   tests on Windows; 10 MCP; all 72 browser tests with three workers.
 - Screens inspected at desktop and 360 px: the suggestion with its reason, the progress row for a lecture with
   only practice problems, and the practice problem panel.
+
+## Guided intermediate answers
+
+24 December 2026, `feat/guided-answers` on `ef58a1d`, run on Linux (Node 22, Postgres 16 with pgvector, a clean clone).
+Phase 2.3: `packages/shared/src/calculator-guided.ts`, the practice panel and the second ADR-007 addendum.
+No migration, route change or dependency, and no AI calls.
+
+- 13 new shared tests in `calculator-guided.test.ts`: units converted, unknown and mismatched, what a step needs,
+  mistakes carried from an earlier answer (also through a step left out), rounding, known mistakes, what counts,
+  and a new problem with different numbers. The reference case is worked by hand; 50 Hohmann problems accept their
+  own exact answers.
+- New browser test `guided-answers.spec.ts`: a step in another unit, nothing counted until the problem is
+  finished, an unknown unit, a carried mistake counted once, hints a level at a time, a shown step not counted,
+  focus on a new problem, no sideways scroll at 360 px.
+- Screens inspected: desktop and 360 px, a nine-step Hohmann problem inside a lecture page in Bulgarian and the
+  dark theme. The first layout let the *Hint* button wrap and jump as its text changed; it now shares the label's line.
+- Lint, typecheck, docs check and build passed. 215 shared, 232 server (coverage 95.71 / 85.90 / 87.49) and 10 MCP
+  tests passed.
+- Browser tests with two workers: 72 of 73 passed. The *offline launch* test failed; it fails on `main` too
+  ([TEST-02](known-issues.md)) and passed when rerun alone. The installed Chromium was one build older than the one
+  Playwright 1.64.1 asks for.
+- Not checked: Windows, physical phones, and typing a unit on a phone's number keyboard, which may have no letters.
+
+## Offline page recovery
+
+24 December 2026, `feat/guided-answers`, Linux. TEST-02, first seen as the *offline launch* browser test failing now and then.
+
+- Cause: the offline page reloaded once on the browser's `online` event. A trace of 14 runs showed the four stuck
+  runs getting the offline page again from that reload, a few milliseconds after the event, with
+  `navigator.onLine` already true. No second event comes, so the page stayed. It also never recovered when only the
+  server had been away.
+- Fix: the page asks `/api/health` after 1 s, then less often, up to every 30 s, and only while visible; it reloads when
+  any answer comes. An offline copy on the page is left alone meanwhile. Its content security policy now allows
+  requests to its own origin only.
+- New test in `install.spec.ts` stops and restarts a small local server with the device online. It failed before the
+  fix and passed after. The existing test is unchanged.
+- The two tests passed 60 of 60 repeated runs; before, the existing one failed 3 of 12.
+- Final: all 74 browser tests with two workers, lint, typecheck, docs check and build passed.

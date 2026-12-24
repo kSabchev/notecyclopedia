@@ -24,16 +24,14 @@ Students should be able to see what they have practised, identify a difficult co
 choose what to study today and judge how much of an exam they have covered.
 Each row is an independently testable PR.
 
-**Order.** Status as of 23 December 2026; *built* means on a branch, not merged.
+**Order.** Status as of 23 December 2026; *built* means not merged yet.
 
-1. 2.1 progress, suggestions and backups of saved questions: merged
-   ([#80](https://github.com/kSabchev/notecyclopedia/pull/80)).
-2. 2.1 practice problem results: built on `feat/practice-results`. Completes 2.1.
-3. 2.3 guided intermediate answers, next, before 2.2: it joins pieces already merged (guided steps,
-   common-mistake hints, practice problems) and keeps wrong intermediate answers as practice results.
-4. 2.2 linked formulas, plots and examples.
-5. 2.4 mock exams: step 1 (grading measured) merged in #80; steps 2 to 4 next.
-6. 2.4 adaptive revision plans, last: they use the difficulty that 2.1 and the mock exams record.
+1. 2.1 learning progress and weak topics: merged
+   ([#80](https://github.com/kSabchev/notecyclopedia/pull/80), [#81](https://github.com/kSabchev/notecyclopedia/pull/81)).
+2. 2.3 guided intermediate answers: built.
+3. 2.2 linked formulas, plots and examples, next.
+4. 2.4 mock exams: step 1 (grading measured) merged in #80; steps 2 to 4 after 2.2.
+5. 2.4 adaptive revision plans, last: they use the difficulty that 2.1 and the mock exams record.
 
 2.5 runs alongside. Decisions waiting on the user are in the [handoff](ai-handoff.md#decisions-needed-from-the-user).
 
@@ -41,13 +39,9 @@ Each row is an independently testable PR.
 
 Built on saved questions, their *Got it* rests, lecture links, plan tasks and exam scope, plus a record of
 each rating ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course)), kept per course.
-Rating attempts, saved questions in backups, daily suggestions and progress by course and lecture are
-merged ([#80](https://github.com/kSabchev/notecyclopedia/pull/80)); see [Done](#done).
+All of it is merged ([#80](https://github.com/kSabchev/notecyclopedia/pull/80),
+[#81](https://github.com/kSabchev/notecyclopedia/pull/81)); see [Done](#done).
 Progress shows trends and recurring mistakes within a course. It does not predict a grade.
-
-| Deliverable | Status | Acceptance check |
-| --- | --- | --- |
-| Practice problem results | Built | The first check of each calculator practice problem is kept (calculator, course, lecture, right or wrong, time) for your own course calculators, not after the solution was shown; personal like attempts ([ADR-007 addendum](decisions.md#adr-007-record-rating-attempts-per-course)). Suggestions name a lecture with 2 or more wrong answers in 14 days whose latest is wrong; progress shows right of tried in 14 days, and a practised lecture is not *never practised*. In personal backups, never in packs; hidden after leaving the course. The numbers stay checked in the browser by the engine. |
 
 Topic-level progress (by section heading rather than lecture) waits until students ask for it.
 
@@ -61,7 +55,7 @@ Topic-level progress (by section heading rather than lecture) waits until studen
 
 | Deliverable | Status | Acceptance check |
 | --- | --- | --- |
-| Guided intermediate answers | Planned | Students can request progressive hints or reveal the solution at any time. Check intermediate values, units and rounding with the existing engines. Explain a known mistake and offer another valid exercise with different inputs. A wrong intermediate answer is kept as a practice problem result. |
+| Guided intermediate answers | Built | Students can request progressive hints or reveal the solution at any time. Check intermediate values, units and rounding with the existing engines. Explain a known mistake and offer another valid exercise with different inputs. A wrong intermediate answer is kept as a practice problem result ([ADR-007 addendum](decisions.md#adr-007-record-rating-attempts-per-course)). |
 
 #### 2.4 Personalised exam preparation
 
@@ -263,3 +257,4 @@ Then, for teaching with it:
 | Phase 1 learning quality ([#76](https://github.com/kSabchev/notecyclopedia/pull/76), [#77](https://github.com/kSabchev/notecyclopedia/pull/77)) | Three [journey audit](audits/phase-1-student-ux.md) fixes, range and unit-scale warnings from the [scientific audit](audits/phase-1-scientific-audit.md), guided steps in lecture calculators, presentation mode, a faster upload test fixture |
 | Docs reorganisation ([#79](https://github.com/kSabchev/notecyclopedia/pull/79)) | A future-only roadmap, a snapshot handoff, the verification log, open-only known issues, Phase 2 decisions (ADR-007, ADR-008) |
 | Phase 2.1 progress ([#80](https://github.com/kSabchev/notecyclopedia/pull/80)) | Rating attempts per course, *Suggested for today* on Home and Practise, progress by course and lecture, saved questions in backups, *Where was I* first on phones, and the measured mock-exam grading eval |
+| Phase 2.1 practice results ([#81](https://github.com/kSabchev/notecyclopedia/pull/81)) | Calculator practice problems counted for your own course calculators, in suggestions, progress and personal backups |
