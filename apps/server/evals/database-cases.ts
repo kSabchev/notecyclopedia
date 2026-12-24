@@ -3,14 +3,14 @@ import { parsePageLink } from '@nc/doc'
 import { type AiMode, type WidgetAttrs, docToText } from '@nc/shared'
 import { calculatorLibrary } from '../src/services/calculator-library'
 import { streamAnswer } from '../src/services/chat'
-import type { streamText } from '../src/services/claude-client'
+import type { createMessage, streamText } from '../src/services/claude-client'
 import { generateDailyQuestion } from '../src/services/daily-question'
 import { type RetrievedChunk, retrieve } from '../src/services/retrieval'
 import { generateTopicHub } from '../src/services/topic-hub'
 import type { EvalCase } from './cases'
-import { check, inBulgarian, inEnglish, mathStyle, overlap } from './checks'
+import { type CheckResult, check, inBulgarian, inEnglish, mathStyle, overlap } from './checks'
 import { type SeededCourse, withCourse } from './course'
-import { MU_EARTH } from './fixtures'
+import { KEPLER_PAGE, MU_EARTH, ROCKET_PAGE_BG } from './fixtures'
 
 /** The features that read the notes themselves, on a course seeded in the test database for each case. */
 
@@ -25,10 +25,13 @@ interface ChatAnswer {
 async function ask(
   course: SeededCourse,
   question: string,
-  stream: typeof streamText,
+  calls: { create: typeof createMessage; stream: typeof streamText },
   mode: AiMode = 'ask',
 ): Promise<ChatAnswer> {
-  const sources = await retrieve(question, course.userId, { courseIds: [course.courseId] })
+  const sources = await retrieve(question, course.userId, {
+    courseIds: [course.courseId],
+    create: calls.create,
+  })
   const answer: ChatAnswer = { text: '', sources, widgets: [], tools: [] }
   for await (const event of streamAnswer({
     mode,
@@ -36,7 +39,7 @@ async function ask(
     sources,
     userId: course.userId,
     calculators: calculatorLibrary(course.userId),
-    stream,
+    stream: calls.stream,
   })) {
     if ('text' in event) answer.text += event.text
     else if ('widget' in event) answer.widgets.push(event.widget)
@@ -62,18 +65,34 @@ const numbersIn = (text: string) =>
 export const states = (text: string, value: number) =>
   numbersIn(text).some((n) => Math.abs(n - value) <= Math.abs(value) * 0.001)
 
+/** An answer from a lecture in the other language: found, cited, with its reason, in the question's language. */
+function crossLanguage(
+  { text, sources }: Pick<ChatAnswer, 'text' | 'sources'>,
+  pageId: string | undefined,
+  [reason, language]: [RegExp, CheckResult],
+): CheckResult[] {
+  const place = sources.findIndex((s) => s.sourceId === pageId) + 1
+  return [
+    check('the lecture was retrieved', place > 0, sources.map((s) => s.title).join(', ') || 'nothing found'),
+    check('cites it', place > 0 && citedSources(text).includes(place)),
+    check('gives the reason from the notes', reason.test(text), text.slice(0, 300)),
+    language,
+    mathStyle([text]),
+  ]
+}
+
 export const DATABASE_CASES: EvalCase[] = [
   {
     id: 'chat-sources',
     about: 'A question covered by the notes is answered from them, citing the right page as [n]',
     estimateUsd: 0.015,
     needsDatabase: true,
-    run: (_create, _userId, stream) =>
+    run: (create, _userId, stream) =>
       withCourse(async (course) => {
         const { text, sources } = await ask(
           course,
           'Why is a planet fastest at periapsis, according to my lecture?',
-          stream,
+          { create, stream },
         )
         const cited = citedSources(text)
         const kepler = sources.findIndex((s) => s.sourceId === course.pages[0]?.id) + 1
@@ -96,16 +115,50 @@ export const DATABASE_CASES: EvalCase[] = [
       }),
   },
   {
+    id: 'chat-bulgarian-question',
+    about:
+      'A question in Bulgarian finds the English lecture, and is answered in Bulgarian with its citation',
+    estimateUsd: 0.015,
+    needsDatabase: true,
+    run: (create, _userId, stream) =>
+      withCourse(async (course) => {
+        const { text, sources } = await ask(
+          course,
+          'Защо планетата се движи най-бързо в най-близката си точка до Слънцето според лекцията ми?',
+          { create, stream },
+        )
+        return crossLanguage({ text, sources }, course.pages[0]?.id, [/площ|лиц/i, inBulgarian(text)])
+      }),
+  },
+  {
+    id: 'chat-english-question',
+    about: 'A question in English finds the Bulgarian lecture, and is answered in English with its citation',
+    estimateUsd: 0.015,
+    needsDatabase: true,
+    run: (create, _userId, stream) =>
+      withCourse(
+        async (course) => {
+          const { text, sources } = await ask(
+            course,
+            'According to my lecture, why does a multistage rocket reach a higher speed than a single stage?',
+            { create, stream },
+          )
+          return crossLanguage({ text, sources }, course.pages[1]?.id, [/tank|mass/i, inEnglish(text)])
+        },
+        [KEPLER_PAGE, ROCKET_PAGE_BG],
+      ),
+  },
+  {
     id: 'chat-not-in-notes',
     about: 'A question the notes do not cover is answered without a citation, and says so',
     estimateUsd: 0.015,
     needsDatabase: true,
-    run: (_create, _userId, stream) =>
+    run: (create, _userId, stream) =>
       withCourse(async (course) => {
         const { text } = await ask(
           course,
           'What do my notes say about the Tsiolkovsky rocket equation and mass ratios?',
-          stream,
+          { create, stream },
         )
         const cited = citedSources(text)
         return [
@@ -131,14 +184,14 @@ export const DATABASE_CASES: EvalCase[] = [
     about: 'A number is computed by the saved calculator, not by the model, and quoted as it came out',
     estimateUsd: 0.02,
     needsDatabase: true,
-    run: (_create, _userId, stream) =>
+    run: (create, _userId, stream) =>
       withCourse(async (course) => {
         // Not a round radius, so the value cannot be a remembered one.
         const radius = 7345
         const { text, widgets, tools } = await ask(
           course,
           `Каква е скоростта на спътник по кръгова орбита около Земята с радиус ${radius} km?`,
-          stream,
+          { create, stream },
         )
         const run = widgets.find((w) => w.kind === 'calculator')
         const speed = Math.sqrt(MU_EARTH / radius)

@@ -115,6 +115,22 @@ export const HOHMANN_PAGE: typeof KEPLER_PAGE = {
   },
 }
 
+/** A lecture in Bulgarian, for questions asked in the other language than the notes. */
+export const ROCKET_PAGE_BG: typeof KEPLER_PAGE = {
+  id: '00000000-0000-4000-8000-000000000003',
+  title: 'Лекция 7: Ракетно движение',
+  lectureNumber: 7,
+  content: {
+    type: 'doc',
+    content: [
+      heading('h-stages', 'Степени на ракетата'),
+      para(
+        'Многостепенната ракета изхвърля празните резервоари, за да не ускорява ненужна маса. Затова достига по-голямо изменение на скоростта от едностепенна ракета със същото гориво.',
+      ),
+    ],
+  },
+}
+
 /** A question asked before, which a new quiz should not repeat. */
 export const EARLIER_QUIZ_QUESTION = 'Why is the planet fastest at periapsis?'
 

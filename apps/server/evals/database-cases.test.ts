@@ -22,6 +22,8 @@ function standIns(o: {
     round: number,
   ) => string | { name: string; input: unknown }
   tool?: (round: number) => unknown
+  /** The search words for the notes' other language. */
+  words?: string[]
 }) {
   let round = 0
   const stream: typeof streamText = async function* (request) {
@@ -33,6 +35,11 @@ function standIns(o: {
   }
   const create: typeof createMessage = async (request) => {
     const name = (request.tools?.[0] as { name: string }).name
+    if (name === 'search_words')
+      return message(
+        [{ type: 'tool_use', id: 'w', name, input: { words: o.words ?? ['orbit'] } }],
+        'tool_use',
+      )
     return message([{ type: 'tool_use', id: 't', name, input: o.tool?.(round++) }], 'tool_use')
   }
   return { stream, create }
@@ -66,6 +73,20 @@ test('each database eval passes a good answer and fails a bad one', { skip: !has
       'cites only sources it was given',
       'gives the reason from the notes',
     ])
+  })
+  await t.test('chat-bulgarian-question', async () => {
+    const answer = () =>
+      'По втория закон на Кеплер линията покрива равни площи за равни времена, затова е най-бърза там [1].'
+    assert.deepEqual(
+      failing(await run('chat-bulgarian-question', { answer, words: ['periapsis', 'area'] })),
+      [],
+    )
+    const missed = failing(await run('chat-bulgarian-question', { answer, words: ['thermodynamics'] }))
+    assert.deepEqual(missed, ['the lecture was retrieved', 'cites it'])
+  })
+  await t.test('chat-english-question', async () => {
+    const answer = () => 'It drops its empty tanks, so it does not accelerate mass it no longer needs [2].'
+    assert.deepEqual(failing(await run('chat-english-question', { answer, words: ['ракета', 'степен'] })), [])
   })
   await t.test('chat-not-in-notes', async () => {
     const good =

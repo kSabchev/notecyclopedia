@@ -4,52 +4,51 @@ import { memberCourseIds } from '../access'
 import { db } from '../db'
 import { embed } from './embeddings'
 import { anyTermQuery } from './search-query'
+import { type SearchCall, otherLanguageQuery, readableChunks } from './search-words'
 
 export interface RetrievedChunk extends AiCitation {
   text: string
 }
 
 /**
- * Hybrid retrieval: keyword search on any query term (works for Bulgarian and English via the 'simple' config)
- * plus vector search when embeddings are configured, merged with reciprocal-rank fusion.
+ * Hybrid retrieval: keyword search on any query term (works for Bulgarian and English via the 'simple' config), the
+ * same for the question's words in the notes' other language (search-words.ts), and vector search when embeddings are
+ * configured, merged with reciprocal-rank fusion.
  */
 export async function retrieve(
   query: string,
   userId: string,
-  opts: { courseIds?: string[]; limit?: number } = {},
+  opts: {
+    courseIds?: string[]
+    limit?: number
+    /** The words in the other language when the caller already has them (`otherLanguageQuery`). */
+    translated?: string | null
+  } & Omit<SearchCall, 'userId'> = {},
 ): Promise<RetrievedChunk[]> {
   const allowed = await memberCourseIds(userId)
   const courseIds = opts.courseIds?.length ? opts.courseIds.filter((c) => allowed.includes(c)) : allowed
   if (!courseIds.length || !query.trim()) return []
   const limit = opts.limit ?? 8
-  const ids = sql`ARRAY[${sql.join(
-    courseIds.map((c) => sql`${c}`),
-    sql`, `,
-  )}]::uuid[]`
 
-  // Chunks can outlive a visibility change. Check the current source before either ranking limit.
-  const eligible = sql`chunks.course_id = ANY(${ids}) AND (
-    (chunks.source_type = 'page' AND EXISTS (
-      SELECT 1 FROM pages p
-      WHERE p.id = chunks.source_id AND p.course_id = chunks.course_id AND p.ai_visible
-    )) OR
-    (chunks.source_type = 'file' AND EXISTS (
-      SELECT 1 FROM files f
-      LEFT JOIN pages p ON p.id = f.page_id AND p.course_id = f.course_id
-      WHERE f.id = chunks.source_id AND f.course_id = chunks.course_id
-        AND (f.page_id IS NULL OR p.ai_visible)
-    ))
-  )`
+  // Checked before either ranking limit.
+  const eligible = readableChunks(courseIds)
   type Row = { id: string; source_type: 'page' | 'file'; source_id: string; text: string }
-  const terms = anyTermQuery(query)
-  const keyword = terms
-    ? await db.execute<Row>(sql`
+  const byWords = async (terms: string | null) =>
+    terms
+      ? (
+          await db.execute<Row>(sql`
     SELECT id, source_type, source_id, text FROM chunks
     WHERE ${eligible}
       AND to_tsvector('simple', text) @@ to_tsquery('simple', ${terms})
     ORDER BY ts_rank(to_tsvector('simple', text), to_tsquery('simple', ${terms})) DESC
     LIMIT ${limit * 2}`)
-    : { rows: [] as Row[] }
+        ).rows
+      : []
+  const translated =
+    opts.translated !== undefined
+      ? opts.translated
+      : await otherLanguageQuery(query, courseIds, { userId, meter: opts.meter, create: opts.create })
+  const [keyword, otherWords] = await Promise.all([byWords(anyTermQuery(query)), byWords(translated)])
 
   let semantic: Row[] = []
   const qv = await embed([query], 'query').catch(() => null)
@@ -64,7 +63,7 @@ export async function retrieve(
   }
 
   const score = new Map<string, { row: Row; s: number }>()
-  for (const list of [keyword.rows, semantic]) {
+  for (const list of [keyword, otherWords, semantic]) {
     list.forEach((row, i) => {
       const cur = score.get(row.id) ?? { row, s: 0 }
       cur.s += 1 / (60 + i)

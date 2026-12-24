@@ -10,7 +10,10 @@ const client = env.anthropicKey ? new Anthropic({ apiKey: env.anthropicKey }) : 
 export const aiConfigured = () => client !== null
 
 /** Features that run on a cheaper model unless ANTHROPIC_MODELS_JSON says otherwise. */
-const FEATURE_MODELS: Record<string, string> = { 'overview-summary': 'claude-haiku-5-5' }
+const FEATURE_MODELS: Record<string, string> = {
+  'overview-summary': 'claude-haiku-5-5',
+  'search-words': 'claude-haiku-5-5',
+}
 
 /** The model for an AI feature: its ANTHROPIC_MODELS_JSON override, its own default, else ANTHROPIC_MODEL. */
 export function modelFor(feature: string): string {

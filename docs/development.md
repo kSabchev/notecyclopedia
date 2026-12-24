@@ -317,7 +317,7 @@ formulas present, the right number from a generated calculator, the notes' langu
 an earlier quiz question not repeated.
 
 - `pnpm evals` lists the cases and what a run costs, without calling the API (about $0.07 measured for the first ten;
-  the five that read a course are estimated at $0.08 and have not been run yet).
+  the five that read a course cost $0.063).
 - `pnpm evals --run` runs them all; `pnpm evals --run article quiz` only the cases whose id contains a word given.
 - Run them before and after changing a prompt, a request (model, `tool_choice`, limits) or the parsing of an answer.
   Each case says PASS or FAIL with the failing checks, and whether it got better or worse than the last run (kept in

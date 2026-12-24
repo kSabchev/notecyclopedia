@@ -5,10 +5,11 @@ import { sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../db'
 import { callTool, fromSchema } from './ai-tool'
-import { createMessage } from './claude-client'
+import { UsageMeter, createMessage } from './claude-client'
 import { topicHubPrompt } from './prompts'
 import { retrieve } from './retrieval'
 import { anyTermQuery } from './search-query'
+import { otherLanguageQuery } from './search-words'
 
 /** A section (term) or page of the course that a topic hub may link to. */
 export interface HubTarget {
@@ -22,8 +23,13 @@ export interface HubTarget {
 }
 
 /** Sections and pages of a course about a topic: terms matching it, then lectures and example problems. */
-export async function hubTargets(courseId: string, topic: string): Promise<HubTarget[]> {
-  const terms = anyTermQuery(topic)
+export async function hubTargets(
+  courseId: string,
+  topic: string,
+  /** The topic's words in the notes' other language, as a tsquery. */
+  translated: string | null = null,
+): Promise<HubTarget[]> {
+  const terms = [anyTermQuery(topic), translated].filter(Boolean).join(' | ')
   if (!terms) return []
   type Row = {
     page_id: string
@@ -180,9 +186,12 @@ export async function generateTopicHub(
   locale: Locale = 'en',
   create: typeof createMessage = createMessage,
 ): Promise<{ content: DocJSON; targets: number; usage: AiUsage | null }> {
+  const meter = new UsageMeter()
+  // Once for both searches.
+  const translated = await otherLanguageQuery(topic, [courseId], { userId, create, meter })
   const [targets, sources] = await Promise.all([
-    hubTargets(courseId, topic),
-    retrieve(topic, userId, { courseIds: [courseId], limit: 8 }),
+    hubTargets(courseId, topic, translated),
+    retrieve(topic, userId, { courseIds: [courseId], limit: 8, translated }),
   ])
   const list = targets
     .map((t, i) => {
@@ -196,6 +205,7 @@ export async function generateTopicHub(
     feature: 'topic-hub',
     userId,
     create,
+    meter,
     tool: hubTool,
     maxTokens: 16000,
     prompt: topicHubPrompt({

@@ -6,14 +6,13 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 ## Snapshot
 
 **Last updated:** 24 December 2026.
-**Objective:** finish 2.5: one meaning for formulas, packages and subject packs, engineering health, speed.
+**Objective:** choose the phase after Phase 2.
 
-**Branch and PRs.** `main` is at `2981772`; #83 is merged. This batch is `feat/one-meaning-and-modules`. Check its PR and
-CI on GitHub.
+**Branch and PRs.** `main` is at `948f3a8`; #84 and #85 are merged, and Phase 2 is complete.
 
 **To use it:** run `pnpm install` (the shared code is now several packages) and `pnpm db:migrate` (`0039_feature_usage`).
 
-**Last full checks** (Linux): all passed; see the
+**Last full checks** (Linux and CI): all passed. All five new evals have passed against Claude; see the
 [verification log](verification-log.md#one-meaning-for-formulas-packages-engineering-health-and-speed).
 
 ## Known failures and assumptions
@@ -22,6 +21,7 @@ CI on GitHub.
 - A practice problem counts wrong at the first wrong step and right only when every step is right without hints
   (confirmed by the user, [ADR-007 addendum](decisions.md#adr-007-record-rating-attempts-per-course)).
 - Physical Android and iOS installation and offline launch are untested ([PHONE-01](known-issues.md)).
+- Without `VOYAGE_API_KEY`, a question in Bulgarian finds nothing in English notes ([AI-01](known-issues.md)).
 - Ambiguous unit conversions in formulas still need human review ([SCI-03](known-issues.md)).
 - Per-user throttling and storage quotas are deferred until before shared hosting.
 - Attempts are read one course at a time ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course));
@@ -29,15 +29,12 @@ CI on GitHub.
 
 ## Decisions needed from the user
 
-1. **Merge** `feat/one-meaning-and-modules` when CI passes.
-2. **Run the five new evals** once (about $0.08): `pnpm evals --run chat daily hub`. They also show that the chat still
-   works with its tools in their new order.
-3. **One real grading run** (about $0.03): start a mock exam with a few answers and submit it.
-4. **Past exam problems in mock exams:** only their lecture and your linked calculator are used, because past exams keep
+1. **What comes next.** See the [roadmap](roadmap.md#next-up).
+2. **One real grading run** (about $0.03): start a mock exam with a few answers and submit it.
+3. **Past exam problems in mock exams:** only their lecture and your linked calculator are used, because past exams keep
    no question text. Storing the text would let them be asked as they were.
-5. **Trends from self-ratings only** (assumed, not confirmed): practice results do not move the *Improving* /
+4. **Trends from self-ratings only** (assumed, not confirmed): practice results do not move the *Improving* /
    *Slipping* trend.
-6. **What comes next:** Phase 2 is complete once this merges. See the [roadmap](roadmap.md#next-up).
 
 ## Next task
 

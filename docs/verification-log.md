@@ -527,8 +527,12 @@ of 2.4. Migrations `0037_mock_exams` and `0038_plan_scope`. No dependency added.
   seconds and its open connection timed out. A forced 8 s delay gave the same error twice; read before the server
   listens, as now, it passed twice.
 - **Logs.** A database error with a course name in it, and a web app error quoting a note, were logged without either.
-- **Evals.** `database-cases.test.ts` runs the five new cases with made-up good and bad answers. **They have not been
-  run against Claude.**
+- **Evals.** `database-cases.test.ts` runs the five new cases with made-up good and bad answers. The user then ran them
+  against Claude on Windows, on 24 December: four passed ($0.063 for the five) and `chat-calculator` failed *states its
+  result*. The check did not read `7{,}367`, a LaTeX decimal comma; the output did not show the answer, so that this was
+  the cause is likely, not confirmed. After [#85](https://github.com/kSabchev/notecyclopedia/pull/85) it passed
+  ($0.011), with an answer that uses that form. The chat ran its tools in their new order. That answer also said it
+  found nothing in the notes, which are in English while the question is in Bulgarian (AI-01).
 - **Browser tests.** With `goto` waiting for readiness, three tests of screens outside the app's layout needed to opt
   out. The new copy-and-paste test failed once in a full run: its paste came before the editor had seen the cursor
   move. It now types first, and passed 10 of 10 repeats with three workers.

@@ -147,6 +147,7 @@ export const account = {
       'calculator-review': 'Calculator check',
       'calculator-rework': 'Calculator rework',
       'overview-summary': 'Overview summary',
+      'search-words': 'Search words in the other language',
     },
   },
   featureUsage: {
