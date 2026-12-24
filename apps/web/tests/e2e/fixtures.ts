@@ -23,8 +23,7 @@ export const test = base.extend({
     const goto = page.goto.bind(page)
     page.goto = async (url, options) => {
       const response = await goto(url, options)
-      if (!options?.waitUntil && !new URL(page.url()).pathname.startsWith('/login'))
-        await screenReady(page)
+      if (!options?.waitUntil && !new URL(page.url()).pathname.startsWith('/login')) await screenReady(page)
       return response
     }
     await use(page)

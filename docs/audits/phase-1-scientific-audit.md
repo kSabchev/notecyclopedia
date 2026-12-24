@@ -101,7 +101,7 @@ A wrong explicit factor can still pass. Check conversions independently.
 
 ## Projectile motion
 
-The [two-step fixture](../../packages/shared/src/calculator-explain.test.ts) assumes
+The [two-step fixture](../../packages/calc/src/calculator-explain.test.ts) assumes
 equal launch and landing heights, no drag, constant gravity of 9.81 m/s² and a
 30° launch above horizontal. The calculator first computes flight time, then
 multiplies it by horizontal velocity. For this angle the independent reference

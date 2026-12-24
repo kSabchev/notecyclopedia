@@ -43,8 +43,8 @@ Keep task status out of this file.
 - After pulling a branch with a migration, run `pnpm db:migrate`; the server only warns about pending ones.
   If the database is down, start Docker and run `pnpm db:up`.
 - After a schema change, run `pnpm db:generate` and review the SQL and metadata together.
-- On Windows with Application Control, vitest has failed to load its native module; then `@nc/shared` tests
-  run only in CI or WSL. They ran locally on 23 December 2026. Say which applied when reporting results.
+- On Windows with Application Control, vitest has failed to load its native module; then the package
+  tests run only in CI, WSL or [Docker](docs/development.md#package-tests-in-docker-or-wsl). They ran locally on 23 December 2026. Say which applied when reporting results.
 - Never stage `.vscode/`. `pnpm docs:check` checks every link and `#anchor` in the docs.
 
 ## Boundaries

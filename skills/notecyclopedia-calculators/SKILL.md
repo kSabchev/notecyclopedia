@@ -87,7 +87,7 @@ the HTML exports support:
 - the constants `pi` and `e`.
 
 Trigonometric functions take radians. For an input in degrees, write `deg` after it, e.g. `sin(i deg)`. An output
-meant to be in degrees converts explicitly: `acos(x) * 180 / pi`, with the unit `deg`.
+meant to be in degrees converts explicitly: `acos(x) * 180 / pi`, with the unit `deg` (`/ deg` gives the same).
 
 ## Units
 

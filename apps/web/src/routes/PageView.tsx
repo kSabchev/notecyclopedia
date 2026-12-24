@@ -14,6 +14,7 @@ import { LectureLabel, OriginalLink } from '../components/LectureLinks'
 import { useRememberPage } from '../components/OfflineReader'
 import { type HelpKind, type HelpTarget, SelectionHelp } from '../components/ReadingHelp'
 import { SaveOffline } from '../components/SaveOffline'
+import { loadKatex } from '../components/Tex'
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { Bibliography } from '../components/page/Bibliography'
 import { MoveToCourse } from '../components/page/MoveToCourse'
@@ -34,6 +35,9 @@ type Tab = 'read' | 'source' | 'history'
 
 // The help panel (and the Markdown renderer for its answers) loads when a question is first asked.
 const HelpPanel = lazy(() => import('../components/HelpPanel'))
+
+// Lectures have formulas: fetch what draws them alongside the page, not after it.
+void loadKatex()
 
 export function PageView() {
   const { t } = useTranslation()
@@ -58,7 +62,7 @@ export function PageView() {
         image.loading = 'eager'
         return image.decode()
       })
-      await Promise.allSettled([document.fonts.ready, ...figures])
+      await Promise.allSettled([loadKatex(), document.fonts.ready, ...figures])
       if (root.isConnected) window.print()
     } finally {
       setPrinting(false)

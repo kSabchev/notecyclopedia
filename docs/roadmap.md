@@ -12,78 +12,34 @@ and the [changelog](../CHANGELOG.md).
 How each finished feature works is in the [user guide](guide.md).
 ## Recently finished
 
-Phase 0 (audits and fixes, #64–#70), eight student features (#71–#75) and Phase 1, learning experience and
-scientific quality (#76, #77), are in [Done](#done). The audit reports are in [audits](audits/); the checks
-that were run are in the [verification log](verification-log.md).
+Phase 2 (adaptive and interactive learning, #80–#83) is in [Done](#done), after Phase 0 (#64–#70), eight student
+features (#71–#75) and Phase 1 (#76, #77). The audit reports are in [audits](audits/); the checks that were run are in
+the [verification log](verification-log.md).
 
 ## Next up
 
-### Phase 2 — Adaptive and interactive learning
+### Phase 2.5 and the foundations
 
-Students should be able to see what they have practised, identify a difficult concept,
-choose what to study today and judge how much of an exam they have covered.
-Each row is an independently testable PR.
+Built on 24 December 2026, not merged yet: one meaning for every formula, the shared code split into packages with
+subject packs, engineering health, and speed. Each is a row below until it merges, then a line in [Done](#done).
 
-**Order.** Status as of 24 December 2026; *built* means not merged yet.
+| Part | Status | Acceptance check |
+| --- | --- | --- |
+| Formulas compiled once | Built | 75 hand-worked values and 400 random formulas agree in the app, Python, HTML and Excel. |
+| Packages and subject packs | Built | Lint refuses an import across a boundary; the prompts sent to Claude are the same text; the tree-shaking override is gone. |
+| API contract | Built | Every route the web app calls is answered in a test and checked against the web app's types. |
+| Structured logs and errors | Built | A failure's reference finds it in the log, and no test's private text appears there. |
+| Evals for chat, daily questions and topic hubs | Built, not run | One paid run (about $0.08), **only with the user's approval**, passes or shows what to fix. |
+| Widget data as one attribute | Built | A new kind of block needs no change in the editor; copy and paste keeps a block's contents. |
+| Screens that say when they are ready | Built | Every `goto` in the browser tests waits for it. TEST-01 closes after several weeks without a timeout in CI. |
+| Query keys in one place | Built | Lint refuses a key written elsewhere. |
+| Which features are used | Built | Counts per day without users, for admins, and a switch to turn them off. |
+| First visit on a phone | Built | Under 3 s to a lecture's first text on a slowed phone connection (was 6.6 s). |
 
-1. 2.1 learning progress and 2.3 guided answers: merged ([#80](https://github.com/kSabchev/notecyclopedia/pull/80), [#81](https://github.com/kSabchev/notecyclopedia/pull/81), [#82](https://github.com/kSabchev/notecyclopedia/pull/82)).
-2. 2.2 linked formulas, plots and examples: built.
-3. 2.4 mock exams, steps 2 to 4: built.
-4. 2.4 adaptive revision plans: built.
-
-2.5 runs alongside, and is all that is left of Phase 2 once these are merged. Decisions waiting on the user are in the [handoff](ai-handoff.md#decisions-needed-from-the-user).
-
-#### 2.1 Learning progress and weak topics
-
-Built on saved questions, their *Got it* rests, lecture links, plan tasks and exam scope, plus a record of
-each rating ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course)), kept per course.
-All of it is merged ([#80](https://github.com/kSabchev/notecyclopedia/pull/80),
-[#81](https://github.com/kSabchev/notecyclopedia/pull/81)); see [Done](#done).
-Progress shows trends and recurring mistakes within a course. It does not predict a grade.
+After this, choose the next phase. Decisions waiting on the user are in the
+[handoff](ai-handoff.md#decisions-needed-from-the-user).
 
 Topic-level progress (by section heading rather than lecture) waits until students ask for it.
-
-#### 2.2 Interactive scientific lectures
-
-| Deliverable | Status | Acceptance check |
-| --- | --- | --- |
-| Linked formulas, plots and examples | Built | Ask the student to predict a change, then let them vary one parameter and compare the computed result with the plot and explanation. An explicitly linked example opens with its own values and units. Reset restores the example and leaves saved calculator defaults intact. |
-
-#### 2.4 Personalised exam preparation
-
-Mock exams follow [ADR-008](decisions.md#adr-008-grade-mock-exams-with-ai-on-submit) and are built in this order:
-
-| Step | Status | Acceptance check |
-| --- | --- | --- |
-| 1. Grading prompt and eval | Built and measured | A grading call with stand-in tests for its request contents, and a grading case in `pnpm evals` with a correct, a partly correct, a wrong and an off-topic answer. One real run, **only with the user's approval**, records the cost per question. Measured on 23 December 2026: about $0.002 a question on `claude-sonnet-5-5`, so about $0.02 per 10-question attempt. After *partly* was widened to a right method with a slip, all 4 verdicts matched on the second run. |
-| 2. Timed attempts | Built | A student picks a course, exam scope and length; questions come from saved and course questions, course calculators and past exam problems in scope (as calculations like them, since past exams keep no question text). A timer runs; answers are typed and kept if the tab closes. The estimated cost (from step 1) shows before starting. A new personal table for attempts, in personal backups, never in packs. |
-| 3. Grading on submit | Built | One request per attempt, counted in the daily AI budget. The grader gets each question, its saved answer, the source passage (AI-visible pages only) and, for calculator problems, the engine's values; it does not compute numbers. *Correct*, *partly* or *incorrect* with one line of feedback, labelled AI-graded; the student can override. Never changes quiz self-ratings. A failed request keeps the answers and can be retried. |
-| 4. Review | Built | Missed questions by lecture, each opening its lecture section and offering practice; the attempt appears in progress, separately from self-ratings. |
-| Adaptive revision plans | Built | Show coverage of the selected exam scope, including gaps. Preview changes based on overdue work, recurring mistakes and mock exam results. Applying a suggestion respects available study time and preserves completed tasks. |
-
-#### 2.5 Engineering quality
-
-Run these alongside the student work, small and measurable. Details are in
-[Engineering health](#engineering-health) and [Speed and upkeep](#speed-and-upkeep).
-
-- **Query keys in one place:** started. The study screens use `apps/web/src/lib/queryKeys.ts`, so a rating
-  refreshes stats, lists, suggestions and progress, and a plan change refreshes suggestions. The plan, exam prep
-  and mock exam screens use it too. Move other screens as they are touched.
-- **Screens that say when they are ready**, starting with [TEST-01](known-issues.md): repeat runs, then
-  explicit readiness checks.
-- **Tests on every machine:** the shared tests ran on Windows on 23 December 2026 (202 passed, twice).
-  Confirm on a second run under Application Control, then close the item or document WSL.
-- **Formulas compiled once:** first compare representative formulas across the app, Python, HTML and
-  Excel against independent references.
-- **Structured logs** for failing workflows, without notes, answers or credentials.
-- **Home order on phones:** done. Below 768 px *Where was I* comes before the suggestions; wide screens keep
-  the suggestions first.
-
-Outside this phase: hosting, major refactors, workspace packages and subject packs, advanced lecturer
-management and additional AI integrations.
-
-In parallel, finish [physical phone verification](#writing-and-keeping-your-notes) when
-Android and iOS devices are available. See the [handoff](ai-handoff.md#next-task) for the next task.
 
 Write each new item with the learner's problem, the expected outcome, dependencies, scope and observable
 acceptance checks, using the [student journey](product-principles.md#student-journey) and the
@@ -98,74 +54,14 @@ acceptance checks, using the [student journey](product-principles.md#student-jou
 
 ### Engineering health
 
-From an architecture review in December 2026: what keeps a growing app safe to change.
+- [ ] **Package tests under Windows Application Control:** they ran on Windows on 23 December 2026, and the
+      [Docker and WSL steps](development.md#package-tests-in-docker-or-wsl) are written. Confirm them once on Windows.
 
-- [ ] **Tests that run on every machine:** on Windows with Application Control, vitest's native rollup module is
-      blocked, so `@nc/shared` tests run only in CI. Document running them in WSL or Docker, or move them to the Node
-      test runner the server uses. On 23 December 2026 they ran locally (202 passed); recheck before closing.
-- [ ] **One API contract for the web app and the server:** `apps/web/src/lib/api.ts` (about 500 lines) is written by
-      hand and typed by assumption, so a changed route fails only at runtime. Use the zod schemas in `@nc/shared` for
-      responses too, or generate the client from the routes (ts-rest, or OpenAPI from zod).
-- [ ] **Structured logs and error tracking:** the server logs with about 17 `console` calls. Use structured logs (pino)
-      with a request id, and error tracking (Sentry or similar) for the web app and the server, so failures are seen
-      without someone reporting them.
-- [ ] **Evals for the features that need the database:** daily questions, topic hubs and chat (citing
-      its sources, calling the calculator), with a seeded course in the test database.
-- [ ] **Widget data as one attribute:** every widget kind's attributes must be declared on the one TipTap `Widget`
-      node, or the editor drops them on load (the transfer radii nearly were). Store a widget's data as a single JSON
-      attribute, or give each kind its own node.
-- [ ] **Screens that say when they are ready:** a browser test failed in CI because it acted before a screen had
-      loaded (#47). Give screens a loaded marker and make tests wait for it instead of for some element.
-- [ ] **Query keys in one place:** TanStack Query keys are written inline about 130 times, and each feature adds more
-      (the quiz added two); a small key factory makes invalidation safer. Do it before the API contract: it is small
-      and touches the same code.
-- [ ] **See which features are used:** private counts kept in the app (no outside analytics), so choices about depth
-      and breadth rest on data.
+### Reuse
 
-### Speed and upkeep
-
-- [ ] **Formulas compiled once:** a formula runs in math.js but is exported to Python, HTML and Excel, which could
-      differ (`-x^2`, rounding); tests keep them equal. Compiling each formula once and running the compiled version
-      would give one meaning and shrink the engine further, with math.js kept for the unit check.
-- [ ] **Reading pages without TeX up front:** KaTeX (about 250 kB) loads with every page and with Home. Worth it only
-      if first opening a page feels slow on a phone; formulas would show as text for a moment.
-- [ ] Split `locales/en.ts` and `bg.ts` (about 1,100 lines each) by area if they become hard to edit.
-
-### Reuse and modularity (deferred)
-
-Most of Notecyclopedia is a general study system; the astrodynamics part (orbit maths and diagram, mission files,
-presets, `show_orbit`, the μ check, the built-in useful links) is a smaller layer on top. These steps make the general
-parts reusable and the field-specific parts pluggable.
-
-Deferred until something outside the app needs them, such as the MCP server or a second subject: the calculator engine
-is already split into modules inside `@nc/shared`, which gives most of the benefit now.
-
-Until then, **import boundaries** checked by lint (calculator, orbit, document and study modules importing only what
-they should) keep the later split cheap.
-
-- [ ] Lint rules for the module boundaries inside `@nc/shared`.
-
-**Workspace packages** (split from `@nc/shared`, not published), so a page that needs one part loads only that part and
-the tree-shaking override in `apps/web/vite.config.ts` can go:
-
-- [ ] `@nc/calc`: calculator specs, the restricted math.js evaluator, unit checks, step-by-step solutions and the
-      exports. The most reusable piece, useful to any engineering course or tool.
-- [ ] `@nc/doc`: the page document (block ids, terms, references, links, `docToText`), the math converter and
-      `tidyLatex`, and the read-only renderer.
-- [ ] `@nc/orbit`: orbit maths (Kepler propagation, J2 rates, ground track, sidereal time, transfers, mission files),
-      with no dependencies.
-- [ ] `@nc/orbit-view`: the React orbit diagram and the coastline map, on top of `@nc/orbit`.
-- [ ] `@nc/study`: study scheduling (study days, catching up, fitting before the exam) and the plan file format.
-
-**Subject packs:** everything field-specific behind one interface, so another field is added without touching the core.
-
-- [ ] A pack declares its built-in constants and presets, extra page widgets, AI tools, calculator rules, useful links
-      and a short domain note for the prompts.
-- [ ] Astrodynamics becomes the first pack.
-
-**Publishing, only if someone else needs it:**
-
-- [ ] Publish `@nc/calc`, `@nc/orbit` and `@nc/orbit-view`, or build a standalone orbit viewer page.
+- [ ] Publish `@nc/calc`, `@nc/orbit` and `@nc/orbit-view`, or build a standalone orbit viewer page. Only if someone
+      outside the app needs it.
+- [ ] A second subject pack, when a course in another field needs one.
 
 ## Later: hosting for others
 
@@ -251,3 +147,4 @@ Then, for teaching with it:
 | Phase 2.1 progress ([#80](https://github.com/kSabchev/notecyclopedia/pull/80)) | Rating attempts per course, *Suggested for today* on Home and Practise, progress by course and lecture, saved questions in backups, *Where was I* first on phones, and the measured mock-exam grading eval |
 | Phase 2.1 practice results ([#81](https://github.com/kSabchev/notecyclopedia/pull/81)) | Calculator practice problems counted for your own course calculators, in suggestions, progress and personal backups |
 | Phase 2.3 guided answers ([#82](https://github.com/kSabchev/notecyclopedia/pull/82)) | Practice problems step by step: hints, answers with units, why an answer is wrong, one result a problem; the offline page reopens the live page by itself |
+| Phase 2.2 and 2.4 ([#83](https://github.com/kSabchev/notecyclopedia/pull/83)) | Linked examples and *Predict a change*; timed mock exams graded by AI once on submit, with your own verdict and a review by lecture; what a revision plan covers and suggested changes to preview, without AI |

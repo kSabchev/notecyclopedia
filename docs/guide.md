@@ -22,7 +22,7 @@ when the connection is back; you stay signed in.
 - [Claude Desktop and Claude Code (MCP)](#claude-desktop-and-claude-code-mcp)
 - [Backup](#backup)
 - [Settings](#settings)
-- [Claude API usage (admins)](#claude-api-usage-admins)
+- [Usage (admins)](#usage-admins)
 
 ## Courses and lectures
 
@@ -405,7 +405,8 @@ brings it back; **New code** draws new numbers.
 
 Formulas are checked when saved against what both the Python and the HTML exports support: arithmetic, comparisons,
 `and`/`or`/`not`, `condition ? a : b` and the common math functions. Write `theta deg` to use an input in degrees, for
-example `sin(theta deg)`.
+example `sin(theta deg)`. A formula gives the same value in the app, Python, HTML and Excel. It fails, with the output's
+name, when any part of it has no finite value: `1 / 0`, `sqrt(-1)`, `x % 0`.
 
 ### Checks
 
@@ -933,9 +934,13 @@ is backed up automatically.
 - **Time zone:** your day for daily questions and exam prep. Every account uses `Europe/Sofia` (EET) until a setting is
   added.
 
-## Claude API usage (admins)
+## Usage (admins)
 
-Accounts listed in `ADMIN_EMAILS` see **Claude API usage** in the navigation: recent Claude requests with their full
+Accounts listed in `ADMIN_EMAILS` see **Usage** in the navigation. **What is used** counts how often each screen was
+opened and each feature used in the last 7, 30 or 90 days, by everyone together: no user, course or page is stored, and
+nothing leaves the server.
+
+**Claude API calls** lists recent Claude requests with their full
 prompts, status, model, tokens and estimated cost, 50 at a time. Prompts can contain private questions and course
 material, so allow only trusted people. Image data is not stored. Estimates are not billing records. See
 [configuration](configuration.md#ai) for the daily token limit, log retention and prices.

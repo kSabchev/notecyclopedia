@@ -26,6 +26,7 @@ import { study } from './routes/study'
 import { tokens } from './routes/tokens'
 import { admin } from './services/claude-usage'
 import { countActions } from './services/feature-usage'
+import { webFiles } from './web-files'
 
 export function createApp() {
   const app = express()
@@ -64,24 +65,7 @@ export function createApp() {
   app.use('/api', api)
 
   const webDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../web/dist')
-  if (existsSync(webDist)) {
-    // Built files have a content hash in their name, so they never change and can be cached for good.
-    // index.html is checked on every visit: an old copy would point to files a newer build has removed.
-    app.use(
-      '/assets',
-      express.static(path.join(webDist, 'assets'), {
-        index: false,
-        immutable: true,
-        maxAge: '1y',
-        fallthrough: false,
-      }),
-    )
-    app.use(express.static(webDist, { index: false, maxAge: '1h' }))
-    app.get(/^(?!\/api\/).*/, (_req, res) => {
-      res.setHeader('cache-control', 'no-cache')
-      res.sendFile(path.join(webDist, 'index.html'))
-    })
-  }
+  if (existsSync(webDist)) app.use(webFiles(webDist))
 
   app.use(errorHandler)
   return app
