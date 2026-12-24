@@ -46,7 +46,7 @@ The app works without an API key; AI buttons then say AI is not configured.
 | `page-review` | Review & polish |
 | `overview-summary` | Summaries in the course overview. Runs on `claude-haiku-5-5` unless set here |
 | `image` | Transcribing uploaded images |
-| `mock-exam-grading` | Grading mock exams on submit (not in the app yet; used by `pnpm evals`) |
+| `mock-exam-grading` | Grading a mock exam when it is submitted |
 
 A cheaper model such as Haiku suits `ask`, `summarize`, `daily-question` and `quick-check`.
 

@@ -482,3 +482,26 @@ No migration, route change or dependency, and no AI calls.
   fix and passed after. The existing test is unchanged.
 - The two tests passed 60 of 60 repeated runs; before, the existing one failed 3 of 12.
 - Final: all 74 browser tests with two workers, lint, typecheck, docs check and build passed.
+
+## Linked examples, mock exams and plan changes
+
+24 December 2026, `feat/phase-2-exams` on `2d0a520`, Linux (Node 22, Postgres 16 with pgvector). Phase 2.2 and the rest
+of 2.4. Migrations `0037_mock_exams` and `0038_plan_scope`. No dependency added.
+
+- **2.2.** Shared tests for `predictChange` and the block's example; browser test `linked-examples.spec.ts`: an example
+  given in metres opens in kilometres after a reload, reset goes back to it, the saved calculator keeps its defaults,
+  a prediction compared with the values, formula and plot. One failure was my own hand value (6.314 for 6.313).
+- **2.4 mock exams.** `mock-exams.integration.test.ts` (10 subtests, Claude replaced by the stand-in): what an exam
+  draws on, no expected answers before submitting, two saves at once, the time limit, a failed grading and a second try,
+  two submits at once sending one request, a page hidden after the start not sent, ratings unchanged, backups relinked
+  and packs without them, another student, a non-member and a removed member. Browser test `mock-exam.spec.ts`: a
+  reload straight after typing, a failed save, grading that fails and is tried again, the review, and time running out.
+- **2.4 plans.** `plan-review.test.ts` for placement (never past the minutes a day, on a rest day or on the exam day;
+  finished tasks untouched), `plan-review.integration.test.ts` for the scope and signals, and `plan-review.spec.ts` for
+  the preview, applying part of it and undo. `study.spec.ts` answers the new review request too.
+- Screens inspected at desktop and 360 px. On a phone the exam's clock was hidden by the top bar while scrolling; it now
+  sits below it.
+- **No real Claude call was made.** The grading request is the one measured on 23 December, now with real passages and
+  calculations; one real run is needed before relying on it.
+- Final: lint, typecheck, docs check and build passed; 233 shared, 247 server (coverage 96.02 / 86.24 / 88.39) and 10 MCP
+  tests; all 79 browser tests with two workers, on the first full run. Not checked: Windows and physical phones.

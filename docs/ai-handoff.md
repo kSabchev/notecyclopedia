@@ -6,16 +6,17 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 ## Snapshot
 
 **Last updated:** 24 December 2026.
-**Objective:** [Phase 2.3](roadmap.md#23-advanced-worked-examples), guided intermediate answers: built, in review.
+**Objective:** finish the student work of [Phase 2](roadmap.md#phase-2--adaptive-and-interactive-learning): 2.2 and the
+rest of 2.4, built as one batch.
 
-**Branch and PRs.** `main` is at `ef58a1d`; #79, #80 and #81 are merged. `feat/guided-answers` is pushed with two
-commits: the offline page fix (TEST-02) and the guided answers. Check its PR and CI on GitHub. No migration.
+**Branch and PRs.** `main` is at `2d0a520`; #82 is merged. The batch is pushed as `feat/phase-2-exams`, one commit for
+each part: linked examples and predictions, mock exams, plan coverage with suggested changes, and the docs. Check its
+PR and CI on GitHub.
 
-**Uncommitted work to preserve:** none.
+**To use it:** run `pnpm db:migrate` (`0037_mock_exams`, `0038_plan_scope`).
 
-**Last full checks** (Linux): lint, typecheck, docs check and build passed; 232 server, 215 shared and 10 MCP tests
-passed, and all 74 browser tests after the offline page fix ([TEST-02](known-issues.md)). See the
-[verification log](verification-log.md#guided-intermediate-answers).
+**Last full checks** (Linux): all passed; see the
+[verification log](verification-log.md#linked-examples-mock-exams-and-plan-changes).
 
 ## Known failures and assumptions
 
@@ -30,18 +31,20 @@ passed, and all 74 browser tests after the offline page fix ([TEST-02](known-iss
 
 ## Decisions needed from the user
 
-1. **Merge** `feat/guided-answers` when CI passes.
-2. **Trends from self-ratings only** (assumed, as recommended; not confirmed): practice results show as
+1. **Merge** `feat/phase-2-exams` when CI passes.
+2. **One real grading run** (about $0.03): start a mock exam with a few answers and submit it. Stand-ins cannot show how
+   well real passages and calculations are graded.
+3. **Past exam problems in mock exams** (chosen while building): only their lecture and your linked calculator are used,
+   because past exams keep no question text. Storing the text would let them be asked as they were.
+4. **Trends from self-ratings only** (assumed, as recommended; not confirmed): practice results show as
    right of tried and in suggestions, but do not move the *Improving* / *Slipping* trend.
 
 ## Next task
 
-[2.2 linked formulas, plots and examples](roadmap.md#22-interactive-scientific-lectures): predict a change, then vary
-one parameter and compare the result with the plot and the explanation; an example opens with its own values, and
-reset leaves saved defaults alone. Start from `CalculatorRunner.tsx` and the plot block in
-`apps/web/src/components/widgets/`.
+[2.5 engineering quality](roadmap.md#25-engineering-quality), then choose what follows Phase 2. Start with *Formulas
+compiled once*: compare representative formulas across the app, Python, HTML and Excel against independent references.
 
-**Done when:** the roadmap row's check passes; no AI; desktop and 360 px screens are checked.
+**Done when:** the comparison is recorded, with any difference as a known issue.
 
 ## Deferred
 

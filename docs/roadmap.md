@@ -24,16 +24,14 @@ Students should be able to see what they have practised, identify a difficult co
 choose what to study today and judge how much of an exam they have covered.
 Each row is an independently testable PR.
 
-**Order.** Status as of 23 December 2026; *built* means not merged yet.
+**Order.** Status as of 24 December 2026; *built* means not merged yet.
 
-1. 2.1 learning progress and weak topics: merged
-   ([#80](https://github.com/kSabchev/notecyclopedia/pull/80), [#81](https://github.com/kSabchev/notecyclopedia/pull/81)).
-2. 2.3 guided intermediate answers: built.
-3. 2.2 linked formulas, plots and examples, next.
-4. 2.4 mock exams: step 1 (grading measured) merged in #80; steps 2 to 4 after 2.2.
-5. 2.4 adaptive revision plans, last: they use the difficulty that 2.1 and the mock exams record.
+1. 2.1 learning progress and 2.3 guided answers: merged ([#80](https://github.com/kSabchev/notecyclopedia/pull/80), [#81](https://github.com/kSabchev/notecyclopedia/pull/81), [#82](https://github.com/kSabchev/notecyclopedia/pull/82)).
+2. 2.2 linked formulas, plots and examples: built.
+3. 2.4 mock exams, steps 2 to 4: built.
+4. 2.4 adaptive revision plans: built.
 
-2.5 runs alongside. Decisions waiting on the user are in the [handoff](ai-handoff.md#decisions-needed-from-the-user).
+2.5 runs alongside, and is all that is left of Phase 2 once these are merged. Decisions waiting on the user are in the [handoff](ai-handoff.md#decisions-needed-from-the-user).
 
 #### 2.1 Learning progress and weak topics
 
@@ -49,13 +47,7 @@ Topic-level progress (by section heading rather than lecture) waits until studen
 
 | Deliverable | Status | Acceptance check |
 | --- | --- | --- |
-| Linked formulas, plots and examples | Planned | Ask the student to predict a change, then let them vary one parameter and compare the computed result with the plot and explanation. An explicitly linked example opens with its own values and units. Reset restores the example and leaves saved calculator defaults intact. |
-
-#### 2.3 Advanced worked examples
-
-| Deliverable | Status | Acceptance check |
-| --- | --- | --- |
-| Guided intermediate answers | Built | Students can request progressive hints or reveal the solution at any time. Check intermediate values, units and rounding with the existing engines. Explain a known mistake and offer another valid exercise with different inputs. A wrong intermediate answer is kept as a practice problem result ([ADR-007 addendum](decisions.md#adr-007-record-rating-attempts-per-course)). |
+| Linked formulas, plots and examples | Built | Ask the student to predict a change, then let them vary one parameter and compare the computed result with the plot and explanation. An explicitly linked example opens with its own values and units. Reset restores the example and leaves saved calculator defaults intact. |
 
 #### 2.4 Personalised exam preparation
 
@@ -64,10 +56,10 @@ Mock exams follow [ADR-008](decisions.md#adr-008-grade-mock-exams-with-ai-on-sub
 | Step | Status | Acceptance check |
 | --- | --- | --- |
 | 1. Grading prompt and eval | Built and measured | A grading call with stand-in tests for its request contents, and a grading case in `pnpm evals` with a correct, a partly correct, a wrong and an off-topic answer. One real run, **only with the user's approval**, records the cost per question. Measured on 23 December 2026: about $0.002 a question on `claude-sonnet-5-5`, so about $0.02 per 10-question attempt. After *partly* was widened to a right method with a slip, all 4 verdicts matched on the second run. |
-| 2. Timed attempts | Planned | A student picks a course, exam scope and length; questions come from saved and course questions and past exam problems in scope. A timer runs; answers are typed and kept if the tab closes. The estimated cost (from step 1) shows before starting. A new personal table for attempts, in personal backups, never in packs. |
-| 3. Grading on submit | Planned | One request per attempt, counted in the daily AI budget. The grader gets each question, its saved answer, the source passage (AI-visible pages only) and, for calculator problems, the engine's values; it does not compute numbers. *Correct*, *partly* or *incorrect* with one line of feedback, labelled AI-graded; the student can override. Never changes quiz self-ratings. A failed request keeps the answers and can be retried. |
-| 4. Review | Planned | Missed questions by lecture, each opening its lecture section and offering practice; the attempt appears in progress, separately from self-ratings. |
-| Adaptive revision plans | Planned, last | Show coverage of the selected exam scope, including gaps. Preview changes based on overdue work, recurring mistakes and mock exam results. Applying a suggestion respects available study time and preserves completed tasks. |
+| 2. Timed attempts | Built | A student picks a course, exam scope and length; questions come from saved and course questions, course calculators and past exam problems in scope (as calculations like them, since past exams keep no question text). A timer runs; answers are typed and kept if the tab closes. The estimated cost (from step 1) shows before starting. A new personal table for attempts, in personal backups, never in packs. |
+| 3. Grading on submit | Built | One request per attempt, counted in the daily AI budget. The grader gets each question, its saved answer, the source passage (AI-visible pages only) and, for calculator problems, the engine's values; it does not compute numbers. *Correct*, *partly* or *incorrect* with one line of feedback, labelled AI-graded; the student can override. Never changes quiz self-ratings. A failed request keeps the answers and can be retried. |
+| 4. Review | Built | Missed questions by lecture, each opening its lecture section and offering practice; the attempt appears in progress, separately from self-ratings. |
+| Adaptive revision plans | Built | Show coverage of the selected exam scope, including gaps. Preview changes based on overdue work, recurring mistakes and mock exam results. Applying a suggestion respects available study time and preserves completed tasks. |
 
 #### 2.5 Engineering quality
 
@@ -75,8 +67,8 @@ Run these alongside the student work, small and measurable. Details are in
 [Engineering health](#engineering-health) and [Speed and upkeep](#speed-and-upkeep).
 
 - **Query keys in one place:** started. The study screens use `apps/web/src/lib/queryKeys.ts`, so a rating
-  refreshes stats, lists, suggestions and progress, and a plan change refreshes suggestions. Move other screens
-  as they are touched.
+  refreshes stats, lists, suggestions and progress, and a plan change refreshes suggestions. The plan, exam prep
+  and mock exam screens use it too. Move other screens as they are touched.
 - **Screens that say when they are ready**, starting with [TEST-01](known-issues.md): repeat runs, then
   explicit readiness checks.
 - **Tests on every machine:** the shared tests ran on Windows on 23 December 2026 (202 passed, twice).
@@ -258,3 +250,4 @@ Then, for teaching with it:
 | Docs reorganisation ([#79](https://github.com/kSabchev/notecyclopedia/pull/79)) | A future-only roadmap, a snapshot handoff, the verification log, open-only known issues, Phase 2 decisions (ADR-007, ADR-008) |
 | Phase 2.1 progress ([#80](https://github.com/kSabchev/notecyclopedia/pull/80)) | Rating attempts per course, *Suggested for today* on Home and Practise, progress by course and lecture, saved questions in backups, *Where was I* first on phones, and the measured mock-exam grading eval |
 | Phase 2.1 practice results ([#81](https://github.com/kSabchev/notecyclopedia/pull/81)) | Calculator practice problems counted for your own course calculators, in suggestions, progress and personal backups |
+| Phase 2.3 guided answers ([#82](https://github.com/kSabchev/notecyclopedia/pull/82)) | Practice problems step by step: hints, answers with units, why an answer is wrong, one result a problem; the offline page reopens the live page by itself |

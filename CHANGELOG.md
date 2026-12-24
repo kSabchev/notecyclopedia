@@ -12,13 +12,20 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 ### Upgrade steps
 
 - Run `pnpm db:migrate` for `0034_course_questions` ([#63](https://github.com/kSabchev/notecyclopedia/pull/63))
-  `0035_quiz_attempts` (daily suggestions) and `0036_practice_results` (practice problem results).
+  `0035_quiz_attempts` (daily suggestions), `0036_practice_results` (practice problem results),
+  `0037_mock_exams` (mock exams) and `0038_plan_scope` (the exam scope of a plan).
 - Uploads send `courseId` and `pageId` in the URL, not the form body
   ([#69](https://github.com/kSabchev/notecyclopedia/pull/69)). Reload open tabs; direct clients must
   [update](docs/development.md#file-upload-requests).
 
 ### Added
 
+- Mock exams: timed, from your saved questions and calculators, weighted by past exams; answers saved as you type,
+  graded by AI in one request when you submit, with your own mark counting first, and a review by lecture.
+- *What the plan covers* on a revision plan: the exam's lectures done, planned or missing, and suggested changes from
+  late tasks, repeated mistakes, the latest mock exam and pages without a task, within the minutes a day. No AI.
+- *Predict a change* on calculators and plots: predict, then compare the values, the formula and the plot. No AI.
+- Calculator and plot blocks can open with an example's own values, and reset to them.
 - *Suggested for today* on Home and Practise: lectures to work on, each with its reason (missed more than once,
   *Not yet*, due again, not tried, an exam ahead), without AI. Each rating is kept as an attempt per course. The
   Home count of questions to revisit is replaced by these suggestions (Home shows the first three).
