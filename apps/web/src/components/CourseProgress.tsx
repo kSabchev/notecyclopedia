@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { timeAgo } from '../lib/format'
 import { studyKeys } from '../lib/queryKeys'
+import { ExamScore, useLecturesLabel } from './ExamScore'
 import { Markdown } from './Markdown'
 import { SkeletonList } from './feedback'
 import { ErrorNote, SectionHeader, btn } from './ui'
@@ -26,6 +28,7 @@ export function CourseProgressView({
     queryFn: () => api.study.progress(courseId),
   })
   const data = progress.data
+  const lecturesLabel = useLecturesLabel()
   const lectureName = (n: number | null) =>
     n === null ? t('picks.noLecture') : t('page.lectureNumber', { n })
   return (
@@ -84,6 +87,26 @@ export function CourseProgressView({
                     {m.pageTitle}
                   </Link>
                 </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {!!data?.mockExams.length && (
+        <div className="flex flex-col gap-2">
+          <h3 className="m-0 text-[15px] font-bold">{t('mockExam.title')}</h3>
+          <p className="m-0 text-sm text-muted">{t('mockExam.inProgressNote')}</p>
+          <ul className="m-0 flex list-none flex-col rounded-[12px] border border-line bg-surface p-0">
+            {data.mockExams.map((exam) => (
+              <li
+                key={exam.id}
+                className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line-soft px-4 py-3 last:border-b-0"
+              >
+                <Link to="/study/mock/$mockId" params={{ mockId: exam.id }} className="font-semibold">
+                  {timeAgo(exam.submittedAt ?? exam.startedAt)}
+                </Link>
+                <span className="text-sm text-muted">{lecturesLabel(exam.lectures)}</span>
+                <ExamScore score={exam.score} />
               </li>
             ))}
           </ul>

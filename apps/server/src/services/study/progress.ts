@@ -2,6 +2,7 @@ import type { CourseProgress, LectureProgress } from '@nc/shared'
 import { and, asc, desc, eq, gte, isNotNull, sql } from 'drizzle-orm'
 import { db, schema } from '../../db'
 import { syncCourseQuestions } from './course-questions'
+import { listMockExams } from './mock-exams'
 import { PRACTICE_DAYS } from './practice-results'
 import { RECURRING_MISSES, missedRepeatedly } from './study-picks'
 
@@ -17,6 +18,8 @@ export const TREND_DAYS = 14
 export const TREND_MIN_ATTEMPTS = 3
 /** How far the share of "Got it" must move, in points, to count as up or down. */
 export const TREND_POINTS = 15
+/** How many mock exams are listed. */
+export const MOCK_EXAM_LIST = 5
 /** How many recurring mistakes are listed. */
 export const RECURRING_LIST = 20
 
@@ -38,7 +41,7 @@ export async function courseProgress(
 
   const r = schema.practiceResults
   const practiceFrom = new Date(now.getTime() - PRACTICE_DAYS * day)
-  const [counts, windows, mistakes, lectures, practice] = await Promise.all([
+  const [counts, windows, mistakes, lectures, practice, exams] = await Promise.all([
     db
       .select({
         lectureNumber: p.lectureNumber,
@@ -100,6 +103,7 @@ export async function courseProgress(
       .from(r)
       .where(and(eq(r.userId, userId), eq(r.courseId, courseId)))
       .groupBy(r.lectureNumber),
+    listMockExams(userId, courseId),
   ])
 
   const trendOf = new Map(windows.map((w) => [w.lectureNumber, trend(w)]))
@@ -130,6 +134,7 @@ export async function courseProgress(
       .map((l) => l.lectureNumber as number)
       .filter((n) => !practised.has(n))
       .sort((x, y) => x - y),
+    mockExams: exams.filter((exam) => exam.submittedAt).slice(0, MOCK_EXAM_LIST),
   }
 }
 

@@ -136,6 +136,7 @@ backup.post('/preview', receiveArchive, async (req, res) => {
       courseQuestions: data.courseQuestions.length,
       savedQuestions: data.savedQuestions.length,
       practiceResults: data.practiceResults.length,
+      mockExams: data.mockExams.length,
       createdAt: data.createdAt,
     })
   })

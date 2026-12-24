@@ -263,6 +263,24 @@ export async function restoreBackup(userId: string, archivePath: string) {
         })),
         (batch) => tx.insert(schema.practiceResults).values(batch),
       )
+      await insertBatches(
+        data.mockExams.map((exam) => ({
+          ...exam,
+          userId,
+          courseId: courseMap.get(exam.courseId) as string,
+          questions: exam.questions.map((q) => ({
+            ...q,
+            pageId: q.pageId ? (pageMap.get(q.pageId) ?? null) : null,
+            calculation: q.calculation && {
+              ...q.calculation,
+              calculatorId: q.calculation.calculatorId
+                ? (calculatorMap.get(q.calculation.calculatorId) ?? null)
+                : null,
+            },
+          })),
+        })),
+        (batch) => tx.insert(schema.mockExams).values(batch),
+      )
 
       for (const exam of data.pastExams) {
         const [made] = await tx
@@ -335,6 +353,7 @@ export async function restoreBackup(userId: string, archivePath: string) {
       courseQuestions: data.courseQuestions.length,
       savedQuestions: data.savedQuestions.length,
       practiceResults: data.practiceResults.length,
+      mockExams: data.mockExams.length,
       warnings: [...new Set(warnings)],
     }
   } finally {

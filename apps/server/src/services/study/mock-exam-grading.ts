@@ -1,5 +1,12 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import { type AiUsage, type Locale, issuesText, notesLanguage } from '@nc/shared'
+import {
+  type AiUsage,
+  type Locale,
+  MOCK_EXAM_GRADES,
+  type MockExamGrade,
+  issuesText,
+  notesLanguage,
+} from '@nc/shared'
 import { z } from 'zod'
 import { type ToolOutcome, callTool } from '../ai-tool'
 import { createMessage } from '../claude-client'
@@ -10,10 +17,7 @@ import { mockExamGradingPrompt } from '../prompts'
  * questions and source passages, from AI-visible pages only; this module only builds the request and checks the answer.
  */
 
-export const MOCK_EXAM_GRADES = ['correct', 'partly', 'incorrect'] as const
-export type MockExamGrade = (typeof MOCK_EXAM_GRADES)[number]
-
-export interface MockExamQuestion {
+export interface GradedQuestion {
   question: string
   /** The saved model answer; null when there is none. */
   expectedAnswer: string | null
@@ -89,7 +93,7 @@ export function parseGrades(count: number) {
 const tag = (name: string, body: string, max: number) => `<${name}>${body.slice(0, max)}</${name}>`
 
 /** The exam as tagged text: one <question n="…"> block per question. */
-export function examText(questions: MockExamQuestion[]): string {
+export function examText(questions: GradedQuestion[]): string {
   return questions
     .map((q, i) =>
       [
@@ -108,7 +112,7 @@ export function examText(questions: MockExamQuestion[]): string {
 }
 
 export async function gradeMockExam(o: {
-  questions: MockExamQuestion[]
+  questions: GradedQuestion[]
   locale: Locale
   userId: string
   create?: typeof createMessage

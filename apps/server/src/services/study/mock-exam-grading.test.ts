@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type Anthropic from '@anthropic-ai/sdk'
 import type { createMessage } from '../claude-client'
-import { type MockExamQuestion, examText, gradeMockExam, parseGrades } from './mock-exam-grading'
+import { type GradedQuestion, examText, gradeMockExam, parseGrades } from './mock-exam-grading'
 
-const questions: MockExamQuestion[] = [
+const questions: GradedQuestion[] = [
   {
     question: 'What happens to the period if the semi-major axis is four times larger?',
     expectedAnswer: 'It becomes eight times longer, since $T \\propto a^{3/2}$.',
@@ -101,7 +101,7 @@ test('parseGrades rejects duplicates and out-of-range numbers', () => {
 test('an empty or oversized exam is refused before calling Claude', async () => {
   const claude = fakeClaude([])
   await assert.rejects(gradeMockExam({ questions: [], locale: 'en', userId: 'user', create: claude.create }))
-  const many = Array.from({ length: 31 }, () => questions[0] as MockExamQuestion)
+  const many = Array.from({ length: 31 }, () => questions[0] as GradedQuestion)
   await assert.rejects(
     gradeMockExam({ questions: many, locale: 'en', userId: 'user', create: claude.create }),
   )
@@ -109,6 +109,6 @@ test('an empty or oversized exam is refused before calling Claude', async () => 
 })
 
 test('long fields are cut', () => {
-  const text = examText([{ ...(questions[0] as MockExamQuestion), answer: 'x'.repeat(10_000) }])
+  const text = examText([{ ...(questions[0] as GradedQuestion), answer: 'x'.repeat(10_000) }])
   assert.ok(text.length < 7000)
 })

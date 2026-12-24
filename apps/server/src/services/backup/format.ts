@@ -2,11 +2,16 @@ import {
   BUILT_IN_CONSTANTS,
   type DocJSON,
   MAX_EXAM_PROBLEMS,
+  MOCK_EXAM_ANSWER_MAX,
+  MOCK_EXAM_GRADES,
   PAGE_TYPES,
   calculatorSpecSchema,
   isCalendarDate,
 } from '@nc/shared'
 import { z } from 'zod'
+
+const gradeSchema = z.enum(MOCK_EXAM_GRADES)
+const unitSchema = z.string().max(40).optional()
 
 /** The backup archive format: a manifest (validated here) and the uploaded files. */
 
@@ -208,6 +213,56 @@ const backupObjectSchema = z.object({
     )
     .max(200_000)
     .default([]),
+  /** Your mock exams (personal: never in a course pack); older backups have none. */
+  mockExams: z
+    .array(
+      z.object({
+        courseId: z.string().uuid(),
+        lectures: z.array(lectureNumberSchema).max(500).nullable(),
+        minutes: z.number().int().positive().max(1000),
+        questions: z
+          .array(
+            z.object({
+              id: z.string().uuid(),
+              pageId: z.string().uuid().nullable(),
+              pageTitle: z.string().max(200).nullable(),
+              nodeId: z.string().max(100).nullable(),
+              section: z.string().max(300).nullable(),
+              lectureNumber: lectureNumberSchema.nullable(),
+              question: z.string().max(5000),
+              calculation: z
+                .object({
+                  calculatorId: z.string().uuid().nullable(),
+                  name: z.string().max(200),
+                  given: z
+                    .array(z.object({ label: z.string().max(80), value: z.number(), unit: unitSchema }))
+                    .max(30),
+                  find: z.array(z.object({ label: z.string().max(80), unit: unitSchema })).max(30),
+                  like: z.string().max(300).nullable(),
+                })
+                .nullable(),
+              expected: z.string().max(100_000).nullable(),
+              computed: z.array(z.string().max(500)).max(30).nullable(),
+            }),
+          )
+          .max(100),
+        answers: z.record(z.string().uuid(), z.string().max(MOCK_EXAM_ANSWER_MAX)),
+        results: z.record(
+          z.string().uuid(),
+          z.object({
+            grade: gradeSchema.nullable(),
+            feedback: z.string().max(2000).nullable(),
+            ungraded: z.literal('source').optional(),
+            override: gradeSchema.nullable().optional(),
+          }),
+        ),
+        startedAt: timestampSchema,
+        submittedAt: timestampSchema.nullable(),
+        gradedAt: timestampSchema.nullable(),
+      }),
+    )
+    .max(10_000)
+    .default([]),
 })
 export const backupSchema = backupObjectSchema.superRefine((backup, ctx) => {
   const courseIds = new Set(backup.courses.map((course) => course.id))
@@ -269,6 +324,20 @@ export const backupSchema = backupObjectSchema.superRefine((backup, ctx) => {
         path: ['practiceResults', index, 'calculatorId'],
       })
   })
+  backup.mockExams.forEach((exam, index) => {
+    if (!courseIds.has(exam.courseId))
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Mock exam references a course not included in the backup',
+        path: ['mockExams', index, 'courseId'],
+      })
+  })
+  if (backup.kind === 'course-pack' && backup.mockExams.length)
+    ctx.addIssue({
+      code: 'custom',
+      message: 'A course pack cannot hold personal mock exams',
+      path: ['mockExams'],
+    })
   if (backup.kind === 'course-pack' && backup.practiceResults.length)
     ctx.addIssue({
       code: 'custom',
