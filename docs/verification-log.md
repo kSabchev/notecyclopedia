@@ -522,6 +522,10 @@ of 2.4. Migrations `0037_mock_exams` and `0038_plan_scope`. No dependency added.
 - **API contract.** All 247 server tests passed on the first run with the check on, reaching 100 of the web app's 114
   typed calls; `contract.integration.test.ts` adds the other 14. `contract.test.ts` shows that a missing, retyped or
   unknown value fails.
+  [CI](https://github.com/kSabchev/notecyclopedia/actions/runs/51566042249) then failed three server tests with
+  `fetch failed`, while the same commit passed in its other run: with nothing cached, reading the types blocked a test for
+  seconds and its open connection timed out. A forced 8 s delay gave the same error twice; read before the server
+  listens, as now, it passed twice.
 - **Logs.** A database error with a course name in it, and a web app error quoting a note, were logged without either.
 - **Evals.** `database-cases.test.ts` runs the five new cases with made-up good and bad answers. **They have not been
   run against Claude.**
