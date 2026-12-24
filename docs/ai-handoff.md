@@ -6,15 +6,12 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 ## Snapshot
 
 **Last updated:** 24 December 2026.
-**Objective:** questions across languages, and past exam questions in mock exams.
+**Objective:** past exams of every course in Exam prep.
 
-**Branch and PRs.** `main` is at `948f3a8`; #84 and #85 are merged, and Phase 2 is complete. This batch is
-`feat/languages-and-past-questions`; it also records Phase 2.5 as merged. Check its PR and CI on GitHub.
+**Branch and PRs.** `main` is at `90356b9`; #86 is merged. This work is `feat/past-exams-all-courses`; it also records
+#86 as merged. Check its PR and CI on GitHub. No migration.
 
-**To use it:** run `pnpm db:migrate` (`0040_past_exam_text`).
-
-**Last full checks** (Linux): all passed; see the
-[verification log](verification-log.md#questions-across-languages-and-past-exam-questions).
+**Last full checks** (Linux): see the [verification log](verification-log.md#past-exams-of-every-course).
 
 ## Known failures and assumptions
 
@@ -29,7 +26,7 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 
 ## Decisions needed from the user
 
-1. **Merge** `feat/languages-and-past-questions` when CI passes.
+1. **Merge** `feat/past-exams-all-courses` when CI passes.
 2. **Run three new evals** once (about $0.05): `pnpm evals --run chat-bulgarian chat-english
    mock-past`. They call Claude in ways no real
    run has tried yet.

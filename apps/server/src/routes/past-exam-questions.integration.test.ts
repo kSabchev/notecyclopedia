@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { MockExam, MockExamOptions } from '@nc/shared'
-import type { PastExam } from '@nc/study'
+import type { PastExam, PastExamsOfCourse } from '@nc/study'
 import { startTestApi } from '../testing/api'
 import { claudeEnv, fakeClaude } from '../testing/claude'
 import { testDatabaseUrl } from '../testing/database'
@@ -81,6 +81,52 @@ test(
         assert.equal((await save([{ label: '1', lectureNumber: 1, question: 'x'.repeat(4001) }])).status, 400)
       },
     )
+
+    await t.test('the overview has every course of yours, counts only, and no one else’s', async () => {
+      const outsider = await api.signup('outsider')
+      const theirs = await api.createCourse(outsider, 'Theirs')
+      const second = await api.courseWith(owner, 'Second', [[student, 'viewer']])
+      await api.createPage(owner, {
+        courseId: second.id,
+        title: 'Notes on 5',
+        type: 'note',
+        lectureNumber: 5,
+      })
+      await api.createPage(owner, {
+        courseId: second.id,
+        title: 'Lecture five',
+        type: 'lecture',
+        lectureNumber: 5,
+      })
+      const add = (actor: typeof owner, courseId: string, title: string, takenOn: string | null) =>
+        ok(
+          send(actor, 'POST', '/past-exams', {
+            courseId,
+            title,
+            takenOn,
+            problems: [{ label: '1', lectureNumber: 5 }],
+          }),
+          201,
+        )
+      await add(owner, second.id, 'Undated', null)
+      await add(owner, second.id, 'Dated', '2025-01-01')
+      await add(outsider, theirs.id, 'Secret exam', null)
+      const answer = await request(student, '/past-exams/overview')
+      const text = await answer.clone().text()
+      const all = (await ok(answer)) as PastExamsOfCourse[]
+      assert.deepEqual(all.map((c) => c.courseId).sort(), [course.id, second.id].sort())
+      assert.ok(
+        !text.includes('Secret exam') && !text.includes(texts.answered) && !text.includes('97 minutes'),
+      )
+      const own = all.find((c) => c.courseId === second.id)
+      assert.deepEqual(
+        own?.exams.map((e) => e.title),
+        ['Dated', 'Undated'],
+      )
+      assert.deepEqual(own?.lectures, [{ lectureNumber: 5, problems: 2, exams: 2, title: 'Lecture five' }])
+      const first = all.find((c) => c.courseId === course.id)
+      assert.deepEqual([first?.exams[0]?.problems, first?.exams[0]?.withText, first?.untagged], [5, 4, 1])
+    })
 
     let mock: MockExam
     await t.test('those with text are asked as they were, without their answers', async () => {

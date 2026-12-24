@@ -47,7 +47,7 @@ test('past exams: added with problems tagged by lecture, counted in Exam prep, a
 
   // Exam prep says what past exams are for, and adds one.
   await page.goto('/study')
-  const section = page.getByRole('region', { name: 'Past exams · Astrodynamics' })
+  const section = page.getByRole('region', { name: 'Past exams' })
   await expect(section.getByText(/No past exams yet/)).toBeVisible()
   await section.getByRole('link', { name: 'Add a past exam' }).click()
 
@@ -66,7 +66,7 @@ test('past exams: added with problems tagged by lecture, counted in Exam prep, a
 
   // The exam: its problems with their lectures and example problem; my own calculator linked to one.
   await expect(page.getByRole('heading', { name: 'Final, June 2025', level: 1 })).toBeVisible()
-  await expect(page.getByText('June 20, 2025 · 3 problems')).toBeVisible()
+  await expect(page.getByText('Astrodynamics · June 20, 2025 · 3 problems')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open the exam' })).toHaveAttribute(
     'href',
     /\/api\/files\/.+inline=1/,
@@ -90,7 +90,7 @@ test('past exams: added with problems tagged by lecture, counted in Exam prep, a
   await page.getByRole('button', { name: 'Edit past exam' }).click()
   await page.getByRole('button', { name: 'Remove problem 3' }).click()
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('June 20, 2025 · 2 problems')).toBeVisible()
+  await expect(page.getByText('Astrodynamics · June 20, 2025 · 2 problems')).toBeVisible()
   await expect(
     page.getByRole('listitem', { name: 'Problem 1' }).getByRole('link', { name: 'Calculator' }),
   ).toBeVisible()
@@ -164,4 +164,106 @@ test('the text of a past exam problem is saved, shown with its answer, and asked
   await expect(page.getByText('· June 2025, 1')).toBeVisible()
   await expect(page.getByText('Find the period for')).toBeVisible()
   await expect(page.getByText('97 minutes')).toHaveCount(0)
+})
+
+test('Exam prep shows the past exams of every course, whichever one a plan is for', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Name').fill('Two courses')
+  await page.getByLabel('Email').fill(`past-all-${crypto.randomUUID()}@example.test`)
+  await page.getByLabel('Password').fill('browser-test-password')
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
+  await expect(page).toHaveURL('/')
+  const make = async (path: string, data: object) =>
+    (await (await page.request.post(`/api${path}`, { data })).json()) as { id: string }
+  const orbits = await make('/courses', { name: 'Astrodynamics' })
+  const maths = await make('/courses', { name: 'Mathematical analysis of functions of several variables' })
+  await make('/courses', { name: 'No exams yet' })
+  await make('/pages', { courseId: orbits.id, title: 'Kepler orbits', type: 'lecture', lectureNumber: 1 })
+  await make('/pages', { courseId: maths.id, title: 'Gradients', type: 'lecture', lectureNumber: 1 })
+  await make('/past-exams', {
+    courseId: orbits.id,
+    title: 'Final 2025',
+    problems: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ label: `${n}`, lectureNumber: n, question: 'Find it.' })),
+  })
+  await make('/past-exams', {
+    courseId: maths.id,
+    title: 'January exam',
+    takenOn: '2026-01-20',
+    problems: [
+      { label: '1', lectureNumber: 1 },
+      { label: '2', lectureNumber: null },
+    ],
+  })
+
+  await page.goto('/study')
+  const section = page.getByRole('region', { name: 'Past exams' })
+  const course = (name: string | RegExp) =>
+    section.locator('details').filter({ has: page.getByRole('heading', { name, level: 3 }) })
+  await expect(section.getByRole('heading', { level: 3 })).toHaveCount(2)
+  await expect(course('Astrodynamics').getByText('7 problems · 7 can be asked in a mock exam')).toBeVisible()
+  await expect(
+    course('Astrodynamics').getByRole('listitem', { name: 'Lecture 1 · Kepler orbits' }),
+  ).toBeVisible()
+  await expect(course('Astrodynamics').getByRole('listitem', { name: 'Lecture 7' })).toBeHidden()
+  await course('Astrodynamics').getByText('2 more lectures').click()
+  await expect(course('Astrodynamics').getByRole('listitem', { name: 'Lecture 7' })).toBeVisible()
+  await expect(course(/^Mathematical/).getByRole('listitem', { name: 'Lecture 1 · Gradients' })).toBeVisible()
+  await expect(course(/^Mathematical/).getByText('1 problem not tagged with a lecture')).toBeVisible()
+  // The plan form's course changes nothing here.
+  await page.getByRole('form').getByLabel('Course').selectOption({ label: 'No exams yet' })
+  await expect(section.getByRole('heading', { level: 3 })).toHaveCount(2)
+  await page.screenshot({ path: testInfo.outputPath('all.png'), fullPage: true })
+  await page.setViewportSize({ width: 360, height: 800 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  await section.screenshot({ path: testInfo.outputPath('all-360.png') })
+  await page.setViewportSize({ width: 1280, height: 800 })
+
+  // From the section, the form asks for the course; changing it keeps what was typed.
+  await section.getByRole('link', { name: 'Add a past exam', exact: true }).click()
+  const form = page.getByRole('form', { name: 'New past exam' })
+  await form.getByLabel('Title').fill('Retake')
+  await form.getByRole('button', { name: 'Add a problem' }).click()
+  await form.getByLabel('Text of the problem (optional)').fill('Find the gradient.')
+  await form.getByLabel('Course').selectOption({ label: 'No exams yet' })
+  await expect(form.getByLabel('Lecture').getByRole('option')).toHaveCount(1)
+  await form
+    .getByLabel('Course')
+    .selectOption({ label: 'Mathematical analysis of functions of several variables' })
+  await form.getByLabel('Lecture').selectOption({ label: 'Lecture 1 · Gradients' })
+  await expect(form.getByLabel('Title')).toHaveValue('Retake')
+  await expect(form.getByLabel('Text of the problem (optional)')).toHaveValue('Find the gradient.')
+  await form.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('heading', { name: 'Retake', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: '← Exam prep' }).click()
+  await expect(course(/^Mathematical/).getByRole('link', { name: 'Retake' })).toBeVisible()
+
+  // From a course, the form is already for it.
+  await section.getByRole('link', { name: 'Add a past exam to Mathematical' }).click()
+  await expect(form.getByLabel('Course')).toHaveValue(maths.id)
+})
+
+test('past exams that cannot be loaded say so', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Name').fill('Unlucky')
+  await page.getByLabel('Email').fill(`past-error-${crypto.randomUUID()}@example.test`)
+  await page.getByLabel('Password').fill('browser-test-password')
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
+  await expect(page).toHaveURL('/')
+  // Without a course there is nothing to add an exam to, so there is no section.
+  await page.goto('/study')
+  await expect(page.getByRole('heading', { name: 'My plans' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Past exams' })).toHaveCount(0)
+
+  await page.request.post('/api/courses', { data: { name: 'Astrodynamics' } })
+  await page.route('**/api/past-exams/overview', (route) =>
+    route.fulfill({ status: 500, json: { error: 'Something went wrong' } }),
+  )
+  await page.goto('/study')
+  await expect(
+    page.getByRole('region', { name: 'Past exams' }).getByText('Something went wrong'),
+  ).toBeVisible()
 })

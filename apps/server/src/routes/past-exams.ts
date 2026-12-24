@@ -2,10 +2,16 @@ import { MAX_EXAM_PROBLEMS, MAX_PROBLEM_TEXT, isCalendarDate } from '@nc/study'
 import { eq } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
-import { assertCourse } from '../access'
+import { assertCourse, memberCourseIds } from '../access'
 import { db, schema } from '../db'
 import { me, notFound, param } from '../http'
-import { createPastExam, linkCalculator, listPastExams, updatePastExam } from '../services/study/past-exams'
+import {
+  createPastExam,
+  linkCalculator,
+  listPastExams,
+  pastExamsByCourse,
+  updatePastExam,
+} from '../services/study/past-exams'
 
 /** Past exams of a course and their problems, tagged by lecture (no AI). Editors keep them; members read them. */
 export const pastExams = Router()
@@ -44,6 +50,11 @@ pastExams.get('/', async (req, res) => {
   const user = me(req)
   await assertCourse(courseId, user.id)
   res.json(await listPastExams(courseId, user.id))
+})
+
+/** All your courses' past exams at a glance, for Exam prep. */
+pastExams.get('/overview', async (req, res) => {
+  res.json(await pastExamsByCourse(await memberCourseIds(me(req).id)))
 })
 
 pastExams.post('/', async (req, res) => {

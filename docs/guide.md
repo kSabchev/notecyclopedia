@@ -733,16 +733,18 @@ never change. They are yours only, and are in your personal backup, never in a c
 
 ### Past exams
 
-**Past exams** in Exam prep (for the course chosen in the plan form) show which lectures past exams drew on, the
-strongest signal before finals. No AI: problems are tagged by hand and counted.
+**Past exams** in Exam prep show, for each of your courses that has any, which lectures its past exams drew on, the
+strongest signal before finals, and the exams themselves. No AI: problems are tagged by hand and counted. With more
+than three such courses, each opens when you click it.
 
-- **Add a past exam** (editors of the course): a title, the date and the upload with the exam, if you have it. Then
+- **Add a past exam** (editors of a course): the course, a title, the date and the upload with the exam, if you have it. Then
   each problem as numbered on the exam ("1", "2b"), the lecture it drew on and, if there is one, an example problem that
   solves one like it.
 - **The text of a problem** and **its answer** are optional: paste them from the upload, with formulas between `$` signs.
-  With its text a problem can be asked in a [mock exam](#mock-exams). Members of the course can read both; the answer
+  With its text a problem can be asked in a [mock exam](#mock-exams); each exam shows how many can. Members of the course can read both; the answer
   shows on request, and in a mock exam only after submitting.
 - **What past exams drew on** lists the lectures by how many problems drew on them, and in how many of the exams.
+  The first five show; the rest open below.
   Problems without a lecture are counted apart.
 - **On the exam's page**, each problem links to its lecture and example problem. **My calculator** links one of your
   own calculators to a problem; calculators are personal, so every student links their own, and **Calculator** opens

@@ -364,15 +364,6 @@ export function Study() {
         </button>
       </form>
 
-      {chosen && (
-        <PastExams
-          courseId={chosen}
-          courseName={courses.data?.find((c) => c.id === chosen)?.name ?? ''}
-          canEdit={courses.data?.find((c) => c.id === chosen)?.role !== 'viewer'}
-          pages={coursePages.data ?? []}
-        />
-      )}
-
       <SharedWithYou />
 
       <section aria-labelledby="h-plans" className="flex flex-col gap-3">
@@ -398,6 +389,8 @@ export function Study() {
         )}
         <ImportPlan courses={courses.data ?? []} />
       </section>
+
+      {!!courses.data?.length && <PastExams courses={courses.data} />}
     </div>
   )
 }
