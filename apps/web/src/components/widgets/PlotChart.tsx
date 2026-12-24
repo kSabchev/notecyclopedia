@@ -49,11 +49,14 @@ export function PlotChart({
   series,
   xLabel,
   title,
+  marks = [],
 }: {
   points: PlotPoint[]
   series: PlotSeries[]
   xLabel: string
   title: string
+  /** Values of x to mark on the lines, each with its label (e.g. before and after a change). */
+  marks?: { x: number; label: string; y: Record<string, number | null> }[]
 }) {
   const { ref, width } = useWidth()
   const [hover, setHover] = useState<number | null>(null)
@@ -233,6 +236,43 @@ export function PlotChart({
                 </text>
               ),
             )}
+
+          {marks.map((mark) => (
+            <g key={mark.label} pointerEvents="none">
+              <line
+                x1={xPx(mark.x)}
+                x2={xPx(mark.x)}
+                y1={MARGIN.top}
+                y2={plotBottom}
+                stroke="var(--color-line-strong)"
+                strokeDasharray="4 3"
+              />
+              <text
+                x={xPx(mark.x)}
+                y={MARGIN.top + 4}
+                dx={xPx(mark.x) > MARGIN.left + plotWidth / 2 ? -6 : 6}
+                dy="0.32em"
+                textAnchor={xPx(mark.x) > MARGIN.left + plotWidth / 2 ? 'end' : 'start'}
+                className="fill-ink text-[12px] font-semibold"
+              >
+                {mark.label}
+              </text>
+              {series.map((s) => {
+                const v = mark.y[s.key]
+                return v == null ? null : (
+                  <circle
+                    key={s.key}
+                    cx={xPx(mark.x)}
+                    cy={yPx(v)}
+                    r={5}
+                    fill="var(--color-surface)"
+                    stroke={seriesColor(s.slot)}
+                    strokeWidth={2.5}
+                  />
+                )
+              })}
+            </g>
+          ))}
 
           {active && (
             <g pointerEvents="none">

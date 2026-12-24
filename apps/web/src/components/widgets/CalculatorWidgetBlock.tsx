@@ -2,9 +2,11 @@ import {
   type CalculatorSpec,
   type PlotConfig,
   type WidgetAttrs,
-  defaultInputs,
+  type WidgetExample,
+  fitExample,
   formatValue,
   issuesText,
+  openingInputs,
   samplePlot,
   widgetAttrsSchema,
 } from '@nc/shared'
@@ -12,6 +14,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
 import { CalculatorRunner } from '../CalculatorRunner'
+import { PredictChange } from '../calculator/PredictChange'
 import { Button, ErrorNote } from '../ui'
 import { PlotChart, type PlotSeries } from './PlotChart'
 import { WidgetDialog } from './WidgetDialog'
@@ -20,11 +23,18 @@ import { WidgetFrame } from './WidgetFrame'
 /** Rows shown in the table view: evenly spaced samples, not all of them. */
 const TABLE_ROWS = 11
 
-function PlotWidget({ spec, plot }: { spec: CalculatorSpec; plot: PlotConfig }) {
+function PlotWidget({
+  spec,
+  plot,
+  example,
+}: { spec: CalculatorSpec; plot: PlotConfig; example?: WidgetExample | null }) {
   const { t } = useTranslation()
-  const [values, setValues] = useState(() => defaultInputs(spec))
+  const opening = useMemo(() => openingInputs(spec, example), [spec, example])
+  const [values, setValues] = useState(opening)
+  const [predicting, setPredicting] = useState(false)
   const [table, setTable] = useState(false)
-  useEffect(() => setValues(defaultInputs(spec)), [spec])
+  useEffect(() => setValues(opening), [opening])
+  const changed = spec.inputs.some((i) => values[i.key] !== opening[i.key])
 
   const x = spec.inputs.find((i) => i.key === plot.x)
   const points = useMemo(() => samplePlot(spec, plot, values), [spec, plot, values])
@@ -48,6 +58,20 @@ function PlotWidget({ spec, plot }: { spec: CalculatorSpec; plot: PlotConfig }) 
 
   return (
     <div className="flex flex-col gap-5 p-5">
+      {(example || changed) && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {example && (
+            <span className="text-sm [overflow-wrap:anywhere]">
+              <strong>{t('widget.example')}:</strong> {example.title}
+            </span>
+          )}
+          {changed && (
+            <Button size="sm" variant="ghost" onClick={() => setValues(opening)}>
+              {t(example ? 'calc.resetExample' : 'calc.reset')}
+            </Button>
+          )}
+        </div>
+      )}
       {others.length > 0 && (
         <div className="flex flex-wrap gap-3" aria-label={t('widget.otherInputs')}>
           {others.map((inp) => (
@@ -81,11 +105,24 @@ function PlotWidget({ spec, plot }: { spec: CalculatorSpec; plot: PlotConfig }) 
           })}
         />
       ))}
-      <div>
+      <div className="flex flex-wrap gap-2">
+        {!predicting && (
+          <Button size="sm" variant="ghost" onClick={() => setPredicting(true)}>
+            {t('calc.predict.title')}
+          </Button>
+        )}
         <Button size="sm" variant="ghost" aria-expanded={table} onClick={() => setTable((v) => !v)}>
           {table ? t('widget.hideTable') : t('widget.showTable')}
         </Button>
       </div>
+      {predicting && (
+        <PredictChange
+          spec={spec}
+          inputs={values}
+          initial={{ input: plot.x, output: plot.y[0] }}
+          onClose={() => setPredicting(false)}
+        />
+      )}
       {table && (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-right font-mono text-[13px]">
@@ -152,7 +189,12 @@ export default function CalculatorWidgetBlock({
     if (!calc || !sourceCalculatorId) return
     try {
       const latest = await api.calculators.get(sourceCalculatorId)
-      const next = widgetAttrsSchema.safeParse({ ...widget, spec: latest.spec })
+      const next = widgetAttrsSchema.safeParse({
+        ...widget,
+        spec: latest.spec,
+        // An input the library version no longer has takes its example value with it.
+        example: fitExample(latest.spec, calc.example),
+      })
       if (!next.success) throw new Error(issuesText(next.error))
       onChange(next.data)
       setStatus({ ok: true, text: t('widget.updated') })
@@ -191,10 +233,17 @@ export default function CalculatorWidgetBlock({
       )}
       {widget?.kind === 'calculator' && (
         <div className="p-5">
-          <CalculatorRunner spec={widget.spec} calculatorId={sourceCalculatorId} compact />
+          <CalculatorRunner
+            spec={widget.spec}
+            calculatorId={sourceCalculatorId}
+            example={widget.example}
+            compact
+          />
         </div>
       )}
-      {widget?.kind === 'plot' && <PlotWidget spec={widget.spec} plot={widget.plot} />}
+      {widget?.kind === 'plot' && (
+        <PlotWidget spec={widget.spec} plot={widget.plot} example={widget.example} />
+      )}
       {editing && (
         <WidgetDialog
           initial={widget ?? undefined}
