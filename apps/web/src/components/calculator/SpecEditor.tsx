@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
+import { keys } from '../../lib/queryKeys'
 import { ErrorNote, btn, inputCls } from '../ui'
 
 /**
@@ -27,7 +28,7 @@ export function SpecEditor({
   const { t } = useTranslation()
   const [constantSelection, setConstantSelection] = useState('')
   const courseConstants = useQuery({
-    queryKey: ['course-constants', courseId],
+    queryKey: keys.constants(courseId),
     queryFn: () => api.courses.constants(courseId ?? ''),
     enabled: !!courseId,
   })

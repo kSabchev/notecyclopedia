@@ -253,22 +253,22 @@ function WidgetView({ node, updateAttributes, deleteNode, editor }: ReactNodeVie
   return (
     <NodeViewWrapper className="my-5" data-type="widget" contentEditable={false}>
       <WidgetSlot
-        attrs={node.attrs}
+        attrs={node.attrs.data ?? {}}
         editable={editor.isEditable}
-        // A calculator block has no plot settings, so clear any left from a previous plot.
-        onChange={(attrs) => updateAttributes({ plot: null, view: null, example: null, ...attrs })}
+        onChange={(data) => updateAttributes({ data })}
         onDelete={deleteNode}
       />
     </NodeViewWrapper>
   )
 }
 
-const objectAttr = { default: null, rendered: false }
-
 // Block commands insert after the selection: a block that was just inserted stays selected, and
 // inserting over a selected block would replace it.
 
-/** An embedded calculator, plot, orbit diagram or transfer diagram; see `WidgetAttrs` in @nc/shared. */
+/**
+ * An embedded calculator or plot, or a subject pack's diagram; see `WidgetAttrs` in @nc/shared. All of its fields are in
+ * one attribute, so a new kind of block needs nothing here (`editor-doc.ts` converts to and from the stored form).
+ */
 export const Widget = Node.create({
   name: 'widget',
   group: 'block',
@@ -277,18 +277,18 @@ export const Widget = Node.create({
   draggable: true,
   addAttributes() {
     return {
-      kind: { default: 'calculator', rendered: false },
-      spec: objectAttr,
-      sourceCalculatorId: objectAttr,
-      plot: objectAttr,
-      example: objectAttr,
-      // Orbit diagrams. Every attribute of every kind must be declared, or TipTap drops it.
-      body: objectAttr,
-      elements: objectAttr,
-      view: objectAttr,
-      // Transfer diagrams.
-      r1: objectAttr,
-      r2: objectAttr,
+      data: {
+        default: null,
+        // Copying a block copies what it shows; it is checked when it is drawn and when the page is saved.
+        parseHTML: (element: HTMLElement) => {
+          try {
+            return JSON.parse(element.getAttribute('data-widget') ?? 'null')
+          } catch {
+            return null
+          }
+        },
+        renderHTML: ({ data }: { data?: unknown }) => (data ? { 'data-widget': JSON.stringify(data) } : {}),
+      },
     }
   },
   parseHTML: () => [{ tag: 'div[data-type="widget"]' }],
@@ -301,7 +301,7 @@ export const Widget = Node.create({
       insertWidget:
         (attrs) =>
         ({ commands, state }) =>
-          commands.insertContentAt(state.selection.to, { type: this.name, attrs }),
+          commands.insertContentAt(state.selection.to, { type: this.name, attrs: { data: attrs } }),
     }
   },
 })

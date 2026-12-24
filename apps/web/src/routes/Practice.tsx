@@ -13,7 +13,7 @@ import { StudyPicks } from '../components/StudyPicks'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, SectionHeader, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
-import { invalidateQuiz, studyKeys } from '../lib/queryKeys'
+import { invalidateQuiz, keys, studyKeys } from '../lib/queryKeys'
 
 export interface PracticeSearch {
   courseId?: string
@@ -33,7 +33,7 @@ export function Practice() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const confirm = useConfirm()
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const stats = useQuery({ queryKey: studyKeys.quizStats, queryFn: api.lectures.quizStats })
   const courseId = search.courseId ?? courses.data?.[0]?.id ?? ''
   const canEdit = !!courseId && courses.data?.find((c) => c.id === courseId)?.role !== 'viewer'

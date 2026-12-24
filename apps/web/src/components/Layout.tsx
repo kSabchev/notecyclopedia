@@ -6,6 +6,7 @@ import { setLanguage } from '../i18n'
 import { api } from '../lib/api'
 import { signOut, useSession } from '../lib/auth'
 import { forgetLesson, readLesson } from '../lib/offlineLesson'
+import { keys } from '../lib/queryKeys'
 import { WEB_PACKS } from '../packs'
 import { ConnectionBanner } from './ConnectionBanner'
 import { FeedbackProvider } from './FeedbackProvider'
@@ -28,7 +29,7 @@ import {
 } from './Icons'
 import { NewCourse } from './NewCourse'
 import { ReadingSession } from './OfflineReader'
-import { RouteProgress } from './RouteStatus'
+import { RouteProgress, useReadyScreen } from './RouteStatus'
 import { SearchDialog } from './SearchDialog'
 import { SymbolPalette } from './SymbolPalette'
 import { ThemeToggle } from './ThemeToggle'
@@ -59,6 +60,16 @@ export function Brand() {
 /** The last session the server confirmed, kept across remounts while a session check fails. */
 let lastSession: ReturnType<typeof useSession>['data'] = null
 
+/** The screen's own area; its own component, so that loading does not draw the navigation again. */
+function Main() {
+  const ready = useReadyScreen()
+  return (
+    <main data-ready={ready} className="box-border min-w-0 flex-[999_1_560px]">
+      <Outlet />
+    </main>
+  )
+}
+
 export function Layout() {
   const { t, i18n } = useTranslation()
   const { data, isPending, error, refetch } = useSession()
@@ -71,9 +82,9 @@ export function Layout() {
   const [symbolsOpen, setSymbolsOpen] = useState(false)
   const [adding, setAdding] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list, enabled: !!session })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list, enabled: !!session })
   const adminAccess = useQuery({
-    queryKey: ['admin', 'access'],
+    queryKey: keys.admin.access,
     queryFn: api.admin.access,
     enabled: !!session,
   })
@@ -322,9 +333,7 @@ export function Layout() {
             </span>
           </div>
         </nav>
-        <main className="box-border min-w-0 flex-[999_1_560px]">
-          <Outlet />
-        </main>
+        <Main />
         <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
         <SymbolPalette open={symbolsOpen} onClose={() => setSymbolsOpen(false)} />
       </div>

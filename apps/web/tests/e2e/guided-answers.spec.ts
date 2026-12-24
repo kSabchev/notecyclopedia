@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // No AI: hints, units, rounding and carried mistakes all come from the calculator's formulas.
 test('working through a practice problem: hints, units, a carried mistake and what counts', async ({

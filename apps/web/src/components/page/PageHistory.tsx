@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError, api } from '../../lib/api'
 import { timeAgo } from '../../lib/format'
+import { keys } from '../../lib/queryKeys'
 import { useConfirm, useToast } from '../FeedbackProvider'
 import { RevisionChanges } from '../RevisionChanges'
 import { Spinner } from '../feedback'
@@ -18,20 +19,20 @@ export function PageHistory({ page: p, canEdit }: { page: Page; canEdit: boolean
   const pageId = p.id
   const [openRevision, setOpenRevision] = useState<number | null>(null)
   const revisions = useQuery({
-    queryKey: ['revisions', pageId],
+    queryKey: keys.revisions(pageId),
     queryFn: () => api.pages.revisions(pageId),
   })
   const restore = useMutation({
     mutationFn: ({ rev, baseRevision }: { rev: number; baseRevision: number }) =>
       api.pages.restore(pageId, rev, { baseRevision, message: t('page.restoredMessage', { n: rev }) }),
     onSuccess: async (restored) => {
-      qc.setQueryData(['page', pageId], restored)
+      qc.setQueryData(keys.page(pageId), restored)
       setOpenRevision(null)
       toast(t('toast.restored'))
       await Promise.all([
-        qc.invalidateQueries({ queryKey: ['revisions', pageId] }),
-        qc.invalidateQueries({ queryKey: ['pages'] }),
-        qc.invalidateQueries({ queryKey: ['formulas'] }),
+        qc.invalidateQueries({ queryKey: keys.revisions(pageId) }),
+        qc.invalidateQueries({ queryKey: keys.pages.any }),
+        qc.invalidateQueries({ queryKey: keys.formulas.any }),
       ])
     },
   })

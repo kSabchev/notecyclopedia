@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { db, schema } from '../db'
 import { env } from '../env'
 import { HttpError, forbidden, me } from '../http'
+import { errorFields, log } from '../log'
+import { usageSince } from './feature-usage'
 
 export interface ClaudeUsage {
   input_tokens: number
@@ -69,7 +71,7 @@ export async function recordClaudeCall(input: {
       lastPrunedAt = Date.now()
     }
   } catch (error) {
-    console.error('[claude-usage] Could not record API call:', error)
+    log.warn('claude call not recorded', { operation: input.operation, ...errorFields(error) })
   }
 }
 
@@ -132,4 +134,10 @@ admin.get('/claude-calls', async (req, res) => {
     .limit(limit + 1)
     .offset(offset)
   res.json({ calls: rows.slice(0, limit), hasMore: rows.length > limit })
+})
+
+admin.get('/feature-usage', async (req, res) => {
+  requireAdmin(me(req).email)
+  const { days } = z.object({ days: z.coerce.number().int().min(1).max(366).default(30) }).parse(req.query)
+  res.json({ counting: env.featureUsage, features: await usageSince(days) })
 })

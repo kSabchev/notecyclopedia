@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { type Server, createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
+// Offline and stand-in pages have no app screen to wait for, so not the app's own `test`.
 import { expect, test } from '@playwright/test'
 
 test('offline launch preserves the requested page and leaves API traffic alone', async ({

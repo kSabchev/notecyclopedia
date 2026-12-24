@@ -28,6 +28,7 @@ import { downloadText } from '../lib/download'
 import { timeAgo } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
 import { forgetLesson } from '../lib/offlineLesson'
+import { keys, studyKeys } from '../lib/queryKeys'
 
 type Tab = 'read' | 'source' | 'history'
 
@@ -66,7 +67,7 @@ export function PageView() {
   const openHelp = (target: HelpTarget, kind: HelpKind | null) =>
     setHelp((h) => ({ target, kind, id: (h?.id ?? 0) + 1 }))
   const remember = useRememberPage()
-  const page = useQuery({ queryKey: ['page', pageId], queryFn: () => api.pages.get(pageId), staleTime: 0 })
+  const page = useQuery({ queryKey: keys.page(pageId), queryFn: () => api.pages.get(pageId), staleTime: 0 })
   const presentation = usePresentation(reading, page.isSuccess && tab === 'read' ? page.data.id : undefined)
   useEffect(() => {
     if (!page.isFetchedAfterMount || page.isFetching) return
@@ -85,11 +86,11 @@ export function PageView() {
     visited.current = pageId
     api.pages
       .visit(pageId)
-      .then(() => qc.invalidateQueries({ queryKey: ['study', 'where'] }))
+      .then(() => qc.invalidateQueries({ queryKey: studyKeys.where }))
       .catch(() => {})
   }, [page.data, pageId, qc])
   const extras = useLectureExtras()
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const hash = useLocation({ select: (l) => l.hash })
   // A link to a term (`#<heading id>`) scrolls to that heading and highlights it briefly.
   // biome-ignore lint/correctness/useExhaustiveDependencies: run again once the page content has rendered
@@ -105,7 +106,7 @@ export function PageView() {
     return () => cancelAnimationFrame(frame)
   }, [hash, tab, page.data?.content])
   const files = useQuery({
-    queryKey: ['files', 'page', pageId],
+    queryKey: keys.files.ofPage(pageId),
     queryFn: () => api.files.list({ pageId }),
     refetchInterval: (q) =>
       q.state.data?.some((f) => f.status === 'uploaded' || f.status === 'processing') ? 2000 : false,
@@ -116,7 +117,7 @@ export function PageView() {
     onSuccess: () => {
       remember(pageId, null)
       forgetLesson(pageId)
-      qc.invalidateQueries({ queryKey: ['pages'] })
+      qc.invalidateQueries({ queryKey: keys.pages.any })
       toast(t('toast.deleted'))
       navigate({ to: '/wiki' })
     },

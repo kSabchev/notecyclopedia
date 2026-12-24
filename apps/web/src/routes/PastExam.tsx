@@ -9,6 +9,7 @@ import { lectureNames, useExamDate } from '../components/PastExams'
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, SectionHeader, btn, inputCls } from '../components/ui'
 import { api } from '../lib/api'
+import { keys, studyKeys } from '../lib/queryKeys'
 
 /** A past exam: its problems with the lecture each drew on, an example problem and your own calculator for it. */
 export function PastExam() {
@@ -17,12 +18,12 @@ export function PastExam() {
   const search = useSearch({ from: '/app/study/exams/$examId' })
   const isNew = examId === 'new'
   const exam = useQuery({
-    queryKey: ['past-exam', examId],
+    queryKey: studyKeys.pastExam(examId),
     queryFn: () => api.pastExams.get(examId),
     enabled: !isNew,
   })
   const courseId = isNew ? (search.courseId ?? '') : exam.data?.courseId
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const course = courses.data?.find((c) => c.id === courseId)
   usePageTitle(exam.data?.title ?? t('pastExams.new'))
   const [editing, setEditing] = useState(false)
@@ -49,7 +50,7 @@ function ExamView({ exam, canEdit, onEdit }: { exam: Exam; canEdit: boolean; onE
   const { t } = useTranslation()
   const examDate = useExamDate()
   const pages = useQuery({
-    queryKey: ['pages', 'course', exam.courseId],
+    queryKey: keys.pages.ofCourse(exam.courseId),
     queryFn: () => api.pages.list(exam.courseId),
   })
   const names = lectureNames(pages.data ?? [])
@@ -127,7 +128,7 @@ function CalculatorLink({
   const { t } = useTranslation()
   const qc = useQueryClient()
   const calculators = useQuery({
-    queryKey: ['calculators'],
+    queryKey: keys.calculators,
     queryFn: api.calculators.list,
     select: (rows) =>
       rows
@@ -140,8 +141,8 @@ function CalculatorLink({
   const link = useMutation({
     mutationFn: (calculatorId: string | null) => api.pastExams.linkCalculator(problem.id, calculatorId),
     onSettled: () => {
-      qc.invalidateQueries({ queryKey: ['past-exam', examId] })
-      qc.invalidateQueries({ queryKey: ['past-exams', courseId] })
+      qc.invalidateQueries({ queryKey: studyKeys.pastExam(examId) })
+      qc.invalidateQueries({ queryKey: studyKeys.pastExams(courseId) })
     },
   })
   return (
@@ -194,9 +195,9 @@ function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; o
         pageId: p.pageId ?? '',
       })) ?? [],
   )
-  const pages = useQuery({ queryKey: ['pages', 'course', courseId], queryFn: () => api.pages.list(courseId) })
+  const pages = useQuery({ queryKey: keys.pages.ofCourse(courseId), queryFn: () => api.pages.list(courseId) })
   const files = useQuery({
-    queryKey: ['files', 'course', courseId],
+    queryKey: keys.files.ofCourse(courseId),
     queryFn: () => api.files.list({ courseId }),
   })
   const names = lectureNames(pages.data ?? [])
@@ -223,8 +224,8 @@ function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; o
   const save = useMutation({
     mutationFn: () => (exam ? api.pastExams.save(exam.id, input()) : api.pastExams.create(courseId, input())),
     onSuccess: (saved) => {
-      qc.setQueryData(['past-exam', saved.id], saved)
-      qc.invalidateQueries({ queryKey: ['past-exams', courseId] })
+      qc.setQueryData(studyKeys.pastExam(saved.id), saved)
+      qc.invalidateQueries({ queryKey: studyKeys.pastExams(courseId) })
       if (exam) onDone()
       else navigate({ to: '/study/exams/$examId', params: { examId: saved.id }, replace: true })
     },
@@ -232,7 +233,7 @@ function ExamForm({ courseId, exam, onDone }: { courseId: string; exam?: Exam; o
   const remove = useMutation({
     mutationFn: () => api.pastExams.remove(exam?.id ?? ''),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['past-exams', courseId] })
+      qc.invalidateQueries({ queryKey: studyKeys.pastExams(courseId) })
       navigate({ to: '/study' })
     },
   })

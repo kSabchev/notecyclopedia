@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
+import { keys } from '../../lib/queryKeys'
 
 /** Beside the chat: which courses to search, the sources of the last answer, and your recent sessions. */
 export function PortalSidebar({
@@ -20,8 +21,8 @@ export function PortalSidebar({
   onNewSession: () => void
 }) {
   const { t } = useTranslation()
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
-  const threads = useQuery({ queryKey: ['ai-threads'], queryFn: api.ai.threads })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
+  const threads = useQuery({ queryKey: keys.aiThreads, queryFn: api.ai.threads })
   return (
     <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-5">
       <section

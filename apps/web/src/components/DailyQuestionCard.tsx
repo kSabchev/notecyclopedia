@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { keys, studyKeys } from '../lib/queryKeys'
 import { DailyQuestionView } from './DailyQuestionView'
 import { Spinner } from './feedback'
 import { ErrorNote, btn, inputCls } from './ui'
@@ -36,7 +37,7 @@ export function DailyCourseSelect({
   onChange,
 }: { id: string; value: string; onChange: (courseId: string) => void }) {
   const { t } = useTranslation()
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   return (
     <>
       <label htmlFor={id} className="sr-only">
@@ -63,16 +64,16 @@ export function DailyCourseSelect({
 export function DailyQuestionCard({ showArchiveLink = true }: { showArchiveLink?: boolean }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const today = useQuery({ queryKey: ['daily', 'today'], queryFn: api.daily.today })
+  const today = useQuery({ queryKey: studyKeys.daily.today, queryFn: api.daily.today })
   const [courseId, setCourseId] = useDailyCourse()
   const generate = useMutation({
     mutationFn: () => api.daily.generate(courseId || undefined),
     onSuccess: (question) => {
-      qc.setQueryData(['daily', 'today'], (old: { day: string } | undefined) => ({
+      qc.setQueryData(studyKeys.daily.today, (old: { day: string } | undefined) => ({
         day: old?.day ?? '',
         question,
       }))
-      qc.invalidateQueries({ queryKey: ['daily', 'list'] })
+      qc.invalidateQueries({ queryKey: studyKeys.daily.lists })
     },
   })
   const question = today.data?.question

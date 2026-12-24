@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 import { UploadIcon } from './Icons'
 import { Spinner } from './feedback'
 import { ErrorNote } from './ui'
@@ -30,7 +31,7 @@ export function FileDrop({
       return api.files.upload(courseId, files, pageId, lectureNumber)
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['files'] })
+      qc.invalidateQueries({ queryKey: keys.files.any })
       onUploaded?.()
     },
   })

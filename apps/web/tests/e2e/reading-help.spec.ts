@@ -1,4 +1,5 @@
-import { type Page, expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 /** Answers the chat stream (Claude is not called in tests) and records what was asked. */
 async function fakeChat(page: Page, answer: string, citations: unknown[] = []) {

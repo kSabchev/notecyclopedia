@@ -65,6 +65,8 @@ export const env = {
       .map((email) => email.trim().toLowerCase())
       .filter(Boolean),
   ),
+  /** Private daily counts of which features are used (no users); see services/feature-usage.ts. */
+  featureUsage: process.env.FEATURE_USAGE !== 'off',
   anthropicLogRetentionDays: z.coerce
     .number()
     .int()

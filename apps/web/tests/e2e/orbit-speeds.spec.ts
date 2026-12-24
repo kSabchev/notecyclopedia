@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('orbit speeds: the velocity arrow follows the speed, and time runs on a simulated clock', async ({
   page,

@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm'
 import { PgBoss } from 'pg-boss'
 import { db, schema } from '../db'
 import { env } from '../env'
+import { errorFields, log } from '../log'
 import { extractFileText } from './extract'
 import { reindexPage, reindexSource } from './indexing'
 
@@ -13,7 +14,7 @@ let boss: PgBoss | null = null
 export async function startJobs() {
   if (process.env.NC_DISABLE_BACKGROUND_JOBS === 'true') return
   boss = new PgBoss(env.databaseUrl)
-  boss.on('error', (e) => console.error('[jobs]', e))
+  boss.on('error', (e) => log.error('job queue', errorFields(e)))
   await boss.start()
   await boss.createQueue(INGEST)
   // One queued and one active job per page: the job reads the latest content, so extra saves are dropped.
@@ -53,7 +54,7 @@ async function ingestFile(fileId: string) {
     await reindexSource('file', file.id, file.courseId, file.name, text)
     await db.update(schema.files).set({ status: 'indexed' }).where(eq(schema.files.id, fileId))
   } catch (e) {
-    console.error('[ingest]', file.name, e)
+    log.error('upload not indexed', { fileId, ...errorFields(e) })
     await db
       .update(schema.files)
       .set({ status: 'failed', error: (e as Error).message.slice(0, 500) })

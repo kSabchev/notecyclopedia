@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
 import { downloadText } from '../../lib/download'
+import { keys } from '../../lib/queryKeys'
 import { Spinner } from '../feedback'
 import { Button, ErrorNote } from '../ui'
 
@@ -13,7 +14,7 @@ export function Bibliography({ page, course }: { page: Page; course?: string }) 
   const { t } = useTranslation()
   const [copied, setCopied] = useState<string | null>(null)
   const files = useQuery({
-    queryKey: ['files', 'bibliography', page.id, page.revision],
+    queryKey: keys.files.bibliography(page.id, page.revision),
     queryFn: () => api.pages.bibliography(page.id),
     gcTime: 0,
   })

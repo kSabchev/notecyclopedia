@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { useSession } from '../lib/auth'
-import { invalidatePlans } from '../lib/queryKeys'
+import { invalidatePlans, keys, studyKeys } from '../lib/queryKeys'
 import { Spinner } from './feedback'
 import { ErrorNote, btn, inputCls } from './ui'
 
@@ -17,17 +17,17 @@ export function SharedWithYou() {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const navigate = useNavigate()
-  const shares = useQuery({ queryKey: ['study', 'shares'], queryFn: api.study.shares })
+  const shares = useQuery({ queryKey: studyKeys.shares, queryFn: api.study.shares })
   const accept = useMutation({
     mutationFn: api.study.acceptShare,
     onSuccess: (plan) => {
-      qc.invalidateQueries({ queryKey: ['study'] })
+      qc.invalidateQueries({ queryKey: studyKeys.any })
       navigate({ to: '/study/$planId', params: { planId: plan.id } })
     },
   })
   const decline = useMutation({
     mutationFn: api.study.declineShare,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['study', 'shares'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: studyKeys.shares }),
   })
   if (!shares.data?.length) return null
   return (
@@ -154,7 +154,7 @@ export function PlanActions({ plan, onChange }: { plan: ExamPlan; onChange: (pla
   const qc = useQueryClient()
   const session = useSession()
   const members = useQuery({
-    queryKey: ['members', plan.courseId],
+    queryKey: keys.members(plan.courseId),
     queryFn: () => api.courses.members(plan.courseId),
   })
   const others = members.data?.filter((m) => m.userId !== session.data?.user.id) ?? []
@@ -163,7 +163,7 @@ export function PlanActions({ plan, onChange }: { plan: ExamPlan; onChange: (pla
     mutationFn: () => api.study.setPlanActive(plan.id, !plan.active),
     onSuccess: (saved) => {
       onChange(saved)
-      qc.invalidateQueries({ queryKey: ['study'] })
+      qc.invalidateQueries({ queryKey: studyKeys.any })
     },
   })
   const recipient = to || others[0]?.userId || ''

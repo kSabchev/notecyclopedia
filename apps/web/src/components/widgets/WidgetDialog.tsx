@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
+import { keys } from '../../lib/queryKeys'
 import { PACK_BLOCKS, packBlock } from '../../packs'
 import { Button, ErrorNote, Field, inputCls } from '../ui'
 
@@ -33,7 +34,7 @@ export function WidgetDialog({
   const dialog = useRef<HTMLDialogElement>(null)
   // Always refetch: a calculator may have been created moments ago, e.g. in another tab.
   const calculators = useQuery({
-    queryKey: ['calculators'],
+    queryKey: keys.calculators,
     queryFn: api.calculators.list,
     staleTime: 0,
     // Archived calculators are not offered.

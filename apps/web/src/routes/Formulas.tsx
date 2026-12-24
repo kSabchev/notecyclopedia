@@ -9,6 +9,7 @@ import { Tex } from '../components/Tex'
 import { SkeletonList, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, inputCls } from '../components/ui'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 
 /** Formulas grouped by subject (course), then by lecture, in the order the server gives them. */
 export function Formulas() {
@@ -16,8 +17,8 @@ export function Formulas() {
   usePageTitle(t('nav.formulas'))
   const [filter, setFilter] = useState('')
   const [courseId, setCourseId] = useState<string | null>(null)
-  const formulas = useQuery({ queryKey: ['formulas', 'all'], queryFn: () => api.formulas() })
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const formulas = useQuery({ queryKey: keys.formulas.all, queryFn: () => api.formulas() })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const groups = useMemo(() => {
     const f = filter.toLowerCase()
     const shown = (formulas.data ?? []).filter(

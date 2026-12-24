@@ -819,3 +819,19 @@ export const claudeApiCalls = pgTable(
     index('claude_api_calls_user_created_idx').on(t.userId, t.createdAt),
   ],
 )
+
+/**
+ * How often each feature is used, counted per day for everyone together (no user, page or course), so choices about
+ * the app rest on data. See services/feature-usage.ts.
+ */
+export const featureUsage = pgTable(
+  'feature_usage',
+  {
+    /** UTC, YYYY-MM-DD. */
+    day: text('day').notNull(),
+    /** An action such as `mock-exam`, or a screen such as `/lectures`. */
+    feature: text('feature').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.feature] })],
+)

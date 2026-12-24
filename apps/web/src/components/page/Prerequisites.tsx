@@ -3,6 +3,7 @@ import type { Page } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
+import { keys } from '../../lib/queryKeys'
 
 export function Prerequisites({ page }: { page: Page }) {
   const { t } = useTranslation()
@@ -11,7 +12,7 @@ export function Prerequisites({ page }: { page: Page }) {
     if (pageId !== page.id && !links.has(pageId)) links.set(pageId, pageLink(pageId, nodeId))
   }
   const targets = useQuery({
-    queryKey: ['prerequisites', page.id, page.updatedAt],
+    queryKey: keys.prerequisites(page.id, page.updatedAt),
     queryFn: () => api.pages.prerequisites(page.id),
     enabled: links.size > 0,
     staleTime: 0,

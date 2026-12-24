@@ -3,6 +3,7 @@ import { docBlocks } from '@nc/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 import { Spinner } from './feedback'
 import { ErrorNote } from './ui'
 
@@ -37,11 +38,11 @@ function collapse(lines: DiffLine[]): Row[] {
 export function RevisionChanges({ pageId, rev }: { pageId: string; rev: number }) {
   const { t } = useTranslation()
   const current = useQuery({
-    queryKey: ['revision', pageId, rev],
+    queryKey: keys.revision(pageId, rev),
     queryFn: () => api.pages.revision(pageId, rev),
   })
   const previous = useQuery({
-    queryKey: ['revision', pageId, rev - 1],
+    queryKey: keys.revision(pageId, rev - 1),
     queryFn: () => api.pages.revision(pageId, rev - 1),
     enabled: rev > 1,
   })

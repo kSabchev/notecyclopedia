@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
-import { type Page, expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 async function signUp(page: Page, name: string) {
   await page.goto('/login')

@@ -1,4 +1,5 @@
-import { type Page, expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { appToday } from './today'
 
 // Phone width (360 px): no screen scrolls sideways, and long names wrap instead of being cut off or squeezing

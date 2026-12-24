@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // Access tokens for the MCP server: made in Profile, shown once with the command to connect, used, then revoked.
 test('an access token is made, shown once, reads as you, and is revoked', async ({ page, context }) => {

@@ -22,6 +22,7 @@ import { api } from '../lib/api'
 import { formatCost } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
 import { overviewAnchor as anchor } from '../lib/links'
+import { keys } from '../lib/queryKeys'
 
 /** How much the overview shows: the starred and pinned essentials, what an exam needs, or everything. */
 export type OverviewLevel = 'minute' | 'exam' | 'full'
@@ -29,7 +30,10 @@ export interface OverviewSearch {
   level?: OverviewLevel
 }
 
-type Concept = CourseOverviewData['pages'][number]['concepts'][number] & { pageId: string; pageTitle: string }
+type Concept = CourseOverviewData['pages'][number]['concepts'][number] & {
+  pageId: string
+  pageTitle: string
+}
 
 /**
  * A course at a glance, assembled from the notes without AI (AI summaries only on request): lecture by lecture, the key concepts (headings, with the
@@ -41,10 +45,13 @@ export function CourseOverview() {
   const search = useSearch({ from: '/app/courses/$courseId/overview' })
   const navigate = useNavigate({ from: '/courses/$courseId/overview' })
   const level: OverviewLevel = search.level ?? 'exam'
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
-  const data = useQuery({ queryKey: ['overview', courseId], queryFn: () => api.overview.get(courseId) })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
+  const data = useQuery({
+    queryKey: keys.overview.ofCourse(courseId),
+    queryFn: () => api.overview.get(courseId),
+  })
   const extras = useLectureExtras()
-  const ai = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
+  const ai = useQuery({ queryKey: keys.aiStatus, queryFn: api.ai.status })
   const course = courses.data?.find((c) => c.id === courseId)
   usePageTitle(course ? t('overview.titleOf', { course: course.name }) : undefined)
   // A link to a lecture (from a plan) lands on it once the overview has loaded.
@@ -388,7 +395,7 @@ function ConceptStar({ courseId, concept }: { courseId: string; concept: Concept
         : api.overview.unstar(concept.pageId, concept.nodeId),
     // Shown at once; put right by the refetch if saving fails.
     onMutate: (on) =>
-      qc.setQueryData<CourseOverviewData>(['overview', courseId], (data) =>
+      qc.setQueryData<CourseOverviewData>(keys.overview.ofCourse(courseId), (data) =>
         data
           ? {
               ...data,
@@ -405,7 +412,7 @@ function ConceptStar({ courseId, concept }: { courseId: string; concept: Concept
             }
           : data,
       ),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['overview', courseId] }),
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.overview.ofCourse(courseId) }),
   })
   return (
     <StarToggle
@@ -443,7 +450,7 @@ function SummaryBlock({
   const make = useMutation({
     mutationFn: () => api.overview.summarize(courseId, scope),
     onSuccess: (made) =>
-      qc.setQueryData<CourseOverviewData>(['overview', courseId], (data) =>
+      qc.setQueryData<CourseOverviewData>(keys.overview.ofCourse(courseId), (data) =>
         data ? { ...data, summaries: { ...data.summaries, [summaryKey(scope)]: made } } : data,
       ),
   })

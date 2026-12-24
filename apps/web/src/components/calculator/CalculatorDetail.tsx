@@ -5,6 +5,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type Kept, api } from '../../lib/api'
+import { keys } from '../../lib/queryKeys'
 import { CalculatorRunner } from '../CalculatorRunner'
 import { Connections } from '../Connections'
 import { useConfirm, useToast } from '../FeedbackProvider'
@@ -36,7 +37,7 @@ export function CalculatorDetail({
   const confirm = useConfirm()
   const qc = useQueryClient()
   const navigate = useNavigate()
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const [editing, setEditing] = useState(isNew)
   const [text, setText] = useState('')
   const [advanced, setAdvanced] = useState(false)
@@ -55,7 +56,7 @@ export function CalculatorDetail({
   const [reworking, setReworking] = useState(false)
   const [instructions, setInstructions] = useState('')
   const [applied, setApplied] = useState(false)
-  const library = useQuery({ queryKey: ['calculators'], queryFn: api.calculators.list })
+  const library = useQuery({ queryKey: keys.calculators, queryFn: api.calculators.list })
   const copiedFrom = calc?.copiedFromId ? library.data?.find((c) => c.id === calc.copiedFromId) : undefined
   useEffect(() => {
     const initialSpec = calc?.spec ?? TEMPLATE
@@ -93,7 +94,7 @@ export function CalculatorDetail({
   const archive = useMutation({
     mutationFn: (archived: boolean) => api.calculators.archive(calc?.id ?? '', archived),
     onSuccess: (_r, archived) => {
-      qc.invalidateQueries({ queryKey: ['calculators'] })
+      qc.invalidateQueries({ queryKey: keys.calculators })
       if (archived) toast(t('toast.archived'), { undo: () => archive.mutate(false) })
       else toast(t('toast.restored'))
     },
@@ -101,7 +102,7 @@ export function CalculatorDetail({
   const duplicate = useMutation({
     mutationFn: () => api.calculators.duplicate(calc?.id ?? ''),
     onSuccess: (copy) => {
-      qc.invalidateQueries({ queryKey: ['calculators'] })
+      qc.invalidateQueries({ queryKey: keys.calculators })
       toast(t('toast.duplicated'))
       navigate({ to: '/calculators/$calcId', params: { calcId: copy.id } })
     },
@@ -134,7 +135,7 @@ export function CalculatorDetail({
         : api.calculators.create({ spec: parsed.spec, courseId, lectureNumber })
     },
     onSuccess: (c) => {
-      qc.invalidateQueries({ queryKey: ['calculators'] })
+      qc.invalidateQueries({ queryKey: keys.calculators })
       toast(t('toast.saved'))
       setEditing(false)
       navigate({ to: '/calculators/$calcId', params: { calcId: c.id } })
@@ -143,7 +144,7 @@ export function CalculatorDetail({
   const remove = useMutation({
     mutationFn: () => api.calculators.remove(calc?.id ?? ''),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['calculators'] })
+      qc.invalidateQueries({ queryKey: keys.calculators })
       toast(t('toast.deleted'))
       navigate({ to: '/calculators' })
     },

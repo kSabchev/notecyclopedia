@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
-import { invalidatePlans } from '../lib/queryKeys'
+import { invalidatePlans, studyKeys } from '../lib/queryKeys'
 import { CalendarIcon } from './Icons'
 import { ErrorNote } from './ui'
 
@@ -14,7 +14,7 @@ import { ErrorNote } from './ui'
 export function TodayRevision() {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const today = useQuery({ queryKey: ['study', 'today'], queryFn: api.study.today })
+  const today = useQuery({ queryKey: studyKeys.today, queryFn: api.study.today })
   /** Ticks shown at once, while they are saved. */
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const [error, setError] = useState<unknown>(null)
@@ -27,7 +27,7 @@ export function TodayRevision() {
     api.study
       .setTaskDone(planId, itemId, done)
       .then((plan) => {
-        qc.setQueryData(['study', 'plan', planId], plan)
+        qc.setQueryData(studyKeys.plan(planId), plan)
         invalidatePlans(qc)
       })
       .catch((e) => {

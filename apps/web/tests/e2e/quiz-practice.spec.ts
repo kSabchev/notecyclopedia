@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // Saved questions come from Claude, which tests do not call: the quiz endpoints are answered here, the rest is real.
 const question = (

@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
 import { formatCost } from '../../lib/format'
 import { stashAppend } from '../../lib/page-draft'
+import { keys } from '../../lib/queryKeys'
 import type { PackBlock } from '../../packs/pack'
 import { Spinner } from '../feedback'
 import { ErrorNote, btn } from '../ui'
@@ -140,12 +141,12 @@ export function GeneratedCalculator({ spec, origin = {} }: { spec: CalculatorSpe
   const qc = useQueryClient()
   // Tagged like a calculator made in the app: the course and lecture of the page it came from.
   const source = useQuery({
-    queryKey: ['page', origin.pageId],
+    queryKey: keys.page(origin.pageId),
     queryFn: () => api.pages.get(origin.pageId as string),
     enabled: !!origin.pageId,
     retry: false,
   })
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const sourcePage = source.data
   const courseId = sourcePage?.courseId ?? origin.courseId ?? null
   const lectureNumber = sourcePage?.lectureNumber ?? null
@@ -159,7 +160,7 @@ export function GeneratedCalculator({ spec, origin = {} }: { spec: CalculatorSpe
         lectureNumber: courseId ? lectureNumber : null,
         sourcePageId: sourcePage?.id ?? null,
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['calculators'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.calculators }),
   })
   const download = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(spec, null, 2)], { type: 'application/json' }))

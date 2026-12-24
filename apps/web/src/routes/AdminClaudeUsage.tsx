@@ -1,8 +1,10 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { FeatureUsage } from '../components/FeatureUsage'
 import { SkeletonList, Spinner, usePageTitle } from '../components/feedback'
 import { Empty, ErrorNote, btn } from '../components/ui'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 
 const PAGE_SIZE = 50
 
@@ -10,7 +12,7 @@ export function AdminClaudeUsage() {
   const { t, i18n } = useTranslation()
   usePageTitle(t('adminUsage.title'))
   const calls = useInfiniteQuery({
-    queryKey: ['admin', 'claude-calls'],
+    queryKey: keys.admin.claudeCalls,
     queryFn: ({ pageParam }) => api.admin.claudeCalls(pageParam),
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) => (lastPage.hasMore ? allPages.length * PAGE_SIZE : undefined),
@@ -40,6 +42,8 @@ export function AdminClaudeUsage() {
           {t('common.retry')}
         </button>
       </header>
+      <FeatureUsage />
+      <h2 className="m-0 text-xl font-bold">{t('adminUsage.calls')}</h2>
       <p className="m-0 rounded-[10px] border border-line bg-surface-2 p-4 text-sm text-muted">
         {t('adminUsage.privacyAndCost')}
       </p>

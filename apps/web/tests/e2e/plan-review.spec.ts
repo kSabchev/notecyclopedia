@@ -1,6 +1,6 @@
 import type { ExamPlan } from '@nc/shared'
 import { addDays } from '@nc/study'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { appToday } from './today'
 
 // No AI: the plan is imported, and its coverage and changes are worked out from it.

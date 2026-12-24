@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('sign in, create/edit/read an article, attach a source, and persist theme', async ({ page }) => {
   const email = `browser-${crypto.randomUUID()}@example.test`

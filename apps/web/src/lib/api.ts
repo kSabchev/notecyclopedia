@@ -18,6 +18,7 @@ import type {
   DailyExpansionKind,
   DailyQuestion,
   ExamPlan,
+  FeatureUsage,
   FileAsset,
   Formula,
   LectureQuiz,
@@ -67,6 +68,7 @@ export class ApiError extends Error {
     message: string,
   ) {
     super(message)
+    this.name = 'ApiError'
   }
 }
 
@@ -553,6 +555,11 @@ export const api = {
   },
   admin: {
     access: () => get<{ isAdmin: boolean }>('/admin/access'),
+    /** How often each feature was used in the last `days` days, by everyone together. */
+    featureUsage: (days: number) =>
+      get<{ counting: boolean; features: FeatureUsage[] }>(
+        `/admin/feature-usage${qs({ days: String(days) })}`,
+      ),
     claudeCalls: (offset: number) =>
       get<ClaudeApiCallsPage>(`/admin/claude-calls${qs({ limit: '50', offset: String(offset) })}`),
   },

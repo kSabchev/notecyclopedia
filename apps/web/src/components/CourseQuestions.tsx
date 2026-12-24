@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
-import { invalidateQuiz } from '../lib/queryKeys'
+import { invalidateQuiz, keys } from '../lib/queryKeys'
 import { useConfirm } from './FeedbackProvider'
 import { ErrorNote, btn, inputCls } from './ui'
 
@@ -146,7 +146,7 @@ export function WriteCourseQuestion({ courseId, lecture }: { courseId: string; l
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState({ pageId: '', question: '', answer: '' })
   const pages = useQuery({
-    queryKey: ['pages', 'course', courseId],
+    queryKey: keys.pages.ofCourse(courseId),
     queryFn: () => api.pages.list(courseId),
     enabled: open,
   })

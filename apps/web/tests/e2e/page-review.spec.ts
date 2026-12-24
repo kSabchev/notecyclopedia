@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 const text = (t: string) => ({ type: 'text', text: t })
 const p = (t: string) => ({ type: 'paragraph', content: [text(t)] })

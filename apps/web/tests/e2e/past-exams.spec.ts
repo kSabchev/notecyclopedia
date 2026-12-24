@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // No AI anywhere: past exams are tagged by hand and counted.
 test('past exams: added with problems tagged by lecture, counted in Exam prep, a calculator linked to a problem', async ({

@@ -72,8 +72,9 @@ const heading = (id: string, t: string) => ({ type: 'heading', attrs: { id, leve
 const para = (t: string) => ({ type: 'paragraph', content: [text(t)] })
 
 /** A lecture page with two sections, for the lecture quiz. */
-export const KEPLER_PAGE: { id: string; title: string; content: DocJSON } = {
+export const KEPLER_PAGE: { id: string; title: string; lectureNumber: number; content: DocJSON } = {
   id: '00000000-0000-4000-8000-000000000001',
+  lectureNumber: 3,
   title: 'Lecture 3: Kepler orbits',
   content: {
     type: 'doc',
@@ -94,8 +95,39 @@ export const KEPLER_PAGE: { id: string; title: string; content: DocJSON } = {
   },
 }
 
+/** The lecture after it, for the features that search a course. */
+export const HOHMANN_PAGE: typeof KEPLER_PAGE = {
+  id: '00000000-0000-4000-8000-000000000002',
+  title: 'Lecture 5: Hohmann transfer',
+  lectureNumber: 5,
+  content: {
+    type: 'doc',
+    content: [
+      heading('h-idea', 'The Hohmann transfer ellipse'),
+      para(
+        'A Hohmann transfer joins two circular coplanar orbits with half of an ellipse that touches both. Its semi-major axis is $a_t = \\frac{r_1 + r_2}{2}$.',
+      ),
+      heading('h-burns', 'The two burns'),
+      para(
+        'The first burn $\\Delta v_1 = \\sqrt{\\frac{\\mu}{r_1}}\\left(\\sqrt{\\frac{2r_2}{r_1+r_2}} - 1\\right)$ raises the apoapsis; the second, at apoapsis, circularises the orbit.',
+      ),
+    ],
+  },
+}
+
 /** A question asked before, which a new quiz should not repeat. */
 export const EARLIER_QUIZ_QUESTION = 'Why is the planet fastest at periapsis?'
+
+/** The calculator a student saved, for the chat to run. */
+export const CIRCULAR_SPEED_CALCULATOR: CalculatorSpec = {
+  version: 1,
+  name: 'Скорост по кръгова орбита',
+  description: 'Circular orbit speed around the Earth.',
+  inputs: [{ key: 'r', label: 'Радиус на орбитата', unit: 'km', default: 7000, min: 6400 }],
+  constants: { mu: 398600.4418 },
+  constantMetadata: { mu: { name: 'Gravitational parameter of the Earth', symbol: 'μ', unit: 'km³/s²' } },
+  outputs: [{ key: 'v', label: 'Орбитална скорост', unit: 'km/s', expr: 'sqrt(mu / r)', precision: 3 }],
+}
 
 /** An explanation from the tutor, for the quick check. */
 export const HOHMANN_EXPLANATION = {

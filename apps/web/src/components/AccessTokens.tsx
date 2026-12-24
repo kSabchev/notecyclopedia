@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 import { useConfirm, useToast } from './FeedbackProvider'
 import { Spinner } from './feedback'
 import { Card, ErrorNote, SectionHeader, btn, inputCls } from './ui'
@@ -16,7 +17,7 @@ export function AccessTokens() {
   const qc = useQueryClient()
   const confirm = useConfirm()
   const toast = useToast()
-  const tokens = useQuery({ queryKey: ['tokens'], queryFn: api.tokens.list })
+  const tokens = useQuery({ queryKey: keys.tokens, queryFn: api.tokens.list })
   const [name, setName] = useState('Claude Desktop')
   const [scope, setScope] = useState<TokenScope>('read')
   const [made, setMade] = useState<(ApiToken & { token: string }) | null>(null)
@@ -24,14 +25,14 @@ export function AccessTokens() {
     mutationFn: () => api.tokens.create(name.trim(), scope),
     onSuccess: (token) => {
       setMade(token)
-      qc.invalidateQueries({ queryKey: ['tokens'] })
+      qc.invalidateQueries({ queryKey: keys.tokens })
     },
   })
   const revoke = useMutation({
     mutationFn: (id: string) => api.tokens.revoke(id),
     onSuccess: (_done, id) => {
       if (made?.id === id) setMade(null)
-      qc.invalidateQueries({ queryKey: ['tokens'] })
+      qc.invalidateQueries({ queryKey: keys.tokens })
     },
   })
   const submit = (e: FormEvent) => {

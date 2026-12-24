@@ -1,4 +1,5 @@
-import { type Page, expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 async function register(page: Page) {
   const email = `offline-${crypto.randomUUID()}@example.test`

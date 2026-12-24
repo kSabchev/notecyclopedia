@@ -30,6 +30,7 @@ import { Spinner, Thinking, usePageTitle } from '../components/feedback'
 import { ErrorNote, btn } from '../components/ui'
 import { api, streamChat } from '../lib/api'
 import { activityLabel } from '../lib/format'
+import { keys } from '../lib/queryKeys'
 import { packBlock } from '../packs'
 
 interface Msg {
@@ -79,10 +80,10 @@ export function AiPortal() {
   const autoSent = useRef(false)
   const endRef = useRef<HTMLDivElement>(null)
 
-  const status = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
+  const status = useQuery({ queryKey: keys.aiStatus, queryFn: api.ai.status })
   const checkId = mode === 'check' && !search.q ? search.pageId : undefined
   const checkPage = useQuery({
-    queryKey: ['page', checkId],
+    queryKey: keys.page(checkId),
     queryFn: () => api.pages.get(checkId ?? ''),
     enabled: !!checkId,
   })
@@ -147,7 +148,7 @@ export function AiPortal() {
       if ((e as Error).name !== 'AbortError') setError((e as Error).message)
     } finally {
       setStreaming(false)
-      qc.invalidateQueries({ queryKey: ['ai-threads'] })
+      qc.invalidateQueries({ queryKey: keys.aiThreads })
     }
   }
 

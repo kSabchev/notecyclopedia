@@ -1,6 +1,6 @@
 // Checks which package may import which (part of `pnpm lint`). Each package lists its dependencies in its package.json
 // and pnpm links only those; this also keeps the lists themselves to the layers below, and stops imports that reach
-// into another package's files. See docs/development.md#packages.
+// into another package's files. Last, query keys of the web app belong in its factory. See docs/development.md#packages.
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
@@ -70,8 +70,18 @@ for (const app of readdirSync(path.join(root, 'apps')))
       if (/packages\/|^@nc\/[\w-]+\//.test(target))
         problems.push(`${path.relative(root, file)}: import '${target}' through the package's index`)
 
+// Every query key of the web app is in one factory, so a change refreshes what it should.
+const web = path.join(root, 'apps/web/src')
+for (const file of files(web)) {
+  if (file.endsWith('queryKeys.ts')) continue
+  for (const [line] of readFileSync(file, 'utf8').matchAll(
+    /queryKey:\s*\[|Quer(?:y|ies)Data(?:<[^(]*>)?\(\s*\[/g,
+  ))
+    problems.push(`${path.relative(root, file)}: write the key of \`${line.trim()}…\` in lib/queryKeys.ts`)
+}
+
 if (problems.length) {
   console.error(problems.join('\n'))
   process.exit(1)
 }
-console.log('Package boundaries hold.')
+console.log('Package boundaries hold, and query keys are in one place.')

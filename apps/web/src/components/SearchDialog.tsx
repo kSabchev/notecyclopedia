@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 import { CloseIcon, SearchIcon } from './Icons'
 import { Spinner } from './feedback'
 
@@ -22,7 +23,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
     if (!open && d.open) d.close()
   }, [open])
   const { data, isFetching } = useQuery({
-    queryKey: ['search', debounced],
+    queryKey: keys.search(debounced),
     queryFn: () => api.search(debounced),
     enabled: debounced.length > 1,
   })

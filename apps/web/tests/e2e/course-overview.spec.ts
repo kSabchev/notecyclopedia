@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 const text = (t: string) => ({ type: 'text', text: t })
 const h = (id: string, t: string, level = 2) => ({

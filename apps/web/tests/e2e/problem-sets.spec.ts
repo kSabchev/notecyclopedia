@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // No AI: the variants, the numbers and the key all come from the calculators.
 test('problem sets: variants per group or per student, a matching answer key, and printing', async ({

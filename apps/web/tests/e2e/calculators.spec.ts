@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('a calculator shows its theory and steps, and exports to HTML and Excel', async ({ page }, testInfo) => {
   await page.goto('/login')

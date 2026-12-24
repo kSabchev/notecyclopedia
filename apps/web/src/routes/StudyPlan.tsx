@@ -23,7 +23,7 @@ import { api } from '../lib/api'
 import { formatCost, todayLocal, useDayLabel } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
 import { overviewAnchor, taskLecture } from '../lib/links'
-import { invalidatePlans, studyKeys } from '../lib/queryKeys'
+import { invalidatePlans, keys, studyKeys } from '../lib/queryKeys'
 
 // The title and tasks are edited in text areas, so they wrap on a phone, but each stays one line of text.
 const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
@@ -43,13 +43,13 @@ export function StudyPlan() {
   const qc = useQueryClient()
   const dayLabel = useDayLabel()
   const plan = useQuery({ queryKey: studyKeys.plan(planId), queryFn: () => api.study.plan(planId) })
-  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses.list })
+  const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const coursePages = useQuery({
-    queryKey: ['pages', 'course', plan.data?.courseId],
+    queryKey: keys.pages.ofCourse(plan.data?.courseId),
     queryFn: () => api.pages.list(plan.data?.courseId),
     enabled: !!plan.data,
   })
-  const ai = useQuery({ queryKey: ['ai-status'], queryFn: api.ai.status })
+  const ai = useQuery({ queryKey: keys.aiStatus, queryFn: api.ai.status })
   // About how long each page takes, to weigh each day against the minutes a day.
   const minutes = useQuery({
     queryKey: studyKeys.planMinutes(planId),

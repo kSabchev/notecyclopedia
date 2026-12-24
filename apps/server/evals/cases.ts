@@ -4,7 +4,7 @@ import { docToText } from '@nc/shared'
 import { generateArticleDraft } from '../src/services/article-draft'
 import { generateCalculators } from '../src/services/calculator-generation'
 import { reviewCalculator } from '../src/services/calculator-review'
-import type { createMessage } from '../src/services/claude-client'
+import type { createMessage, streamText } from '../src/services/claude-client'
 import { generateSummary } from '../src/services/overview-summary'
 import { planDays, writeExamPlan } from '../src/services/study/exam-plan'
 import { quizSections, writeQuizQuestions } from '../src/services/study/lecture-quiz'
@@ -38,7 +38,9 @@ export interface EvalCase {
   about: string
   /** A rough cost in dollars, to show before running. */
   estimateUsd: number
-  run: (create: typeof createMessage, userId: string) => Promise<CheckResult[]>
+  /** Reads a course seeded in the test database: skipped when NC_TEST_DATABASE_URL is not set. */
+  needsDatabase?: boolean
+  run: (create: typeof createMessage, userId: string, stream: typeof streamText) => Promise<CheckResult[]>
 }
 
 /** Every text and LaTeX string in a page document. */

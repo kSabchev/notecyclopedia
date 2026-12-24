@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { studyKeys } from '../lib/queryKeys'
 import { SkeletonList } from './feedback'
 import { Empty, SectionHeader, btn } from './ui'
 
@@ -47,7 +48,7 @@ export function PastExams({
   const { t } = useTranslation()
   const examDate = useExamDate()
   const exams = useQuery({
-    queryKey: ['past-exams', courseId],
+    queryKey: studyKeys.pastExams(courseId),
     queryFn: () => api.pastExams.list(courseId),
     enabled: !!courseId,
   })

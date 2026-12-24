@@ -1,6 +1,8 @@
+import { useIsFetching } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { reportError } from '../lib/reports'
 import { usePageTitle } from './feedback'
 import { btn } from './ui'
 
@@ -39,6 +41,7 @@ function Screen({ title, body, children }: { title: string; body: string; childr
 /** Shown when a screen fails to render: what happened, and a way out. */
 export function ErrorScreen({ error }: { error: unknown }) {
   const { t } = useTranslation()
+  useEffect(() => reportError(error), [error])
   return (
     <Screen title={t('status.errorTitle')} body={t('status.errorBody')}>
       <button type="button" className={btn('primary')} onClick={() => window.location.reload()}>
@@ -64,4 +67,24 @@ export function NotFoundScreen() {
       </Link>
     </Screen>
   )
+}
+
+/**
+ * Whether the screen is complete: its code has loaded and no first request is still running. The browser tests wait
+ * for it (`data-ready` on the main area holds the screen's route), instead of for some element that happens to appear
+ * early. Background refreshes do not count.
+ */
+export function useReadyScreen(): string | undefined {
+  const route = useRouterState({
+    select: (s) => (s.status === 'idle' && !s.isLoading ? s.matches.at(-1)?.fullPath : undefined),
+  })
+  const loading = useIsFetching({ predicate: (query) => query.state.status === 'pending' })
+  const [ready, setReady] = useState<string>()
+  useEffect(() => {
+    if (!route || loading) return setReady(undefined)
+    // A screen that has just arrived starts its next requests in its own effects: look again after a frame.
+    const timer = setTimeout(() => setReady(route), 50)
+    return () => clearTimeout(timer)
+  }, [route, loading])
+  return ready
 }

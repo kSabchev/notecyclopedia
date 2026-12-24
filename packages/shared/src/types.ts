@@ -435,3 +435,14 @@ export interface QuizStats {
   /** Marked "Not yet". */
   toRevisit: number
 }
+
+/** How often a feature was used in a period, by everyone together. */
+export interface FeatureUsage {
+  /** An action such as `mock-exam`, or a screen as its route, such as `/lectures`. */
+  feature: string
+  count: number
+  /** On how many days. */
+  days: number
+  /** YYYY-MM-DD (UTC). */
+  lastDay: string
+}

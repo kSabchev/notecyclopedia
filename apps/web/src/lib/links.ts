@@ -1,6 +1,7 @@
 import type { ExamPlanItem } from '@nc/study'
 import { useQuery } from '@tanstack/react-query'
 import { api } from './api'
+import { studyKeys } from './queryKeys'
 
 /** The element id of a lecture's card on the Lectures page, for links that jump to it. */
 export const lectureAnchor = (courseId: string, n: number) => `lecture-${courseId}-${n}`
@@ -27,7 +28,7 @@ export const taskLecture = (item: ExamPlanItem, pageLecture: (pageId: string) =>
  * by day. `pageLecture` gives a page's lecture number, for tasks that link a page but no lecture.
  */
 export function usePlanTasks() {
-  const plans = useQuery({ queryKey: ['study', 'plans'], queryFn: api.study.plans })
+  const plans = useQuery({ queryKey: studyKeys.plans, queryFn: api.study.plans })
   return (
     match: {
       courseId?: string | null

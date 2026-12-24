@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { appToday } from './today'
 
 // The plan as the place you study from: each day's lectures with what to study from, minutes per task against the

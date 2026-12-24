@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { timeAgo } from '../lib/format'
 import { useLectureExtras } from '../lib/lectures'
+import { keys } from '../lib/queryKeys'
 import { OriginalLink } from './LectureLinks'
 import { SkeletonList } from './feedback'
 import { Empty, ErrorNote } from './ui'
@@ -138,11 +139,11 @@ export function PageList({
 }: { courseId: string; editing: boolean; grouping?: Grouping }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const pages = useQuery({ queryKey: ['pages', courseId], queryFn: () => api.pages.list(courseId) })
+  const pages = useQuery({ queryKey: keys.pages.ofCourse(courseId), queryFn: () => api.pages.list(courseId) })
   const [draggedPageId, setDraggedPageId] = useState<string>()
   const reorder = useMutation({
     mutationFn: (pageIds: string[]) => api.pages.reorder(courseId, pageIds),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['pages', courseId] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.pages.ofCourse(courseId) }),
   })
   // Pages move only within their section; the manual order is saved as the sections' order.
   const movePage = (pageId: string | undefined, to: number) => {

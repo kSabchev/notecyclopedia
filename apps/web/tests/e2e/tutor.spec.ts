@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('a saved page mistake is scoped to an explicit check, never auto-sent', async ({ page }, testInfo) => {
   await page.goto('/login')

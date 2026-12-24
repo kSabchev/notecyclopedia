@@ -8,6 +8,7 @@ import { ProblemSheets } from '../components/calculator/ProblemSheets'
 import { SkeletonPage, usePageTitle } from '../components/feedback'
 import { Button, Empty, ErrorNote, inputCls } from '../components/ui'
 import { api } from '../lib/api'
+import { keys } from '../lib/queryKeys'
 
 /** A problem set as it is kept in the address, so a link (or a reload) gives the same sheets and key. */
 export interface SetsSearch {
@@ -43,7 +44,7 @@ export function ProblemSets() {
   const navigate = useNavigate({ from: '/calculators/sets' })
   const update = (patch: Partial<SetsSearch>) =>
     navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true })
-  const calculators = useQuery({ queryKey: ['calculators'], queryFn: api.calculators.list })
+  const calculators = useQuery({ queryKey: keys.calculators, queryFn: api.calculators.list })
 
   // A new set gets its code once; from then on the address keeps it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the address has no code
