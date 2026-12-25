@@ -74,6 +74,7 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 ### Fixed
 
+- The AI portal answers in the language of your question when the lecture it finds is in the other one.
 - The AI portal and topic hubs find lectures in English for a question in Bulgarian, and the other way round.
 - A past exam's title and count no longer run under its buttons on a phone.
 - A formula gives the same value in the app, Python, HTML and Excel. Python and HTML exports also work with LaTeX in the

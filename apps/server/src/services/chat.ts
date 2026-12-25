@@ -2,7 +2,7 @@ import type Anthropic from '@anthropic-ai/sdk'
 import type { DocJSON } from '@nc/doc'
 import type { AiAttachment, AiMode, WidgetAttrs } from '@nc/shared'
 import { type UsageMeter, modelFor, streamText, withoutImages } from './claude-client'
-import { chatSystemPrompt } from './prompts'
+import { chatSystemPrompt, replyLanguage } from './prompts'
 import type { RetrievedChunk } from './retrieval'
 
 import { CHAT_TOOLS, type CalculatorLibrary, runChatTool } from './chat-tools'
@@ -92,6 +92,13 @@ export async function* streamAnswer(opts: {
   const asked: Anthropic.ContentBlockParam[] = [
     { type: 'text', text: sourcesBlock(sources) },
     ...(note ? [{ type: 'text' as const, text: JSON.stringify({ pageMistake: note.mistake }) }] : []),
+    {
+      type: 'text',
+      text: replyLanguage(
+        question.content,
+        history.slice(0, -1).flatMap((turn) => (turn.role === 'user' ? [turn.content] : [])),
+      ),
+    },
     ...turnBlocks(question),
   ]
   // A second breakpoint after the question: tool rounds (find, then run a calculator) re-read the

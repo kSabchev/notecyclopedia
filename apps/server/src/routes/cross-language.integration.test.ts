@@ -90,7 +90,9 @@ test(
 
     await t.test('an English question finds the Bulgarian lecture', async () => {
       say('преход', 'импулс')
-      const { titles } = await ask('How many burns does it take?', [bulgarian.id])
+      const { titles, prompt } = await ask('How many burns does it take?', [bulgarian.id])
+      // Beside the question, after the Bulgarian sources: they once pulled the answer into Bulgarian.
+      assert.match(prompt, /<\/sources>.*The user writes in English: reply in English.*How many burns/)
       assert.deepEqual(titles, ['Преход'])
       assert.match(JSON.stringify(wordCalls().at(-1)), /Bulgarian words/)
     })
