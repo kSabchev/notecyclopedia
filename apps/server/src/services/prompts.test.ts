@@ -14,6 +14,7 @@ import {
   overviewSummaryPrompt,
   pageReviewPrompt,
   quickCheckPrompt,
+  replyLanguage,
   storyPrompt,
   topicHubPrompt,
 } from './prompts'
@@ -66,4 +67,21 @@ test('calculator prompts keep physical constants out of the inputs', () => {
     calculatorReviewPrompt({ language: 'English', data: '{}', instructions: 'Add the escape speed' }),
   ])
     assert.ok(prompt.includes(PHYSICAL_CONSTANTS))
+})
+
+test('the reply language is named when the user’s own words settle it', () => {
+  const named = (message: string, earlier?: string[]) =>
+    /writes in (\w+):/.exec(replyLanguage(message, earlier))?.[1] ?? null
+  assert.equal(
+    named('According to my lecture, why does a multistage rocket reach a higher speed?'),
+    'English',
+  )
+  assert.equal(named('Защо планетата се движи най-бързо в перицентъра?'), 'Bulgarian')
+  assert.equal(named('Каква е скоростта $v_1$ при Hohmann transfer?', ['What is an orbit?']), 'Bulgarian')
+  // Not settled, so the general rule is sent: mostly terms, a formula, a term in a Bulgarian chat, quoted text in the other language, a photo alone.
+  assert.equal(named('Каква е $v_{esc}$ при Hohmann transfer?'), null)
+  assert.equal(named('$T = 2\\pi\\sqrt{\\frac{a^3}{\\mu}}$'), null)
+  assert.equal(named('Hohmann transfer between circular orbits', ['Какво е преход?']), null)
+  assert.equal(named('Explain this sentence from the lecture please: „Преходът използва два импулса.“'), null)
+  assert.equal(named(''), null)
 })

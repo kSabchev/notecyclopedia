@@ -5,13 +5,13 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 
 ## Snapshot
 
-**Last updated:** 24 December 2026.
-**Objective:** past exams of every course in Exam prep.
+**Last updated:** 25 December 2026.
+**Objective:** chat answers in the language of the question.
 
-**Branch and PRs.** `main` is at `90356b9`; #86 is merged. This work is `feat/past-exams-all-courses`; it also records
-#86 as merged. Check its PR and CI on GitHub. No migration.
+**Branch and PRs.** `main` is at `3e04e91`; #87 is merged. This work is `fix/answer-in-question-language`. Check its PR
+and CI on GitHub. No migration.
 
-**Last full checks** (Linux): see the [verification log](verification-log.md#past-exams-of-every-course).
+**Last full checks** (Linux): see the [verification log](verification-log.md#answers-in-the-language-of-the-question).
 
 ## Known failures and assumptions
 
@@ -26,10 +26,9 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 
 ## Decisions needed from the user
 
-1. **Merge** `feat/past-exams-all-courses` when CI passes.
-2. **Run three new evals** once (about $0.05): `pnpm evals --run chat-bulgarian chat-english
-   mock-past`. They call Claude in ways no real
-   run has tried yet.
+1. **Merge** `fix/answer-in-question-language` when CI passes.
+2. **Run two evals on it** a few times (about $0.03 a run): `pnpm evals --run chat-bulgarian chat-english`. The failure
+   came only some of the time, so one pass says little.
 3. **One real grading run** (about $0.03): start a mock exam with a few answers and submit it.
 4. **Trends from self-ratings only** (assumed, not confirmed): practice results do not move the *Improving* /
    *Slipping* trend.

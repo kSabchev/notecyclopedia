@@ -582,3 +582,15 @@ new dependency, no change to what Claude is sent.
   was not there. Not reproduced locally (24 repeats under load, 10 with a 4 times slower processor; at 12 times slower
   three of ten failed elsewhere, on time limits). Likely, not confirmed: the text was typed before the editor
   had dropped *select all*. The test now opens the editor again after copying.
+
+## Answers in the language of the question
+
+25 December 2026, `fix/answer-in-question-language` on `3e04e91`. No migration, no new dependency.
+
+- **Paid run by the user** of `chat-bulgarian chat-english mock-past` (Windows, $0.027) on the code before this fix:
+  `chat-bulgarian-question` and `mock-past-exam` passed. `chat-english-question` failed: the Bulgarian lecture was found,
+  cited and used rightly, but the answer was in Bulgarian (94% Cyrillic). It had passed on the run before, so it fails
+  some of the time.
+- **Fix:** chat now names the reply language beside the question, after the sources. Tests check when it is named and that
+  it is sent.
+- **Not run against Claude yet:** the fix itself.
