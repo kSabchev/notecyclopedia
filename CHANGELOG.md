@@ -15,6 +15,8 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
   `0035_quiz_attempts` (daily suggestions), `0036_practice_results` (practice problem results),
   `0037_mock_exams` (mock exams), `0038_plan_scope` (the exam scope of a plan), `0039_feature_usage` (usage counts), `0040_past_exam_text` (the text
   of past exam problems) and `0041_reading_place` (where you were reading a page).
+- Use pnpm 12 (`packageManager` in `package.json` is `pnpm@12.31.0`), then run `pnpm install`. Install scripts run
+  only for the packages listed under `allowBuilds` in `pnpm-workspace.yaml`.
 - Run `pnpm install`: the shared code is now several packages. `pnpm --filter @nc/shared test` is now
   `pnpm test:packages`.
 - Calculators: a formula using `deg` outside a trigonometric function, `%` with negative numbers or zero, or rounding
