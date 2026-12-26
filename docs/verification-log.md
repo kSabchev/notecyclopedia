@@ -594,3 +594,26 @@ new dependency, no change to what Claude is sent.
 - **Fix:** chat now names the reply language beside the question, after the sources. Tests check when it is named and that
   it is sent.
 - **Not run against Claude yet:** the fix itself.
+
+## Phase 3–6 planning
+
+26 December 2026, Windows, local documentation changes on `ab3f1c0`. GitHub confirmed #88 merged.
+`git diff --check` passed. The sandbox denied access to pnpm's store lock. Retrying
+`pnpm docs:check` with access to the lock passed for 24 files. No application tests, browser
+walkthroughs or paid evaluations were run for this planning change.
+
+## Phase 3 daily study baseline
+
+26 December 2026, Windows, branch `feat/phase-3-daily-study` on `ab3f1c0`, local test database, synthetic data,
+no AI calls. The [baseline audit](audits/phase-3-daily-study-baseline.md) has the results.
+
+- `pnpm --filter @nc/web audit` (new, not in CI) walked the journey at 1440 × 900 and 360 × 800 and passed in 55 s.
+  Its first three runs failed in the script itself, not in the app:
+  - reading the new tab's URL before it loaded,
+  - headless Chromium hanging on an inline PDF (the run now reads the link's response headers),
+  - a delayed route still pending when it was removed.
+  The fourth run used the wrong endpoint to seed reading history (`GET /pages/:id` instead of
+  `POST /pages/:id/visit`); Home then listed pages by edit date. The figures in the audit come from the fixed run,
+  and two runs gave the same actions and screens within 0.4 screens.
+- unpdf, run as the server runs it, extracted 45 characters from the synthetic text PDF and 0 from the image-only one.
+- Not run: application tests (no app code changed), paid evaluations, the user's own walk with a real course.

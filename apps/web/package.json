@@ -11,7 +11,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "playwright test",
     "bundle-report": "node scripts/bundle-report.mjs",
-    "docs:screenshots": "playwright test --config playwright.docs.config.ts"
+    "docs:screenshots": "playwright test --config playwright.docs.config.ts",
+    "audit": "playwright test --config playwright.audit.config.ts"
   },
   "dependencies": {
     "@nc/calc": "workspace:*",
