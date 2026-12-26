@@ -1,5 +1,6 @@
 import { pageMarkdown } from '@nc/doc'
 import { fileSlug } from '@nc/format'
+import type { ReadingPlace } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate, useParams } from '@tanstack/react-router'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
@@ -20,6 +21,7 @@ import { Bibliography } from '../components/page/Bibliography'
 import { MoveToCourse } from '../components/page/MoveToCourse'
 import { PageHistory } from '../components/page/PageHistory'
 import { Prerequisites } from '../components/page/Prerequisites'
+import { ContinueReading, useTrackReadingPlace } from '../components/page/ReadingPlace'
 import { ReferencedBy } from '../components/page/ReferencedBy'
 import { usePresentation } from '../components/page/usePresentation'
 import { ErrorNote, Eyebrow, FileBadge, btn } from '../components/ui'
@@ -83,16 +85,28 @@ export function PageView() {
       forgetLesson(pageId)
     }
   }, [pageId, page.isFetchedAfterMount, page.isFetching, page.isSuccess, page.data, page.error, remember])
-  // Remember the visit for "Where was I" on the home page, once per page opened.
+  // Remember the visit for "Where was I" on the home page, once per page opened, and learn where the student was
+  // reading, to offer to continue there.
   const visited = useRef<string | null>(null)
+  const [lastPlace, setLastPlace] = useState<{ pageId: string; place: ReadingPlace | null } | null>(null)
   useEffect(() => {
     if (!page.data || visited.current === pageId) return
     visited.current = pageId
     api.pages
       .visit(pageId)
-      .then(() => qc.invalidateQueries({ queryKey: studyKeys.where }))
+      .then(({ place }) => {
+        setLastPlace({ pageId, place })
+        return qc.invalidateQueries({ queryKey: studyKeys.where })
+      })
       .catch(() => {})
   }, [page.data, pageId, qc])
+  const place = lastPlace?.pageId === pageId ? lastPlace.place : undefined
+  useTrackReadingPlace(
+    pageId,
+    reading,
+    tab === 'read' && !presentation.active && place !== undefined,
+    place === undefined ? undefined : (place?.headingId ?? null),
+  )
   const extras = useLectureExtras()
   const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
   const hash = useLocation({ select: (l) => l.hash })
@@ -281,6 +295,19 @@ export function PageView() {
             />
             {!presentation.active && <SelectionHelp container={reading} onAsk={openHelp} />}
           </div>
+        )}
+        {/* A link to a heading says where to read; otherwise offer to continue where the student left off. */}
+        {tab === 'read' && !presentation.active && !hash && place && (
+          <ContinueReading
+            key={`${pageId}:${place.headingId}`}
+            place={place}
+            root={reading}
+            onGo={(heading) => {
+              heading.scrollIntoView({ block: 'start' })
+              heading.classList.add('term-flash')
+              setTimeout(() => heading.classList.remove('term-flash'), 1600)
+            }}
+          />
         )}
         {help && (
           <Suspense fallback={null}>

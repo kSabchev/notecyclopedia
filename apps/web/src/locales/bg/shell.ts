@@ -58,6 +58,7 @@ export const shell: typeof en = {
     asked_one: '{{count}} въпрос',
     asked_other: '{{count}} въпроса',
     opened: 'отворена {{when}}',
+    continueAt: 'Продължи от „{{heading}}“',
     allPages: 'Всички страници',
     pinned: 'Закачени формули',
     unpin: 'Махни {{name}} от закачените формули',

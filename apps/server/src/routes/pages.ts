@@ -10,7 +10,7 @@ import { removeSource } from '../services/indexing'
 import { queueReindexPage } from '../services/jobs'
 import { preparePageContent, syncPageContent } from '../services/page-content'
 import { saveRevision } from '../services/page-revisions'
-import { recordVisit } from '../services/study/where-was-i'
+import { readingPlace, recordReadingPlace, recordVisit } from '../services/study/where-was-i'
 
 export const pages = Router()
 
@@ -185,11 +185,25 @@ pages.get('/:id/references', async (req, res) => {
   res.json(rows)
 })
 
-/** Remember that the user opened the page, for "Where was I" on the home page. */
+/**
+ * Remember that the user opened the page, for "Where was I" on the home page. Answers with where they were reading
+ * (the heading, if it is still on the page), so the page can offer to continue there.
+ */
 pages.post('/:id/visit', async (req, res) => {
   const user = me(req)
   const page = await loadPage(param(req, 'id'), user.id)
-  await recordVisit(user.id, page.id)
+  const headingId = await recordVisit(user.id, page.id)
+  res.json({ place: readingPlace(page.content, headingId) })
+})
+
+const placeBody = z.object({ headingId: z.string().min(1).max(200).nullable() })
+
+/** Remember the heading the user is reading under. A heading that is not on the page is remembered as none. */
+pages.put('/:id/place', async (req, res) => {
+  const user = me(req)
+  const page = await loadPage(param(req, 'id'), user.id)
+  const { headingId } = placeBody.parse(req.body)
+  await recordReadingPlace(user.id, page.id, readingPlace(page.content, headingId)?.headingId ?? null)
   res.status(204).end()
 })
 

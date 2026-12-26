@@ -43,7 +43,7 @@ try a related problem and return to the passage without searching. Keep the whol
       direct resource links available. Check a viewer-only account, a slow history request and an empty plan.
       The primary action should be visible without scrolling at both tested sizes. Home must not gain
       sections: fold or remove those the walkthrough shows duplicate another place or go unused.
-- [ ] **3.3 Resume at the passage.** Extend *Where was I* if 3.1 confirms that page history loses the
+- [x] **3.3 Resume at the passage.** Extend *Where was I* if 3.1 confirms that page history loses the
       reader's place. Prefer a stable heading or block. Reopen after a restart on the same device, then
       repeat after editing or deleting the block. Explicit source links must win over remembered position.
       Fall back to the page when the block disappears. Switching accounts or losing access must hide history.

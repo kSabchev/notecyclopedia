@@ -182,8 +182,8 @@ test(
     await t.test(
       'where was I: pages you opened and what your questions were about, your own only',
       async () => {
-        assert.equal((await request(owner, `/pages/${visViva.id}/visit`, { method: 'POST' })).status, 204)
-        assert.equal((await request(owner, `/pages/${lecture.id}/visit`, { method: 'POST' })).status, 204)
+        assert.equal((await request(owner, `/pages/${visViva.id}/visit`, { method: 'POST' })).status, 200)
+        assert.equal((await request(owner, `/pages/${lecture.id}/visit`, { method: 'POST' })).status, 200)
         assert.equal((await request(outsider, `/pages/${lecture.id}/visit`, { method: 'POST' })).status, 404)
         const [thread] = await db
           .insert(schema.aiThreads)
@@ -225,6 +225,88 @@ test(
           [[lecture.id, 'Orbital transfers', 1]],
         )
         assert.deepEqual((await ok<{ viewed: unknown[] }>(request(outsider, '/study/where'))).viewed, [])
+      },
+    )
+
+    await t.test(
+      'where was I: the heading you were reading under, your own, while it is on the page and you can open it',
+      async () => {
+        type Place = { headingId: string; title: string } | null
+        type Viewed = { id: string; place: Place }[]
+        const member = await api.signup('place-reader')
+        // A course of its own, so this page does not change what the exam plan tests below count.
+        const reading = await api.courseWith(owner, 'Reading place course', [[member, 'viewer']])
+        const heading = (text: string) => ({
+          type: 'heading',
+          attrs: { level: 2 },
+          content: [{ type: 'text', text }],
+        })
+        const para = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] })
+        const long = await api.createPage(owner, {
+          courseId: reading.id,
+          title: 'Two-body problem',
+          content: [
+            heading('Angular momentum'),
+            para('Conserved.'),
+            heading('Specific energy'),
+            para('Also conserved.'),
+          ],
+        })
+        const [first, energy] = (long.content.content ?? []).flatMap((n) =>
+          n.type === 'heading' ? [String((n.attrs as { id: string }).id)] : [],
+        )
+        assert.ok(first && energy, 'the server gives headings their ids')
+        const visit = (actor: typeof owner) =>
+          ok<{ place: Place }>(send(actor, 'POST', `/pages/${long.id}/visit`))
+        const place = (actor: typeof owner, headingId: string | null) =>
+          send(actor, 'PUT', `/pages/${long.id}/place`, { headingId })
+        const placeOnHome = async (actor: typeof owner) =>
+          (await ok<{ viewed: Viewed }>(request(actor, '/study/where'))).viewed.find((v) => v.id === long.id)
+
+        assert.deepEqual(await visit(owner), { place: null }, 'nothing remembered on a first visit')
+        assert.equal((await place(owner, energy)).status, 204)
+        assert.deepEqual(await visit(owner), { place: { headingId: energy, title: 'Specific energy' } })
+        assert.deepEqual(
+          (await visit(owner)).place?.headingId,
+          energy,
+          'opening the page again keeps the place',
+        )
+        assert.deepEqual((await placeOnHome(owner))?.place, { headingId: energy, title: 'Specific energy' })
+
+        // A heading that is not on this page is remembered as none, not stored.
+        assert.equal((await place(owner, 'not-a-heading')).status, 204)
+        assert.equal((await visit(owner)).place, null)
+        assert.equal((await place(owner, '')).status, 400)
+        assert.equal((await place(owner, energy)).status, 204)
+
+        // Each reader has their own place; someone outside the course has none and cannot set one.
+        assert.equal((await visit(member)).place, null)
+        assert.equal((await place(member, first)).status, 204)
+        assert.equal((await visit(member)).place?.headingId, first)
+        assert.equal((await visit(owner)).place?.headingId, energy)
+        assert.equal((await place(outsider, first)).status, 404)
+        assert.equal((await placeOnHome(outsider))?.place, undefined)
+
+        // When the heading is removed, there is no place: the page opens at the top.
+        await ok(
+          send(owner, 'PUT', `/pages/${long.id}`, {
+            title: 'Two-body problem',
+            type: 'lecture',
+            lectureNumber: null,
+            tags: [],
+            aiVisible: true,
+            baseRevision: long.revision,
+            content: { type: 'doc', content: [heading('Angular momentum'), para('Only this is left.')] },
+          }),
+        )
+        assert.equal((await placeOnHome(owner))?.place, null)
+        assert.equal((await visit(owner)).place, null)
+
+        // A reader who loses access loses the page from Where was I, and cannot read or set the place.
+        assert.equal((await send(owner, 'DELETE', `/courses/${reading.id}/members/${member.id}`)).status, 204)
+        assert.equal(await placeOnHome(member), undefined)
+        assert.equal((await place(member, first)).status, 404)
+        assert.equal((await send(member, 'POST', `/pages/${long.id}/visit`)).status, 404)
       },
     )
 

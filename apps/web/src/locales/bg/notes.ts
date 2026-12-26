@@ -70,6 +70,8 @@ export const notes: typeof en = {
     files: 'Файлове',
     lectureNumber: 'Лекция {{n}}',
     original: 'Оригинал: {{name}}',
+    continueAt: 'Продължи от „{{heading}}“',
+    continueDismiss: 'Остани тук',
     attach: '+ Прикачи файл',
     revision: 'Версия {{n}}',
     showChanges: 'Покажи промените',

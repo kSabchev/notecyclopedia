@@ -13,8 +13,8 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 - Run `pnpm db:migrate` for `0034_course_questions` ([#63](https://github.com/kSabchev/notecyclopedia/pull/63))
   `0035_quiz_attempts` (daily suggestions), `0036_practice_results` (practice problem results),
-  `0037_mock_exams` (mock exams), `0038_plan_scope` (the exam scope of a plan), `0039_feature_usage` (usage counts) and `0040_past_exam_text` (the text
-  of past exam problems).
+  `0037_mock_exams` (mock exams), `0038_plan_scope` (the exam scope of a plan), `0039_feature_usage` (usage counts), `0040_past_exam_text` (the text
+  of past exam problems) and `0041_reading_place` (where you were reading a page).
 - Run `pnpm install`: the shared code is now several packages. `pnpm --filter @nc/shared test` is now
   `pnpm test:packages`.
 - Calculators: a formula using `deg` outside a trigonometric function, `%` with negative numbers or zero, or rounding
@@ -26,6 +26,9 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 ### Added
 
+- *Continue at …*: a page remembers the heading you were reading under, once you stay there a few seconds. *Where was
+  I* on Home opens the page at that heading. Opened any other way, without a link to another heading, the page offers
+  one tap back to it. The place is your own and is forgotten when the heading is removed. No AI.
 - Past exam problems can keep their text and answer. Mock exams ask those with text as they were, and backups and course
   packs carry them.
 - *What is used* for admins: how often each screen and feature is used, by everyone together, with no users stored.

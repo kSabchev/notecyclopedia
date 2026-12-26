@@ -240,6 +240,34 @@ async function sections(page: Page) {
   )
 }
 
+/**
+ * From wherever a page opened, what it takes to get to the passage: nothing if it is on screen, one tap if the page
+ * offers to continue there, otherwise scrolling.
+ */
+async function reachPassage(page: Page, shot?: string) {
+  const passage = page.getByRole('heading', { name: PASSAGE })
+  const away = await screensAway(page, passage)
+  if (away === 0) return { actions: 0, screens: 0, note: 'passage on screen' }
+  const offer = page.getByRole('region', { name: /^Continue at/ })
+  if (await offer.isVisible()) {
+    const label = (await offer.getAttribute('aria-label')) ?? ''
+    if (shot) {
+      await page.screenshot({ path: path.join(out, `${shot}.png`) })
+      await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
+      await page.screenshot({ path: path.join(out, `${shot}-dark.png`) })
+      await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'))
+    }
+    await offer.getByRole('button', { name: label }).click()
+    const after = await screensAway(page, passage)
+    return {
+      actions: 1,
+      screens: 0,
+      note: `“${label}” offered; after one tap the passage is ${after === 0 ? 'on screen' : `${after} screens away`}`,
+    }
+  }
+  return { actions: 1, screens: away, note: `passage lost: ${away} screens to scroll` }
+}
+
 async function walk(browser: Browser, vp: ViewportName) {
   const context = await browser.newContext({ viewport: viewports[vp], timezoneId: 'Europe/Sofia' })
   const page = await context.newPage()
@@ -283,9 +311,14 @@ async function walk(browser: Browser, vp: ViewportName) {
   // 3. Read halfway down, to the hard passage.
   const passage = page.getByRole('heading', { name: PASSAGE })
   const passageAway = await screensAway(page, passage)
-  await passage.scrollIntoViewIfNeeded()
-  await page.evaluate(() => window.scrollBy(0, -80))
+  // Scrolled with the wheel, as a reader does, then read for a moment there.
+  const size = viewports[vp]
+  await page.mouse.move(size.width / 2, size.height / 2)
+  await page.mouse.wheel(0, 300)
+  // The passage's heading near the top of the screen, its text below: reading section 9.
+  await passage.evaluate((h) => window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 80))
   const readingY = await page.evaluate(() => scrollY)
+  await page.waitForTimeout(4000)
   record({
     step: 'scroll to the passage',
     actions: 1,
@@ -377,17 +410,14 @@ async function walk(browser: Browser, vp: ViewportName) {
   await ready(page)
   await page.waitForTimeout(500)
   const yBack = await page.evaluate(() => scrollY)
-  const passageAfterBack = await screensAway(page, passage)
+  const back = await reachPassage(page, `${vp}-continue-after-back`)
   record({
     step: 'Back to the passage',
-    actions: 1 + (passageAfterBack > 0 ? 1 : 0),
-    screensScrolled: passageAfterBack,
+    actions: 1 + back.actions,
+    screensScrolled: back.screens,
     ...m.take(),
     ms: Date.now() - t0,
-    notes: [
-      `scroll after Back: ${yBack}px (was ${readingY}px)`,
-      passageAfterBack === 0 ? 'passage on screen' : 'passage lost: scroll again',
-    ],
+    notes: [`scroll after Back: ${yBack}px (was ${readingY}px)`, back.note],
   })
 
   // 7. Leave, come back later: a new tab on Home.
@@ -413,20 +443,23 @@ async function walk(browser: Browser, vp: ViewportName) {
     .getByRole('link', { name: /The two-body problem/ })
     .first()
   const card2Away = await screensAway(later, card2)
+  const card2Text = (await card2.innerText()).replace(/\s+/g, ' ')
   await card2.click()
-  await later.waitForURL(`**/pages/${s.lecture1}`)
+  await later.waitForURL(new RegExp(`/pages/${s.lecture1}`))
   await ready(later)
-  const passageLater = await screensAway(later, later.getByRole('heading', { name: PASSAGE }))
+  await later.waitForTimeout(500)
+  const again = await reachPassage(later)
   steps.push({
     viewport: vp,
     journey: 'returning reader',
     step: 'come back later: Home → the passage',
-    actions: (card2Away > 0 ? 1 : 0) + 1 + (passageLater > 0 ? 1 : 0),
-    screensScrolled: (card2Away || 0) + (passageLater || 0),
+    actions: (card2Away > 0 ? 1 : 0) + 1 + again.actions,
+    screensScrolled: (card2Away || 0) + again.screens,
     ...laterRecord,
     notes: [
-      `Where was I card ${card2Away === 0 ? 'visible' : `${card2Away} screens down`}`,
-      `page opens at the top; the passage is ${passageLater} screens down`,
+      `Where was I card ${card2Away === 0 ? 'visible' : `${card2Away} screens down`}: “${card2Text}”`,
+      `opened at ${new URL(later.url()).hash ? 'the heading in its link' : 'the top'}`,
+      again.note,
     ],
   })
 

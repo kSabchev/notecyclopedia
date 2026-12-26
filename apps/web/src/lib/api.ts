@@ -40,6 +40,7 @@ import type {
   QuizQuestion,
   QuizRating,
   QuizStats,
+  ReadingPlace,
   SearchHit,
   StudyPick,
   SummaryScope,
@@ -231,8 +232,11 @@ export const api = {
       request('POST', `/courses/${id}/members`, b),
   },
   pages: {
-    /** Remembers that you opened the page, for "Where was I". */
-    visit: (id: string) => request<void>('POST', `/pages/${id}/visit`),
+    /** Remembers that you opened the page, for "Where was I"; answers with where you were reading. */
+    visit: (id: string) => request<{ place: ReadingPlace | null }>('POST', `/pages/${id}/visit`),
+    /** Remembers the heading you are reading under (null: above the first heading). */
+    place: (id: string, headingId: string | null) =>
+      request<void>('PUT', `/pages/${id}/place`, { headingId }),
     list: (courseId?: string) =>
       get<PageSummary[]>(`/pages${qs({ courseId, limit: courseId ? '500' : undefined })}`),
     reorder: (courseId: string, pageIds: string[]) =>

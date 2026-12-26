@@ -494,6 +494,8 @@ export const pageVisits = pgTable(
       .notNull()
       .references(() => pages.id, { onDelete: 'cascade' }),
     visitedAt: timestamp('visited_at').notNull().defaultNow(),
+    /** The heading the user was last reading under (a heading block's stable `id`), to continue there. */
+    headingId: text('heading_id'),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.pageId] }),

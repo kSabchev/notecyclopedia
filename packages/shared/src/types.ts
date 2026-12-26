@@ -247,9 +247,22 @@ export interface DailyQuestion {
 }
 
 /** "Where was I" on the home page: what you read and asked recently, from your own activity (no AI). */
+/** The heading of a page you were last reading under, if it is still on the page. */
+export interface ReadingPlace {
+  headingId: string
+  title: string
+}
+
 export interface WhereWasI {
-  /** Pages you opened, most recent first. */
-  viewed: { id: string; title: string; courseId: string; type: PageType; visitedAt: string }[]
+  /** Pages you opened, most recent first, with where you were reading. */
+  viewed: {
+    id: string
+    title: string
+    courseId: string
+    type: PageType
+    visitedAt: string
+    place: ReadingPlace | null
+  }[]
   /** Your latest AI sessions; tutor sessions are the ones you can pick up. */
   threads: { id: string; title: string; mode: AiMode; updatedAt: string }[]
   /** Pages your recent questions were answered from, most asked first. */

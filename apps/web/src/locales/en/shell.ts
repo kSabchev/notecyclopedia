@@ -57,6 +57,7 @@ export const shell = {
     asked_one: '{{count}} question',
     asked_other: '{{count}} questions',
     opened: 'opened {{when}}',
+    continueAt: 'Continue at “{{heading}}”',
     allPages: 'All pages',
     pinned: 'Pinned formulas',
     unpin: 'Remove {{name}} from pinned formulas',

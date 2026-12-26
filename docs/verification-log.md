@@ -617,3 +617,31 @@ no AI calls. The [baseline audit](audits/phase-3-daily-study-baseline.md) has th
   and two runs gave the same actions and screens within 0.4 screens.
 - unpdf, run as the server runs it, extracted 45 characters from the synthetic text PDF and 0 from the image-only one.
 - Not run: application tests (no app code changed), paid evaluations, the user's own walk with a real course.
+
+## Continue at the passage (3.3)
+
+26 December 2026, Windows, branch `feat/resume-at-passage` on `b6a29cc`, local test database, synthetic data, no AI.
+Migration `0041_reading_place` adds one nullable column to `page_visits`.
+
+- `pnpm typecheck` and `pnpm lint` passed. `pnpm docs:check` passed for 25 files.
+- Server: `study`, `contract` and `pages` integration tests passed, 17 of 17. The new case covers a first visit, a
+  remembered heading, an unknown heading, an empty id, another member's own place, an outsider (404), a removed
+  heading and a removed member. Its first two runs failed in the test itself: a sign-up name with a space, then the
+  new page in the shared course changing an exam plan test's counts (now in its own course) and `ok()` reading a 204.
+- `pnpm --filter @nc/server test`: 281 of 284 passed. The 3 failures are upload indexing timeouts in `contract` and
+  `files` when they run together ([TEST-03](known-issues.md)). Each passed on its own; on `main` the pair failed once
+  in three runs, so it is not from this change.
+- Browser: all 87 passed, including the new `reading-place.spec.ts`.
+- Walkthrough rerun (`pnpm --filter @nc/web audit`), against the [baseline](audits/phase-3-daily-study-baseline.md):
+
+  | Step | Before, desktop · phone | After, desktop · phone |
+  |---|---|---|
+  | Back to the passage | 2 actions, 6.4 screens · 2, 12.9 | 2, 0 · 2, 0 |
+  | Come back later: Home → the passage | 3, 7.7 · 3, 13.9 | 2, 1.0 · 2, 1.2 |
+
+  The remaining screen is the Home card below the fold (3.2). The walkthrough now scrolls with the wheel at the centre
+  of the viewport and reads for 4 s with the heading near the top. Its first rerun had the mouse outside the 360 px
+  viewport, so the phone never counted as reading, and the passage centred, below the reading line. Moving the passage
+  shifted the other distances by up to 1.2 screens. The *Continue* offer was checked at both widths and in the dark theme.
+- Not run: the user's walk with a real course, a literal server restart (the place is stored in Postgres), and touch
+  scrolling on a physical phone (the page listens for `touchmove`).
