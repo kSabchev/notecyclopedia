@@ -10,30 +10,110 @@ guess, and keep what you paid for. This file lists future work only; finished wo
 and the [changelog](../CHANGELOG.md).
 
 How each finished feature works is in the [user guide](guide.md).
+
 ## Recently finished
 
-Questions across languages and past exam questions (#86) came after Phase 2.5 and the foundations (#84, #85), which
-finish Phase 2 (#80–#83). Before it came Phase 0 (#64–#70), eight student
-features (#71–#75) and Phase 1 (#76, #77). All are in [Done](#done); the audit reports are in [audits](audits/) and the
-checks that were run in the [verification log](verification-log.md).
+After Phase 2.5, #86–#88 improved cross-language study and past exams. See [Done](#done),
+the [audits](audits/) and the [verification log](verification-log.md).
 
 ## Next up
 
-Nothing is scheduled. Choose the next phase. The decisions waiting on the user are in the
-[handoff](ai-handoff.md#decisions-needed-from-the-user).
+### Phase 3 — Daily study
 
-Topic-level progress (by section heading rather than lecture) waits until students ask for it.
+**Goal.** Return to a difficult passage from Home in at most two actions, check the original,
+try a related problem and return to the passage without searching. Keep the whole journey free of AI calls.
 
-Write each new item with the learner's problem, the expected outcome, dependencies, scope and observable
-acceptance checks, using the [student journey](product-principles.md#student-journey) and the
-[interface checklist](design-system.md#review-a-changed-screen). Track progress in the [handoff](ai-handoff.md).
+- [ ] **3.1 Walk through one study session before changing the layout.** Use a local synthetic course with
+      two lectures, an original PDF (one of them image-only, as scanned slides often are), a long page,
+      a linked calculator, a saved question and a revision plan.
+      Read halfway down the page, compare the source, make a mistake, leave, reopen Home and retry.
+      Repeat with a fresh account and with revision due. At desktop and 360 px, record actions, scrolls,
+      lost context and waits at each step. Check keyboard navigation, focus, long equations, Bulgarian
+      labels, loading, empty and error states using the [interface checklist](design-system.md#review-a-changed-screen).
+      From the fresh account, also find where to practise one lecture and count the entry points that
+      offer it; list every Home section and sidebar entry with what it duplicates. Read the local feature
+      usage counts (the admin Claude usage page) as a second source. The user walks the journey once with a real course too.
+      Save the baseline in [audits](audits/) with reproduction steps and the highest-impact obstacle.
+      Use that evidence to order or drop the changes below. Start the SCI-03 review alongside this audit.
+      *Baseline recorded* in the [Phase 3 audit](audits/phase-3-daily-study-baseline.md) (`pnpm --filter @nc/web audit`);
+      open until the user's own walk and the SCI-03 review start.
+- [ ] **3.2 Make the next action clear on Home.** Test one prominent action using existing data.
+      For a new student offer course setup or import. For a returning reader offer Continue. When revision
+      is due, surface it alongside Continue without duplicating suggestions. Keep upload, new note and
+      direct resource links available. Check a viewer-only account, a slow history request and an empty plan.
+      The primary action should be visible without scrolling at both tested sizes. Home must not gain
+      sections: fold or remove those the walkthrough shows duplicate another place or go unused.
+- [ ] **3.3 Resume at the passage.** Extend *Where was I* if 3.1 confirms that page history loses the
+      reader's place. Prefer a stable heading or block. Reopen after a restart on the same device, then
+      repeat after editing or deleting the block. Explicit source links must win over remembered position.
+      Fall back to the page when the block disappears. Switching accounts or losing access must hide history.
+- [ ] **3.4 Keep the lecture in context.** Use existing lecture, source, calculator and Practise links.
+      Fill only gaps found in 3.1. Verify the round trip in the goal above, including Back, and repeat
+      without a PDF or calculator. Prototype a split view only if switching views still impedes comparison.
+- [ ] **3.5 Measure Home requests.** Compare cold and warm visits and the next full list visit using
+      the [performance setup](development.md#performance). Home shows five files and up to six fallback
+      pages, while the endpoints default to 200 and 100; it also loads every calculator and the pinned
+      formulas. Count every Home request. Try bounded requests with distinct cache keys.
+      Record request counts, transferred bytes and median time to usable content over five runs.
+      Keep changes that reduce work without slowing the journey or truncating full lists. Check both
+      populated and empty reading history.
+
+Repeat 3.1 after the changes. Record the before and after results, including any remaining barriers,
+in the [verification log](verification-log.md). Use the [student journey](product-principles.md#student-journey)
+to judge whether more work is warranted.
 
 ## Open work
+
+### Phase 4 — Learn from mistakes
+
+Build on [existing practice and revision](guide.md#daily-questions-and-exam-prep). Start with one
+lecture where the student reports confidence but struggles to solve problems independently.
+
+- [ ] **Separate confidence from results.** Label the self-rating trend and show independent practice
+      counts, time window and sample size alongside it. Verify conflicting signals, too few ratings
+      and no attempts. Never present missing data as failure or combine the two into a mastery score.
+- [ ] **Retry a specific mistake.** Extend the recurring mistakes list with a direct retry and keep
+      the source link. From a twice-missed question, open that exact question with the answer hidden.
+      For a repeatable calculator problem offer fresh numbers. Show later independent success while
+      preserving the original result and [scoring rules](decisions.md#adr-007-record-rating-attempts-per-course).
+      Check that another account cannot see the history.
+- [ ] **Check the next recommendation.** Simulate repeated misses, a successful retry and a question
+      whose rest has ended. Verify the order and explain why each item appears. Adjust existing rules
+      only where the walkthrough shows a gap. Keep suggestions optional and free of background calls.
+
+Try a prediction question on one reviewed calculator after its reference cases pass. Check that the
+student can predict, vary one input and explain the result. Defer topic-level trends, a separate
+mistake notebook and an exam readiness score until students demonstrate a need.
+
+### Phase 5 — Reliability and performance
+
+- [ ] **SCI-03 starts in Phase 3.** Before expanding the calculator catalogue, reproduce an ambiguous
+      conversion from the [scientific audit](audits/phase-1-scientific-audit.md#unit-scale). Test equivalent
+      units, known answers, invalid inputs and physical limits. Require explicit review where the scale
+      cannot be established. Record the assumptions and evidence before closing [SCI-03](known-issues.md).
+- [ ] **Measure library growth.** Repeat the existing bundle, search and page benchmarks with the original
+      fixtures and a larger synthetic library. Record hardware, build, data sizes and timings. Investigate
+      regressions with query plans or bundle reports. Rerun the same workload after each change.
+- [ ] **Verify tutoring quality.** Check language choice, source visibility, missing evidence and hint-only
+      responses with stand-ins. Track the outstanding real-model checks in the [handoff](ai-handoff.md).
+      Paid runs require explicit approval.
+- [ ] **Rehearse personal recovery.** Restore a synthetic backup into a fresh local installation.
+      Compare pages, files, formulas, calculators, links and private attempts. Verify that a course pack
+      excludes private history. Record failures and recovery steps. Complete the phone checks below too.
+- [ ] **Keep AI results across restarts.** Kept results live in memory, so a restart loses answers that
+      were paid for (the fourth rule). Store them in Postgres with the same 15-minute expiry, per user and
+      per exact request. Verify that a result survives a server restart, expires on time, is never shown
+      to another account, and that a failed request is not kept.
 
 ### Writing and keeping your notes
 
 - [ ] **Physical phone verification.** Install over HTTPS on Android and iOS. Check offline
       launch, browser and installed app storage, expiry after suspension, restart and removal.
+- [ ] **Read scanned lecture PDFs.** An image-only PDF yields no text today, so search, the tutor and
+      article drafts know nothing of that lecture. If 3.1 confirms it, offer *Read the scanned pages* on
+      the upload: Claude transcribes the chosen pages once, on request, with the cost shown first, and the
+      text is kept and indexed like any other upload. Check a mixed PDF, a page range, a failed call and
+      AI visibility.
 
 ### Engineering health
 
@@ -48,7 +128,17 @@ acceptance checks, using the [student journey](product-principles.md#student-jou
 
 ## Later: hosting for others
 
-Courses can already be shared between accounts on one server. Running it for classmates needs:
+**Phase 6 — Small-group readiness.** Courses can already be shared between accounts on one server.
+Complete these checks before inviting classmates.
+
+- [ ] Set per-user storage and AI spending limits. With two synthetic accounts, exhaust one allowance
+      and verify a clear error, no excess charge or write, and uninterrupted access for the other account.
+- [ ] Recheck membership removal, search metadata, personal resources and AI retrieval with stale indexes.
+      Verify allowed and denied cases. Keep private content out of operational logs.
+- [ ] Rehearse restoring the database and uploaded files together on a fresh local instance. Document
+      deployment, rollback and recovery, then run a small opt-in pilot only after the remaining items pass.
+
+The remaining Phase 6 items:
 
 - [ ] Deployment (for example Railway or Fly with managed Postgres) and a storage interface for uploads (local disk or
       R2).
@@ -58,7 +148,7 @@ Courses can already be shared between accounts on one server. Running it for cla
 - [ ] Rate limits on the AI, upload and MCP token routes (Better Auth covers sign-in), and security headers (CSP).
 - [ ] Uploaded files (PDF, Office, zip, MATLAB, backups) parsed in a worker with memory and time limits, not in the
       server process.
-- [ ] Kept AI results in Postgres with an expiry instead of in memory, so restarts and more than one server keep them.
+- [ ] Kept AI results shared by more than one server (Phase 5 moves them to Postgres).
 
 Then, for teaching with it:
 
@@ -134,3 +224,4 @@ Then, for teaching with it:
 | Phase 2.5 and the foundations ([#84](https://github.com/kSabchev/notecyclopedia/pull/84), [#85](https://github.com/kSabchev/notecyclopedia/pull/85)) | A formula gives the same value in the app, Python, HTML and Excel; seven packages with astrodynamics as the first subject pack; answers checked against the web app's types; logs with a reference; usage counts without users; evals for chat, daily questions and topic hubs; first visits under half as long on a slow phone |
 | Languages and past exam questions ([#86](https://github.com/kSabchev/notecyclopedia/pull/86)) | A question in Bulgarian finds the English lecture and the other way round; past exam problems keep their text and answer, and mock exams ask them as they were |
 | Past exams of every course ([#87](https://github.com/kSabchev/notecyclopedia/pull/87)) | Exam prep shows the past exams of all your courses, and adding one asks for the course |
+| Chat language ([#88](https://github.com/kSabchev/notecyclopedia/pull/88)) | The chat prompt specifies the question's language even when the lecture is in another language |

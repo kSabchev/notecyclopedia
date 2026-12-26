@@ -254,6 +254,7 @@ integration tests, so check the runner's skipped count.
 | Unit and integration | `apps/mcp/src/*.test.ts` | `node --test` (tsx) | The MCP tools through an MCP client, against the API on the test database |
 | End to end | `apps/web/tests/e2e` | Playwright | Journeys in a real browser against the real API, with Claude mocked |
 | Prompt evals | `apps/server/evals` | `pnpm evals --run` | The AI features against the real Claude API; on request, not in CI (see below) |
+| Journey audits | `apps/web/tests/audit` | `pnpm --filter @nc/web audit` | Walkthroughs that record actions, scrolling and requests at desktop and 360 px on synthetic data, without pass or fail; results in `apps/web/test-results/audit/`; not in CI |
 
 Setting up once:
 
