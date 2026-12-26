@@ -643,6 +643,14 @@ The home page shows the pages you opened most recently, your latest AI sessions,
 pages your answers of the last 30 days came from). It comes from your own activity, with no AI. On a phone it comes
 before the study suggestions, so it is near the top.
 
+A page also remembers where you were reading it: the heading you stayed under for a few seconds while scrolling
+yourself. Jumping past a section to follow a link does not move it. A page in *Where was I* then says
+**Continue at “…”** and opens at that heading. Opened another way (from a list, with Back, or after a restart),
+the page offers **Continue at “…”** at the bottom of the screen: one tap scrolls there, **Stay here** dismisses it,
+and it goes away once the heading is on screen. A link to a particular heading always opens there instead. Each
+person has their own place; it is forgotten when the heading is removed from the page, and it goes with the page
+when you lose access to the course.
+
 ### Exam prep
 
 **Exam prep** in the sidebar proposes a revision plan:

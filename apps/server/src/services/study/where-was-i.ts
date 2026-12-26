@@ -1,17 +1,42 @@
-import type { WhereWasI } from '@nc/shared'
+import { type DocJSON, extractTerms } from '@nc/doc'
+import type { ReadingPlace, WhereWasI } from '@nc/shared'
 import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 import { memberCourseIds } from '../../access'
 import { db, schema } from '../../db'
 
 /** Where was I: the pages you opened and what your questions were about, from your own activity; no AI. */
 
-export async function recordVisit(userId: string, pageId: string) {
-  await db
+/**
+ * The heading `headingId` names on the page, if it is still there: a heading removed or emptied since is no place
+ * to continue from, and the page opens at the top instead.
+ */
+export function readingPlace(content: unknown, headingId: string | null): ReadingPlace | null {
+  if (!headingId) return null
+  const term = extractTerms(content as DocJSON).find((t) => t.nodeId === headingId)
+  return term ? { headingId, title: term.text } : null
+}
+
+/** Remember that the user opened the page. Their reading place stays as it was. */
+export async function recordVisit(userId: string, pageId: string): Promise<string | null> {
+  const [row] = await db
     .insert(schema.pageVisits)
     .values({ userId, pageId })
     .onConflictDoUpdate({
       target: [schema.pageVisits.userId, schema.pageVisits.pageId],
       set: { visitedAt: new Date() },
+    })
+    .returning({ headingId: schema.pageVisits.headingId })
+  return row?.headingId ?? null
+}
+
+/** Remember the heading the user is reading under (null: none, e.g. above the first heading). */
+export async function recordReadingPlace(userId: string, pageId: string, headingId: string | null) {
+  await db
+    .insert(schema.pageVisits)
+    .values({ userId, pageId, headingId })
+    .onConflictDoUpdate({
+      target: [schema.pageVisits.userId, schema.pageVisits.pageId],
+      set: { visitedAt: new Date(), headingId },
     })
 }
 
@@ -35,6 +60,8 @@ export async function whereWasI(userId: string): Promise<WhereWasI> {
             courseId: schema.pages.courseId,
             type: schema.pages.type,
             visitedAt: schema.pageVisits.visitedAt,
+            headingId: schema.pageVisits.headingId,
+            content: schema.pages.content,
           })
           .from(schema.pageVisits)
           .innerJoin(schema.pages, eq(schema.pages.id, schema.pageVisits.pageId))
@@ -76,7 +103,11 @@ export async function whereWasI(userId: string): Promise<WhereWasI> {
   ])
   const iso = (d: Date | string) => new Date(d).toISOString()
   return {
-    viewed: viewed.map((v) => ({ ...v, visitedAt: iso(v.visitedAt) })),
+    viewed: viewed.map(({ headingId, content, ...v }) => ({
+      ...v,
+      visitedAt: iso(v.visitedAt),
+      place: readingPlace(content, headingId),
+    })),
     threads: threads.map((t) => ({ ...t, updatedAt: iso(t.updatedAt) })),
     topics: topics.rows.map((r) => ({
       pageId: r.page_id,

@@ -6,19 +6,20 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 ## Snapshot
 
 **Last updated:** 26 December 2026.
-**Objective:** Phase 3, daily study. The 3.1 baseline is recorded; next is resuming at the passage (3.3).
+**Objective:** Phase 3, daily study. 3.3 (continue at the passage) is done locally; next is 3.4.
 
-**Branch and PRs.** Branch `feat/phase-3-daily-study` from `ab3f1c0` (#88 merged). Nothing committed, no PR, no
-migration. Uncommitted, to keep: the revised Phase 3–6 plan, the
-[3.1 baseline audit](audits/phase-3-daily-study-baseline.md) with its screenshots in `docs/images/phase-3-baseline/`,
-and the repeatable walkthrough (`apps/web/tests/audit/`, `playwright.audit.config.ts`, `pnpm --filter @nc/web audit`).
-No app code changed.
+**Branch and PRs.** [#89](https://github.com/kSabchev/notecyclopedia/pull/89) (the plan and the 3.1 baseline) is
+merged; `main` is at `b6a29cc`. Branch `feat/resume-at-passage` holds 3.3, uncommitted, with migration
+`0041_reading_place`. Run `pnpm db:migrate` after pulling it.
 
-**Checks:** see the [verification log](verification-log.md#phase-3-daily-study-baseline).
+**Checks:** see the [verification log](verification-log.md#continue-at-the-passage-33). New flaky pair in the server
+tests: [TEST-03](known-issues.md).
 
 ## Known failures and assumptions
 
 - [TEST-01](known-issues.md): one browser timeout under a concurrent build. The cause is unconfirmed. Monitor CI.
+- [TEST-03](known-issues.md): `contract` and `files` server tests can time out together (shared job queue).
+- The reading place is the heading under 35% of the window, kept after 3 s of the student's own scrolling.
 - A practice problem counts wrong at the first wrong step and right only when every step is right without hints
   (confirmed by the user, [ADR-007 addendum](decisions.md#adr-007-record-rating-attempts-per-course)).
 - Physical Android and iOS installation and offline launch are untested ([PHONE-01](known-issues.md)).
@@ -41,15 +42,12 @@ These do not block the Phase 3 walkthrough. Paid calls require explicit approval
 
 ## Next task
 
-**3.3 Resume at the passage** ([P3-01](audits/phase-3-daily-study-baseline.md#p3-01--no-route-back-to-the-passage-high)).
-Every route back opens the page at the top, 6.7 screens (desktop) or 12.7 (phone) above the passage. Then 3.4,
-3.2, a "no text found" note on uploads, and 3.5, in the
-[suggested order](audits/phase-3-daily-study-baseline.md#suggested-order).
+**3.4 Keep the lecture's tools in reach** ([P3-02](audits/phase-3-daily-study-baseline.md#p3-02--the-lectures-tools-are-far-from-where-the-student-reads-high)).
+The original, the calculator and *Practise* are 5–25 screens from the passage. Then 3.2, the "no text found" note
+on uploads, and 3.5.
 
-**Done when:** the 3.3 acceptance checks in the [roadmap](roadmap.md#next-up) pass, and a rerun of
-`pnpm --filter @nc/web audit` shows the *come back later* and *Back* steps at two actions or fewer.
-3.1 itself stays open until the user walks the journey once with a real course. Keep SCI-03 open for a separate
-focused review during Phase 3.
+**Done when:** the 3.4 checks in the [roadmap](roadmap.md#next-up) pass, and the walkthrough shows *compare the
+original* and *try a related problem* without scrolling away from the passage.
 
 ## Deferred
 

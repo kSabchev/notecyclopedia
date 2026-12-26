@@ -1,0 +1,1 @@
+ALTER TABLE "page_visits" ADD COLUMN "heading_id" text;

@@ -1,4 +1,4 @@
-import { AI_MODES, type AiMode, type PageSummary, type PageType } from '@nc/shared'
+import { AI_MODES, type AiMode, type PageSummary, type PageType, type ReadingPlace } from '@nc/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -265,13 +265,24 @@ function PageCard({
   type,
   when,
   courseOf,
-}: { id: string; title: string; courseId: string; type: PageType; when: string; courseOf: CourseOf }) {
+  place,
+}: {
+  id: string
+  title: string
+  courseId: string
+  type: PageType
+  when: string
+  courseOf: CourseOf
+  /** Where the student was reading: the card opens the page there. */
+  place?: ReadingPlace | null
+}) {
   const { t } = useTranslation()
   const c = courseOf(courseId)
   return (
     <Link
       to="/pages/$pageId"
       params={{ pageId: id }}
+      hash={place?.headingId}
       className="flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5 text-ink no-underline hover:border-line-strong"
     >
       <span className="flex items-center gap-2 text-[13px] text-muted">
@@ -279,6 +290,11 @@ function PageCard({
         {c?.name} · {t(`editor.types.${type}`)}
       </span>
       <span className="font-serif text-[21px] font-semibold leading-tight">{title}</span>
+      {place && (
+        <span className="text-sm font-semibold text-accent">
+          {t('home.continueAt', { heading: place.title })}
+        </span>
+      )}
       <span className="text-[13px] text-muted">{when}</span>
     </Link>
   )

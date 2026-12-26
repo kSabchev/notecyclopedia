@@ -68,6 +68,8 @@ export const notes = {
     files: 'Source files',
     lectureNumber: 'Lecture {{n}}',
     original: 'Original: {{name}}',
+    continueAt: 'Continue at “{{heading}}”',
+    continueDismiss: 'Stay here',
     attach: '+ Attach file',
     revision: 'Revision {{n}}',
     showChanges: 'Show changes',
