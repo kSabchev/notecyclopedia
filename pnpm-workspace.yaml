@@ -1,5 +1,9 @@
 packages:
   - apps/*
   - packages/*
-onlyBuiltDependencies:
-  - esbuild
+# Packages allowed to run install scripts. esbuild fetches its binary (Vite, tsx); biome's binary comes as an
+# optional package; tesseract.js (through officeparser) only prints a funding message.
+allowBuilds:
+  '@biomejs/biome': false
+  esbuild: true
+  tesseract.js: false
