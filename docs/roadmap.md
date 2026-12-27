@@ -230,4 +230,4 @@ Then, for teaching with it:
 | Chat language ([#88](https://github.com/kSabchev/notecyclopedia/pull/88)) | The chat prompt specifies the question's language even when the lecture is in another language |
 | Continue at the passage ([#90](https://github.com/kSabchev/notecyclopedia/pull/90)) | A page remembers the heading you were reading under and offers to continue there, from Home or when reopened |
 | The lecture's tools ([#92](https://github.com/kSabchev/notecyclopedia/pull/92)) | The original, *Practise* and the lecture's calculators stay at the top of a lecture page while you read |
-| Home's next action (3.2) | One *Continue reading* card at the top of Home beside today's revision, empty lists folded; uploads with no text say so |
+| Home's next action ([#93](https://github.com/kSabchev/notecyclopedia/pull/93)) | One *Continue reading* card at the top of Home beside today's revision, empty lists folded; uploads with no text say so |
