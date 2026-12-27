@@ -645,3 +645,16 @@ Migration `0041_reading_place` adds one nullable column to `page_visits`.
   shifted the other distances by up to 1.2 screens. The *Continue* offer was checked at both widths and in the dark theme.
 - Not run: the user's walk with a real course, a literal server restart (the place is stored in Postgres), and touch
   scrolling on a physical phone (the page listens for `touchmove`).
+
+## pnpm 12
+
+26 December 2026, Windows, branch `chore/pnpm-12` on `5217832`, pnpm 12.31.0, local test database.
+
+- `pnpm install --frozen-lockfile` passed with the lockfile as pnpm 12 wrote it; esbuild's install script ran, biome's
+  and tesseract.js's (through officeparser) did not.
+- `pnpm lint`, `pnpm docs:check`, `pnpm typecheck` (10 packages) and `pnpm build` passed.
+- `pnpm test:packages`: 261 passed, 1 skipped (the Excel check, which needs Office installed).
+- `pnpm --filter @nc/server test`: the first run failed everywhere because the database container had stopped
+  (connection refused). After `pnpm db:up`: 281 of 284 passed; the 3 failures are [TEST-03](known-issues.md).
+- Browser: all 87 passed.
+- CI now takes the pnpm version from `packageManager` instead of pinning 10.28.0 in the workflow.

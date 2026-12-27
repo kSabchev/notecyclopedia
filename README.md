@@ -38,7 +38,7 @@ The interface is in English and Bulgarian.
 
 ## Quick start
 
-You need Node 22 or later, pnpm 10 or later, and Docker (for PostgreSQL).
+You need Node 22 or later, pnpm 12 or later, and Docker (for PostgreSQL).
 
 1. Install the dependencies:
 
