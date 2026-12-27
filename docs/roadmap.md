@@ -37,12 +37,14 @@ try a related problem and return to the passage without searching. Keep the whol
       Use that evidence to order or drop the changes below. Start the SCI-03 review alongside this audit.
       *Baseline recorded* in the [Phase 3 audit](audits/phase-3-daily-study-baseline.md) (`pnpm --filter @nc/web audit`);
       open until the user's own walk and the SCI-03 review start.
-- [ ] **3.2 Make the next action clear on Home.** Test one prominent action using existing data.
+- [x] **3.2 Make the next action clear on Home.** Test one prominent action using existing data.
       For a new student offer course setup or import. For a returning reader offer Continue. When revision
       is due, surface it alongside Continue without duplicating suggestions. Keep upload, new note and
       direct resource links available. Check a viewer-only account, a slow history request and an empty plan.
       The primary action should be visible without scrolling at both tested sizes. Home must not gain
       sections: fold or remove those the walkthrough shows duplicate another place or go unused.
+      *Done:* the page opened last is one *Continue reading* card at the top, with today's revision beside it; the
+      phone title is smaller; empty AI sessions, topics and pinned formulas are folded. 10 sections became 8.
 - [x] **3.3 Resume at the passage.** Extend *Where was I* if 3.1 confirms that page history loses the
       reader's place. Prefer a stable heading or block. Reopen after a restart on the same device, then
       repeat after editing or deleting the block. Explicit source links must win over remembered position.
@@ -113,7 +115,8 @@ mistake notebook and an exam readiness score until students demonstrate a need.
       article drafts know nothing of that lecture. If 3.1 confirms it, offer *Read the scanned pages* on
       the upload: Claude transcribes the chosen pages once, on request, with the cost shown first, and the
       text is kept and indexed like any other upload. Check a mixed PDF, a page range, a failed call and
-      AI visibility.
+      AI visibility. 3.1 confirmed it ([P3-05](audits/phase-3-daily-study-baseline.md#p3-05--a-scanned-original-is-indexed-with-no-text-and-no-warning-medium));
+      such an upload now says *No text found*, which is where this offer would go.
 
 ### Engineering health
 
@@ -225,3 +228,6 @@ Then, for teaching with it:
 | Languages and past exam questions ([#86](https://github.com/kSabchev/notecyclopedia/pull/86)) | A question in Bulgarian finds the English lecture and the other way round; past exam problems keep their text and answer, and mock exams ask them as they were |
 | Past exams of every course ([#87](https://github.com/kSabchev/notecyclopedia/pull/87)) | Exam prep shows the past exams of all your courses, and adding one asks for the course |
 | Chat language ([#88](https://github.com/kSabchev/notecyclopedia/pull/88)) | The chat prompt specifies the question's language even when the lecture is in another language |
+| Continue at the passage ([#90](https://github.com/kSabchev/notecyclopedia/pull/90)) | A page remembers the heading you were reading under and offers to continue there, from Home or when reopened |
+| The lecture's tools ([#92](https://github.com/kSabchev/notecyclopedia/pull/92)) | The original, *Practise* and the lecture's calculators stay at the top of a lecture page while you read |
+| Home's next action (3.2) | One *Continue reading* card at the top of Home beside today's revision, empty lists folded; uploads with no text say so |

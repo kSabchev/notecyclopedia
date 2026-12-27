@@ -642,13 +642,14 @@ hidden until you want them.
 
 ### Where was I
 
-The home page shows the pages you opened most recently, your latest AI sessions, and **Topics you asked about** (the
-pages your answers of the last 30 days came from). It comes from your own activity, with no AI. On a phone it comes
-before the study suggestions, so it is near the top.
+**Continue reading** at the top of the home page is the page you opened last; today's revision tasks sit beside it.
+Below, *Where was I* shows the other pages you opened recently, your latest AI sessions, and **Topics you asked
+about** (the pages your answers of the last 30 days came from), each list only once it has something in it. It comes
+from your own activity, with no AI. On a phone it comes before the study suggestions, so it is near the top.
 
 A page also remembers where you were reading it: the heading you stayed under for a few seconds while scrolling
-yourself. Jumping past a section to follow a link does not move it. A page in *Where was I* then says
-**Continue at “…”** and opens at that heading. Opened another way (from a list, with Back, or after a restart),
+yourself. Jumping past a section to follow a link does not move it. *Continue reading* and the pages in *Where was
+I* then say **Continue at “…”** and open at that heading. Opened another way (from a list, with Back, or after a restart),
 the page offers **Continue at “…”** at the bottom of the screen: one tap scrolls there, **Stay here** dismisses it,
 and it goes away once the heading is on screen. A link to a particular heading always opens there instead. Each
 person has their own place; it is forgotten when the heading is removed from the page, and it goes with the page
@@ -832,6 +833,8 @@ filter. Deleting a file asks first. These can be uploaded to a course, and their
 - GMAT scripts and FreeFlyer mission plans (see [Orbit diagrams](#orbit-diagrams));
 - MATLAB files: scripts and functions (`.m`), live scripts (`.mlx`) and data files (`.mat`).
 
+- An upload that was read but has no text in it, such as scanned slides saved as a PDF, shows **No text found**
+  instead of *Indexed*. Search, the AI and wiki articles cannot use it; you can still open and download it.
 - Images (also those added with the editor's **Image** button) are transcribed by Claude for search when an API key is
   set: one paid call per image.
 - Files are served with the type of their extension. Only PDFs, images and plain text open in the browser; everything

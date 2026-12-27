@@ -118,6 +118,16 @@ async function ready(page: Page, timeout = 20_000) {
   await page.waitForLoadState('networkidle').catch(() => {})
 }
 
+/** The lecture's card on Home: the Continue card at the top (3.2), or before it the list under Where was I. */
+function whereCard(page: Page) {
+  return page
+    .getByRole('region', { name: /^(Continue reading|Продължи с четенето)$/ })
+    .or(page.getByRole('list', { name: /Viewed|Continue|recently/i }))
+    .first()
+    .getByRole('link', { name: /The two-body problem/ })
+    .first()
+}
+
 /** Where a target sits relative to the viewport, in viewport heights (0 = visible now). */
 async function screensAway(page: Page, target: Locator) {
   const box = await target.boundingBox()
@@ -303,8 +313,7 @@ async function walk(browser: Browser, vp: ViewportName) {
   findings[`${vp}.homeHeight`] = await page.evaluate(() => document.documentElement.scrollHeight)
 
   // 2. Continue reading: the lecture from Where was I.
-  const where = page.getByRole('list', { name: /Viewed|Continue|recently/i }).first()
-  const card = where.getByRole('link', { name: /The two-body problem/ }).first()
+  const card = whereCard(page)
   const cardAway = await screensAway(page, card)
   m = apiMeter(page)
   t0 = Date.now()
@@ -457,11 +466,7 @@ async function walk(browser: Browser, vp: ViewportName) {
   findings[`${vp}.todayRevision`] = (await today.count())
     ? (await today.innerText()).split('\n').slice(0, 10)
     : 'none'
-  const card2 = later
-    .getByRole('list', { name: /Viewed|Continue|recently/i })
-    .first()
-    .getByRole('link', { name: /The two-body problem/ })
-    .first()
+  const card2 = whereCard(later)
   const card2Away = await screensAway(later, card2)
   const card2Text = (await card2.innerText()).replace(/\s+/g, ' ')
   await card2.click()

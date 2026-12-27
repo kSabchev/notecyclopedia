@@ -277,6 +277,9 @@ export const notes: typeof en = {
     uploadReceipt: 'Качени файлове: {{names}}',
     formats: 'PDF · PPTX · DOCX · MATLAB (.m, .mlx, .mat) · PNG/JPG · TXT/MD/CSV',
     status: { uploaded: 'В опашка', processing: 'Чете се…', indexed: 'Индексиран', failed: 'Грешка' },
+    noText: 'Няма открит текст',
+    noTextHint:
+      'От този файл не може да се прочете текст, както при сканирани страници или снимки на слайдове. Търсенето, AI и черновите на статии не могат да го използват; можеш да го отвориш.',
     course: 'Качи в курс',
     none: 'Още няма качени файлове.',
     download: 'Изтегли',

@@ -11,7 +11,8 @@ import { CourseSetup } from '../components/NewCourse'
 import { StudyPicks } from '../components/StudyPicks'
 import { Tex } from '../components/Tex'
 import { TodayRevision } from '../components/TodayRevision'
-import { SkeletonCards, SkeletonList, usePageTitle } from '../components/feedback'
+import { Skeleton, SkeletonCards, SkeletonList, usePageTitle } from '../components/feedback'
+import { FileStatusLabel } from '../components/files/FileStatusLabel'
 import { Empty, ErrorNote, FileBadge, SectionHeader, btn } from '../components/ui'
 import { api } from '../lib/api'
 import { timeAgo } from '../lib/format'
@@ -63,13 +64,14 @@ export function Home() {
   const firstEditable = courses.data?.find((c) => c.role !== 'viewer')
 
   return (
-    <div className="flex flex-col gap-10 px-6 pb-18 pt-10 md:px-12">
-      <header className="flex flex-wrap items-end justify-between gap-6">
+    <div className="flex flex-col gap-8 px-6 pb-18 pt-6 md:gap-10 md:px-12 md:pt-10">
+      {/* On a phone the title is small and the subtitle goes, so Continue is on the first screen. */}
+      <header className="flex flex-wrap items-end justify-between gap-4 md:gap-6">
         <div className="flex max-w-[640px] flex-col gap-2">
-          <h1 className="m-0 text-[44px] font-extrabold leading-[1.05] tracking-[-0.025em]">
+          <h1 className="m-0 text-[30px] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[44px]">
             {t('home.title')}
           </h1>
-          <p className="m-0 text-[17px] text-muted">{t('home.subtitle')}</p>
+          <p className="m-0 hidden text-[17px] text-muted md:block">{t('home.subtitle')}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link to="/files" className={btn('secondary')}>
@@ -87,47 +89,58 @@ export function Home() {
       <ErrorNote error={courses.error} />
       <div className="flex flex-wrap items-start gap-8">
         <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-10">
-          <TodayRevision />
+          {/* The next thing to do: the page you were reading, with today's revision beside it. */}
+          <div className="flex flex-wrap items-start gap-4">
+            <ContinueCard courseOf={courseOf} />
+            <TodayRevision className="flex-[1_1_300px]" />
+          </div>
           <DailyQuestionCard />
           {!phone && <StudyPicks quietWhenEmpty limit={3} />}
           <WhereWasI pages={pages.data} pagesError={pages.error} courseOf={courseOf} />
           {phone && <StudyPicks quietWhenEmpty limit={3} />}
 
-          <section aria-labelledby="h-pinned" className="flex flex-col gap-4">
-            <SectionHeader
-              id="h-pinned"
-              title={t('home.pinned')}
-              action={<Link to="/formulas">{t('home.formulaIndex')}</Link>}
-            />
-            {pinned.isPending && <SkeletonCards count={3} />}
-            <ErrorNote error={pinned.error ?? unpin.error} />
-            {pinned.data?.length === 0 && <Empty>{t('home.noPinned')}</Empty>}
-            {!!pinned.data?.length && (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3">
-                {pinned.data.slice(0, 6).map((f) => (
-                  <div
-                    key={f.id}
-                    className="graph-paper relative flex flex-col gap-2.5 rounded-[12px] border border-line bg-surface p-5"
-                  >
-                    <button
-                      type="button"
-                      aria-label={t('home.unpin', { name: f.description ?? f.pageTitle })}
-                      title={t('formulas.unpin')}
-                      onClick={() => unpin.mutate(f)}
-                      className="absolute right-2 top-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-muted hover:bg-line-soft hover:text-ink"
+          {/* Folded while there is nothing pinned: the formula index offers pinning. */}
+          {pinned.data?.length !== 0 && (
+            <section aria-labelledby="h-pinned" className="flex flex-col gap-4">
+              <SectionHeader
+                id="h-pinned"
+                title={t('home.pinned')}
+                action={<Link to="/formulas">{t('home.formulaIndex')}</Link>}
+              />
+              {pinned.isPending && <SkeletonCards count={3} />}
+              <ErrorNote error={pinned.error ?? unpin.error} />
+              {pinned.data?.length === 0 && <Empty>{t('home.noPinned')}</Empty>}
+              {!!pinned.data?.length && (
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3">
+                  {pinned.data.slice(0, 6).map((f) => (
+                    <div
+                      key={f.id}
+                      className="graph-paper relative flex flex-col gap-2.5 rounded-[12px] border border-line bg-surface p-5"
                     >
-                      <CloseIcon size={16} />
-                    </button>
-                    <Tex latex={f.latex} className="overflow-x-auto pr-8 text-[22px]" />
-                    <span className="font-semibold">{f.description ?? f.pageTitle}</span>
-                    <Link to="/pages/$pageId" params={{ pageId: f.pageId }} className="text-sm font-semibold">
-                      {f.pageTitle} →
-                    </Link>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+                      <button
+                        type="button"
+                        aria-label={t('home.unpin', { name: f.description ?? f.pageTitle })}
+                        title={t('formulas.unpin')}
+                        onClick={() => unpin.mutate(f)}
+                        className="absolute right-2 top-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-muted hover:bg-line-soft hover:text-ink"
+                      >
+                        <CloseIcon size={16} />
+                      </button>
+                      <Tex latex={f.latex} className="overflow-x-auto pr-8 text-[22px]" />
+                      <span className="font-semibold">{f.description ?? f.pageTitle}</span>
+                      <Link
+                        to="/pages/$pageId"
+                        params={{ pageId: f.pageId }}
+                        className="text-sm font-semibold"
+                      >
+                        {f.pageTitle} →
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
 
           <section aria-labelledby="h-files" className="flex flex-col gap-4">
             <SectionHeader
@@ -150,7 +163,7 @@ export function Home() {
                   >
                     <FileBadge name={f.name} />
                     <span className="min-w-0 flex-1 truncate font-medium">{f.name}</span>
-                    <span className="text-[13px] text-muted">{t(`files.status.${f.status}`)}</span>
+                    <FileStatusLabel file={f} className="text-[13px] text-muted" />
                   </a>
                 ))}
               </div>
@@ -258,6 +271,56 @@ export function Home() {
 
 type CourseOf = (id: string) => { name: string; color: string } | undefined
 
+/**
+ * The page you opened last, at the top of Home: one tap back to where you were reading. The rest of the pages you
+ * opened stay under *Where was I*. Nothing shows until you have opened a page.
+ */
+function ContinueCard({ courseOf }: { courseOf: CourseOf }) {
+  const { t } = useTranslation()
+  const where = useQuery({ queryKey: studyKeys.where, queryFn: api.study.where })
+  // The placeholder takes the card's place and size, so nothing moves when it arrives.
+  if (where.isPending)
+    return (
+      <div role="status" aria-busy="true" className="flex min-w-0 flex-[2_1_320px] flex-col gap-3">
+        <span className="sr-only">{t('common.loading')}</span>
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="h-36 w-full rounded-[14px]" />
+      </div>
+    )
+  const last = where.data?.viewed[0]
+  if (!last) return null
+  const c = courseOf(last.courseId)
+  return (
+    <section aria-labelledby="h-continue" className="flex min-w-0 flex-[2_1_320px] flex-col gap-3">
+      <h2 id="h-continue" className="m-0 text-lg font-bold">
+        {t('home.continue')}
+      </h2>
+      <Link
+        to="/pages/$pageId"
+        params={{ pageId: last.id }}
+        hash={last.place?.headingId}
+        className="flex flex-col gap-2.5 rounded-[14px] border border-line-strong bg-surface p-5 text-ink no-underline shadow-sm hover:border-accent"
+      >
+        <span className="flex items-center gap-2 text-[13px] text-muted">
+          <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: c?.color }} />
+          <span className="truncate">
+            {c?.name} · {t(`editor.types.${last.type}`)}
+          </span>
+        </span>
+        <span className="font-serif text-[26px] font-semibold leading-tight">{last.title}</span>
+        <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <span className="font-semibold text-accent">
+            {last.place ? t('home.continueAt', { heading: last.place.title }) : t('home.continue')} →
+          </span>
+          <span className="text-[13px] text-muted">
+            {t('home.opened', { when: timeAgo(last.visitedAt) })}
+          </span>
+        </span>
+      </Link>
+    </section>
+  )
+}
+
 function PageCard({
   id,
   title,
@@ -311,7 +374,11 @@ function WhereWasI({
 }: { pages: PageSummary[] | undefined; pagesError: unknown; courseOf: CourseOf }) {
   const { t } = useTranslation()
   const where = useQuery({ queryKey: studyKeys.where, queryFn: api.study.where })
-  const viewed = where.data?.viewed ?? []
+  // The page opened last is the Continue card at the top; the others are listed here.
+  const viewed = where.data?.viewed.slice(1) ?? []
+  const opened = !!where.data?.viewed.length
+  const threads = where.data?.threads ?? []
+  const topics = where.data?.topics ?? []
   const list = 'flex flex-col rounded-[12px] border border-line bg-surface'
   const row = 'flex min-h-12 items-center gap-3 px-4 py-2.5 text-ink no-underline hover:bg-surface-2'
   return (
@@ -326,10 +393,10 @@ function WhereWasI({
       {pages?.length === 0 && <Empty>{t('home.empty')}</Empty>}
       <div
         role="list"
-        aria-label={viewed.length ? t('home.viewed') : t('home.continue')}
-        className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4"
+        aria-label={opened ? t('home.viewed') : t('home.continue')}
+        className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4 empty:hidden"
       >
-        {viewed.length
+        {opened
           ? viewed.map((v) => (
               <div role="listitem" key={v.id} className="flex flex-col">
                 <PageCard
@@ -349,59 +416,58 @@ function WhereWasI({
               </div>
             ))}
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-        <section aria-labelledby="h-sessions" className="flex flex-col gap-2">
-          <h3 id="h-sessions" className="m-0 text-[15px] font-bold">
-            {t('home.sessions')}
-          </h3>
-          {where.data && !where.data.threads.length ? (
-            <p className="m-0 text-sm text-muted">{t('home.noSessions')}</p>
-          ) : (
-            <div className={list}>
-              {where.data?.threads.map((th, i) => (
-                <Link
-                  key={th.id}
-                  to="/ai"
-                  search={{ thread: th.id }}
-                  className={`${row} ${i ? 'border-t border-line' : ''}`}
-                >
-                  <span className="rounded-[5px] bg-ai-soft px-1.5 py-0.5 text-[11px] font-semibold text-ai-text">
-                    {t(`modes.${th.mode}`)}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate font-medium">{th.title}</span>
-                  <span className="text-xs text-muted">{timeAgo(th.updatedAt)}</span>
-                </Link>
-              ))}
-            </div>
+      {/* AI sessions and asked-about topics show only once there are some. */}
+      {(!!threads.length || !!topics.length) && (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+          {!!threads.length && (
+            <section aria-labelledby="h-sessions" className="flex flex-col gap-2">
+              <h3 id="h-sessions" className="m-0 text-[15px] font-bold">
+                {t('home.sessions')}
+              </h3>
+              <div className={list}>
+                {threads.map((th, i) => (
+                  <Link
+                    key={th.id}
+                    to="/ai"
+                    search={{ thread: th.id }}
+                    className={`${row} ${i ? 'border-t border-line' : ''}`}
+                  >
+                    <span className="rounded-[5px] bg-ai-soft px-1.5 py-0.5 text-[11px] font-semibold text-ai-text">
+                      {t(`modes.${th.mode}`)}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-medium">{th.title}</span>
+                    <span className="text-xs text-muted">{timeAgo(th.updatedAt)}</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
           )}
-        </section>
-        <section aria-labelledby="h-topics" className="flex flex-col gap-2">
-          <h3 id="h-topics" className="m-0 text-[15px] font-bold">
-            {t('home.topics')}
-          </h3>
-          {where.data && !where.data.topics.length ? (
-            <p className="m-0 text-sm text-muted">{t('home.noTopics')}</p>
-          ) : (
-            <div className={list}>
-              {where.data?.topics.map((tp, i) => (
-                <Link
-                  key={tp.pageId}
-                  to="/pages/$pageId"
-                  params={{ pageId: tp.pageId }}
-                  className={`${row} ${i ? 'border-t border-line' : ''}`}
-                >
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-[2px]"
-                    style={{ background: courseOf(tp.courseId)?.color }}
-                  />
-                  <span className="min-w-0 flex-1 truncate font-medium">{tp.title}</span>
-                  <span className="text-xs text-muted">{t('home.asked', { count: tp.questions })}</span>
-                </Link>
-              ))}
-            </div>
+          {!!topics.length && (
+            <section aria-labelledby="h-topics" className="flex flex-col gap-2">
+              <h3 id="h-topics" className="m-0 text-[15px] font-bold">
+                {t('home.topics')}
+              </h3>
+              <div className={list}>
+                {topics.map((tp, i) => (
+                  <Link
+                    key={tp.pageId}
+                    to="/pages/$pageId"
+                    params={{ pageId: tp.pageId }}
+                    className={`${row} ${i ? 'border-t border-line' : ''}`}
+                  >
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-[2px]"
+                      style={{ background: courseOf(tp.courseId)?.color }}
+                    />
+                    <span className="min-w-0 flex-1 truncate font-medium">{tp.title}</span>
+                    <span className="text-xs text-muted">{t('home.asked', { count: tp.questions })}</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
           )}
-        </section>
-      </div>
+        </div>
+      )}
     </section>
   )
 }

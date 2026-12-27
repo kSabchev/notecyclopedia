@@ -59,6 +59,24 @@ test(
       assert.equal((await api.upload(viewer, source.id, [{ name: 'x.txt', body: 'x' }])).status, 403)
     })
 
+    await t.test('an upload with no text in it is indexed, and says it has no text', async () => {
+      // As with a scanned PDF: read without error, but nothing to search or give the AI.
+      const [blank] = await ok<Upload[]>(
+        api.upload(owner, source.id, [{ name: 'scanned.txt', body: ' \n\n\t\n ' }]),
+        201,
+      )
+      assert.ok(blank)
+      assert.equal((blank as Upload & { noText: boolean }).noText, false, 'not before it is read')
+      await indexed(blank.id)
+      const files = await ok<{ id: string; name: string; noText: boolean }[]>(
+        request(owner, `/files?courseId=${source.id}`),
+      )
+      assert.equal(files.find((f) => f.id === blank.id)?.noText, true)
+      assert.equal(files.find((f) => f.name === 'source.txt')?.noText, false)
+      const originals = await ok<{ id: string; noText: boolean }[]>(request(viewer, '/files?originals=1'))
+      assert.ok(originals.every((f) => typeof f.noText === 'boolean'))
+    })
+
     await t.test(
       'MATLAB code is indexed; documents and code may become articles, other files not',
       async () => {

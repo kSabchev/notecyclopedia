@@ -35,13 +35,94 @@ test('where was I: the pages you opened, most recent first', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Hohmann transfers' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Home' }).click()
+  // The last page is Continue, at the top of Home; the others are under Where was I.
+  const next = page.getByRole('region', { name: 'Continue reading' }).getByRole('link')
+  await expect(next).toContainText('Hohmann transfers')
+  await expect(next).toContainText('opened')
+  await expect(next).toBeInViewport()
   const where = page.getByRole('region', { name: 'Where was I' })
   const opened = where.getByRole('list', { name: 'Recently opened' }).getByRole('link')
-  await expect(opened).toHaveCount(2)
-  await expect(opened.first()).toContainText('Hohmann transfers')
-  await expect(opened.first()).toContainText('opened')
-  await expect(where.getByText('Your questions to the AI appear here.')).toBeVisible()
-  await expect(where.getByText('Pages your answers came from appear here.')).toBeVisible()
+  await expect(opened).toHaveCount(1)
+  await expect(opened).toContainText('Kepler orbits')
+  // No AI sessions or topics yet: those lists are folded away.
+  await expect(where.getByRole('heading', { name: 'AI sessions' })).toHaveCount(0)
+  await expect(where.getByRole('heading', { name: 'Topics you asked about' })).toHaveCount(0)
+})
+
+test('Home on a phone: Continue is on the first screen', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  const { create } = await signUp(page, 'Phone reader')
+  const kepler = await create('Kepler orbits')
+  await page.goto(`/pages/${kepler}`)
+  await expect(page.getByRole('heading', { name: 'Kepler orbits' })).toBeVisible()
+  await page.goto('/')
+  await expect(page.getByRole('region', { name: 'Continue reading' }).getByRole('link')).toBeInViewport({
+    ratio: 1,
+  })
+})
+
+test('Home Continue: waits for a slow history, stays away on an error, and works for a viewer', async ({
+  page,
+  browser,
+}) => {
+  const { create } = await signUp(page, 'Slow history')
+  const kepler = await create('Kepler orbits')
+  await page.goto(`/pages/${kepler}`)
+  await expect(page.getByRole('heading', { name: 'Kepler orbits' })).toBeVisible()
+
+  // A slow history request: a placeholder holds the place at the top, then the card fills it.
+  let release = () => {}
+  const held = new Promise<void>((r) => {
+    release = r
+  })
+  await page.route('**/api/study/where', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/', { waitUntil: 'commit' })
+  const continueRegion = page.getByRole('region', { name: 'Continue reading' })
+  await expect(page.getByRole('status').filter({ hasText: 'Loading' }).first()).toBeVisible()
+  await expect(continueRegion).toHaveCount(0)
+  release()
+  await expect(continueRegion.getByRole('link')).toContainText('Kepler orbits')
+  await page.unroute('**/api/study/where')
+
+  // A failed history request: no card; Where was I says what went wrong.
+  await page.route('**/api/study/where', (route) =>
+    route.fulfill({ status: 500, json: { error: 'History is down' } }),
+  )
+  await page.goto('/')
+  await expect(continueRegion).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Where was I' }).getByRole('alert')).toBeVisible()
+  await page.unroute('**/api/study/where')
+
+  // A viewer of someone else's course, with no course of their own: course setup first, then Continue.
+  const teacher = await browser.newPage()
+  const lecturer = await signUp(teacher, 'Lecturer')
+  const lecture = await lecturer.create('Shared lecture')
+  const email = `viewer-${crypto.randomUUID()}@example.test`
+  await page.request.post('/api/auth/sign-out', { headers: { origin: new URL(page.url()).origin } })
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Name').fill('Viewer')
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password').fill('browser-test-password')
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
+  await expect(page).toHaveURL('/')
+  expect(
+    (
+      await teacher.request.post(`/api/courses/${lecturer.courseId}/members`, {
+        data: { email, role: 'viewer' },
+      })
+    ).ok(),
+  ).toBeTruthy()
+  await teacher.close()
+  await page.goto(`/pages/${lecture}`)
+  await expect(page.getByRole('heading', { name: 'Shared lecture' })).toBeVisible()
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Create a course for your notes' })).toBeVisible()
+  await expect(continueRegion.getByRole('link')).toContainText('Shared lecture')
+  await expect(continueRegion.getByRole('link')).toBeInViewport()
 })
 
 test('exam prep: a plan is proposed once, then caught up, moved, ticked off and added to', async ({

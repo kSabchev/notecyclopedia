@@ -53,8 +53,6 @@ export const shell: typeof en = {
     sessions: 'AI сесии',
     topics: 'Теми, за които питах',
     noViewed: 'Тук се появяват страниците, които отваряш.',
-    noSessions: 'Тук се появяват въпросите ти към AI.',
-    noTopics: 'Тук се появяват страниците, от които идват отговорите ти.',
     asked_one: '{{count}} въпрос',
     asked_other: '{{count}} въпроса',
     opened: 'отворена {{when}}',

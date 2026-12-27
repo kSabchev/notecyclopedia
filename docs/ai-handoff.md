@@ -6,47 +6,45 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 ## Snapshot
 
 **Last updated:** 27 December 2026.
-**Objective:** Phase 3, daily study. 3.3 and pnpm 12 are merged; 3.4 (the lecture's tools) is done locally.
+**Objective:** Phase 3, daily study. 3.3, 3.4 and pnpm 12 are merged; 3.2 and the *No text found* note are done
+locally.
 
-**Branch and PRs.** `main` is at `16afb96` (#90 and #91 merged). Branch `feat/lecture-tools-in-reach` holds 3.4,
-uncommitted, web only, no migration. pnpm 12.31.0 is required since #91.
+**Branch and PRs.** `main` is at `05f769e` (#92 merged). Branch `feat/home-continue` holds 3.2 and the upload note,
+uncommitted. No migration; uploads gain a computed `noText` field.
 
-**Checks:** see the [verification log](verification-log.md#the-lectures-tools-34). The browser suite times out on a
-loaded machine, on `main` too ([TEST-01](known-issues.md)).
+**Checks:** see the [verification log](verification-log.md#homes-next-action-32-and-uploads-without-text). The paid
+checks the user approved ran once and passed (about $0.033).
 
 ## Known failures and assumptions
 
-- [TEST-01](known-issues.md): one browser timeout under a concurrent build. The cause is unconfirmed. Monitor CI.
+- [TEST-01](known-issues.md): browser timeouts under a loaded machine. The cause is unconfirmed. Monitor CI.
 - [TEST-03](known-issues.md): `contract` and `files` server tests can time out together (shared job queue).
 - The reading place is the heading under 35% of the window, kept after 3 s of the student's own scrolling.
+- Continue is the page opened last, with or without a reading place; pages only edited do not count.
 - A practice problem counts wrong at the first wrong step and right only when every step is right without hints
   (confirmed by the user, [ADR-007 addendum](decisions.md#adr-007-record-rating-attempts-per-course)).
 - Physical Android and iOS installation and offline launch are untested ([PHONE-01](known-issues.md)).
 - Ambiguous unit conversions in formulas still need human review ([SCI-03](known-issues.md)).
 - Per-user throttling and storage quotas are deferred until before shared hosting.
-- Attempts are read one course at a time ([ADR-007](decisions.md#adr-007-record-rating-attempts-per-course));
-  the progress view follows that.
+- `pnpm audit` reports 24 dependency advisories (5 critical), among them `hono` under the MCP SDK. Not yet assessed.
 
 ## Decisions needed from the user
 
-These do not block the Phase 3 walkthrough. Paid calls require explicit approval.
+Paid calls require explicit approval.
 
-1. **Repeat two evals on merged main** (about $0.03 a run): `pnpm evals --run chat-bulgarian chat-english`. The failure
-   came only some of the time, so one pass says little.
-2. **One real grading run** (about $0.03): start a mock exam with a few answers and submit it.
-3. **Phase 4 proposal pending confirmation.** Keep *Improving* / *Slipping* based on self-ratings
+1. **Phase 4 proposal pending confirmation.** Keep *Improving* / *Slipping* based on self-ratings
    and show independent practice results separately.
-4. **Walk the 3.1 journey once with a real course** (no AI needed): open a long lecture from Home, read to a hard
+2. **Walk the 3.1 journey once with a real course** (no AI needed): open a long lecture from Home, read to a hard
    passage, compare the original, try a related problem, go back, and come back later. Note where you lost your place.
+3. **Dependency advisories:** whether to look into the `pnpm audit` findings before Phase 3 continues.
 
 ## Next task
 
-**3.2 One Continue at the top of Home** ([P3-03](audits/phase-3-daily-study-baseline.md#p3-03--home-buries-continue-under-four-other-sections-medium)).
-*Where was I* is still about a screen down (1.0 desktop, 1.2 phone), the last screen in the Phase 3 goal. Home must
-not gain sections. Then the "no text found" note on uploads and 3.5.
+**3.5 Measure Home requests** ([roadmap](roadmap.md#next-up)). Home made 11 and 12 API requests on the two visits of the
+walkthrough. Count them on a larger library, compare cold and warm visits over five runs, and keep only bounded
+requests that do not slow the journey or cut full lists.
 
-**Done when:** the 3.2 checks in the [roadmap](roadmap.md#next-up) pass, and the walkthrough's *come back later*
-step needs no scrolling at either width.
+**Done when:** the 3.5 checks in the roadmap pass, with request counts, bytes and median time recorded.
 
 ## Deferred
 
