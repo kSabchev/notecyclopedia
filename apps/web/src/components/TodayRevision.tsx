@@ -11,7 +11,7 @@ import { ErrorNote } from './ui'
  * Today's tasks from your revision plans, on the home page, ticked off in place. Hidden when no plan has a task
  * today or anything to catch up.
  */
-export function TodayRevision() {
+export function TodayRevision({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const today = useQuery({ queryKey: studyKeys.today, queryFn: api.study.today })
@@ -39,7 +39,7 @@ export function TodayRevision() {
   return (
     <section
       aria-labelledby="h-today-revision"
-      className="flex flex-col gap-3 rounded-[14px] border border-line bg-surface p-5"
+      className={`flex min-w-0 flex-col gap-3 rounded-[14px] border border-line bg-surface p-5 ${className}`}
     >
       <h2 id="h-today-revision" className="m-0 flex items-center gap-2 text-lg font-bold">
         <CalendarIcon className="text-accent" />

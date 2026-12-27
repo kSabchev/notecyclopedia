@@ -28,6 +28,12 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 ### Added
 
+- *Continue reading* at the top of Home: the page you opened last, opening at the heading you were reading, with
+  today's revision beside it. The other pages you opened stay under *Where was I*. On a phone the title is smaller so
+  the card is on the first screen, and empty *AI sessions*, *Topics you asked about* and *Pinned formulas* are no
+  longer shown.
+- *No text found* on an upload that was read but has no text, such as scanned slides, instead of *Indexed*, with why
+  search and the AI cannot use it. It offers no wiki article, which could not be drafted from it.
 - *The lecture's tools* on lecture pages: the original, *Practise* for the lecture and its calculators stay at the top
   of the screen while you read, so comparing with the slides or trying a problem no longer means scrolling away from
   the passage. Headings reached through a link stop below them.

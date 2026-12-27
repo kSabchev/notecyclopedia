@@ -52,8 +52,6 @@ export const shell = {
     sessions: 'AI sessions',
     topics: 'Topics you asked about',
     noViewed: 'Pages you open appear here.',
-    noSessions: 'Your questions to the AI appear here.',
-    noTopics: 'Pages your answers came from appear here.',
     asked_one: '{{count}} question',
     asked_other: '{{count}} questions',
     opened: 'opened {{when}}',

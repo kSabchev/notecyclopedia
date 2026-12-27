@@ -15,6 +15,7 @@ import { FilePreview, isTextPreviewable } from '../components/FilePreview'
 import { TrashIcon } from '../components/Icons'
 import { CourseSetup } from '../components/NewCourse'
 import { Skeleton, SkeletonList, Spinner, usePageTitle } from '../components/feedback'
+import { FileStatusLabel } from '../components/files/FileStatusLabel'
 import { LectureMark } from '../components/files/LectureMark'
 import { useArticleDraft } from '../components/files/useArticleDraft'
 import { Empty, ErrorNote, FileBadge, btn, inputCls } from '../components/ui'
@@ -207,6 +208,10 @@ export function Files() {
                         {f.name}
                       </a>
                       {f.error && <div className="text-xs text-danger">{f.error}</div>}
+                      {/* Said under the name too: on a phone the status column is off to the side. */}
+                      {f.noText && (
+                        <div className="max-w-md text-xs text-danger">{t('files.noTextHint')}</div>
+                      )}
                       <LectureMark file={f} courses={editable} />
                       {!!f.articles?.length && (
                         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
@@ -225,14 +230,16 @@ export function Files() {
                     </td>
                     <td className="py-3 text-muted">{courseName(f.courseId)}</td>
                     <td className="py-3 font-mono text-xs text-muted">{bytes(f.size)}</td>
-                    <td
-                      className={`py-3 text-xs font-semibold ${f.status === 'indexed' ? 'text-ok' : f.status === 'failed' ? 'text-danger' : 'text-muted'}`}
-                    >
-                      {t(`files.status.${f.status}`)}
+                    <td className="py-3">
+                      <FileStatusLabel
+                        file={f}
+                        className={`text-xs font-semibold ${f.status === 'indexed' ? 'text-ok' : f.status === 'failed' ? 'text-danger' : 'text-muted'}`}
+                      />
                     </td>
                     <td className="py-3 text-muted">{timeAgo(f.createdAt)}</td>
                     <td className="py-3 pr-3 text-right">
                       {f.status === 'indexed' &&
+                        !f.noText &&
                         canDraftArticle(f.name) &&
                         editable.some((course) => course.id === f.courseId) && (
                           <button

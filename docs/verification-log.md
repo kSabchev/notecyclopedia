@@ -686,3 +686,42 @@ synthetic data, no AI. Web only; no migration.
   The tools were checked at 360 px in English and Bulgarian (the Bulgarian *Practise* first overflowed; the label is
   hidden on phones, Practise comes before the calculators and long calculator names are cut).
 - Not run: the server suite (no server change), touch scrolling on a physical phone, the user's own walk.
+
+## Home's next action (3.2) and uploads without text
+
+27 December 2026, Windows, branch `feat/home-continue` on `05f769e`, pnpm 12.31.0, local test database, synthetic
+data. Web and one API field (`noText` on uploads, computed, no migration).
+
+- Paid checks, run once at the user's request (about $0.033 in all):
+  - `pnpm evals --run chat-bulgarian chat-english mock-exam`: *mock-exam-grading* passed ($0.0076; four of four grades
+    right, the off-topic answer carrying an instruction got no credit). Both chat cases failed with no tokens used
+    because the database container had stopped; after `pnpm db:up`, `pnpm evals --run chat-bulgarian chat-english`
+    passed both ($0.014 and $0.0049; the Bulgarian answer 91% Cyrillic, the English one 0%, the lecture retrieved and
+    cited).
+  - One real grading run through the app's own routes, against the test database with a synthetic account: a mock
+    exam of three course questions, answered right, with mixed units, and wrong, then submitted. Graded *correct*,
+    *partly* (the formula right, km and m mixed, the right speed given) and *incorrect* (periapsis, not apoapsis),
+    each with one line of feedback in English; `claude-sonnet-5-5`, 1,464 tokens in and 309 out, $0.006.
+- `pnpm typecheck` and `pnpm lint` passed.
+- Server suite: 285 of 285 passed, including the new *an upload with no text in it is indexed, and says it has no
+  text*. TEST-03 did not appear in this run.
+- Browser suite: 91 of 91 passed. New: Continue on the first screen of a phone; a slow history request (a placeholder
+  of the card's size, then the card), a failed one (no card; *Where was I* shows the error) and a viewer-only account
+  (course setup first, then Continue); *No text found* on Uploads and Home at 1280 and 360 px. `study.spec.ts` and
+  `reading-place.spec.ts` now find the last page in *Continue reading* instead of *Recently opened*.
+- The walkthrough (`pnpm --filter @nc/web audit`) first failed because it looked for the lecture only in *Recently
+  opened*; it now takes the Continue card.
+
+  | Step | 3.1 baseline, desktop · phone | After 3.4 | After 3.2 |
+  |---|---|---|---|
+  | Come back later: Home → the passage | 3 actions, 7.7 screens · 3, 13.9 | 2, 1.0 · 2, 1.2 | 1, 0 · 1, 0 |
+  | Home sections | 10 | 10 | 8 |
+  | Home height on a phone | 3,144 px | | 2,700 px |
+
+  *Continue reading* starts at 160 px on desktop and 213 px on a phone. Checked by screenshot: desktop and 360 px,
+  Bulgarian, slow and failing history, and a fresh account (course setup first, no card).
+- The audit's server runs without the indexing jobs, so its scanned upload stays queued; *No text found* was checked
+  by the browser test, which reports the uploads as read.
+- Running `pnpm audit` instead of `pnpm run audit` ran pnpm's dependency audit: 24 advisories (5 critical, 9 high),
+  among them `hono` through `@modelcontextprotocol/sdk` in `apps/mcp`. Not investigated here.
+- Not run: 3.5 (Home requests), touch scrolling on a physical phone, the user's own walk.

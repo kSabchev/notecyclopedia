@@ -275,7 +275,11 @@ function LectureCard({
   const articles = original.articles ?? []
   const parts = pages.filter((p) => p.type !== 'seminar' && !articles.some((a) => a.id === p.id))
   const canDraft =
-    article && !articles.length && original.status === 'indexed' && canDraftArticle(original.name)
+    article &&
+    !articles.length &&
+    original.status === 'indexed' &&
+    !original.noText &&
+    canDraftArticle(original.name)
   const problems = pages.filter((p) => p.type === 'seminar')
   const showQuiz = !!quiz && pages.length > 0 && (quiz.ai || !!quiz.stats?.saved)
   /** A list folded after {@link SHOWN} items, the rest behind "N more". */

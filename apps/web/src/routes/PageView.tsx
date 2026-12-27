@@ -17,6 +17,7 @@ import { type HelpKind, type HelpTarget, SelectionHelp } from '../components/Rea
 import { SaveOffline } from '../components/SaveOffline'
 import { loadKatex } from '../components/Tex'
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
+import { FileStatusLabel } from '../components/files/FileStatusLabel'
 import { Bibliography } from '../components/page/Bibliography'
 import { LectureTools } from '../components/page/LectureTools'
 import { MoveToCourse } from '../components/page/MoveToCourse'
@@ -343,7 +344,7 @@ export function PageView() {
                 >
                   {f.name}
                 </button>
-                <span className="text-xs text-muted">{t(`files.status.${f.status}`)}</span>
+                <FileStatusLabel file={f} />
                 <a href={api.files.url(f.id)} className="text-sm font-semibold">
                   {t('files.download')}
                 </a>

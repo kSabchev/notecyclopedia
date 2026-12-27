@@ -275,6 +275,9 @@ export const notes = {
     uploadReceipt: 'Uploaded {{names}}',
     formats: 'PDF · PPTX · DOCX · MATLAB (.m, .mlx, .mat) · PNG/JPG · TXT/MD/CSV',
     status: { uploaded: 'Queued', processing: 'Reading…', indexed: 'Indexed', failed: 'Failed' },
+    noText: 'No text found',
+    noTextHint:
+      'No text could be read from this file, as with scanned pages or photos of slides. Search, the AI and article drafts cannot use it; you can still open it.',
     course: 'Upload to course',
     none: 'No files uploaded yet.',
     search: 'Search uploads',

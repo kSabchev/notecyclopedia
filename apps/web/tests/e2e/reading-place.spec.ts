@@ -71,10 +71,11 @@ test('continue reading at the heading where you left off', async ({ page }) => {
   await page.waitForTimeout(3500)
   expect(await placeOnHome(page, lecture.id)).toBe(PASSAGE)
 
-  // Home: the card says where, and opens the page there.
+  // Home: Continue, at the top, says where, and opens the page there.
   const card = page
-    .getByRole('list', { name: 'Recently opened' })
+    .getByRole('region', { name: 'Continue reading' })
     .getByRole('link', { name: /The two-body problem/ })
+  await expect(card).toBeInViewport()
   await expect(card).toContainText(`Continue at “${PASSAGE}”`)
   await card.click()
   await screenReady(page, '/pages/$pageId')

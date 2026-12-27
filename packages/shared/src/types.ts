@@ -81,6 +81,11 @@ export interface FileAsset {
   size: number
   status: FileStatus
   error: string | null
+  /**
+   * Read, but no text was found in it: a scanned PDF or a photo of slides. Search, the AI and article drafts cannot use
+   * it until it has text.
+   */
+  noText: boolean
   /** Set when this upload is the original of a lecture of its course (one per lecture number). */
   lectureNumber: number | null
   createdAt: string

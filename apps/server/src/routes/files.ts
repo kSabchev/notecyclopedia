@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { unlink } from 'node:fs/promises'
 import path from 'node:path'
 import { canDraftArticle } from '@nc/shared'
-import { and, asc, desc, eq, ilike, inArray, isNotNull } from 'drizzle-orm'
+import { and, asc, desc, eq, ilike, inArray, isNotNull, sql } from 'drizzle-orm'
 import { type Request, type RequestHandler, Router } from 'express'
 import multer from 'multer'
 import { z } from 'zod'
@@ -46,6 +46,11 @@ const publicCols = {
   size: schema.files.size,
   status: schema.files.status,
   error: schema.files.error,
+  // Indexed with nothing in it: it was read, but it has no text (scanned pages), so it is no use to search or AI.
+  noText:
+    sql<boolean>`(${schema.files.status} = 'indexed' and coalesce(${schema.files.text}, '') !~ '[^[:space:]]')`.as(
+      'no_text',
+    ),
   lectureNumber: schema.files.lectureNumber,
   createdAt: schema.files.createdAt,
 }
