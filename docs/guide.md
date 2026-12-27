@@ -151,6 +151,9 @@ shows only the gist.
 
 Pages, lectures, exam-prep tasks, calculators and courses link to one another:
 
+- **The lecture's tools** (at the top of a lecture page, and staying there as you read): the lecture's **Original**
+  (opens in a new tab, so your place stays), **Practise** for that lecture, and up to two of its calculators. On a
+  phone they sit under the header. A page without a lecture, original or calculator shows none.
 - **Connected** (beside a page, and under a calculator): the lecture and its original, the lecture's other pages, the
   calculators tagged with it or made from the page, and the tasks of your active exam plans that point at the page, the
   lecture or the calculator.

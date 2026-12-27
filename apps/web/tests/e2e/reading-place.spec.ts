@@ -29,6 +29,9 @@ const placeOnHome = async (page: Page, id: string) => {
 
 // No AI: where the student reads is remembered by heading, after they stay there a moment.
 test('continue reading at the heading where you left off', async ({ page }) => {
+  // A long journey with about 7 s of deliberate waiting (the reading dwell, and checking that a quick visit does not
+  // count). Alone it takes about 18 s; under a loaded machine it passed 30 s.
+  test.slow()
   await page.goto('/login')
   await page.getByRole('button', { name: 'Create account' }).click()
   await page.getByLabel('Name').fill('Reader')

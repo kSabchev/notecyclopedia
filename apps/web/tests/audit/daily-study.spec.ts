@@ -123,7 +123,19 @@ async function screensAway(page: Page, target: Locator) {
   const box = await target.boundingBox()
   const vh = page.viewportSize()?.height ?? 800
   if (!box) return Number.NaN
-  if (box.y >= 0 && box.y < vh) return 0
+  // Under the sticky header or the lecture's tools (sticky and above it, across its width) is not on screen.
+  const { covered, inside } = await target.evaluate((t) => {
+    const r = t.getBoundingClientRect()
+    const bars = [...document.querySelectorAll<HTMLElement>('header, nav')].filter((e) => {
+      const b = e.getBoundingClientRect()
+      return getComputedStyle(e).position === 'sticky' && b.top < 200 && b.left < r.right && b.right > r.left
+    })
+    return {
+      covered: Math.max(0, ...bars.map((e) => e.getBoundingClientRect().bottom)),
+      inside: bars.some((e) => e.contains(t)),
+    }
+  })
+  if (box.y >= (inside ? 0 : covered - 2) && box.y < vh) return 0
   return Math.round((Math.abs(box.y) / vh) * 10) / 10
 }
 
@@ -316,7 +328,7 @@ async function walk(browser: Browser, vp: ViewportName) {
   await page.mouse.move(size.width / 2, size.height / 2)
   await page.mouse.wheel(0, 300)
   // The passage's heading near the top of the screen, its text below: reading section 9.
-  await passage.evaluate((h) => window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 80))
+  await passage.evaluate((h) => h.scrollIntoView({ block: 'start' }))
   const readingY = await page.evaluate(() => scrollY)
   await page.waitForTimeout(4000)
   record({
@@ -333,7 +345,13 @@ async function walk(browser: Browser, vp: ViewportName) {
   await shot('passage')
 
   // 4. Compare with the original slides.
-  const original = page.getByRole('link', { name: /^Original:/ }).first()
+  // The lecture's tools at the top of the screen, when the page has them (Phase 3.4); else the links in the page.
+  const tools = page.getByRole('navigation', { name: /^This lecture/ })
+  const fromTools = async (name: string | RegExp) => {
+    const link = tools.getByRole('link', { name })
+    return (await link.count()) && (await screensAway(page, link.first())) === 0 ? link.first() : null
+  }
+  const original = (await fromTools(/^Original/)) ?? page.getByRole('link', { name: /^Original:/ }).first()
   const originalAway = await screensAway(page, original)
   const before = page.url()
   const href = (await original.getAttribute('href')) ?? ''
@@ -341,7 +359,7 @@ async function walk(browser: Browser, vp: ViewportName) {
   const head = await page.request.get(href)
   // Headless Chromium downloads PDFs instead of showing them, so the tab itself is not opened here.
   const notes4 = [
-    `original link ${originalAway === 0 ? 'on screen' : `${originalAway} screens away (page header only)`}`,
+    `original link ${originalAway === 0 ? 'on screen' : `${originalAway} screens away (page header only)`}${(await tools.count()) ? ' (lecture tools)' : ''}`,
     `target=${target}; ${head.headers()['content-type']}; ${head.headers()['content-disposition'] ?? 'no disposition'}`,
   ]
   notes4.push(`same URL: ${page.url() === before}; the page stays open behind the new tab`)
@@ -358,10 +376,12 @@ async function walk(browser: Browser, vp: ViewportName) {
   await page.evaluate((y) => window.scrollTo(0, y), readingY)
 
   // 5. Try a related problem: the lecture's calculator, from the page.
-  const calcLink = page
-    .getByRole('region', { name: /Connected/ })
-    .getByRole('link', { name: 'Circular speed' })
-    .first()
+  const calcLink =
+    (await fromTools('Circular speed')) ??
+    page
+      .getByRole('region', { name: /Connected/ })
+      .getByRole('link', { name: 'Circular speed' })
+      .first()
   const calcAway = await screensAway(page, calcLink)
   m = apiMeter(page)
   t0 = Date.now()

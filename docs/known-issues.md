@@ -16,7 +16,9 @@ under *Fixed*, with the evidence in the [verification log](verification-log.md).
 - **TEST-01.** The [51-file upload fixture](../apps/web/tests/e2e/small-fixes.spec.ts) now sends four requests
   (median 41.1 s down to 9.3 s). One exam scope timeout happened during a concurrent build; the
   [isolated and full retries](verification-log.md#phase-1-verification-and-presentation) passed. The cause is
-  unconfirmed.
+  unconfirmed. On 27 December 2026, after a Docker restart, the full suite took 2.5 min instead of 1.2 and three
+  different tests timed out in each of four runs, on `main` too (`references`, `plan-study`, `mock-exam`,
+  `lectures-links`, `reading-place`); each passed alone.
 
 - **TEST-03.** `contract.integration.test.ts` and `files.integration.test.ts` both start background jobs, each with
   its own temporary upload folder, on one job queue in the test database. Run together, a worker can take the other

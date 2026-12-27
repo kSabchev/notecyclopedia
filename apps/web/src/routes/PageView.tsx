@@ -18,6 +18,7 @@ import { SaveOffline } from '../components/SaveOffline'
 import { loadKatex } from '../components/Tex'
 import { SkeletonPage, Spinner, usePageTitle } from '../components/feedback'
 import { Bibliography } from '../components/page/Bibliography'
+import { LectureTools } from '../components/page/LectureTools'
 import { MoveToCourse } from '../components/page/MoveToCourse'
 import { PageHistory } from '../components/page/PageHistory'
 import { Prerequisites } from '../components/page/Prerequisites'
@@ -271,6 +272,9 @@ export function PageView() {
           </div>
         </div>
 
+        {tab === 'read' && !presentation.active && (
+          <LectureTools courseId={p.courseId} lectureNumber={p.lectureNumber} pageId={p.id} />
+        )}
         {tab === 'read' && (
           <div ref={reading} data-handout-body className={presentation.active ? 'presentation' : undefined}>
             {presentation.active ? (

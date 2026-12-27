@@ -658,3 +658,31 @@ Migration `0041_reading_place` adds one nullable column to `page_visits`.
   (connection refused). After `pnpm db:up`: 281 of 284 passed; the 3 failures are [TEST-03](known-issues.md).
 - Browser: all 87 passed.
 - CI now takes the pnpm version from `packageManager` instead of pinning 10.28.0 in the workflow.
+
+## The lecture's tools (3.4)
+
+27 December 2026, Windows, branch `feat/lecture-tools-in-reach` on `16afb96`, pnpm 12.31.0, local test database,
+synthetic data, no AI. Web only; no migration.
+
+- `pnpm typecheck` and `pnpm lint` passed (lint first failed on the formatting of the new test, fixed).
+- Browser: the new `lecture-tools.spec.ts` passed. It first failed at phone width because it scrolled past the
+  article into the side column, which on a phone follows the article and has its own links; it now scrolls to the
+  end of the article.
+- Full browser suite: three failures in each of four runs, different tests each time, all timeouts, and the same on
+  `main` (`16afb96`) under the same conditions ([TEST-01](known-issues.md)). `reading-place.spec.ts` (from 3.3)
+  failed in every full run at Playwright's 30 s limit; it takes about 18 s alone, 7 s of it deliberate waiting. It is
+  now marked `test.slow()`. After that, the full suite passed 88 of 88.
+- The database container had stopped again, then Docker itself; both were started before the runs.
+- Walkthrough rerun (`pnpm --filter @nc/web audit`). A heading under a sticky bar now counts as off screen, and the
+  passage is placed as a heading link places it.
+
+  | Step | 3.1 baseline, desktop · phone | After 3.3 | After 3.4 |
+  |---|---|---|---|
+  | Compare the original | 4 actions, 12 screens · 4, 23.8 | unchanged | 2, 0 · 2, 0 |
+  | Try a related problem (to answering) | 5, 5.3 · 5, 14 | unchanged | 4, 0 · 4, 0 |
+  | Back to the passage | 2, 6.4 · 2, 12.9 | 2, 0 · 2, 0 | 1, 0 · 1, 0 |
+  | Come back later: Home → the passage | 3, 7.7 · 3, 13.9 | 2, 1.0 · 2, 1.2 | 2, 1.0 · 2, 1.2 |
+
+  The tools were checked at 360 px in English and Bulgarian (the Bulgarian *Practise* first overflowed; the label is
+  hidden on phones, Practise comes before the calculators and long calculator names are cut).
+- Not run: the server suite (no server change), touch scrolling on a physical phone, the user's own walk.
