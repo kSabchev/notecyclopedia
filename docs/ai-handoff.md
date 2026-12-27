@@ -5,15 +5,14 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 
 ## Snapshot
 
-**Last updated:** 26 December 2026.
-**Objective:** Phase 3, daily study. 3.3 (continue at the passage) is done locally; next is 3.4.
+**Last updated:** 27 December 2026.
+**Objective:** Phase 3, daily study. 3.3 and pnpm 12 are merged; 3.4 (the lecture's tools) is done locally.
 
-**Branch and PRs.** [#89](https://github.com/kSabchev/notecyclopedia/pull/89) (the plan and the 3.1 baseline) is
-merged; `main` is at `b6a29cc`. Branch `feat/resume-at-passage` holds 3.3, uncommitted, with migration
-`0041_reading_place`. Run `pnpm db:migrate` after pulling it.
+**Branch and PRs.** `main` is at `16afb96` (#90 and #91 merged). Branch `feat/lecture-tools-in-reach` holds 3.4,
+uncommitted, web only, no migration. pnpm 12.31.0 is required since #91.
 
-**Checks:** see the [verification log](verification-log.md#continue-at-the-passage-33). New flaky pair in the server
-tests: [TEST-03](known-issues.md).
+**Checks:** see the [verification log](verification-log.md#the-lectures-tools-34). The browser suite times out on a
+loaded machine, on `main` too ([TEST-01](known-issues.md)).
 
 ## Known failures and assumptions
 
@@ -42,12 +41,12 @@ These do not block the Phase 3 walkthrough. Paid calls require explicit approval
 
 ## Next task
 
-**3.4 Keep the lecture's tools in reach** ([P3-02](audits/phase-3-daily-study-baseline.md#p3-02--the-lectures-tools-are-far-from-where-the-student-reads-high)).
-The original, the calculator and *Practise* are 5–25 screens from the passage. Then 3.2, the "no text found" note
-on uploads, and 3.5.
+**3.2 One Continue at the top of Home** ([P3-03](audits/phase-3-daily-study-baseline.md#p3-03--home-buries-continue-under-four-other-sections-medium)).
+*Where was I* is still about a screen down (1.0 desktop, 1.2 phone), the last screen in the Phase 3 goal. Home must
+not gain sections. Then the "no text found" note on uploads and 3.5.
 
-**Done when:** the 3.4 checks in the [roadmap](roadmap.md#next-up) pass, and the walkthrough shows *compare the
-original* and *try a related problem* without scrolling away from the passage.
+**Done when:** the 3.2 checks in the [roadmap](roadmap.md#next-up) pass, and the walkthrough's *come back later*
+step needs no scrolling at either width.
 
 ## Deferred
 

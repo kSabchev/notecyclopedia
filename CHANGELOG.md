@@ -28,6 +28,9 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 ### Added
 
+- *The lecture's tools* on lecture pages: the original, *Practise* for the lecture and its calculators stay at the top
+  of the screen while you read, so comparing with the slides or trying a problem no longer means scrolling away from
+  the passage. Headings reached through a link stop below them.
 - *Continue at …*: a page remembers the heading you were reading under, once you stay there a few seconds. *Where was
   I* on Home opens the page at that heading. Opened any other way, without a link to another heading, the page offers
   one tap back to it. The place is your own and is forgotten when the heading is removed. No AI.

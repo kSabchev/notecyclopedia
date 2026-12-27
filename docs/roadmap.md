@@ -47,7 +47,7 @@ try a related problem and return to the passage without searching. Keep the whol
       reader's place. Prefer a stable heading or block. Reopen after a restart on the same device, then
       repeat after editing or deleting the block. Explicit source links must win over remembered position.
       Fall back to the page when the block disappears. Switching accounts or losing access must hide history.
-- [ ] **3.4 Keep the lecture in context.** Use existing lecture, source, calculator and Practise links.
+- [x] **3.4 Keep the lecture in context.** Use existing lecture, source, calculator and Practise links.
       Fill only gaps found in 3.1. Verify the round trip in the goal above, including Back, and repeat
       without a PDF or calculator. Prototype a split view only if switching views still impedes comparison.
 - [ ] **3.5 Measure Home requests.** Compare cold and warm visits and the next full list visit using

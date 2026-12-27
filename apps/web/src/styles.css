@@ -119,12 +119,13 @@
 }
 
 /* Reading typography for wiki pages and the editor */
-/* A heading reached through a reference: below the sticky header, and briefly highlighted. */
+/* A heading reached through a reference: below the sticky header and the lecture's tools (about 53 px), and
+   briefly highlighted. */
 .prose-nc h2[id],
 .prose-nc h3[id] {
-  scroll-margin-top: 24px;
+  scroll-margin-top: 4.75rem;
   @media (width < 48rem) {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: 8.5rem;
   }
 }
 .prose-nc .term-flash {
