@@ -7,3 +7,14 @@ allowBuilds:
   '@biomejs/biome': false
   esbuild: true
   tesseract.js: false
+# remark-math and rehype-katex ask for KaTeX 0.16, which has a known flaw (fixed in 0.18.2) and would be a second copy
+# beside the app's own 0.19: they use the app's.
+overrides:
+  katex: ^0.19.0
+  # Newer majors of what three dependencies ask for, past known flaws; each keeps the API its parent uses.
+  # archiver's readdir-glob (backups) uses only the Minimatch class.
+  readdir-glob>minimatch: ^11.0.8
+  # rehype-katex, through hast-util-from-html, uses only parse and parseFragment.
+  hast-util-from-html>parse5: ^8.1.1
+  # drizzle-kit's deprecated loader uses only transformSync.
+  '@esbuild-kit/core-utils>esbuild': ^0.25.12

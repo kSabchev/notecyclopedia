@@ -60,6 +60,11 @@ export type CalculatorIssue =
   | { type: 'unused'; key: string; label: string }
   /** An input that is a physical constant (such as μ): nobody changes it per problem, so it belongs in constants. */
   | { type: 'constant-input'; key: string; label: string }
+  /**
+   * `%` followed by `+` or `-`, as in `r% + 1`: read as the remainder of `r` divided by `+1`, not as a percentage plus 1
+   * (math.js 15 changed this). Brackets settle it either way.
+   */
+  | { type: 'percent'; key: string; label: string }
   | {
       type: 'units'
       key: string
@@ -145,6 +150,16 @@ function formulaScale(node: MathNode, scales: Map<string, number>): number | und
 }
 
 /** The symbols a formula uses. */
+/** A remainder whose divisor is a bare signed term: `a % -b` or `a% + b`, written without brackets. */
+function signedRemainder(node: MathNode): boolean {
+  if (node.type !== 'OperatorNode' || (node as OperatorNode).fn !== 'mod') return false
+  const divisor = (node as OperatorNode).args[1]
+  return (
+    divisor?.type === 'OperatorNode' &&
+    ['unaryMinus', 'unaryPlus'].includes((divisor as OperatorNode).fn as string)
+  )
+}
+
 function symbolsOf(node: MathNode): string[] {
   return node
     .filter((n: MathNode) => n.type === 'SymbolNode')
@@ -174,6 +189,8 @@ export function findIssues(spec: CalculatorSpec, rules: readonly ConstantRule[] 
       issues.push({ type: 'constant-input', key: input.key, label: input.label })
   for (const key of Object.keys(spec.constants ?? {}))
     if (!used.has(key)) issues.push({ type: 'unused', key, label: spec.constantMetadata?.[key]?.name ?? key })
+  for (const { out, node } of formulas)
+    if (node.filter(signedRemainder).length) issues.push({ type: 'percent', key: out.key, label: out.label })
 
   // Units: evaluate again with every value carrying its unit. Values with an unknown unit, and everything
   // computed from them, are skipped rather than guessed.

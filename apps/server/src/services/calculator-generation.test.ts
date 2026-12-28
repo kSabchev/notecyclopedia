@@ -73,7 +73,7 @@ test('only the invalid calculators are sent back to be fixed', async () => {
   )
   const retry = lastToolResults(claude.requests[1] as Anthropic.MessageCreateParamsNonStreaming)
   assert.match(retry, /Saved \\"Circular speed\\"/)
-  assert.match(retry, /Invalid calculator: outputs: Required/)
+  assert.match(retry, /Invalid calculator: outputs: Invalid input: expected array, received undefined/)
 })
 
 test('a fixed calculator sent again replaces the earlier version', async () => {
@@ -100,7 +100,7 @@ test('keeps the valid calculators and reports the ones that stay invalid', async
     made.calculators.map((c) => c.name),
     ['Circular speed'],
   )
-  assert.match(made.failed[0] ?? '', /outputs: Required/)
+  assert.match(made.failed[0] ?? '', /outputs: Invalid input: expected array, received undefined/)
 })
 
 test('a cut-off reply is explained to Claude, and a lasting failure names the cause', async () => {
@@ -111,7 +111,7 @@ test('a cut-off reply is explained to Claude, and a lasting failure names the ca
   ])
   await assert.rejects(
     generateCalculators('one problem', 'user', undefined, claude.create),
-    /could not produce a valid calculator: outputs: Required/,
+    /could not produce a valid calculator: outputs: Invalid input: expected array, received undefined/,
   )
   assert.match(
     lastToolResults(claude.requests[1] as Anthropic.MessageCreateParamsNonStreaming),

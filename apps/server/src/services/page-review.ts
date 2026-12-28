@@ -49,12 +49,12 @@ const reviewNodeSchema: z.ZodType<{
       'hardBreak',
     ]),
     text: z.string().max(10_000).optional(),
-    attrs: z.record(z.unknown()).optional(),
+    attrs: z.record(z.string(), z.unknown()).optional(),
     marks: z
       .array(
         z.object({
           type: z.enum(['bold', 'italic', 'strike', 'code', 'link']),
-          attrs: z.record(z.unknown()).optional(),
+          attrs: z.record(z.string(), z.unknown()).optional(),
         }),
       )
       .max(20)

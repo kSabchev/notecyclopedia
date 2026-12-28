@@ -101,6 +101,8 @@ export const calculators = {
       unused: '{{label}} ({{key}}) is not used in any formula.',
       constantInput:
         '{{label}} ({{key}}) is a physical constant, not a value you change per problem: make it a constant.',
+      percent:
+        '{{label}}: “%” followed by + or − is read as a remainder, so 5% + 1 is 5 mod 1. For a percentage write (5%) + 1; for a remainder, x % (−y).',
       units: '{{label}}: the formula gives {{actual}}, but the unit is {{expected}}.',
       unitsNone: '{{label}}: the formula gives {{actual}}, but no unit is set.',
       unitsPlain: '{{label}}: the formula gives a plain number, but the unit is {{expected}}.',

@@ -141,6 +141,30 @@ test('a calculator is checked automatically, and an AI correction is edited and 
   await page.screenshot({ path: test.info().outputPath('scale.png') })
   await page.setViewportSize({ width: 1366, height: 800 })
 
+  // "%" followed by + or − is a remainder since math.js 15: the checks say so and how to write either meaning.
+  const percent = await page.request.post('/api/calculators', {
+    data: {
+      spec: {
+        version: 1,
+        name: 'Growth factor',
+        inputs: [{ key: 'rate', label: 'Rate', default: 5 }],
+        outputs: [{ key: 'f', label: 'Factor', expr: 'rate% + 1' }],
+      },
+    },
+  })
+  expect(percent.ok()).toBe(true)
+  await page.goto(`/calculators/${(await percent.json()).id}`)
+  const percentNote = page
+    .getByRole('region', { name: 'Automatic checks' })
+    .getByText('Factor: “%” followed by + or − is read as a remainder, so 5% + 1 is 5 mod 1.', {
+      exact: false,
+    })
+  await expect(percentNote).toBeVisible()
+  await page.setViewportSize({ width: 360, height: 800 })
+  await percentNote.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await page.screenshot({ path: test.info().outputPath('percent.png') })
+  await page.setViewportSize({ width: 1366, height: 800 })
+
   const created = await page.request.post('/api/calculators', { data: { spec } })
   const { id } = (await created.json()) as { id: string }
 

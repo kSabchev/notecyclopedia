@@ -122,6 +122,8 @@ mistake notebook and an exam readiness score until students demonstrate a need.
 
 - [ ] **Package tests under Windows Application Control:** they ran on Windows on 23 December 2026, and the
       [Docker and WSL steps](development.md#package-tests-in-docker-or-wsl) are written. Confirm them once on Windows.
+- [ ] **Dependency advisories in CI.** `pnpm audit` is clean as of 28 December 2026. Fail CI on new high or critical
+      advisories (`pnpm audit --audit-level high`), so they are handled as they appear rather than in batches.
 
 ### Reuse
 

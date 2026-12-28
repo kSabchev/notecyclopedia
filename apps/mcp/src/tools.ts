@@ -38,10 +38,10 @@ export function createMcpServer(api: Api, opts: { appUrl?: string } = {}): McpSe
     title: string,
     description: string,
     shape: S,
-    run: (args: z.objectOutputType<S, z.ZodTypeAny>) => Promise<string>,
+    run: (args: z.output<z.ZodObject<S>>) => Promise<string>,
     { writes = false, destructive = false } = {},
   ) {
-    const handler = async (args: z.objectOutputType<S, z.ZodTypeAny>): Promise<ToolResult> => {
+    const handler = async (args: z.output<z.ZodObject<S>>): Promise<ToolResult> => {
       try {
         return { content: [{ type: 'text', text: await run(args) }] }
       } catch (error) {

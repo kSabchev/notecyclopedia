@@ -417,6 +417,8 @@ name, when any part of it has no finite value: `1 / 0`, `sqrt(-1)`, `x % 0`.
 
 - every formula evaluates with the default values;
 - every input and constant is used;
+- no `%` is followed directly by `+` or `−`: `5% + 1` is read as the remainder of 5 divided by 1. Write `(5%) + 1` for a
+  percentage, or `x % (−y)` for a remainder;
 - each formula's units give its result's unit (compared as SI dimensions, so `sqrt(mu / r)` with μ in km³/s² and r in
   km gives km/s). Inputs without a unit count as plain numbers, angles as numbers, and units the app does not know
   (`AU`, `%`) are not checked rather than guessed.

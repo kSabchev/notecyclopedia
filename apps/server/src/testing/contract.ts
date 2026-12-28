@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -128,7 +128,13 @@ export function loadContract(): Promise<Contract> {
     mkdirSync(dir, { recursive: true })
     const draft = `${file}.${process.pid}`
     writeFileSync(draft, JSON.stringify(contract))
-    renameSync(draft, file)
+    try {
+      renameSync(draft, file)
+    } catch (error) {
+      // Windows refuses the rename while another test file puts the same contract in place: theirs will do.
+      if (!existsSync(file)) throw error
+      rmSync(draft, { force: true })
+    }
     return contract
   })()
   return loaded

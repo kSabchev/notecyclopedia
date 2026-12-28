@@ -67,7 +67,7 @@ export function registerSaveTools({ api, tool, open, id, lectureArg, calculator 
       'Keys are identifiers; each output expr may use the inputs and earlier outputs (e.g. "sqrt(mu / r)").',
     ].join(' '),
     {
-      spec: z.record(z.unknown()).describe('The calculator spec (JSON object)'),
+      spec: z.record(z.string(), z.unknown()).describe('The calculator spec (JSON object)'),
       courseId: z.string().uuid().optional().describe('Tag it with a course (from list_courses)'),
       lecture: z.number().int().positive().optional().describe('Tag it with a lecture of that course'),
     },
@@ -98,7 +98,7 @@ export function registerSaveTools({ api, tool, open, id, lectureArg, calculator 
     {
       calculatorId: id('From find_calculators'),
       name: z.string().trim().min(1).max(200).optional().describe('A new name'),
-      spec: z.record(z.unknown()).optional().describe('The whole new spec (JSON object)'),
+      spec: z.record(z.string(), z.unknown()).optional().describe('The whole new spec (JSON object)'),
       courseId: z.string().uuid().nullable().optional().describe('Tag it with this course; null for none'),
       lecture: z
         .number()

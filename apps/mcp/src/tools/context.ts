@@ -8,7 +8,7 @@ export type ToolFn = <S extends z.ZodRawShape>(
   title: string,
   description: string,
   shape: S,
-  run: (args: z.objectOutputType<S, z.ZodTypeAny>) => Promise<string>,
+  run: (args: z.output<z.ZodObject<S>>) => Promise<string>,
   options?: { writes?: boolean; destructive?: boolean },
 ) => void
 
