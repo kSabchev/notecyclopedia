@@ -48,7 +48,7 @@ test('sends an invalid answer back once with what was wrong', async () => {
   const retry = JSON.stringify(claude.requests[1]?.messages.at(-1))
   assert.match(
     retry,
-    /Invalid answer answer: n: Number must be greater than 0\. Call answer again with the fix\./,
+    /Invalid answer answer: n: Too small: expected number to be >0\. Call answer again with the fix\./,
   )
   assert.match(retry, /"is_error":true/)
 })

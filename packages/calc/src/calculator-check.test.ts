@@ -41,6 +41,23 @@ describe('checkCalculator', () => {
     expect(checkCalculator(orbit)).toEqual([])
   })
 
+  it('flags % followed by + or -, which reads as a remainder, until brackets settle it', () => {
+    const withFormula = (expr: string): CalculatorSpec => ({
+      version: 1,
+      name: 'Interest',
+      inputs: [
+        { key: 'r', label: 'Rate', default: 5 },
+        { key: 'n', label: 'Count', default: 3 },
+      ],
+      outputs: [{ key: 'f', label: 'Factor', expr }],
+    })
+    const percent = (expr: string) => checkCalculator(withFormula(expr)).filter((i) => i.type === 'percent')
+    for (const expr of ['r% + 1', 'r% - 1', 'n % -r', '2 * (r% + 1)'])
+      expect(percent(expr), expr).toEqual([{ type: 'percent', key: 'f', label: 'Factor' }])
+    for (const expr of ['(r%) + 1', 'n % (-r)', '1 + r%', 'r% * n', 'n % r - 1', 'r / 100 + 1'])
+      expect(percent(expr), expr).toEqual([])
+  })
+
   it('flags a gravitational parameter given as an input, and turns it into a constant', () => {
     const asInput: CalculatorSpec = {
       ...orbit,

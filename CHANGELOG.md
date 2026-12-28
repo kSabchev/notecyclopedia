@@ -15,6 +15,15 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
   `0035_quiz_attempts` (daily suggestions), `0036_practice_results` (practice problem results),
   `0037_mock_exams` (mock exams), `0038_plan_scope` (the exam scope of a plan), `0039_feature_usage` (usage counts), `0040_past_exam_text` (the text
   of past exam problems) and `0041_reading_place` (where you were reading a page).
+- Run `pnpm install` for the dependency security updates: `pnpm audit` reports no known vulnerabilities. math.js 15,
+  zod 4 and Vitest 4 are new major versions; multer, Express's body-parser, better-auth, KaTeX, Vite, hono, seroval and
+  cross-spawn are updates within theirs. Overrides in `pnpm-workspace.yaml` give Markdown math the app's own KaTeX
+  0.19 and move parse5, minimatch and drizzle-kit's esbuild past their flaws.
+- Calculators: a formula with `%` followed directly by `+` or `-` now gives another value (`5% + 1` is the remainder
+  of 5 divided by 1). *Automatic checks* points out each one; see the
+  [ADR-010 addendum](docs/decisions.md#adr-010-one-meaning-for-a-formula).
+- Invalid requests: the `issues` of a 400 answer, and the problems sent back to Claude for a retry, use zod 4's wording
+  (`Invalid input: expected string, received number` rather than `Expected string, received number`).
 - Use pnpm 12 (`packageManager` in `package.json` is `pnpm@12.31.0`), then run `pnpm install`. Install scripts run
   only for the packages listed under `allowBuilds` in `pnpm-workspace.yaml`.
 - Run `pnpm install`: the shared code is now several packages. `pnpm --filter @nc/shared test` is now

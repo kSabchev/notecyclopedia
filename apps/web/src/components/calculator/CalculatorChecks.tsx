@@ -15,6 +15,7 @@ function IssueText({ issue }: { issue: CalculatorIssue }) {
   if (issue.type === 'unused') return <>{t('calc.check.unused', { label: issue.label, key: issue.key })}</>
   if (issue.type === 'constant-input')
     return <>{t('calc.check.constantInput', { label: issue.label, key: issue.key })}</>
+  if (issue.type === 'percent') return <>{t('calc.check.percent', { label: issue.label })}</>
   if (issue.actual === null) return <>{t('calc.check.unitsMixed', { label: issue.label })}</>
   if (issue.actual === '1')
     return <>{t('calc.check.unitsPlain', { label: issue.label, expected: issue.expected })}</>

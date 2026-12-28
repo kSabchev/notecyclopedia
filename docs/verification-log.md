@@ -725,3 +725,47 @@ data. Web and one API field (`noText` on uploads, computed, no migration).
 - Running `pnpm audit` instead of `pnpm run audit` ran pnpm's dependency audit: 24 advisories (5 critical, 9 high),
   among them `hono` through `@modelcontextprotocol/sdk` in `apps/mcp`. Not investigated here.
 - Not run: 3.5 (Home requests), touch scrolling on a physical phone, the user's own walk.
+
+## Dependency security updates
+
+28 December 2026, Windows, branch `chore/dependency-patches` on `562ff81`, pnpm 12.31.0, local test database,
+synthetic data, no AI.
+
+- `pnpm audit`: 24 advisories (5 critical, 9 high) before; **no known vulnerabilities** after.
+  - Within their major versions: multer 2.5.0, better-auth 1.7.32, Vite 8.4.6; in the lockfile body-parser 2.4.0,
+    seroval 1.9.10, cross-spawn 7.1.2, hono 4.13.28 and Vite 7.3.8.
+  - New majors: Vitest 4.1.12 (with `@vitest/coverage-v8`), zod 4.6.7 in every package, math.js 15.3.0.
+  - Overrides in `pnpm-workspace.yaml`, each checked against how its parent uses the package: KaTeX 0.19 for
+    remark-math and rehype-katex (one copy instead of two), minimatch 11 for archiver's readdir-glob (`Minimatch`
+    only), parse5 8 for hast-util-from-html (`parse`, `parseFragment`), esbuild 0.25 for drizzle-kit's deprecated
+    `@esbuild-kit` (`transformSync`).
+- Vitest 4 no longer brings Node's types: `@nc/calc` declares `@types/node` for its parity test. Coverage of the
+  packages is measured differently (branches 89.5% on Vitest 3, 83.7% on 4, against a floor of 83); the floors are
+  unchanged and pass.
+- zod 4: `z.record` takes its key schema; the MCP tools' argument type is `z.output<z.ZodObject<S>>`; issue paths may
+  hold symbols, which `issuesText` now writes instead of throwing (new test). Messages are worded differently; five
+  tests expected the old wording and were updated. No record is keyed by an enum, and no default sits inside an
+  optional field, the two changes that alter parsing silently.
+- math.js 15: its release notes list `%` precedence as the breaking change. 24 expressions compared on 14.9.1 and
+  15.3.0: the same except `5% + 1` (1.5, now 0) and `x % -y` (−2.93, now −2), and unit constants given more exactly
+  (acre, rod). The parity test passed in the app, JavaScript and Python (the workbook needs LibreOffice and was
+  skipped, as before). A new automatic check flags `%` followed by a bare sign (unit test; browser test at 1366 and
+  360 px). See the [ADR-010 addendum](decisions.md#adr-010-one-meaning-for-a-formula).
+- drizzle-kit with the esbuild override: `pnpm db:generate` found no schema changes. Backup tests (archiver) 9 of 9.
+- `pnpm typecheck`, `pnpm lint`, `pnpm --filter @nc/web build`, `pnpm docs:check` passed. `pnpm coverage` (as CI runs
+  it) passed: packages 263 passed and 1 skipped, server 285 of 285, MCP 10 of 10, every floor met.
+- Server suite failures on the way, none from the upgrades:
+  - 40 failures with `ECONNREFUSED`: the database container had stopped. Fixed with `pnpm db:up`.
+  - [TEST-03](known-issues.md) in four of seven runs. `files` and `contract` passed alone each time.
+  - `EPERM` in two tests: when the contract cache is rebuilt, test files racing to write it collide on Windows. The
+    loser now keeps the winner's identical file; a run from an empty cache passed.
+- Browser suite: every full run today failed 1 to 4 tests, always timeouts on `page.goto` near 30 s, different tests
+  each time, and the failed tests passed alone (30 of 30 calculator, plan, mock exam and reference runs on one worker).
+  `main` failed the same way. With the JSON reporter minutes apart, `main` took a median of 12.8 s per test (1,324 s
+  in all) and the branch 13.2 s (1,332 s); both failed 2. The last full run on the branch passed 91 of 91.
+  [TEST-01](known-issues.md) is worse on this machine today.
+- Real Claude, at the user's request: `pnpm evals --run mock-exam chat-english` passed both ($0.017). The grades were
+  right with zod 4 checking the answers (the off-topic answer with an instruction got no credit), and the English
+  question found the Bulgarian lecture and cited it.
+- Not run: a deployed production build, sign-in with a session from before the better-auth update, the workbook
+  parity comparison (no LibreOffice).

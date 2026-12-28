@@ -26,7 +26,7 @@ describe('issuesText', () => {
     const error = schema.safeParse({ a: 'x', b: { c: 1 }, d: 1, e: 'y' }).error
     if (!error) throw new Error('expected an error')
     expect(issuesText(error, 2)).toBe(
-      'a: Expected number, received string; b.c: Expected string, received number',
+      'a: Invalid input: expected number, received string; b.c: Invalid input: expected string, received number',
     )
     expect(issuesText(error).split('; ')).toHaveLength(4)
   })
@@ -34,7 +34,13 @@ describe('issuesText', () => {
   it('leaves out an empty path', () => {
     const error = z.string().safeParse(1).error
     if (!error) throw new Error('expected an error')
-    expect(issuesText(error)).toBe('Expected string, received number')
+    expect(issuesText(error)).toBe('Invalid input: expected string, received number')
+  })
+
+  it('writes a symbol in a path instead of failing', () => {
+    expect(issuesText({ issues: [{ path: ['a', Symbol('b'), 0], message: 'Wrong' }] })).toBe(
+      'a.Symbol(b).0: Wrong',
+    )
   })
 })
 

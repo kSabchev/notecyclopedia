@@ -170,6 +170,13 @@ sign of the divisor and has no value for zero; comparisons, `floor`, `ceil` and 
 an error where they showed a wrong one. Excel compares numbers at 15 digits by itself, so two values closer than that
 are equal there. Evidence: `formula-parity.test.ts`, 75 reference values and 400 random formulas in all four.
 
+*Addendum, 28 December 2026 (math.js 15):* math.js parses `%` followed by `+` or `-` as a remainder, where 14 read a
+percentage: `5% + 1` is now `5 mod 1`, which is 0, not 1.5, and `x % -y` is the remainder of `x` divided by `-y`, not
+`x% - y`. The exports follow math.js's parse, so all four still agree; a saved formula written that way gives another
+value. Upgrading was required for two flaws in the parser that could run code. Rather than rewrite saved formulas,
+*Automatic checks* flags every `%` followed by a bare sign, and brackets settle either meaning: `(5%) + 1` or
+`x % (-y)`. Every other use of `%` that was compared gives the same value on 14 and 15.
+
 ## ADR-011 Split the shared package, with subject packs on top
 
 Accepted 24 December 2026, at the user's request; supersedes ADR-001. `@nc/shared` had grown to hold the calculator

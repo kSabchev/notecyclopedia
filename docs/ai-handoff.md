@@ -5,38 +5,37 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 
 ## Snapshot
 
-**Last updated:** 27 December 2026.
-**Objective:** Phase 3, daily study. 3.3, 3.4 and pnpm 12 are merged; 3.2 and the *No text found* note are done
-locally.
+**Last updated:** 28 December 2026.
+**Objective:** Phase 3, daily study. 3.2, 3.3, 3.4 and the *No text found* note are merged (#93). Dependencies are
+updated locally: `pnpm audit` reports no known vulnerabilities.
 
-**Branch and PRs.** `main` is at `05f769e` (#92 merged). Branch `feat/home-continue` holds 3.2 and the upload note,
-uncommitted. No migration; uploads gain a computed `noText` field.
+**Branch and PRs.** `main` is at `562ff81`. Branch `chore/dependency-patches` holds math.js 15, zod 4, Vitest 4 and
+smaller updates, uncommitted, with a new calculator check for `%`. Run `pnpm install` after it merges.
 
-**Checks:** see the [verification log](verification-log.md#homes-next-action-32-and-uploads-without-text). The paid
-checks the user approved ran once and passed (about $0.033).
+**Checks:** see the [verification log](verification-log.md#dependency-security-updates).
 
 ## Known failures and assumptions
 
-- [TEST-01](known-issues.md): browser timeouts under a loaded machine. The cause is unconfirmed. Monitor CI.
+- [TEST-01](known-issues.md): browser timeouts under load; today every full run but one failed 1 to 4, on `main` too.
 - [TEST-03](known-issues.md): `contract` and `files` server tests can time out together (shared job queue).
+- A saved formula with `%` followed by `+` or `-` now gives another value; the automatic checks flag it
+  ([ADR-010 addendum](decisions.md#adr-010-one-meaning-for-a-formula)).
+- The local database container keeps stopping; start it with `pnpm db:up` before server tests.
 - The reading place is the heading under 35% of the window, kept after 3 s of the student's own scrolling.
-- Continue is the page opened last, with or without a reading place; pages only edited do not count.
 - A practice problem counts wrong at the first wrong step and right only when every step is right without hints
   (confirmed by the user, [ADR-007 addendum](decisions.md#adr-007-record-rating-attempts-per-course)).
 - Physical Android and iOS installation and offline launch are untested ([PHONE-01](known-issues.md)).
 - Ambiguous unit conversions in formulas still need human review ([SCI-03](known-issues.md)).
 - Per-user throttling and storage quotas are deferred until before shared hosting.
-- `pnpm audit` reports 24 dependency advisories (5 critical), among them `hono` under the MCP SDK. Not yet assessed.
 
 ## Decisions needed from the user
 
 Paid calls require explicit approval.
 
-1. **Phase 4 proposal pending confirmation.** Keep *Improving* / *Slipping* based on self-ratings
+1. **Your calculators with `%`:** open any calculator that uses a percentage; the checks name the ones to bracket.
+2. **Phase 4 proposal pending confirmation.** Keep *Improving* / *Slipping* based on self-ratings
    and show independent practice results separately.
-2. **Walk the 3.1 journey once with a real course** (no AI needed): open a long lecture from Home, read to a hard
-   passage, compare the original, try a related problem, go back, and come back later. Note where you lost your place.
-3. **Dependency advisories:** whether to look into the `pnpm audit` findings before Phase 3 continues.
+3. **Walk the 3.1 journey once with a real course** (no AI needed), noting where you lost your place.
 
 ## Next task
 

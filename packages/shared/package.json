@@ -17,6 +17,6 @@
     "@nc/format": "workspace:*",
     "@nc/orbit": "workspace:*",
     "@nc/study": "workspace:*",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   }
 }

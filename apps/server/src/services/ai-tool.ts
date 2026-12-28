@@ -24,7 +24,7 @@ export function fromSchema<T>(schema: z.ZodType<T>): (input: unknown) => ToolOut
  */
 export function invalidAnswer(
   operation: string,
-  error: { issues: { code: string; path: (string | number)[] }[] },
+  error: { issues: { code: string; path: PropertyKey[] }[] },
   message: string,
 ): never {
   log.error('invalid AI answer', {
