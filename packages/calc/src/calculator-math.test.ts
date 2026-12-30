@@ -61,7 +61,8 @@ describe('the calculator engine', () => {
       constantMetadata: { mu: { name: 'Gravitational parameter', symbol: 'μ', unit: 'km³/s²' } },
       outputs: [
         { key: 'v', label: 'Speed', unit: 'km/s', expr: 'sqrt(mu / r)' },
-        { key: 'T', label: 'Period', unit: 'min', expr: '2 * pi * r / v' },
+        // Seconds to minutes, written out: an explicit conversion the check accepts.
+        { key: 'T', label: 'Period', unit: 'min', expr: '2 * pi * r / v / 60' },
       ],
     })
     expect(findIssues(spec)).toEqual([])

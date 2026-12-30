@@ -769,3 +769,18 @@ synthetic data, no AI.
   question found the Bulgarian lecture and cited it.
 - Not run: a deployed production build, sign-in with a session from before the better-auth update, the workbook
   parity comparison (no LibreOffice).
+
+## SCI-03: written-out unit conversions
+
+Branch `feat/sci-03-conversions` from `80514c2`. See the [review](audits/sci-03-unit-conversion-review.md).
+
+- The user's local database, read only (39 calculators, 356 formulas, no page with calculator blocks): no formula has
+  `%` followed by `+` or `-`, so math.js 15 changes none of them. No conversion goes the wrong way. Running the app's
+  `checkCalculator` over all of them gave the same 5 `constant-input` findings as before and nothing new.
+- The rule found one real error: a test fixture gave seconds the unit min. Fixed with an explicit `/ 60`.
+- Unit tests for the rule: accepted conversions (`/ 3.6`, `* 1000 / 3600`, brackets), wrong way (`* 3.6`), unmatched
+  (`/ 3.5`), physics mixed with a conversion (`-mu / (2 * r) * 1000000`), and no carry-over of a wrong scale.
+- `pnpm lint`, `pnpm typecheck` and `pnpm docs:check` passed. `pnpm coverage` passed: packages 265 passed and 1 skipped
+  (branches 83.89%, functions 94.18%, lines 95.3%), server 285 of 285, MCP 10 of 10.
+- Browser: calculators spec 2 of 2, with the new message checked and a 360 px screenshot inspected. Full suite three
+  runs: 90 of 91, 90 of 91 (plan-study timeouts, [TEST-01](known-issues.md); 3 of 3 alone), then 91 of 91.

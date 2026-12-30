@@ -7,7 +7,6 @@ under *Fixed*, with the evidence in the [verification log](verification-log.md).
 | ID | Impact | Status | Evidence needed to close |
 |---|---|---|---|
 | TEST-01 | Browser timing · timeouts under load | Readiness checks added; monitor CI | No timeout in CI over several weeks, or a confirmed cause with a readiness check that removes it. |
-| SCI-03 | Ambiguous unit conversions can pass the scale check | Simple formulas fixed in [#77](https://github.com/kSabchev/notecyclopedia/pull/77) | A rule or review step for expressions whose conversion factor is ambiguous; see the [unit scale audit](audits/phase-1-scientific-audit.md#unit-scale). |
 | TEST-03 | Server tests · upload indexing times out when run together | New, 26 December 2026; seen on `main` too | Each test file's background jobs only take their own uploads, and `pnpm --filter @nc/server test` passes several times in a row. |
 | PHONE-01 | Installation and offline launch untested on physical phones | Waiting for devices | Android and iOS checks recorded per the [roadmap item](roadmap.md#writing-and-keeping-your-notes). |
 
@@ -27,7 +26,8 @@ under *Fixed*, with the evidence in the [verification log](verification-log.md).
 
 ## Closed
 
-F-01 to F-04, UX-01 to UX-09, SCI-01, SCI-02, TEST-02, the simple-formula part of SCI-03, ENV-01 and AI-01 are in the
+F-01 to F-04, UX-01 to UX-09, SCI-01, SCI-02, SCI-03, TEST-02, ENV-01 and AI-01 are in the
 [changelog](../CHANGELOG.md). Their original reports are in [audits](audits/): the
 [authorization review](audits/phase-0-authorization-review.md), the [Phase 0](audits/phase-0-student-ux.md)
-and [Phase 1](audits/phase-1-student-ux.md) student audits and the [scientific audit](audits/phase-1-scientific-audit.md).
+and [Phase 1](audits/phase-1-student-ux.md) student audits, the [scientific audit](audits/phase-1-scientific-audit.md)
+and the [SCI-03 review](audits/sci-03-unit-conversion-review.md).

@@ -56,6 +56,20 @@ export function moveInputToConstants(
 /** A problem found without AI: a formula that fails, an unused value, or units that do not add up. */
 export type CalculatorIssue =
   | { type: 'scale'; key: string; label: string; unit: string; factor: number }
+  /**
+   * A formula with numbers whose units need converting, where the numbers do not make that conversion: `used` is what
+   * its numbers multiply by, `factor` what the units need. `reversed` when they convert the other way, as `v * 3.6`
+   * for km/h to m/s.
+   */
+  | {
+      type: 'conversion'
+      key: string
+      label: string
+      unit: string
+      factor: number
+      used: number
+      reversed: boolean
+    }
   | { type: 'evaluation'; key?: string; message: string }
   | { type: 'unused'; key: string; label: string }
   /** An input that is a physical constant (such as μ): nobody changes it per problem, so it belongs in constants. */
@@ -124,32 +138,66 @@ function unitScale(unit: math.Unit | null | undefined): number | undefined {
   return unit.value
 }
 
-// Infer only simple multiplicative expressions. A numeric literal or an unlabelled
-// symbol could already convert units, so never guess its purpose or carry it forward.
-function formulaScale(node: MathNode, scales: Map<string, number>): number | undefined {
+/**
+ * The scale of a simple multiplicative expression, with its numbers kept apart: `scale` from the symbols' units, and
+ * `numbers`, each literal (or pi) as it multiplies the result, so `2 * pi * r / v / 60` has 2, π and 1/60. Anything
+ * else, or a symbol without a usable unit, gives undefined: its purpose is not guessed.
+ */
+type FormulaScale = { scale: number; numbers: number[] }
+function formulaScale(node: MathNode, scales: Map<string, number>): FormulaScale | undefined {
   switch (node.type) {
-    case 'SymbolNode':
-      return scales.get((node as SymbolNode).name)
+    case 'ConstantNode': {
+      const { value } = node as unknown as { value: unknown }
+      return typeof value === 'number' && value !== 0 ? { scale: 1, numbers: [Math.abs(value)] } : undefined
+    }
+    case 'SymbolNode': {
+      const { name } = node as SymbolNode
+      if (name === 'pi') return { scale: 1, numbers: [Math.PI] }
+      const scale = scales.get(name)
+      return scale === undefined ? undefined : { scale, numbers: [] }
+    }
     case 'ParenthesisNode':
       return formulaScale((node as ParenthesisNode).content, scales)
     case 'FunctionNode': {
       const { fn, args } = node as FunctionNode
       if (fn.name !== 'sqrt' || !args[0]) return
-      const scale = formulaScale(args[0], scales)
-      return scale === undefined ? undefined : Math.sqrt(scale)
+      const inner = formulaScale(args[0], scales)
+      return inner && { scale: Math.sqrt(inner.scale), numbers: inner.numbers.map(Math.sqrt) }
     }
     case 'OperatorNode': {
-      const { op, args } = node as OperatorNode
+      const { op, fn, args } = node as OperatorNode
+      if (fn === 'unaryMinus' && args[0]) return formulaScale(args[0], scales)
       if ((op !== '*' && op !== '/') || !args[0] || !args[1]) return
       const a = formulaScale(args[0], scales)
       const b = formulaScale(args[1], scales)
-      if (a === undefined || b === undefined) return
-      return op === '*' ? a * b : a / b
+      if (!a || !b) return
+      return op === '*'
+        ? { scale: a.scale * b.scale, numbers: [...a.numbers, ...b.numbers] }
+        : { scale: a.scale / b.scale, numbers: [...a.numbers, ...b.numbers.map((n) => 1 / n)] }
     }
   }
 }
 
-/** The symbols a formula uses. */
+/**
+ * Whether some of a formula's numbers multiply to `target`: the conversion may be written beside physics, as the 10⁶
+ * (km² to m²) in `-mu / (2 * r) * 1000000`. Past a dozen numbers only all of them together are tried.
+ */
+function someMultiplyTo(numbers: number[], target: number): boolean {
+  if (numbers.length > 12)
+    return sameFactor(
+      numbers.reduce((a, b) => a * b, 1),
+      target,
+    )
+  for (let mask = 1; mask < 1 << numbers.length; mask++) {
+    let product = 1
+    for (let i = 0; i < numbers.length; i++) if (mask & (1 << i)) product *= numbers[i] as number
+    if (sameFactor(product, target)) return true
+  }
+  return false
+}
+
+const sameFactor = (a: number, b: number) => Math.abs(a / b - 1) < 1e-9
+
 /** A remainder whose divisor is a bare signed term: `a % -b` or `a% + b`, written without brackets. */
 function signedRemainder(node: MathNode): boolean {
   if (node.type !== 'OperatorNode' || (node as OperatorNode).fn !== 'mod') return false
@@ -160,6 +208,7 @@ function signedRemainder(node: MathNode): boolean {
   )
 }
 
+/** The symbols a formula uses. */
 function symbolsOf(node: MathNode): string[] {
   return node
     .filter((n: MathNode) => n.type === 'SymbolNode')
@@ -253,18 +302,40 @@ export function findIssues(spec: CalculatorSpec, rules: readonly ConstantRule[] 
       })
     } else if (out.unit) {
       const target = unitScale(declared)
-      const source = target === undefined ? undefined : formulaScale(node, scales)
-      if (source !== undefined && target !== undefined) {
-        const factor = source / target
-        if (Math.abs(factor - 1) < 1e-9) scales.set(out.key, target)
-        else if (Number.isFinite(factor) && factor > 0)
+      const found = target === undefined ? undefined : formulaScale(node, scales)
+      if (found && target !== undefined) {
+        // What the symbols' units need to be multiplied by to give the result's unit.
+        const factor = found.scale / target
+        const { numbers } = found
+        const used = numbers.reduce((x, y) => x * y, 1)
+        const round = (x: number) => Number(x.toPrecision(10))
+        if (!Number.isFinite(factor) || factor <= 0 || !numbers.every(Number.isFinite)) {
+          // Not a scale this check can judge.
+        } else if (sameFactor(factor, 1)) {
+          // No conversion needed: any numbers are the physics, as the 2 in -mu / (2 * a).
+          scales.set(out.key, target)
+        } else if (!numbers.length) {
           issues.push({
             type: 'scale',
             key: out.key,
             label: out.label,
             unit: out.unit,
-            factor: Number(factor.toPrecision(10)),
+            factor: round(factor),
           })
+        } else if (someMultiplyTo(numbers, factor)) {
+          // An explicit conversion, as a * 1000 for km to m: what follows can rely on the result's unit.
+          scales.set(out.key, target)
+        } else {
+          issues.push({
+            type: 'conversion',
+            key: out.key,
+            label: out.label,
+            unit: out.unit,
+            factor: round(factor),
+            used: round(used),
+            reversed: someMultiplyTo(numbers, 1 / factor),
+          })
+        }
       }
     }
     scope.set(out.key, value)

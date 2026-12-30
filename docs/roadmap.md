@@ -89,10 +89,17 @@ mistake notebook and an exam readiness score until students demonstrate a need.
 
 ### Phase 5 — Reliability and performance
 
-- [ ] **SCI-03 starts in Phase 3.** Before expanding the calculator catalogue, reproduce an ambiguous
+- [x] **SCI-03 starts in Phase 3.** Before expanding the calculator catalogue, reproduce an ambiguous
       conversion from the [scientific audit](audits/phase-1-scientific-audit.md#unit-scale). Test equivalent
       units, known answers, invalid inputs and physical limits. Require explicit review where the scale
       cannot be established. Record the assumptions and evidence before closing [SCI-03](known-issues.md).
+      *Done* in the [SCI-03 review](audits/sci-03-unit-conversion-review.md): written-out conversions are checked,
+      a wrong-way one is flagged, and one no number explains asks for review.
+- [ ] **Units on every calculator value.** 278 of 356 formulas in a real library go unchecked because an input or
+      result has no unit ([SCI-03 review](audits/sci-03-unit-conversion-review.md#next-steps)). Ask for units in the
+      calculators Claude drafts and point out a missing one in the editor. Verify with the review's scan.
+- [ ] **Units the checks can read.** Teach the unit reader `d`, becquerel and curie with prefixes, sievert, the
+      astronomical unit and revolutions, for reading units only, so a variable named `d` stays a variable.
 - [ ] **Measure library growth.** Repeat the existing bundle, search and page benchmarks with the original
       fixtures and a larger synthetic library. Record hardware, build, data sizes and timings. Investigate
       regressions with query plans or bundle reports. Rerun the same workload after each change.

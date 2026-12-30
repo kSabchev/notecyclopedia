@@ -166,6 +166,50 @@ describe('checkCalculator', () => {
     expect(checkCalculator(spec)).toEqual([])
   })
 
+  it('flags a written-out conversion that goes the wrong way or does not match the units', () => {
+    const speed = (expr: string): CalculatorSpec => ({
+      version: 1,
+      name: 'Speed',
+      inputs: [{ key: 'v_kmh', label: 'Speed', unit: 'km/h', default: 72 }],
+      outputs: [{ key: 'v', label: 'Speed in m/s', unit: 'm/s', expr }],
+    })
+    const kmh = 1 / 3.6
+    // Correct either way it is written.
+    for (const expr of ['v_kmh / 3.6', 'v_kmh * 1000 / 3600', '(v_kmh / 3.6)'])
+      expect(checkCalculator(speed(expr))).toEqual([])
+    // The inverse of the conversion: it multiplies where it should divide.
+    expect(checkCalculator(speed('v_kmh * 3.6'))).toMatchObject([
+      { type: 'conversion', key: 'v', unit: 'm/s', used: 3.6, reversed: true },
+    ])
+    expect(checkCalculator(speed('v_kmh * 3.6'))[0]).toMatchObject({ factor: Number(kmh.toPrecision(10)) })
+    // Another number: neither the conversion nor its inverse.
+    expect(checkCalculator(speed('v_kmh / 3.5'))).toMatchObject([{ type: 'conversion', reversed: false }])
+    // A wrong result is not carried into the next formula.
+    const next = speed('v_kmh * 3.6')
+    next.inputs.push({ key: 't', label: 'Time', unit: 's', default: 10 })
+    next.outputs.push({ key: 'd', label: 'Distance', unit: 'm', expr: 'v * t' })
+    expect(checkCalculator(next).map((i) => i.type)).toEqual(['conversion'])
+  })
+
+  it('leaves numbers alone when the units need no converting', () => {
+    const spec: CalculatorSpec = {
+      ...orbit,
+      outputs: [
+        ...orbit.outputs,
+        { key: 'eps', label: 'Energy', unit: 'km²/s²', expr: '-mu / (2 * r)' },
+        { key: 'E', label: 'Energy in J/kg', unit: 'J/kg', expr: '-mu / (2 * r) * 1000000' },
+      ],
+    }
+    expect(checkCalculator(spec)).toEqual([])
+    // The period in seconds, labelled minutes: the 2π does not hide it any more.
+    expect(
+      checkCalculator({
+        ...orbit,
+        outputs: [orbit.outputs[0]!, { key: 'T', label: 'Period', unit: 'min', expr: '2 * pi * r / v' }],
+      }),
+    ).toMatchObject([{ type: 'conversion', key: 'T', reversed: false }])
+  })
+
   it('skips formulas that use a unit math.js does not know, instead of guessing', () => {
     const spec: CalculatorSpec = {
       version: 1,

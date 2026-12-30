@@ -38,6 +38,8 @@ and give a physical check such as the expected sign or limiting behaviour.
   in embedded blocks. Supply realistic defaults, valid practice ranges and an explanation for each output.
 - Check scale as well as dimensions. A kilometre and a metre share dimensions. Test equivalent inputs
   in different units and explicitly convert angle inputs for trigonometric functions.
+- Give every input and result a unit, and write a conversion as its own number (`* 1000`, `/ 3.6`) rather than
+  folded into a physical constant, so the automatic check can confirm it.
 - Test an independently derived reference case, boundaries and an invalid domain. Document absolute
   tolerance near zero and relative tolerance elsewhere. Compare affected exports with the engine.
 - Label axes, units and scale. Identify the valid domain and break curves at undefined values.

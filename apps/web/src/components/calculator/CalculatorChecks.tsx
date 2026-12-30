@@ -6,6 +6,10 @@ import { btn } from '../ui'
 
 /** The checks shown on a calculator: the app's own (no AI) and Claude's review with its proposed changes. */
 
+/** A factor as the operation it is: ×1000, or ÷3.6 for 0.2777…. */
+const operation = (factor: number) =>
+  factor >= 1 ? `×${Number(factor.toPrecision(10))}` : `÷${Number((1 / factor).toPrecision(10))}`
+
 /** One automatic-check finding as a sentence. */
 function IssueText({ issue }: { issue: CalculatorIssue }) {
   const { t } = useTranslation()
@@ -16,6 +20,18 @@ function IssueText({ issue }: { issue: CalculatorIssue }) {
   if (issue.type === 'constant-input')
     return <>{t('calc.check.constantInput', { label: issue.label, key: issue.key })}</>
   if (issue.type === 'percent') return <>{t('calc.check.percent', { label: issue.label })}</>
+  if (issue.type === 'conversion')
+    return (
+      <>
+        {t(issue.reversed ? 'calc.check.conversionReversed' : 'calc.check.conversion', {
+          label: issue.label,
+          unit: issue.unit,
+          need: operation(issue.factor),
+          wrong: operation(1 / issue.factor),
+          used: operation(issue.used),
+        })}
+      </>
+    )
   if (issue.actual === null) return <>{t('calc.check.unitsMixed', { label: issue.label })}</>
   if (issue.actual === '1')
     return <>{t('calc.check.unitsPlain', { label: issue.label, expected: issue.expected })}</>

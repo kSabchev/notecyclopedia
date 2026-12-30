@@ -37,6 +37,11 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 ### Added
 
+- *Automatic checks* on calculators check conversions written as numbers: `v_kmh * 3.6` for m/s is pointed out as
+  converting the wrong way, and a conversion no number in the formula makes asks for a look. Correct ones, such as
+  `v_kmh / 3.6` or `-mu / (2 * r) * 1000000`, pass, and later formulas are checked against their units. Closes SCI-03
+  ([review](docs/audits/sci-03-unit-conversion-review.md)).
+
 - *Continue reading* at the top of Home: the page you opened last, opening at the heading you were reading, with
   today's revision beside it. The other pages you opened stay under *Where was I*. On a phone the title is smaller so
   the card is on the first screen, and empty *AI sessions*, *Topics you asked about* and *Pinned formulas* are no
