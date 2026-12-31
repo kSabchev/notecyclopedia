@@ -36,7 +36,7 @@ try a related problem and return to the passage without searching. Keep the whol
       Save the baseline in [audits](audits/) with reproduction steps and the highest-impact obstacle.
       Use that evidence to order or drop the changes below. Start the SCI-03 review alongside this audit.
       *Baseline recorded* in the [Phase 3 audit](audits/phase-3-daily-study-baseline.md) (`pnpm --filter @nc/web audit`);
-      open until the user's own walk and the SCI-03 review start.
+      the [SCI-03 review](audits/sci-03-unit-conversion-review.md) is done; open until the user's own walk.
 - [x] **3.2 Make the next action clear on Home.** Test one prominent action using existing data.
       For a new student offer course setup or import. For a returning reader offer Continue. When revision
       is due, surface it alongside Continue without duplicating suggestions. Keep upload, new note and
