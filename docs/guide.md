@@ -426,8 +426,12 @@ name, when any part of it has no finite value: `1 / 0`, `sqrt(-1)`, `x % 0`.
 For simple products, quotients and square roots, **Automatic checks** also compares
 the unit scales. For example, if the inputs give km/s and the label says m/s, the
 warning suggests multiplying by 1000. Check the intended unit before editing.
-The app leaves the formula unchanged. A numerical factor may already convert the
-result, so these checks skip such expressions. Verify conversions with a known case.
+The app leaves the formula unchanged.
+
+A conversion written as a number is checked too. `v_kmh / 3.6` for m/s, or `a * 1000` for km to m, is accepted.
+`v_kmh * 3.6` is pointed out as converting the wrong way. When the units need converting and no number in the formula
+does it, the check asks you to look: a number can hold both the physics and a conversion (500000 for ½ × 10⁶), which
+the app cannot take apart. Values without a unit are not checked, so give inputs and results their units.
 
 In multi-step solutions the app rounds displayed substitutions. Later formulas use
 the original values. Keep the extra digits when checking the final answer by hand.

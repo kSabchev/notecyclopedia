@@ -165,6 +165,28 @@ test('a calculator is checked automatically, and an AI correction is edited and 
   await page.screenshot({ path: test.info().outputPath('percent.png') })
   await page.setViewportSize({ width: 1366, height: 800 })
 
+  // A conversion written the wrong way round (×3.6 instead of ÷3.6) is pointed out, with what it should be.
+  const reversed = await page.request.post('/api/calculators', {
+    data: {
+      spec: {
+        version: 1,
+        name: 'Speed conversion',
+        inputs: [{ key: 'v_kmh', label: 'Speed', unit: 'km/h', default: 72 }],
+        outputs: [{ key: 'v', label: 'Speed in m/s', unit: 'm/s', expr: 'v_kmh * 3.6' }],
+      },
+    },
+  })
+  expect(reversed.ok()).toBe(true)
+  await page.goto(`/calculators/${(await reversed.json()).id}`)
+  const reversedNote = page
+    .getByRole('region', { name: 'Automatic checks' })
+    .getByText('Speed in m/s converts the wrong way: m/s needs ÷3.6 here, but the formula has ×3.6.')
+  await expect(reversedNote).toBeVisible()
+  await page.setViewportSize({ width: 360, height: 800 })
+  await reversedNote.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await page.screenshot({ path: test.info().outputPath('conversion.png') })
+  await page.setViewportSize({ width: 1366, height: 800 })
+
   const created = await page.request.post('/api/calculators', { data: { spec } })
   const { id } = (await created.json()) as { id: string }
 
