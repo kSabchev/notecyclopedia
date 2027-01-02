@@ -99,6 +99,8 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
   the course.
 - First visits download less than a third as much: files are sent compressed, and formula rendering loads beside the page.
 - Plots compute their formulas about 25 times faster.
+- Home asks only for the 6 pages and 5 uploads it shows, not for 100 and 200: on a library of 180 pages and 60 uploads
+  it reads 23 kB instead of 59 kB.
 
 ### Fixed
 

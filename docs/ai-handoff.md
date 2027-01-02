@@ -5,13 +5,13 @@ to the [verification log](verification-log.md). Check `git status -sb` and GitHu
 
 ## Snapshot
 
-**Last updated:** 30 December 2026.
-**Objective:** Phase 3, daily study. Dependencies are updated and merged (#94); the SCI-03 review is done locally.
+**Last updated:** 2 January 2027.
+**Objective:** Phase 3, daily study. 3.2 to 3.5 are done; SCI-03 merged (#95).
 
-**Branch and PRs.** `main` is at `80514c2`. Branch `feat/sci-03-conversions` holds the conversion check, its tests,
-the [SCI-03 review](audits/sci-03-unit-conversion-review.md) and the docs, uncommitted.
+**Branch and PRs.** `main` is at `81d2360`. Branch `perf/home-requests` holds 3.5: Home asks only for the pages and
+uploads it shows, a new journey audit (`apps/web/tests/audit/home-requests.spec.ts`) and the docs, uncommitted.
 
-**Checks:** see the [verification log](verification-log.md#sci-03-written-out-unit-conversions).
+**Checks:** see the [verification log](verification-log.md#35-home-requests).
 
 ## Known failures and assumptions
 
@@ -38,11 +38,11 @@ Paid calls require explicit approval.
 
 ## Next task
 
-**3.5 Measure Home requests** ([roadmap](roadmap.md#next-up)). Home made 11 and 12 API requests on the two visits of the
-walkthrough. Count them on a larger library, compare cold and warm visits over five runs, and keep only bounded
-requests that do not slow the journey or cut full lists.
+**Repeat 3.1 after the Phase 3 changes** ([roadmap](roadmap.md#next-up)). Run `pnpm --filter @nc/web audit` and compare
+with the [baseline](audits/phase-3-daily-study-baseline.md): actions, scrolling, requests and waits per step.
 
-**Done when:** the 3.5 checks in the roadmap pass, with request counts, bytes and median time recorded.
+**Done when:** the before and after results and any remaining barriers are in the verification log, and the
+[student journey](product-principles.md#student-journey) says whether Phase 3 needs more work.
 
 ## Deferred
 

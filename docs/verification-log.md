@@ -784,3 +784,25 @@ Branch `feat/sci-03-conversions` from `80514c2`. See the [review](audits/sci-03-
   (branches 83.89%, functions 94.18%, lines 95.3%), server 285 of 285, MCP 10 of 10.
 - Browser: calculators spec 2 of 2, with the new message checked and a 360 px screenshot inspected. Full suite three
   runs: 90 of 91, 90 of 91 (plan-study timeouts, [TEST-01](known-issues.md); 3 of 3 alone), then 91 of 91.
+
+## 3.5 Home requests
+
+Branch `perf/home-requests` from `81d2360`. A new journey audit, `apps/web/tests/audit/home-requests.spec.ts`, builds
+3 courses of 60 pages, 60 uploads, 30 calculators and 6 pinned formulas, and records Home's API requests, response
+bodies and time to `data-ready`, five runs each, with empty reading history and with ten pages read.
+
+- Before, a cold Home made 12 API requests: 60 kB, of which 21.6 kB were 100 page summaries (at most 6 shown),
+  17 kB were 60 uploads (5 shown, up to 200 fetched) and 17 kB were every calculator (5 shown).
+- Change: Home asks for 6 pages and 5 uploads (`/pages?limit=6`, `/files?limit=5`) under its own keys. The
+  calculators stay a full list: the library then makes no request for them, and a lecture's tools reuse it.
+- After: still 12 requests, 23.3 kB with empty history and 24.4 kB with history (from 59.2 and 60.3). Back within 15 s:
+  0 requests before and after; after 16 s: 10 requests, 58.5 → 22.6 kB. Files (1 request, 14.2 kB) and the calculator
+  library (2 requests, 12.9 kB) unchanged; no full list is cut.
+- Time: back-to-back runs on the phone network (1.6 Mbit/s, 150 ms, 360 px, app code cached): 5,397–5,446 ms before,
+  5,349–5,369 ms after; every run after was faster. Desktop cold visits took 0.8 to 1.1 s and shifted more between
+  sessions than between versions, so no desktop difference is claimed. Sent (compressed) sizes were not measured:
+  through the development proxy the browser reports none. Not measured on a production build.
+- Bytes in the first run were wrong (`responseBodySize` through the proxy) and the first warm visit reloaded the app;
+  both fixed in the audit before the numbers above.
+- Screenshots at 1440 px (empty history) and 360 px (history) inspected: same sections, 6 pages, 5 uploads.
+- `pnpm typecheck`, `pnpm lint` passed. Browser tests that open Home (11 files): 25 of 25.

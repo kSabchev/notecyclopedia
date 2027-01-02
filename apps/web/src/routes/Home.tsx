@@ -21,13 +21,20 @@ import { keys, studyKeys } from '../lib/queryKeys'
 
 export const MODES: readonly AiMode[] = AI_MODES
 
+/**
+ * Home shows a few pages and uploads and asks for only those (3.5: the full lists were 100 pages and 200 uploads). The
+ * calculators stay a full list: the library and a lecture's tools reuse it.
+ */
+const RECENT_PAGES = 6
+const RECENT_FILES = 5
+
 export function Home() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [mode, setMode] = useState<AiMode>('ask')
   const [q, setQ] = useState('')
   const courses = useQuery({ queryKey: keys.courses, queryFn: api.courses.list })
-  const pages = useQuery({ queryKey: keys.pages.recent, queryFn: () => api.pages.list() })
+  const pages = useQuery({ queryKey: keys.pages.recent, queryFn: () => api.pages.recent(RECENT_PAGES) })
   const pinned = useQuery({ queryKey: keys.formulas.pinned, queryFn: () => api.formulas(true) })
   const qc = useQueryClient()
   const toast = useToast()
@@ -54,7 +61,10 @@ export function Home() {
       }),
     onSettled: () => qc.invalidateQueries({ queryKey: keys.formulas.any }),
   })
-  const files = useQuery({ queryKey: keys.files.recent, queryFn: () => api.files.list() })
+  const files = useQuery({
+    queryKey: keys.files.recent,
+    queryFn: () => api.files.list({ limit: String(RECENT_FILES) }),
+  })
   const calcs = useQuery({
     queryKey: keys.calculators,
     queryFn: api.calculators.list,
@@ -153,7 +163,7 @@ export function Home() {
             {files.data?.length === 0 && <Empty>{t('files.none')}</Empty>}
             {!!files.data?.length && (
               <div className="flex flex-col rounded-[12px] border border-line bg-surface">
-                {files.data.slice(0, 5).map((f, i) => (
+                {files.data.slice(0, RECENT_FILES).map((f, i) => (
                   <a
                     key={f.id}
                     href={api.files.url(f.id, true)}
@@ -406,7 +416,7 @@ function WhereWasI({
                 />
               </div>
             ))
-          : pages?.slice(0, 6).map((p) => (
+          : pages?.slice(0, RECENT_PAGES).map((p) => (
               <div role="listitem" key={p.id} className="flex flex-col">
                 <PageCard
                   {...p}

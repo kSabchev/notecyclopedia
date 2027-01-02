@@ -52,13 +52,16 @@ try a related problem and return to the passage without searching. Keep the whol
 - [x] **3.4 Keep the lecture in context.** Use existing lecture, source, calculator and Practise links.
       Fill only gaps found in 3.1. Verify the round trip in the goal above, including Back, and repeat
       without a PDF or calculator. Prototype a split view only if switching views still impedes comparison.
-- [ ] **3.5 Measure Home requests.** Compare cold and warm visits and the next full list visit using
+- [x] **3.5 Measure Home requests.** Compare cold and warm visits and the next full list visit using
       the [performance setup](development.md#performance). Home shows five files and up to six fallback
       pages, while the endpoints default to 200 and 100; it also loads every calculator and the pinned
       formulas. Count every Home request. Try bounded requests with distinct cache keys.
       Record request counts, transferred bytes and median time to usable content over five runs.
       Keep changes that reduce work without slowing the journey or truncating full lists. Check both
       populated and empty reading history.
+      *Done:* Home asks for the 6 pages and 5 uploads it shows: a cold visit reads 23 kB instead of 59 kB, in the same
+      12 requests; the calculators stay a full list, which the library reuses
+      ([measurements](verification-log.md#35-home-requests), `home-requests.spec.ts` in the journey audit).
 
 Repeat 3.1 after the changes. Record the before and after results, including any remaining barriers,
 in the [verification log](verification-log.md). Use the [student journey](product-principles.md#student-journey)
@@ -240,3 +243,4 @@ Then, for teaching with it:
 | Continue at the passage ([#90](https://github.com/kSabchev/notecyclopedia/pull/90)) | A page remembers the heading you were reading under and offers to continue there, from Home or when reopened |
 | The lecture's tools ([#92](https://github.com/kSabchev/notecyclopedia/pull/92)) | The original, *Practise* and the lecture's calculators stay at the top of a lecture page while you read |
 | Home's next action ([#93](https://github.com/kSabchev/notecyclopedia/pull/93)) | One *Continue reading* card at the top of Home beside today's revision, empty lists folded; uploads with no text say so |
+| Home requests ([#96](https://github.com/kSabchev/notecyclopedia/pull/96)) | Home asks only for the pages and uploads it shows: 59 kB became 23 kB on a larger library |
