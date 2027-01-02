@@ -12,6 +12,7 @@ export const keys = {
   constants: (courseId: string | null | undefined) => ['course-constants', courseId] as const,
   pages: {
     any: ['pages'] as const,
+    /** Home's few recently edited pages; not a full list. */
     recent: ['pages', 'recent'] as const,
     ofCourse: (courseId: string | null | undefined) => ['pages', 'course', courseId] as const,
   },
@@ -31,6 +32,7 @@ export const keys = {
   calculators: ['calculators'] as const,
   files: {
     any: ['files'] as const,
+    /** Home's few latest uploads; not a full list. */
     recent: ['files', 'recent'] as const,
     originals: ['files', 'originals'] as const,
     list: (query: string, courseId: string | undefined) => ['files', 'list', query, courseId] as const,

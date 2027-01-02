@@ -239,6 +239,8 @@ export const api = {
       request<void>('PUT', `/pages/${id}/place`, { headingId }),
     list: (courseId?: string) =>
       get<PageSummary[]>(`/pages${qs({ courseId, limit: courseId ? '500' : undefined })}`),
+    /** The pages of all your courses edited last, newest first. */
+    recent: (limit: number) => get<PageSummary[]>(`/pages${qs({ limit: String(limit) })}`),
     reorder: (courseId: string, pageIds: string[]) =>
       request<void>('PUT', '/pages/order', { courseId, pageIds }),
     get: (id: string) => get<Page>(`/pages/${id}`),

@@ -366,6 +366,16 @@ production build on one machine, median of 5, web fonts blocked):
 | A lecture's first text | 6.6 s, 940 kB | 3.15 s, 279 kB | 2.7 s, 275 kB |
 | Its formulas | 6.6 s | 3.1 s | 3.2 s |
 
+Home on a larger library (3 courses, 180 pages, 60 uploads, 30 calculators, 6 pinned formulas), 2 January 2027,
+development server, median of 5 (`home-requests.spec.ts` in the journey audit):
+
+| | Before | After |
+|---|---|---|
+| Cold visit, API requests and response bodies | 12, 60 kB | 12, 24 kB |
+| Reload on the phone network above, app code cached | 5.42 s | 5.36 s |
+| Back to Home within 15 s / after | 0 requests / 10, 60 kB | 0 requests / 10, 24 kB |
+| Files, Calculators opened from Home | 1 and 2 requests | unchanged |
+
 What keeps it fast:
 
 - The build writes Brotli and gzip copies of its files and the server sends them (`web-files.ts`).
@@ -378,6 +388,8 @@ What keeps it fast:
   (94 kB gzipped instead of 181 kB). A function added to the exports (`calculator-code.ts`) must be added to
   `calculator-math.ts` too; `calculator-math.test.ts` runs every one against the exported JavaScript.
 - Search reads a stored, indexed `search_vector`.
+- Home asks for the few pages and uploads it shows, under their own query keys. It keeps the full calculator list,
+  which the library and a lecture's tools reuse.
 - A chat answer nobody reads any more (tab closed, or another question asked) stops Claude too.
 - Built files are cached for good (their names change with each build); a page open across an update reloads once.
 - Before adding a large dependency, check the route bundles with `vite build --manifest`: heavy parts should load only
