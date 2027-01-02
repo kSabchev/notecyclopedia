@@ -102,6 +102,8 @@ Changes merged into `main` since 21 December 2026. Earlier milestones are in the
 
 ### Fixed
 
+- A page's paragraphs have space between them again, when reading and when editing. A new student's Home no longer has an
+  empty gap under the course setup.
 - The AI portal answers in the language of your question when the lecture it finds is in the other one.
 - The AI portal and topic hubs find lectures in English for a question in Bulgarian, and the other way round.
 - A past exam's title and count no longer run under its buttons on a phone.

@@ -90,7 +90,8 @@ export function Home() {
       <div className="flex flex-wrap items-start gap-8">
         <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-10">
           {/* The next thing to do: the page you were reading, with today's revision beside it. */}
-          <div className="flex flex-wrap items-start gap-4">
+          {/* Empty for a new student: hidden, so it adds no gap. */}
+          <div className="flex flex-wrap items-start gap-4 empty:hidden">
             <ContinueCard courseOf={courseOf} />
             <TodayRevision className="flex-[1_1_300px]" />
           </div>
