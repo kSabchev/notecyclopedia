@@ -146,6 +146,13 @@
 .prose-nc > * + * {
   margin-top: 1rem;
 }
+/* The same space between a page's paragraphs and blocks: the reader and the editor wrap them in one more element
+   (.doc-reader, .ProseMirror). In the base layer, so a block's own margin (my-4, my-5) and the headings' win. */
+@layer base {
+  .prose-nc :where(.doc-reader, .ProseMirror) > * + * {
+    margin-top: 1rem;
+  }
+}
 .prose-nc h1,
 .prose-nc h2,
 .prose-nc h3 {

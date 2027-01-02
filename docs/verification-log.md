@@ -784,3 +784,18 @@ Branch `feat/sci-03-conversions` from `80514c2`. See the [review](audits/sci-03-
   (branches 83.89%, functions 94.18%, lines 95.3%), server 285 of 285, MCP 10 of 10.
 - Browser: calculators spec 2 of 2, with the new message checked and a 360 px screenshot inspected. Full suite three
   runs: 90 of 91, 90 of 91 (plan-study timeouts, [TEST-01](known-issues.md); 3 of 3 alone), then 91 of 91.
+
+## Paragraph spacing and the 3.1 repeat
+
+Branch `fix/reading-spacing` from `81d2360`, found by rerunning the [3.1 audit](audits/phase-3-daily-study-baseline.md).
+
+- Paragraphs had no space between them in the reader and the editor: `.prose-nc > * + *` matched only the wrapper
+  (`.doc-reader`, `.ProseMirror`). The rule now reaches their children, in the base layer so block margins and heading
+  spacing still win. Screenshots at 1440 and 360 px inspected: 1 rem between paragraphs, 2 rem above headings.
+- A new student's Home had an empty 40 px gap (the Continue and revision row with nothing in it); it is hidden when
+  empty. *Today's question* moved from 512 to 472 px at 360 px.
+- The audit looked for a *New course* button, so it reported the fresh account's setup as missing at 360 px; it now
+  also matches *Create a course*, which is on the first screen at both sizes.
+- `pnpm lint`, `pnpm typecheck` passed. Full browser suite: 88/91, 83/91 and 87/91 on the branch; `main` with the
+  changes stashed 87/91. `mock-exam`, `plan-study` and `references` failed on both (`references` with the same
+  `toBeInViewport` error on `main`) and passed alone, 5 of 5 ([TEST-01](known-issues.md)).

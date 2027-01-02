@@ -623,7 +623,7 @@ async function fresh(browser: Browser, vp: ViewportName) {
     notes: [],
   })
   findings[`${vp}.freshHomeSections`] = await sections(page)
-  const setup = page.getByRole('button', { name: /New course|Import/i }).first()
+  const setup = page.getByRole('button', { name: /Create a course|New course|Import/i }).first()
   findings[`${vp}.freshSetupAway`] = (await setup.count()) ? await screensAway(page, setup) : 'none'
   await page.screenshot({ path: path.join(out, `${vp}-fresh-home.png`), fullPage: true })
   await context.close()
